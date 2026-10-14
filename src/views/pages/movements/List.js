@@ -175,8 +175,14 @@ export const List = ({
       trademark: movement.production_order_detail.model.trademark.name ?? '-',
       collection: `${movement.production_order_detail.model.technical_sheet.collection.settings.code ?? 'N/A'} - ${movement.production_order_detail.model.technical_sheet.collection.name}`,
       garment_type: `${movement.production_order_detail.model.technical_sheet.garment_type.settings.code ?? 'N/A'} - ${movement.production_order_detail.model.technical_sheet.garment_type.name}`,
-      reference: `${movement.production_order_detail.model.code} - ${movement.production_order_detail.production_order.cut}`,
-      color: `${movement.production_order_detail.model.technical_sheet.color.settings.code ?? 'N/A'} - ${movement.production_order_detail.model.technical_sheet.color.name}`,
+      reference: `${movement.production_order_detail.model.code}-${movement.production_order_detail.production_order.cut}`,
+      color:
+        [
+          movement.production_order_detail?.model?.technical_sheet?.color?.settings?.code,
+          movement.production_order_detail?.model?.technical_sheet?.color?.name,
+        ]
+          .filter(Boolean)
+          .join(' - ') || '-',
       category: movement.production_order_detail.model.subcategory.category[0].name ?? '-',
       destination: movement.production_order_detail.destination ?? '-',
       process: movement.model.name ?? '-',
@@ -184,31 +190,50 @@ export const List = ({
         (acc, item) => acc + item.quantity,
         0,
       ),
-      cantity: 0,
-      inventary: 0,
-      pending: 0,
-      status: movement.status?.toUpperCase() ?? '-',
+      cantity: movement.movement_details_input
+        ?.filter((item) => item.status === 'Aprobado')
+        ?.reduce((acc, item) => {
+          return (
+            acc +
+            item.movement_detail_quantities.reduce((acc, item) => {
+              return acc + (item.quantity ?? 0)
+            }, 0)
+          )
+        }, 0),
+      inventary:
+        movement.movement_details_input
+          ?.filter((item) => item.status === 'Aprobado')
+          ?.reduce((acc, item) => {
+            return (
+              acc +
+              item.movement_detail_quantities?.reduce((acc, item) => {
+                return acc + item.quantity
+              }, 0)
+            )
+          }, 0) -
+        movement.movement_details_output
+          ?.filter((item) => item.status === 'Aprobado' || item.status === 'Pendiente')
+          ?.reduce((acc, item) => {
+            return (
+              acc +
+              item.movement_detail_quantities?.reduce((acc, item) => {
+                return acc + item.quantity
+              }, 0)
+            )
+          }, 0),
+      pending: movement.movement_details_input
+        ?.filter((detail) => detail.status === 'Pendiente')
+        ?.reduce((acc, item) => {
+          return (
+            acc +
+            item.movement_detail_quantities.reduce((acc, item) => {
+              return acc + (item.quantity ?? 0)
+            }, 0)
+          )
+        }, 0),
+      status: movement.status ?? '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Editar" placement="top">
-            <button
-              className="action-btn edit-btn"
-              disabled={
-                !!movement.deleted_at ||
-                !user_active?.permissions.some((p) => p.name === 'movements.find') ||
-                !user_active?.permissions.some((p) => p.name === 'movements.update')
-              }
-              onClick={() =>
-                onChangeView({
-                  name: 'edit',
-                  title: 'Editar Movimiento',
-                  movement: movement,
-                })
-              }
-            >
-              <Pencil size={18} strokeWidth={1.5} />
-            </button>
-          </CTooltip>
           <CTooltip content="Ver Detalles" placement="top">
             <button
               className="action-btn btn-teal"
@@ -228,27 +253,6 @@ export const List = ({
               <Eye size={18} strokeWidth={1.5} />
             </button>
           </CTooltip>
-          {movement.deleted_at === null ? (
-            <CTooltip content="Desactivar" placement="top">
-              <button
-                className="action-btn delete-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'movements.delete')}
-                //onClick={/* () => handleConfirmDelete(movement)}*/}
-              >
-                <Trash2 size={18} strokeWidth={1.5} />
-              </button>
-            </CTooltip>
-          ) : (
-            <CTooltip content="Activar" placement="top">
-              <button
-                className="action-btn restore-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'movements.restore')}
-                onClick={() => handleConfirmRestore(movement)}
-              >
-                <RotateCcw size={18} strokeWidth={1.5} />
-              </button>
-            </CTooltip>
-          )}
         </div>
       ),
     }
@@ -276,7 +280,11 @@ export const List = ({
     {
       key: 'trademark',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('trademark')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '150px' }}
+          onClick={() => handleSort('trademark')}
+        >
           Marca{' '}
           {params.column === 'trademark' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -286,7 +294,11 @@ export const List = ({
     {
       key: 'collection',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('collection')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '200px' }}
+          onClick={() => handleSort('collection')}
+        >
           Colección{' '}
           {params.column === 'collection' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -296,7 +308,11 @@ export const List = ({
     {
       key: 'garment_type',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('garment_type')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '150px' }}
+          onClick={() => handleSort('garment_type')}
+        >
           Tipo de Prenda{' '}
           {params.column === 'garment_type' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -306,7 +322,11 @@ export const List = ({
     {
       key: 'reference',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('reference')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '120px' }}
+          onClick={() => handleSort('reference')}
+        >
           Referencia{' '}
           {params.column === 'reference' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -316,7 +336,11 @@ export const List = ({
     {
       key: 'color',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('color')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '150px' }}
+          onClick={() => handleSort('color')}
+        >
           Color{' '}
           {params.column === 'color' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -326,7 +350,11 @@ export const List = ({
     {
       key: 'category',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('category')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '120px' }}
+          onClick={() => handleSort('category')}
+        >
           Categoría{' '}
           {params.column === 'category' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -336,7 +364,11 @@ export const List = ({
     {
       key: 'destination',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('destination')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '120px' }}
+          onClick={() => handleSort('destination')}
+        >
           Destino{' '}
           {params.column === 'destination' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -346,7 +378,11 @@ export const List = ({
     {
       key: 'process',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('process')}>
+        <div
+          className="sortable-header text-center"
+          style={{ width: '120px' }}
+          onClick={() => handleSort('process')}
+        >
           Proceso{' '}
           {params.column === 'process' &&
             (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
@@ -405,7 +441,7 @@ export const List = ({
     },
     {
       key: 'acciones',
-      label: <div className="sortable-header text-center">Acciones </div>,
+      label: <div className="sortable-header text-center">Acciones</div>,
     },
   ]
 
@@ -433,6 +469,19 @@ export const List = ({
 
   const { pages, start, end } = getPages()
 
+  const getStatusClass = (status) => {
+    switch (status) {
+      case 'Movimiento':
+        return 'status-badge-approved'
+
+      case 'Salida':
+        return 'status-badge-review'
+
+      default:
+        return 'status-badge-income'
+    }
+  }
+
   return (
     <>
       <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
@@ -446,17 +495,9 @@ export const List = ({
               className="custom-input font-inter"
               placeholder="Buscar..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
           </div>
-          <CButton
-            variant="outline"
-            className="me-2 font-poppins btn-primary-dark"
-            disabled={!user_active?.permissions.some((p) => p.name === 'health_entities.store')}
-            onClick={() => onChangeView({ name: 'create', title: 'Crear Entidad de Salud' })}
-          >
-            <CirclePlus /> Agregar Entidad de Salud
-          </CButton>
         </div>
 
         <CTable hover responsive align="middle" className="text-center font-inter">
@@ -470,7 +511,7 @@ export const List = ({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="5" className="py-5 border-0">
+                <td colSpan={columns.length} className="py-5 border-0">
                   <div className="d-flex flex-column align-items-center justify-content-center">
                     <div className="data-loader-container mb-3">
                       <div className="radar-circle"></div>
@@ -494,19 +535,9 @@ export const List = ({
                   {columns.map((col) => (
                     <td key={col.key}>
                       {col.key === 'status' ? (
-                        <CBadge
-                          className="p-2"
-                          color={
-                            item.status === 'INGRESO'
-                              ? 'primary'
-                              : item.status === 'SALIDA'
-                                ? 'danger'
-                                : 'secondary'
-                          }
-                          shape="rounded-pill"
-                        >
+                        <div className={`status-badge ${getStatusClass(item.status)}`}>
                           {item.status}
-                        </CBadge>
+                        </div>
                       ) : (
                         item[col.key]
                       )}

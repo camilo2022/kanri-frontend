@@ -167,7 +167,7 @@ body {
   color: #d97706;
 }
 .permisos-btn:hover:not(:disabled) {
-  background-color: #fef3c7;
+  background-color: #fdf6d8;
 }
 
 .gestion-btn {
@@ -176,8 +176,9 @@ body {
 }
 
 .gestion-btn:hover:not(:disabled) {
-  background-color: #fdba74;
+  background-color: #ffe3c4;
 }
+
 .btn-teal {
   background-color: #b1b7be78;
   color: #242525;
@@ -830,7 +831,7 @@ json-container pre {
 
 .table-input {
   background-color: transparent !important;
-  font-size: 0.82rem !important;
+  font-size: 0.875rem !important;
   color: #334155 !important;
   transition: all 0.18s ease !important;
   border-radius: 6px !important;
@@ -870,13 +871,23 @@ json-container pre {
 }
 
 .process-pending {
-  background-color: #fef3c7 !important;
-  border-left: 3px solid #d97706;
+  background-color: #fff8db !important;
+  border-left: 3px solid #eab308;
 }
 
 .process-approved {
   background-color: #dcfce7 !important;
   border-left: 3px solid #16a34a;
+}
+
+.process-declined {
+  background-color: #feecec !important;
+  border-left: 3px solid #dc2626;
+}
+
+.process-canceled {
+  background-color: #fff1e6 !important;
+  border-left: 3px solid #f97316;
 }
 
 .process-rejected {
@@ -1215,6 +1226,17 @@ th.sticky-actions-products {
 .status-badge-empty {
   background-color: #dadee3 !important;
   color: #242525 !important;
+}
+
+
+.status-badge-approved {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+}
+
+.status-badge-income {
+  background: #ede9fe !important;
+  color: #6d28d9 !important;
 }
 
 .technical-sheet-form {
@@ -3431,4 +3453,91 @@ input[type='number']::-webkit-inner-spin-button {
   overflow-y: hidden;
   z-index: 99;
   background: #ffffff;
+}
+
+.transfer-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.2s ease;
+}
+
+.transfer-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #ffffff;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transfer-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.transfer-button::before {
+  transform: scaleX(0);
+}
+
+.transfer-button--next::before {
+  transform-origin: left center;
+}
+
+.transfer-button--next:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+
+.transfer-button--previous::before {
+  transform-origin: right center;
+}
+
+.transfer-button--previous:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+
+.transfer-button--current::before {
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.transfer-button--current:hover:not(:disabled)::before {
+  transform: scaleY(1);
+}
+
+.transfer-button:hover:not(:disabled) {
+  color: var(--button-color) !important;
+  border-color: var(--button-color) !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+}
+
+.transfer-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transfer-button,
+  .transfer-button::before {
+    transition: none !important;
+  }
+}
+
+.border_salida {
+  border-left: 4px solid #f50b0b !important;
+}
+
+.border_ingreso {
+  border-left: 4px solid #10b981 !important;
+}
+
+.border_curva {
+  border-left: 4px solid #3b82f6 !important;
 }

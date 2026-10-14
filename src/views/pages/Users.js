@@ -3,16 +3,19 @@ import { useDispatch } from 'react-redux'
 import UserService from '../../services/users.service'
 import RoleService from '../../services/roles.service'
 import EmployeesService from '../../services/employees.service'
+import ProcessesService from '../../services/processes.service'
 import List from './user/List'
 import Create from './user/Create'
 import Edit from './user/Edit'
-import Show from './user/Show'
+import ManagementPermissions from './user/ManagementPermissions'
+import ManagementProcesses from './user/ManagementProcesses'
 
 const Users = () => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'list', title: 'Listar Usuario', user: null })
   const [data, setData] = useState({})
   const [roles, setRoles] = useState({})
+  const [processes, setProcesses] = useState({})
   const [employees, setEmployees] = useState({})
   const [user, setUser] = useState()
   const [loading, setLoading] = useState(false)
@@ -21,9 +24,13 @@ const Users = () => {
   useEffect(() => {
     setLoading(true)
     setUser('')
-    if (view.name === 'show' && view.user?.id) {
+    if (view.name === 'management_permissions' && view.user?.id) {
       findUser(view.user.id)
       allRoles()
+    }
+    if (view.name === 'management_processes' && view.user?.id) {
+      findUser(view.user.id)
+      allProcesses()
     }
     if (view.name === 'create') {
       allEmployees({ with_user: false })
@@ -128,6 +135,18 @@ const Users = () => {
     }
   }
 
+  const allProcesses = async (params) => {
+    setLoading(true)
+    try {
+      const response = await ProcessesService.all(params)
+      setProcesses(response.data.processes)
+    } catch (error) {
+      setErrors(error.error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const assign = async (id, permission_id) => {
     try {
       const response = await UserService.assign(id, permission_id)
@@ -149,6 +168,28 @@ const Users = () => {
     }
   }
 
+  const assign_workflow = async (id, data) => {
+    try {
+      const response = await UserService.assign_workflow(id, data)
+      setUser(response.data.user)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
+  const remove_workflow = async (id, data) => {
+    try {
+      const response = await UserService.remove_workflow(id, data)
+      setUser(response.data.user)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
       case 'create':
@@ -164,15 +205,27 @@ const Users = () => {
       case 'edit':
         return <Edit user={user} onChangeView={changeView} onSubmit={editUser} errors={errors} />
 
-      case 'show':
+      case 'management_permissions':
         return (
-          <Show
+          <ManagementPermissions
             user={user}
             onChangeView={changeView}
             errors={errors}
             roles={roles}
             assign={assign}
             remove={remove}
+          />
+        )
+
+      case 'management_processes':
+        return (
+          <ManagementProcesses
+            user={user}
+            onChangeView={changeView}
+            errors={errors}
+            processes={processes}
+            assign={assign_workflow}
+            remove={remove_workflow}
           />
         )
 

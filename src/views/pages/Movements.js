@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import MovementsService from '../../services/movements.service'
+import ProductionOrderDetailsService from '../../services/production_order_details.service'
 import List from './movements/List'
 import Show from './movements/Show'
 
@@ -11,9 +12,15 @@ const Movements = () => {
   const [movement, setMovement] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [statusesDetails, setStatusesDetails] = useState()
+  const [optionDetails, setOptionDetails] = useState()
+
+  const [sizes, setSizes] = useState()
+  const [curveOriginal, setCurveOriginal] = useState()
 
   useEffect(() => {
-    if (view.name === 'edit' && view.movement?.id) {
+    console.log(view)
+    if (view.name === 'show' && view.movement?.id) {
       findMovement(view.movement.id)
     }
     setLoading(true)
@@ -24,6 +31,7 @@ const Movements = () => {
   }, [view])
 
   const changeView = (newView) => {
+    console.log(newView)
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -38,6 +46,71 @@ const Movements = () => {
       throw error
     } finally {
       setLoading(false)
+    }
+  }
+
+  const findMovement = async (movement_id) => {
+    try {
+      const response = await MovementsService.find(movement_id)
+      setMovement(response.data.movement)
+      setSizes(response.data.movement.production_order_detail.model.trademark.sizes || [])
+      console.log(response.data.movement.production_order_detail.production_order_detail_quantities)
+      setCurveOriginal(
+        response.data.movement.production_order_detail.production_order_detail_quantities.reduce(
+          (acc, item) => {
+            acc[item.size_id] = item.quantity
+            return acc
+          },
+          {},
+        ),
+      )
+      setStatusesDetails(response.data.statuses)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const save = async (data) => {
+    try {
+      const response = await MovementsService.save(data)
+
+      setErrors({})
+
+      if (data.movement_origin_id) {
+        await findMovement(data.movement_origin_id)
+      }
+
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
+  const fethProductionOrderDetails = async (param) => {
+    try {
+      const response = await ProductionOrderDetailsService.all(param)
+      console.log(response)
+      console.log(
+        response.data.production_order_details.map((item) => ({
+          label: `${item.model.code}-${item.production_order.cut} | ${item.destination}`,
+          value: item.id,
+        })),
+      )
+      setOptionDetails([
+        ...response.data.production_order_details.map((item) => ({
+          label: `${item.model.code}-${item.production_order.cut} | ${item.destination}`,
+          value: item.id,
+          sizes: item.model?.trademark?.sizes?.map((size) => size.id) ?? [],
+        })),
+      ])
+    } catch (error) {
+      setErrors(error)
+      throw error
     }
   }
 
@@ -62,9 +135,15 @@ const Movements = () => {
         return (
           <Show
             movement={movement}
-            onChangeView={changeView}
             //onSubmit={editHealthEntity}
             errors={errors}
+            sizes={sizes}
+            curve_original={curveOriginal}
+            save={save}
+            onChangeView={changeView}
+            status_details={statusesDetails}
+            fethProductionOrderDetails={fethProductionOrderDetails}
+            opt_details={optionDetails}
           />
         )
 

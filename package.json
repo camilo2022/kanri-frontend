@@ -41,7 +41,7 @@
     "formik": "^2.4.9",
     "fuse.js": "^7.1.0",
     "lodash.isequal": "^4.5.0",
-    "lucide-react": "^0.577.0",
+    "lucide-react": "^1.56.0",
     "nodemon": "^3.1.14",
     "prop-types": "^15.8.1",
     "react": "^19.2.3",

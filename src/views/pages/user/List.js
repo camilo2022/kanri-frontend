@@ -26,6 +26,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  ShieldCog,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
@@ -175,9 +176,34 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               !user_active?.permissions.some((p) => p.name === 'users.authorization.assign') ||
               !user_active?.permissions.some((p) => p.name === 'users.authorization.remove')
             }
-            onClick={() => onChangeView({ name: 'show', title: 'Ver Usuario', user: user })}
+            onClick={() =>
+              onChangeView({
+                name: 'management_permissions',
+                title: 'Gestionar Permisos',
+                user: user,
+              })
+            }
           >
             <ShieldCheck size={18} strokeWidth={1.5} />
+          </button>
+        </CTooltip>
+        <CTooltip content="Gestionar producción" placement="top">
+          <button
+            className="action-btn show-btn"
+            disabled={
+              !!user.deleted_at ||
+              !user_active?.permissions.some((p) => p.name === 'users.workflow.assign') ||
+              !user_active?.permissions.some((p) => p.name === 'users.workflow.remove')
+            }
+            onClick={() =>
+              onChangeView({
+                name: 'management_processes',
+                title: 'Gestionar Procesos',
+                user: user,
+              })
+            }
+          >
+            <ShieldCog size={18} strokeWidth={1.5} />
           </button>
         </CTooltip>
         {user.deleted_at === null ? (

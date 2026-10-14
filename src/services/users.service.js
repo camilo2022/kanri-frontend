@@ -110,6 +110,30 @@ const remove = async (id, permission_id) => {
   }
 }
 
+const assign_workflow = async (id, data) => {
+  try {
+    const response = await api.post(`/users/workflow/assign/${id}`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
+const remove_workflow = async (id, data) => {
+  try {
+    const response = await api.post(`/users/workflow/remove/${id}`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const UserService = {
   all,
   store,
@@ -119,6 +143,8 @@ const UserService = {
   remove,
   destroy,
   restore,
+  assign_workflow,
+  remove_workflow,
 }
 
 export default UserService

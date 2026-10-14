@@ -28,7 +28,15 @@ import {
 import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 
-const Show = ({ user, onChangeView, onSubmit, errors, roles = [], assign, remove }) => {
+const ManagementPermissions = ({
+  user,
+  onChangeView,
+  onSubmit,
+  errors,
+  roles = [],
+  assign,
+  remove,
+}) => {
   const user_active = useSelector((state) => state.user)
   const [visibleRole, setVisibleRole] = useState(null)
 
@@ -61,7 +69,7 @@ const Show = ({ user, onChangeView, onSubmit, errors, roles = [], assign, remove
         <div className="d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center">
             <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
-            <span className="fw-bold fs-5 font-montserrat">Detalles del Usuario</span>
+            <span className="fw-bold fs-5 font-montserrat">Gestionar Permisos</span>
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -172,7 +180,7 @@ const Show = ({ user, onChangeView, onSubmit, errors, roles = [], assign, remove
                           <CTable hover responsive align="middle" className="small border">
                             <thead className="table-light font-poppins">
                               <tr>
-                                <th style={{ width: '25%' }}>Nombre (Key)</th>
+                                <th style={{ width: '25%' }}>Nombre</th>
                                 <th style={{ width: '25%' }}>Título</th>
                                 <th style={{ width: '35%' }}>Descripción</th>
                                 <th style={{ width: '2%' }} className="text-center">
@@ -252,4 +260,4 @@ const Show = ({ user, onChangeView, onSubmit, errors, roles = [], assign, remove
   )
 }
 
-export default Show
+export default ManagementPermissions
