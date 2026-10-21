@@ -1,0 +1,180 @@
+import { useState, useEffect } from 'react'
+import { useDispatch } from 'react-redux'
+import RulesService from '../../services/rules.service'
+import ProcessesService from '../../services/processes.service'
+import List from './rules/List'
+import Create from './rules/Create'
+import Edit from './rules/Edit'
+
+const Rules = () => {
+  const dispatch = useDispatch()
+  const [view, setView] = useState({ name: 'list', title: 'Listar Reglas' })
+  const [data, setData] = useState({})
+  const [rule, setRule] = useState({})
+  const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState({})
+  const [models, setModels] = useState([])
+  const [processes, setProcesses] = useState([])
+  const [item, setItem] = useState({})
+
+  useEffect(() => {
+    setLoading(true)
+    setRule('')
+    if (view.name === 'create') {
+      fetchRules()
+      fetchProcesses({ in_productivity: true })
+    }
+    if (view.name === 'edit' && view.rule?.id) {
+      find(view.rule.id)
+      fetchProcesses({ in_productivity: true })
+    }
+    /*
+      if (view.name === 'list') {
+      dispatch({ type: 'set', action: 'Listar Tipos de Trasero' })
+    }*/
+  }, [view])
+
+  const changeView = (newView) => {
+    setErrors({})
+    dispatch({ type: 'set', action: newView.title })
+    setView(newView)
+  }
+
+  const fetchRules = async (params) => {
+    try {
+      const response = await RulesService.all(params)
+      setData(response.data)
+      setItem(response.data.item)
+      setModels(response.data.model_types)
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const setting = async (id, data) => {
+    try {
+      const response = await RulesService.setting(id, data)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
+  const store = async (data) => {
+    try {
+      const response = await RulesService.store(data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
+  const fetchProcesses = async (params) => {
+    try {
+      const response = await ProcessesService.all(params)
+      setData(response.data)
+      setProcesses(response.data.processes)
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const find = async (id) => {
+    try {
+      const response = await RulesService.find(id)
+      setRule(response.data.rule)
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
+
+  const update = async (id, data) => {
+    try {
+      const response = await RulesService.update(id, data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
+  const destroy = async (id) => {
+    try {
+      const response = await RulesService.destroy(id)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
+  const restore = async (id) => {
+    try {
+      const response = await RulesService.restore(id)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
+  const renderView = () => {
+    switch (view.name) {
+      case 'create':
+        return (
+          <Create
+            onChangeView={changeView}
+            onSubmit={store}
+            errors={errors}
+            processes={processes}
+            item={item}
+            models={models}
+          />
+        )
+
+      case 'edit':
+        return (
+          <Edit
+            rule={rule}
+            onChangeView={changeView}
+            onSubmit={update}
+            errors={errors}
+            processes={processes}
+            item={item}
+            models={models}
+          />
+        )
+
+      default:
+        return (
+          <List
+            data={data}
+            loading={loading}
+            fetchRules={fetchRules}
+            onChangeView={changeView}
+            destroy={destroy}
+            restore={restore}
+            errors={errors}
+            item={item}
+            models={models}
+            setting={setting}
+          />
+        )
+    }
+  }
+
+  return <div>{renderView()}</div>
+}
+
+export default Rules

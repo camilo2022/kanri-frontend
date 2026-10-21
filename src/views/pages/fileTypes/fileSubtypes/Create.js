@@ -1,12 +1,10 @@
 import api from '../../../../API/api'
-import { getConfig } from '../../../../axiosConfig'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
-import Select from 'react-select'
 
 const Create = ({ file_type, onChangeView, onSubmit, errors }) => {
   const [validated, setValidated] = useState(false)
@@ -39,14 +37,12 @@ const Create = ({ file_type, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-              file_type_id: file_type.id,
-            })
-            onChangeView({ name: 'list', title: 'Listar Subtipo de Archivos' })
-          }, 2510)
+          setFormData({
+            name: '',
+            description: '',
+            file_type_id: file_type.id,
+          })
+          onChangeView({ name: 'list', title: 'Listar Subtipo de Archivos' })
         } catch (error) {
           setValidated(true)
         }

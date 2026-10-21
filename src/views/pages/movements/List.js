@@ -9,18 +9,12 @@ import {
   CRow,
   CCol,
   CTooltip,
-  CButton,
-  CBadge,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
-  Pencil,
-  Trash2,
-  RotateCcw,
   ChevronUp,
   ChevronDown,
-  CirclePlus,
   ChevronsLeft,
   ChevronsRight,
   ChevronLeft,
@@ -33,16 +27,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 
-export const List = ({
-  data,
-  loading,
-  fetchMovements,
-  onChangeView,
-  //deleteMovement,
-  restore,
-  errors,
-}) => {
-  const user_active = useSelector((state) => state.user)
+export const List = ({ data, loading, fetchMovements, onChangeView, restore, errors }) => {
   const [params, setParams] = useState({
     search: '',
     per_page: 10,
@@ -82,92 +67,6 @@ export const List = ({
       })
     }
   }, [errors])
-
-  const handleConfirmDelete = (health_entity) => {
-    Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Desactivar Entidad de Salud</span>',
-      html: `
-        <div class="font-inter" style="font-size: 15px; color: #4b5563; line-height: 1.6;">
-          Estás a punto de desactivar la entidad de salud <strong>${health_entity.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
-        </div>`,
-      icon: 'warning',
-      iconColor: '#f0dc2b',
-      showCancelButton: true,
-      buttonsStyling: false,
-      customClass: {
-        confirmButton: 'btn btn-danger px-4 py-2 mx-2 shadow-sm fw-bold font-poppins text-white',
-        cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
-        popup: 'rounded-4 border-0 shadow-lg',
-      },
-      confirmButtonText: 'Sí, desactivar',
-      cancelButtonText: 'No, cancelar',
-      reverseButtons: true,
-      backdrop: `rgba(0,0,10,0.4)`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteHealthEntity(health_entity.id)
-          fetchHealtEntities(params)
-          Toast.fire({
-            icon: 'success',
-            title: 'Entidad de salud desactivada con exito',
-          })
-        } catch (error) {
-          console.error(error)
-        }
-      } else {
-        Toast.fire({
-          icon: 'error',
-          title: 'Acción cancelada',
-        })
-      }
-    })
-  }
-
-  const handleConfirmRestore = (health_entity) => {
-    Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Activar Entidad de Salud</span>',
-      html: `
-        <div class="font-inter" style="font-size: 15px; color: #4b5563; line-height: 1.6;">
-          Estás a punto de activar la entidad de salud <strong>${health_entity.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
-        </div>`,
-      icon: 'warning',
-      iconColor: '#f0dc2b',
-      showCancelButton: true,
-      buttonsStyling: false,
-      customClass: {
-        confirmButton: 'btn btn-success px-4 py-2 mx-2 shadow-sm fw-bold font-poppins text-white',
-        cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
-        popup: 'rounded-4 border-0 shadow-lg',
-      },
-      confirmButtonText: 'Sí, activar',
-      cancelButtonText: 'No, cancelar',
-      reverseButtons: true,
-      backdrop: `rgba(0,0,10,0.4)`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await restore(health_entity.id)
-          fetchHealtEntities(params)
-          Toast.fire({
-            icon: 'success',
-            title: 'Entidad de salud activada con exito',
-          })
-        } catch (error) {
-          console.error(error)
-        }
-      } else {
-        Toast.fire({
-          icon: 'error',
-          title: 'Acción cancelada',
-        })
-      }
-    })
-  }
 
   const formattedData = data?.movements?.map((movement) => {
     return {
@@ -237,11 +136,6 @@ export const List = ({
           <CTooltip content="Ver Detalles" placement="top">
             <button
               className="action-btn btn-teal"
-              disabled={
-                !!movement.deleted_at /* ||
-                !user_active?.permissions.some((p) => p.name === 'movements.find') ||
-                !user_active?.permissions.some((p) => p.name === 'movements.update')*/
-              }
               onClick={() =>
                 onChangeView({
                   name: 'show',
@@ -472,13 +366,13 @@ export const List = ({
   const getStatusClass = (status) => {
     switch (status) {
       case 'Movimiento':
-        return 'status-badge-approved'
+        return 'status-badge-income'
 
       case 'Salida':
-        return 'status-badge-review'
+        return 'status-badge-rejected'
 
       default:
-        return 'status-badge-income'
+        return 'status-badge-approved'
     }
   }
 

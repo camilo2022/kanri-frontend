@@ -968,6 +968,12 @@ export const UnitTransferSection = ({
                       className="py-2 px-2 text-center border-end border-light align-middle"
                       style={{
                         fontSize: '0.875rem',
+                        backgroundColor: !(
+                          Boolean(selectedReference) &&
+                          !selectedReference.sizes?.some((id) => String(id) === String(size.id))
+                        )
+                          ? '#FFFFFF'
+                          : 'rgb(250, 250, 250)',
                       }}
                     >
                       <div className="d-flex align-items-center justify-content-center gap-1">
@@ -1055,6 +1061,16 @@ export const UnitTransferSection = ({
                     <td
                       key={size.id}
                       className="py-2 px-2 text-center border-end border-light align-middle"
+                      style={{
+                        backgroundColor: !(
+                          Boolean(selectedReference) &&
+                          !selectedReference.sizes?.some((id) => String(id) === String(size.id))
+                        )
+                          ? '#FFFFFF'
+                          : 'rgb(250, 250, 250)',
+
+                        transition: 'background-color 0.2s ease',
+                      }}
                     >
                       <CFormInput
                         type="number"
@@ -1075,6 +1091,14 @@ export const UnitTransferSection = ({
                           (Boolean(selectedReference) &&
                             !selectedReference.sizes?.some((id) => String(id) === String(size.id)))
                         }
+                        style={{
+                          cursor: !(
+                            Boolean(selectedReference) &&
+                            !selectedReference.sizes?.some((id) => String(id) === String(size.id))
+                          )
+                            ? 'pointer'
+                            : ' not-allowed',
+                        }}
                       />
                     </td>
                   )

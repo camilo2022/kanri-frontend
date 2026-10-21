@@ -10,11 +10,6 @@ import {
   CCol,
   CTooltip,
   CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -31,7 +26,6 @@ import {
   ChevronRight,
   FileText,
   ListTree,
-  Upload,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'

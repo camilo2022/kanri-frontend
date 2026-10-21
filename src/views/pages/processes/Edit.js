@@ -61,7 +61,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, crear',
+      confirmButtonText: 'Si, editar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -71,20 +71,28 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             description: formData.description,
             after_processes: formData.after_processes.map((p) => p.value),
             settings: {
-              ...formData.settings,
               subprocesses: formData.settings.subprocesses,
               in_technical_sheet: formData.settings.in_technical_sheet,
+              in_production_order: formData.settings.in_production_order,
+
+              ...(formData.settings.in_production_order && {
+                paragraph: formData.settings.paragraph,
+              }),
+
+              in_productivity: formData.settings.in_productivity,
+
+              ...(formData.settings.in_productivity && {
+                productivity_measurement: formData.settings.productivity_measurement,
+              }),
             },
           }
           const response = await onSubmit(process?.id, inf)
           setValidated(true)
+          onChangeView({ name: 'list', title: 'Listar Procesos' })
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            onChangeView({ name: 'list', title: 'Listar Procesos' })
-          }, 2510)
         } catch (error) {
           setValidated(true)
         }
@@ -238,7 +246,6 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Workflow size={15} /> ¿Tiene Subprocesos?
@@ -342,12 +349,6 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               onChange={(e) => {
                 setFormData((prev) => ({
                   ...prev,
-                  paragraph: e.target.value,
-                }))
-              }}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
                   settings: {
                     ...prev.settings,
                     paragraph: e.target.value,
@@ -357,7 +358,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               disabled={!formData.settings?.in_production_order}
               options={[
                 { label: 'Seleccione una opción', value: '' },
-                { label: 'LUGAR DE PRODUCCION', value: 'production' },
+                { label: 'LUGAR DE PRODUCCION', value: 'production_place' },
               ]}
               invalid={!!errors?.['settings.paragraph']}
               valid={
@@ -385,6 +386,99 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CInputGroup>
         </CCol>
         <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la productividad?
+          </CFormLabel>
+          <div
+            className="px-2 border rounded-3 d-flex align-items-center bg-white"
+            style={{
+              minHeight: '40px',
+              borderColor: '#dbdfea',
+            }}
+          >
+            <CFormCheck
+              name="in_productivity"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el proceso pertenece a la productividad
+                </span>
+              }
+              checked={formData?.settings?.in_productivity}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  settings: {
+                    ...prev.settings,
+                    in_productivity: e.target.checked,
+                  },
+                }))
+              }}
+              invalid={!!errors['settings.in_productivity']}
+              valid={
+                !errors['settings.in_productivity'] &&
+                formData?.settings?.in_productivity !== '' &&
+                validated
+              }
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato Válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
+          </CFormLabel>
+          <CInputGroup>
+            <CFormSelect
+              name="productivity_measurement"
+              value={formData.settings?.productivity_measurement}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  settings: {
+                    ...prev.settings,
+                    productivity_measurement: e.target.value,
+                  },
+                }))
+              }}
+              disabled={!formData.settings?.in_productivity}
+              options={[
+                { label: 'Seleccione una opción', value: '' },
+                { label: 'LOTE', value: 'lots' },
+                { label: 'UNIDADES', value: 'units' },
+              ]}
+              invalid={!!errors?.['settings.productivity_measurement']}
+              valid={
+                !errors?.['settings.productivity_measurement'] &&
+                formData.settings?.productivity_measurement !== '' &&
+                validated
+              }
+              style={{ borderRadius: '5px 5px 5px 5px' }}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errors?.['settings.productivity_measurement']?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
+                    {error}
+                  </small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
+          </CInputGroup>
+        </CCol>
+        <CCol md={12}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListTree size={15} /> Siguientes Procesos
           </CFormLabel>

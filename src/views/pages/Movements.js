@@ -91,6 +91,58 @@ const Movements = () => {
     }
   }
 
+  const approve = async (data) => {
+    try {
+      const response = await MovementsService.approve(data)
+
+      setErrors({})
+
+      if (data.movement_origin_id) {
+        await findMovement(data.movement_origin_id)
+      }
+
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      await findMovement(data.movement_origin_id)
+      throw error
+    }
+  }
+
+  const decline = async (data) => {
+    try {
+      const response = await MovementsService.decline(data)
+
+      setErrors({})
+
+      if (data.movement_origin_id) {
+        await findMovement(data.movement_origin_id)
+      }
+
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      await findMovement(data.movement_origin_id)
+      throw error
+    }
+  }
+
+  const cancel = async (data) => {
+    try {
+      const response = await MovementsService.cancel(data)
+      setErrors({})
+      if (data.movement_origin_id) {
+        await findMovement(data.movement_origin_id)
+      }
+
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      await findMovement(data.movement_origin_id)
+      throw error
+    }
+  }
+
   const fethProductionOrderDetails = async (param) => {
     try {
       const response = await ProductionOrderDetailsService.all(param)
@@ -116,30 +168,17 @@ const Movements = () => {
 
   const renderView = () => {
     switch (view.name) {
-      case 'create':
-        return (
-          <Create onChangeView={changeView} /*onSubmit={createHealthEntity}*/ errors={errors} />
-        )
-
-      case 'edit':
-        return (
-          <Edit
-            //healthEntity={healthEntity}
-            onChangeView={changeView}
-            //onSubmit={editHealthEntity}
-            errors={errors}
-          />
-        )
-
       case 'show':
         return (
           <Show
             movement={movement}
-            //onSubmit={editHealthEntity}
             errors={errors}
             sizes={sizes}
             curve_original={curveOriginal}
             save={save}
+            approve={approve}
+            decline={decline}
+            cancel={cancel}
             onChangeView={changeView}
             status_details={statusesDetails}
             fethProductionOrderDetails={fethProductionOrderDetails}
@@ -154,8 +193,6 @@ const Movements = () => {
             loading={loading}
             fetchMovements={fetchMovements}
             onChangeView={changeView}
-            //deleteMovement={deleteMovement}
-            //restore={restore}
             errors={errors}
           />
         )

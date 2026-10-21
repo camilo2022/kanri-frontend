@@ -12,10 +12,14 @@ export const Show = ({
   sizes,
   curve_original,
   save,
+  approve,
+  decline,
+  cancel,
   onChangeView,
   status_details,
   fethProductionOrderDetails,
   opt_details,
+  errors,
 }) => {
   if (!movement || !sizes || !status_details) {
     return (
@@ -480,7 +484,11 @@ export const Show = ({
             after_processes={movement.model.after_processes || []}
             process={movement.model}
             save={save}
+            approve={approve}
+            decline={decline}
+            cancel={cancel}
             status_details={status_details}
+            errors={errors}
           />
         </div>
 

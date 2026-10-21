@@ -35,6 +35,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
     subprocesses: false,
     in_technical_sheet: false,
     in_orden_production: false,
+    productivity_measurement: '',
     after_processes: [],
   })
 
@@ -69,6 +70,10 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               subprocesses: formData.subprocesses,
               in_technical_sheet: formData.in_technical_sheet,
               in_production_order: formData.in_production_order,
+              ...(formData.in_production_order && {
+                paragraph: formData.paragraph,
+                productivity_measurement: formData.productivity_measurement,
+              }),
             },
           }
           const response = await onSubmit(inf)
@@ -77,16 +82,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-              subprocesses: false,
-              in_technical_sheet: false,
-              after_processes: [],
-            })
-            onChangeView({ name: 'list', title: 'Listar Procesos' })
-          }, 2510)
+          setFormData({})
+          onChangeView({ name: 'list', title: 'Listar Procesos' })
         } catch (error) {
           setValidated(true)
         }
@@ -162,7 +159,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             onChange={handleChange}
             invalid={!!errors?.description}
             valid={!errors?.description && formData.description !== '' && validated}
-            className="font-montserrat"
+            className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
             {errors?.description?.map((error, index) => (
@@ -297,15 +294,15 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               disabled={!formData.in_production_order}
               options={[
                 { label: 'Seleccione una opción', value: '' },
-                { label: 'LUGAR DE PRODUCCION', value: 'production' },
+                { label: 'LUGAR DE PRODUCCION', value: 'production_place' },
               ]}
-              invalid={!!errors?.paragraph}
-              valid={!errors?.paragraph && formData.paragraph !== '' && validated}
+              invalid={!!errors?.['settings.paragraph']}
+              valid={!errors?.['settings.paragraph'] && formData.paragraph !== '' && validated}
               style={{ borderRadius: '5px 5px 5px 5px' }}
               className="font-montserrat input-custom"
             />
             <CFormFeedback invalid>
-              {errors?.paragraph?.map((error, index) => (
+              {errors?.['settings.paragraph']?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
@@ -322,7 +319,54 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <CCol md={12}>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
+          </CFormLabel>
+          <CInputGroup>
+            <CFormSelect
+              name="productivity_measurement"
+              value={formData.productivity_measurement}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  productivity_measurement: e.target.value,
+                }))
+              }}
+              disabled={!formData.in_production_order}
+              options={[
+                { label: 'Seleccione una opción', value: '' },
+                { label: 'LOTE', value: 'lots' },
+                { label: 'UNIDADES', value: 'units' },
+              ]}
+              invalid={!!errors?.['settings.productivity_measurement']}
+              valid={
+                !errors?.['settings.productivity_measurement'] &&
+                formData.productivity_measurement !== '' &&
+                validated
+              }
+              style={{ borderRadius: '5px 5px 5px 5px' }}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errors?.['settings.productivity_measurement']?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
+                    {error}
+                  </small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
+          </CInputGroup>
+        </CCol>
+        <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListTree size={15} /> Siguientes Procesos
           </CFormLabel>
@@ -336,7 +380,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                 after_processes: selectedOptions,
               })
             }}
-            options={processes.map((p) => ({ value: p.id, label: p.name }))}
+            options={processes?.map((p) => ({ value: p.id, label: p.name }))}
             isDisabled={!processes}
             isSearchable
             filterOption={customFilterOption}

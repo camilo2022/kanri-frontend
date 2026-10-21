@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import {
   CCard,
@@ -15,8 +15,6 @@ import {
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   Mail,
-  ShieldCheck,
-  Key,
   ChevronDown,
   ChevronUp,
   CheckCircle2,
@@ -25,23 +23,13 @@ import {
   UserRound,
   FileText,
   ShieldCog,
-  Workflow
+  Workflow,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import no_data from '../../../assets/images/no-data.png'
 
-const ManagementProcesses = ({
-  user,
-  onChangeView,
-  onSubmit,
-  errors,
-  processs = [],
-  processes = [],
-  assign,
-  remove,
-}) => {
-  console.log(user)
+const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
 
   const [expandedProcesses, setExpandedProcesses] = useState([])
@@ -56,44 +44,6 @@ const ManagementProcesses = ({
   const toggleSubprocess = (id) => {
     setExpandedSubprocesses((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    )
-  }
-
-  const getAssignedIds = (items = []) => new Set(items.map((item) => item.id))
-
-  const getSelectionState = (itemIds, assignedIds) => {
-    const selected = itemIds.filter((id) => assignedIds.has(id)).length
-
-    return {
-      checked: itemIds.length > 0 && selected === itemIds.length,
-      indeterminate: selected > 0 && selected < itemIds.length,
-    }
-  }
-
-  const HierarchyCheckbox = ({ checked, indeterminate, disabled, onChange, id }) => {
-    const inputRef = useCallback(
-      (node) => {
-        if (node) node.indeterminate = indeterminate
-      },
-      [indeterminate],
-    )
-
-    return (
-      <input
-        ref={inputRef}
-        id={id}
-        type="checkbox"
-        className="form-check-input m-0"
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-        style={{
-          width: '18px',
-          height: '18px',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          accentColor: '#C21111',
-        }}
-      />
     )
   }
 
@@ -195,29 +145,8 @@ const ManagementProcesses = ({
                 </div>
               ) : (
                 processes.map((process) => {
-                  const isAssigned = user?.processes?.some((r) => r.id === process.id)
                   const subprocesses = process.subprocesses ?? []
                   const isOpen = expandedProcesses.includes(process.id)
-
-                  const assignedProcessIds = getAssignedIds(user?.processes)
-                  const assignedSubprocessIds = getAssignedIds(user?.subprocesses)
-                  const assignedOperationIds = getAssignedIds(user?.operations)
-
-                  const processDescendantIds = subprocesses.flatMap((subprocess) => [
-                    subprocess.id,
-                    ...(subprocess.operations ?? []).map((operation) => operation.id),
-                  ])
-
-                  const processAllIds = [process.id, ...processDescendantIds]
-
-                  const processSelection = getSelectionState(
-                    processAllIds,
-                    new Set([
-                      ...assignedProcessIds,
-                      ...assignedSubprocessIds,
-                      ...assignedOperationIds,
-                    ]),
-                  )
 
                   const canAssign =
                     user_active?.permissions?.some(
@@ -227,22 +156,23 @@ const ManagementProcesses = ({
                       (permission) => permission.name === 'users.authorization.remove',
                     )
 
-                  const changeSelection = async (items, collection) => {
-                    const assignedIds = getAssignedIds(collection)
-                    const allSelected = items.every((item) => assignedIds.has(item.id))
+                  const isProcessAssigned = user?.processes?.some((item) => item.id === process.id)
 
-                    try {
-                      for (const item of items) {
-                        if (allSelected && assignedIds.has(item.id)) {
-                          await remove(user.id, item.id)
-                        } else if (!allSelected && !assignedIds.has(item.id)) {
-                          await assign(user.id, item.id)
-                        }
-                      }
-                    } catch (error) {
-                      console.error('Error al actualizar las asignaciones:', error)
-                    }
-                  }
+                  const isProcessComplete =
+                    isProcessAssigned &&
+                    subprocesses.every((subprocess) => {
+                      const isSubprocessAssigned = user?.subprocesses?.some(
+                        (item) => item.id === subprocess.id,
+                      )
+
+                      const operations = subprocess.operations ?? []
+
+                      const areOperationsAssigned = operations.every((operation) =>
+                        user?.operations?.some((item) => item.id === operation.id),
+                      )
+
+                      return isSubprocessAssigned && areOperationsAssigned
+                    })
 
                   return (
                     <CCard key={process.id} className="mb-3 border-0 shadow-sm overflow-hidden">
@@ -255,7 +185,7 @@ const ManagementProcesses = ({
                         onClick={() => toggleProcess(process.id)}
                       >
                         <div className="d-flex align-items-center gap-3 flex-grow-1">
-                          {isAssigned ? (
+                          {isProcessComplete ? (
                             <CheckCircle2 size={22} className="text-success flex-shrink-0" />
                           ) : (
                             <CircleX size={22} className="text-danger flex-shrink-0" />
@@ -295,9 +225,9 @@ const ManagementProcesses = ({
                                         transform: 'scale(1.1)',
                                       }}
                                       disabled={!canAssign}
-                                      checked={isAssigned}
+                                      checked={isProcessComplete}
                                       onChange={() => {
-                                        isAssigned
+                                        isProcessComplete
                                           ? remove(user.id, {
                                               model_type: 'App\\Models\\Process',
                                               model_id: process.id,
@@ -324,11 +254,17 @@ const ManagementProcesses = ({
 
                             <tbody>
                               {subprocesses.map((subprocess) => {
+                                const operations = subprocess.operations ?? []
+
                                 const isSubprocessAssigned = user?.subprocesses?.some(
                                   (item) => item.id === subprocess.id,
                                 )
 
-                                const operations = subprocess.operations ?? []
+                                const isSubprocessComplete =
+                                  isSubprocessAssigned &&
+                                  operations.every((operation) =>
+                                    user?.operations?.some((item) => item.id === operation.id),
+                                  )
                                 const isSubprocessOpen = expandedSubprocesses.includes(
                                   subprocess.id,
                                 )
@@ -362,9 +298,9 @@ const ManagementProcesses = ({
                                             className="m-0"
                                             style={{ cursor: 'pointer', transform: 'scale(1.1)' }}
                                             disabled={!canAssign}
-                                            checked={isSubprocessAssigned}
+                                            checked={isSubprocessComplete}
                                             onChange={() => {
-                                              isSubprocessAssigned
+                                              isSubprocessComplete
                                                 ? remove(user.id, {
                                                     model_type: 'App\\Models\\Subprocess',
                                                     model_id: subprocess.id,

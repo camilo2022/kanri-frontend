@@ -20,13 +20,14 @@ import { CSS } from '@dnd-kit/utilities'
 import Select from 'react-select'
 
 const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: field.data_key,
   })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
+    opacity: isDragging ? 0.45 : 1,
   }
 
   const hasDisplayOptions = field.display?.options?.length > 0

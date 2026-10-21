@@ -22,15 +22,30 @@ import {
   CircleX,
   Ban as BanIcon,
   ArrowDownToLine,
+  List,
+  TextAlignJustify,
+  LoaderCircle,
 } from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { useSelector } from 'react-redux'
 
-export const SummaryMovementSection = ({ movement, sizes, process, save, status_details }) => {
+export const SummaryMovementSection = ({
+  movement,
+  sizes,
+  approve,
+  decline,
+  cancel,
+  status_details,
+}) => {
+  const user_active = useSelector((state) => state.user)
+
+  console.log(user_active)
   const [focusedInput, setFocusedInput] = useState(null)
   const [expandedGroups, setExpandedGroups] = useState([])
   const [editedQuantities, setEditedQuantities] = useState({})
+  const [bulkActionLoading, setBulkActionLoading] = useState(null)
 
   const toggleStatus = (groupKey) => {
     setExpandedGroups((current) =>
@@ -215,7 +230,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await save({
+          const response = await decline({
             movement_origin_id: item.movement_id,
             movement_detail_id: item.id,
             origin: {
@@ -319,7 +334,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
               quantity: Number(quantity.quantity || 0),
             }))
 
-          const response = await save({
+          const response = await approve({
             movement_origin_id: item.movement_id,
             movement_detail_id: item.id,
             origin: {
@@ -350,7 +365,9 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
 
           Toast.fire({
             icon: 'error',
-            title: error.response?.data?.message || 'No fue posible aprobar el traslado',
+            title:
+              error.response?.data?.message ||
+              `No fue posible aprobar el traslado. ${Object.values(error.errors || {}).map((item) => item)} `,
           })
         }
       } else {
@@ -440,7 +457,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await save({
+          const response = await cancel({
             movement_origin_id: item.model_id,
             movement_detail_id: item.id,
             origin: {
@@ -487,6 +504,341 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
         Toast.fire({
           icon: 'error',
           title: 'Cancelación anulada',
+        })
+      }
+    })
+  }
+
+  const handleConfirmAllDecline = (items) => {
+    Swal.fire({
+      title: 'Rechazar Traslados',
+      html: `
+        <div style="font-size:14px; text-align:center;">
+          <p style="margin:0 0 12px;">
+            Estás a punto de rechazar
+            <strong style="color:#DC2626;">${items.length} ${
+              items.length === 1 ? 'TRASLADO' : 'TRASLADOS'
+            }</strong>
+            pendientes.
+          </p>
+
+          <p style="margin:0 0 16px;">
+            Esta acción cambiará el estado de los traslados seleccionados a
+            <strong>RECHAZADO</strong>.
+          </p>
+
+          <div style="margin-top:16px; font-weight:600;">
+            ¿Deseas continuar con el rechazo masivo?
+          </div>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Sí, rechazar',
+      cancelButtonText: 'Cancelar',
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        if (bulkActionLoading) return
+
+        setBulkActionLoading('decline')
+
+        try {
+          let successful = 0
+          const failed = []
+
+          for (const item of items) {
+            try {
+              const response = await decline({
+                movement_origin_id: item.movement_id,
+                movement_detail_id: item.id,
+                origin: {
+                  production_order_detail_id: item.model?.production_order_detail_id,
+                  process: {
+                    model_type: item.model?.model_type,
+                    model_id: item.model?.model_id,
+                  },
+                },
+                destination: {
+                  production_order_detail_id: item.movement?.production_order_detail_id,
+                  process: {
+                    model_type: item.movement?.model_type,
+                    model_id: item.movement?.model_id,
+                  },
+                },
+                quantities: (item.movement_detail_quantities ?? []).map((quantity) => ({
+                  id: quantity.id ?? null,
+                  size_id: quantity.size_id ?? null,
+                  quantity: quantity.quantity ?? null,
+                })),
+                redistributions: [],
+                status: 'Rechazado',
+              })
+
+              successful++
+            } catch (error) {
+              console.error(`Error al rechazar el traslado ${item.id}:`, error)
+              failed.push(item.id)
+            }
+          }
+
+          if (successful > 0 && failed.length === 0) {
+            Toast.fire({
+              icon: 'success',
+              title: `${successful} ${
+                successful === 1 ? 'traslado rechazado' : 'traslados rechazados'
+              } correctamente`,
+            })
+          } else if (successful > 0) {
+            Toast.fire({
+              icon: 'warning',
+              title: `${successful} rechazados y ${failed.length} con error`,
+            })
+          } else {
+            Toast.fire({
+              icon: 'error',
+              title: 'No fue posible rechazar los traslados',
+            })
+          }
+        } catch (error) {
+          console.error('Error al realizar el traslado:', error)
+
+          Toast.fire({
+            icon: 'error',
+            title: error.response?.data?.message || 'No fue posible realizar el rechazo masivo',
+          })
+        } finally {
+          setBulkActionLoading(null)
+        }
+      } else {
+        Toast.fire({
+          icon: 'error',
+          title: 'Acción cancelada',
+        })
+      }
+    })
+  }
+
+  const handleConfirmAllApprove = (items) => {
+    Swal.fire({
+      title: 'Aprobar Traslados',
+      html: `
+        <div style="font-size:14px; text-align:center;">
+          <p style="margin:0 0 12px;">
+            Estás a punto de aprobar
+            <strong style="color:#DC2626;">${items.length} ${
+              items.length === 1 ? 'TRASLADO' : 'TRASLADOS'
+            }</strong>
+            pendientes.
+          </p>
+
+          <p style="margin:0 0 16px;">
+            Esta acción cambiará el estado de los traslados seleccionados a
+            <strong>APROBADO</strong>.
+          </p>
+
+          <div style="margin-top:16px; font-weight:600;">
+            ¿Deseas continuar con el aprobado masivo?
+          </div>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#16a34a',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Sí, aprobar',
+      cancelButtonText: 'Cancelar',
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        if (bulkActionLoading) return
+        setBulkActionLoading('approve')
+
+        try {
+          let successful = 0
+          const failed = []
+
+          for (const item of items) {
+            try {
+              const quantities = Object.values(getEditedQuantities(item))
+                .filter((quantity) => quantity.id !== null || quantity.quantity !== 0)
+                .map((quantity) => ({
+                  id: quantity.id ?? null,
+                  size_id: quantity.size_id,
+                  quantity: Number(quantity.quantity || 0),
+                }))
+
+              const response = await approve({
+                movement_origin_id: item.movement_id,
+                movement_detail_id: item.id,
+                origin: {
+                  production_order_detail_id: item.model?.production_order_detail_id,
+                  process: {
+                    model_type: item.model?.model_type,
+                    model_id: item.model?.model_id,
+                  },
+                },
+                destination: {
+                  production_order_detail_id: item.movement?.production_order_detail_id,
+                  process: {
+                    model_type: item.movement?.model_type,
+                    model_id: item.movement?.model_id,
+                  },
+                },
+                quantities,
+                redistributions: [],
+                status: 'Aprobado',
+              })
+
+              successful++
+            } catch (error) {
+              console.error(`Error al aprobar el traslado ${item.id}:`, error)
+              failed.push(item.id)
+            }
+          }
+
+          if (successful > 0 && failed.length === 0) {
+            Toast.fire({
+              icon: 'success',
+              title: `${successful} ${
+                successful === 1 ? 'traslado aprobado' : 'traslados aprobados'
+              } correctamente`,
+            })
+          } else if (successful > 0) {
+            Toast.fire({
+              icon: 'warning',
+              title: `${successful} aprobados y ${failed.length} con error`,
+            })
+          } else {
+            Toast.fire({
+              icon: 'error',
+              title: 'No fue posible aprobar los traslados',
+            })
+          }
+        } catch (error) {
+          console.error('Error al realizar el traslado:', error)
+
+          Toast.fire({
+            icon: 'error',
+            title: error.response?.data?.message || 'No fue posible realizar el aprobado masivo',
+          })
+        } finally {
+          setBulkActionLoading(null)
+        }
+      } else {
+        Toast.fire({
+          icon: 'error',
+          title: 'Acción cancelada',
+        })
+      }
+    })
+  }
+
+  const handleConfirmAllCancel = (items) => {
+    Swal.fire({
+      title: 'Cancelar Traslados',
+      html: `
+        <div style="font-size:14px; text-align:center;">
+          <p style="margin:0 0 12px;">
+            Estás a punto de cancelar
+            <strong style="color:#DC2626;">${items.length} ${
+              items.length === 1 ? 'TRASLADO' : 'TRASLADOS'
+            }</strong>
+            pendientes.
+          </p>
+
+          <p style="margin:0 0 16px;">
+            Esta acción cambiará el estado de los traslados pendientes a
+            <strong>CANCELADO</strong>.
+          </p>
+
+          <div style="margin-top:16px; font-weight:600;">
+            ¿Deseas continuar con el cancelado masivo?
+          </div>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Sí, cancelar',
+      cancelButtonText: 'Cancelar',
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        if (bulkActionLoading) return
+        setBulkActionLoading('cancel')
+
+        try {
+          let successful = 0
+          const failed = []
+
+          for (const item of items) {
+            try {
+              const response = await cancel({
+                movement_origin_id: item.model_id,
+                movement_detail_id: item.id,
+                origin: {
+                  production_order_detail_id: item.model?.production_order_detail_id,
+                  process: {
+                    model_type: item.model?.model_type,
+                    model_id: item.model?.model_id,
+                  },
+                },
+                destination: {
+                  production_order_detail_id: item.movement?.production_order_detail_id,
+                  process: {
+                    model_type: item.movement?.model_type,
+                    model_id: item.movement?.model_id,
+                  },
+                },
+                quantities: (item.movement_detail_quantities ?? []).map((quantity) => ({
+                  id: quantity.id ?? null,
+                  size_id: quantity.size_id ?? null,
+                  quantity: quantity.quantity ?? null,
+                })),
+                redistributions: [],
+                status: 'Cancelado',
+              })
+
+              successful++
+            } catch (error) {
+              console.error(`Error al cancelar el traslado ${item.id}:`, error)
+              failed.push(item.id)
+            }
+          }
+
+          if (successful > 0 && failed.length === 0) {
+            Toast.fire({
+              icon: 'success',
+              title: `${successful} ${
+                successful === 1 ? 'traslado cancelado' : 'traslados cancelados'
+              } correctamente`,
+            })
+          } else if (successful > 0) {
+            Toast.fire({
+              icon: 'warning',
+              title: `${successful} cancelados y ${failed.length} con error`,
+            })
+          } else {
+            Toast.fire({
+              icon: 'error',
+              title: 'No fue posible cancelar los traslados',
+            })
+          }
+        } catch (error) {
+          console.error('Error al realizar el traslado:', error)
+
+          Toast.fire({
+            icon: 'error',
+            title: error.response?.data?.message || 'No fue posible realizar el rechazo masivo',
+          })
+        } finally {
+          setBulkActionLoading(null)
+        }
+      } else {
+        Toast.fire({
+          icon: 'error',
+          title: 'Acción cancelada',
         })
       }
     })
@@ -719,6 +1071,17 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                 </th>
 
                 <th
+                  rowSpan={2}
+                  className="text-center align-middle"
+                  style={{
+                    ...thStyle,
+                    minWidth: '250px',
+                  }}
+                >
+                  OBSERVACIÓN
+                </th>
+
+                <th
                   colSpan={sizes.length}
                   className="text-center align-middle"
                   style={{
@@ -752,7 +1115,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                   </th>
                 )}
 
-                {hasPendingInput && expandedGroups.some((item) => item.startsWith('input')) && (
+                {hasPendingInput && (
                   <th
                     rowSpan={2}
                     className="text-center align-middle"
@@ -843,7 +1206,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                       }}
                     >
                       <td
-                        colSpan={9}
+                        colSpan={10}
                         className="align-middle"
                         style={{
                           padding: '9px 12px',
@@ -964,19 +1327,97 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                         ></td>
                       )}
 
-                      {hasPendingInput &&
-                        expandedGroups.some((item) => item.startsWith('input')) && (
-                          <td
-                            className="align-middle"
-                            style={{
-                              padding: '9px 12px',
-                              backgroundColor: config.background,
-                              borderBottom: !isExpanded
-                                ? `1px solid ${config.border}`
-                                : `1px solid rgba(243, 244, 247)`,
-                            }}
-                          ></td>
-                        )}
+                      {hasPendingInput && (
+                        <td
+                          className="align-middle"
+                          style={{
+                            padding: '9px 12px',
+                            backgroundColor: config.background,
+                            borderBottom: !isExpanded
+                              ? `1px solid ${config.border}`
+                              : `1px solid rgba(243, 244, 247)`,
+                            borderLeft: '1px solid rgba(255,255,255,0.7)',
+                          }}
+                        >
+                          {status === 'Pendiente' && (
+                            <div className="d-flex gap-2 justify-content-center">
+                              <CTooltip
+                                content="Rechazar Todo"
+                                placement="top"
+                                className="font-inter"
+                              >
+                                <button
+                                  className="action-btn delete-btn"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    handleConfirmAllDecline(items)
+                                  }}
+                                  disabled={
+                                    bulkActionLoading !== null ||
+                                    !(user_active?.permissions ?? []).some(
+                                      (p) => p.name === 'movements.decline',
+                                    ) ||
+                                    !(user_active?.processes ?? []).some(
+                                      (p) => p.id === movement?.model_id,
+                                    )
+                                  }
+                                >
+                                  {bulkActionLoading === 'decline' ? (
+                                    <LoaderCircle size={18} className="spinner-icon" />
+                                  ) : (
+                                    <span className="position-relative d-inline-flex">
+                                      <TextAlignJustify size={18} strokeWidth={2.2} />
+                                      <X
+                                        size={11}
+                                        strokeWidth={3}
+                                        className="position-absolute"
+                                        style={{ right: -4, bottom: -3, background: '#fef2f2' }}
+                                      />
+                                    </span>
+                                  )}
+                                </button>
+                              </CTooltip>
+
+                              <CTooltip
+                                content="Aprobar Todo"
+                                placement="top"
+                                className="font-inter"
+                              >
+                                <button
+                                  className="action-btn restore-btn"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    handleConfirmAllApprove(items)
+                                  }}
+                                  disabled={
+                                    bulkActionLoading !== null ||
+                                    !(user_active?.permissions ?? []).some(
+                                      (p) => p.name === 'movements.approve',
+                                    ) ||
+                                    !(user_active?.processes ?? []).some(
+                                      (p) => p.id === movement?.model_id,
+                                    )
+                                  }
+                                >
+                                  {bulkActionLoading === 'approve' ? (
+                                    <LoaderCircle size={18} className="spinner-icon" />
+                                  ) : (
+                                    <span className="position-relative d-inline-flex">
+                                      <TextAlignJustify size={18} strokeWidth={2.2} />
+                                      <Check
+                                        size={11}
+                                        strokeWidth={3}
+                                        className="position-absolute"
+                                        style={{ right: -4, bottom: -3, background: '#f0fdf4' }}
+                                      />
+                                    </span>
+                                  )}
+                                </button>
+                              </CTooltip>
+                            </div>
+                          )}
+                        </td>
+                      )}
                     </tr>
 
                     {isExpanded &&
@@ -1142,6 +1583,15 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                               : '-'}
                           </td>
 
+                          <td
+                            className="py-2 px-2 text-center border-end border-light align-middle"
+                            style={{
+                              fontSize: '0.8rem',
+                            }}
+                          >
+                            {movement_detail.observation || '-'}
+                          </td>
+
                           {sizes.map((size) => {
                             const isPending = movement_detail.status === 'Pendiente'
                             const currentQuantities = getEditedQuantities(movement_detail)
@@ -1247,6 +1697,15 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                                         event.stopPropagation()
                                         handleConfirmDecline(movement_detail)
                                       }}
+                                      disabled={
+                                        bulkActionLoading !== null ||
+                                        !(user_active?.permissions ?? []).some(
+                                          (p) => p.name === 'movements.decline',
+                                        ) ||
+                                        !(user_active?.processes ?? []).some(
+                                          (p) => p.id === movement?.model_id,
+                                        )
+                                      }
                                     >
                                       <X size={18} strokeWidth={2.5} />
                                     </button>
@@ -1263,6 +1722,15 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                                         event.stopPropagation()
                                         handleConfirmApprove(movement_detail)
                                       }}
+                                      disabled={
+                                        bulkActionLoading !== null ||
+                                        !(user_active?.permissions ?? []).some(
+                                          (p) => p.name === 'movements.approve',
+                                        ) ||
+                                        !(user_active?.processes ?? []).some(
+                                          (p) => p.id === movement?.model_id,
+                                        )
+                                      }
                                     >
                                       <Check size={18} strokeWidth={2.5} />
                                     </button>
@@ -1414,6 +1882,17 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                 </th>
 
                 <th
+                  rowSpan={2}
+                  className="text-center align-middle"
+                  style={{
+                    ...thStyle,
+                    minWidth: '250px',
+                  }}
+                >
+                  OBSERVACIÓN
+                </th>
+
+                <th
                   colSpan={sizes.length}
                   className="text-center align-middle"
                   style={{
@@ -1447,7 +1926,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                   </th>
                 )}
 
-                {hasPendingOutput && expandedGroups.some((item) => item.startsWith('output')) && (
+                {hasPendingOutput && (
                   <th
                     rowSpan={2}
                     className="text-center align-middle"
@@ -1564,7 +2043,7 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                         }}
                       >
                         <td
-                          colSpan={9}
+                          colSpan={10}
                           className="align-middle"
                           style={{
                             padding: '9px 12px',
@@ -1685,19 +2164,59 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                           ></td>
                         )}
 
-                        {hasPendingOutput &&
-                          expandedGroups.some((item) => item.startsWith('output')) && (
-                            <td
-                              className="align-middle"
-                              style={{
-                                padding: '9px 12px',
-                                backgroundColor: config.background,
-                                borderBottom: !isExpanded
-                                  ? `1px solid ${config.border}`
-                                  : `1px solid rgba(243, 244, 247)`,
-                              }}
-                            ></td>
-                          )}
+                        {hasPendingOutput && (
+                          <td
+                            className="align-middle"
+                            style={{
+                              padding: '9px 12px',
+                              backgroundColor: config.background,
+                              borderBottom: !isExpanded
+                                ? `1px solid ${config.border}`
+                                : `1px solid rgba(243, 244, 247)`,
+                            }}
+                          >
+                            {status === 'Pendiente' && (
+                              <div className="d-flex gap-2 justify-content-center">
+                                <CTooltip
+                                  content="Cancelar Todo"
+                                  placement="top"
+                                  className="font-inter"
+                                >
+                                  <button
+                                    className="action-btn permisos-btn"
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                      handleConfirmAllCancel(items)
+                                    }}
+                                    disabled={
+                                      bulkActionLoading !== null ||
+                                      !(user_active?.permissions ?? []).some(
+                                        (p) => p.name === 'movements.cancel',
+                                      ) ||
+                                      !(user_active?.processes ?? []).some(
+                                        (p) => p.id === movement?.model_id,
+                                      )
+                                    }
+                                  >
+                                    {bulkActionLoading === 'cancel' ? (
+                                      <LoaderCircle size={18} className="spinner-icon" />
+                                    ) : (
+                                      <span className="position-relative d-inline-flex">
+                                        <TextAlignJustify size={18} strokeWidth={2.2} />
+                                        <Ban
+                                          size={10}
+                                          strokeWidth={3}
+                                          className="position-absolute"
+                                          style={{ right: -4, bottom: -3, background: '#fffbeb' }}
+                                        />
+                                      </span>
+                                    )}
+                                  </button>
+                                </CTooltip>
+                              </div>
+                            )}
+                          </td>
+                        )}
                       </tr>
 
                       {isExpanded &&
@@ -1863,6 +2382,15 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                                 : '-'}
                             </td>
 
+                            <td
+                              className="py-2 px-2 text-center border-end border-light align-middle"
+                              style={{
+                                fontSize: '0.8rem',
+                              }}
+                            >
+                              {movement_detail.observation || '-'}
+                            </td>
+
                             {sizes.map((size) => (
                               <td
                                 key={size.id}
@@ -1915,6 +2443,15 @@ export const SummaryMovementSection = ({ movement, sizes, process, save, status_
                                       <button
                                         className="action-btn permisos-btn"
                                         onClick={() => handleConfirmCancel(movement_detail)}
+                                        disabled={
+                                          bulkActionLoading !== null ||
+                                          !(user_active?.permissions ?? []).some(
+                                            (p) => p.name === 'movements.cancel',
+                                          ) ||
+                                          !(user_active?.processes ?? []).some(
+                                            (p) => p.id === movement?.model_id,
+                                          )
+                                        }
                                       >
                                         <Ban size={18} strokeWidth={2.5} />
                                       </button>

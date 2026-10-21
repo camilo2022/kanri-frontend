@@ -40,10 +40,49 @@ const save = async (data) => {
   }
 }
 
+const approve = async (data) => {
+  try {
+    const response = await api.post(`/movements/approve`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
+const decline = async (data) => {
+  try {
+    const response = await api.post(`/movements/decline`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
+const cancel = async (data) => {
+  try {
+    const response = await api.post(`/movements/cancel`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const MovementsService = {
   all,
   find,
   save,
+  approve,
+  decline,
+  cancel,
 }
 
 export default MovementsService

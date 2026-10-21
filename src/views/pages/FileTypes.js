@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import FileTypesService from '../../services/file_types.service'
-import FileSubtypesService from '../../services/file_subtypes.service'
 import List from './fileTypes/List'
 import Create from './fileTypes/Create'
 import Edit from './fileTypes/Edit'
