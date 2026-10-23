@@ -31,7 +31,6 @@ const HealthEntities = React.lazy(() => import('./views/pages/HealthEntities'))
 const CompensationFunds = React.lazy(() => import('./views/pages/CompensationFunds'))
 const PensionFunds = React.lazy(() => import('./views/pages/PensionFunds'))
 const Trademarks = React.lazy(() => import('./views/pages/Trademarks'))
-const Silhouettes = React.lazy(() => import('./views/pages/Silhouettes'))
 const Sizes = React.lazy(() => import('./views/pages/Sizes'))
 const Subgroups = React.lazy(() => import('./views/pages/Subgroups'))
 const Groups = React.lazy(() => import('./views/pages/Groups'))
@@ -48,8 +47,6 @@ const WashTones = React.lazy(() => import('./views/pages/WashTones'))
 const Colors = React.lazy(() => import('./views/pages/Colors'))
 const Collections = React.lazy(() => import('./views/pages/Collections'))
 const YokeTypes = React.lazy(() => import('./views/pages/YokeTypes'))
-const FabricTypes = React.lazy(() => import('./views/pages/FabricTypes'))
-const ThreadTypes = React.lazy(() => import('./views/pages/ThreadTypes'))
 const SupplyTypes = React.lazy(() => import('./views/pages/SupplyTypes'))
 const SupplierTypes = React.lazy(() => import('./views/pages/SupplierTypes'))
 const ManagementCollection = React.lazy(() => import('./views/pages/ManagementCollection'))
@@ -101,7 +98,6 @@ const routes = [
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
   { path: '/efficiency', name: 'Eficiencia', element: Efficiency },
   { path: '/employees', name: 'Empleados', element: Employees },
-  { path: '/fabric_types', name: 'Tipos de Tela', element: FabricTypes },
   { path: '/file_types', name: 'Tipos de Archivos', element: FileTypes },
   { path: '/garment_types', name: 'Tipos de Prenda', element: GarmentTypes },
   { path: '/genders', name: 'Géneros', element: Genders },
@@ -132,7 +128,6 @@ const routes = [
   { path: '/risk_managers', name: 'Administradoras de Riesgos', element: RiskManagers },
   { path: '/roles', name: 'Roles', element: Roles },
   { path: '/rules', name: 'Reglas', element: Rules },
-  { path: '/silhouettes', name: 'Siluetas', element: Silhouettes },
   { path: '/sizes', name: 'Tallas', element: Sizes },
   { path: '/stop_types', name: 'Tipos de Parada', element: StopTypes },
   { path: '/subcategories', name: 'Subcategorías', element: Subcategories },
@@ -140,7 +135,6 @@ const routes = [
   { path: '/supplier_types', name: 'Tipos de Proveedores', element: SupplierTypes },
   { path: '/supply_types', name: 'Tipos de Insumo', element: SupplyTypes },
   { path: '/trademarks', name: 'Marcas', element: Trademarks },
-  { path: '/thread_types', name: 'Tipos de Hilo', element: ThreadTypes },
   { path: '/typologies', name: 'Tipologías', element: Typologies },
   { path: '/users', name: 'Usuarios', element: Users },
   { path: '/waistband_types', name: 'Tipos de Pretina', element: WaistbandTypes },

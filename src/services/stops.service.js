@@ -3,7 +3,7 @@ import { getConfig } from '../axiosConfig'
 
 const all = async (stop_type_id, params) => {
   try {
-    const response = await api.get(`/stop_types/stops/all/${stop_type_id}`, {
+    const response = await api.get(`/typification/stop_types/stops/all/${stop_type_id}`, {
       ...getConfig(),
       params: params,
     })
@@ -18,7 +18,7 @@ const all = async (stop_type_id, params) => {
 
 const store = async (data) => {
   try {
-    const response = await api.post(`/stop_types/stops/store`, data, getConfig())
+    const response = await api.post(`/typification/stop_types/stops/store`, data, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -30,7 +30,7 @@ const store = async (data) => {
 
 const update = async (id, data) => {
   try {
-    const response = await api.put(`/stop_types/stops/update/${id}`, data, getConfig())
+    const response = await api.put(`/typification/stop_types/stops/update/${id}`, data, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -42,7 +42,7 @@ const update = async (id, data) => {
 
 const find = async (id) => {
   try {
-    const response = await api.get(`/stop_types/stops/find/${id}`, getConfig())
+    const response = await api.get(`/typification/stop_types/stops/find/${id}`, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -54,7 +54,7 @@ const find = async (id) => {
 
 const destroy = async (id) => {
   try {
-    const response = await api.delete(`/stop_types/stops/delete/${id}`, getConfig())
+    const response = await api.delete(`/typification/stop_types/stops/delete/${id}`, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -66,7 +66,11 @@ const destroy = async (id) => {
 
 const restore = async (id) => {
   try {
-    const response = await api.patch(`/stop_types/stops/restore/${id}`, {}, getConfig())
+    const response = await api.patch(
+      `/typification/stop_types/stops/restore/${id}`,
+      {},
+      getConfig(),
+    )
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
