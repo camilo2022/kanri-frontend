@@ -124,7 +124,7 @@ function FieldRules({
     <div className="d-flex flex-column gap-2 mt-2">
       {config.rules.includes('min') && (
         <>
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
+          <label className="text-muted fw-bold fs-2xs">
             {type === 'number' ? 'INICIO DE RANGO' : 'MINIMO DE CARACTERES'}
           </label>
           <CFormInput
@@ -166,7 +166,7 @@ function FieldRules({
 
       {config.rules.includes('max') && (
         <>
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
+          <label className="text-muted fw-bold fs-2xs">
             {type === 'number' ? 'FIN DE RANGO' : 'MÁXIMO DE CARACTERES'}
           </label>
           <CFormInput
@@ -208,9 +208,7 @@ function FieldRules({
 
       {config.rules.includes('regex') && (
         <>
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-            EXPRESIÓN REGULAR (REGEX)
-          </label>
+          <label className="text-muted fw-bold fs-2xs">EXPRESIÓN REGULAR (REGEX)</label>
           <CFormInput
             size="sm"
             type="text"
@@ -253,9 +251,7 @@ function FieldRules({
 
       {config.rules.includes('after') && (
         <>
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-            FECHA INICIO LIMITE
-          </label>
+          <label className="text-muted fw-bold fs-2xs">FECHA INICIO LIMITE</label>
           <CFormInput
             size="sm"
             type={type === 'date' ? 'date' : 'datetime-local'}
@@ -294,9 +290,7 @@ function FieldRules({
 
       {config.rules.includes('before') && (
         <>
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-            FECHA FIN LIMITE
-          </label>
+          <label className="text-muted fw-bold fs-2xs">FECHA FIN LIMITE</label>
           <CFormInput
             size="sm"
             type={type === 'date' ? 'date' : 'datetime-local'}
@@ -341,9 +335,7 @@ function FieldRules({
 
       {config.rules.includes('options') && (
         <div className="d-flex flex-column gap-2 mt-2">
-          <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-            OPCIONES
-          </label>
+          <label className="text-muted fw-bold fs-2xs">OPCIONES</label>
           <div
             className={`d-flex flex-column gap-2 p-2 rounded-3 border ${
               isInvalid
@@ -412,13 +404,10 @@ function FieldRules({
       {config.rules.includes('select') && (
         <>
           <div className="d-flex flex-column gap-2 mt-2">
-            <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-              SELECCIONAR MODELO
-            </label>
+            <label className="text-muted fw-bold fs-2xs">SELECCIONAR MODELO</label>
             <CFormSelect
               size="sm"
-              className="font-inter shadow-sm custom-input"
-              style={{ fontSize: '12px' }}
+              className="font-inter shadow-sm custom-input fs-xs"
               value={
                 Object.entries(models).find(([_, value]) => value?.model === element?.model)?.[0] ||
                 ''
@@ -504,13 +493,10 @@ function FieldRules({
       {config.rules.includes('derived') && (
         <>
           <div className="d-flex flex-column gap-2 mt-2">
-            <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-              SELECCIONAR COLUMNA
-            </label>
+            <label className="text-muted fw-bold fs-2xs">SELECCIONAR COLUMNA</label>
             <CFormSelect
               size="sm"
-              className="font-inter shadow-sm custom-input"
-              style={{ fontSize: '12px' }}
+              className="font-inter shadow-sm custom-input fs-xs"
               value={element?.depend || ''}
               invalid={!!errors?.[`${basePath}.rules.model`] && validated}
               valid={
@@ -558,13 +544,10 @@ function FieldRules({
               )}
           </div>
           <div className="d-flex flex-column gap-2 mt-2">
-            <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-              SELECCIONAR PROPIEDAD
-            </label>
+            <label className="text-muted fw-bold fs-2xs">SELECCIONAR PROPIEDAD</label>
             <CFormSelect
               size="sm"
-              className="font-inter shadow-sm custom-input"
-              style={{ fontSize: '12px' }}
+              className="font-inter shadow-sm custom-input fs-xs"
               value={element?.column || ''}
               invalid={!!errors?.[`${basePath}.rules.model`] && validated}
               valid={
@@ -628,9 +611,7 @@ function FieldRules({
               : 'bg-white border'
           }`}
         >
-          <span className="small font-inter fw-medium text-secondary" style={{ fontSize: '11px' }}>
-            ¿Es obligatorio?
-          </span>
+          <span className="small font-inter fw-medium text-secondary fs-xs">¿Es obligatorio?</span>
           <CFormCheck
             checked={field.includes('required')}
             valid={validated && (ind === 'static' || editingIndex === index)}

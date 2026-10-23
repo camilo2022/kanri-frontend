@@ -1,4 +1,5 @@
-import { CFormInput, CButton, CTooltip, CPopover } from '@coreui/react'
+import { CFormInput, CButton, CPopover } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { Plus, Trash2, Shell, BadgeAlert } from 'lucide-react'
 import { useState } from 'react'
 import Swal from 'sweetalert2'
@@ -95,24 +96,18 @@ const TableRolls = ({
 
   return (
     <>
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{ borderColor: '#E2E8F0' }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className={`d-flex align-items-center justify-content-between px-3 py-2 ${errors?.['rolls'] ? 'header-switch-container-error' : ''}`}
-          style={{ borderBottom: '1px solid #E2E8F0' }}
+          className={`table-card-header px-3 py-2 ${errors?.['rolls'] ? 'header-switch-container-error' : ''}`}
+          style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
         >
           <div className="d-flex align-items-center text-center gap-2">
             <div className="bg-white p-2 rounded shadow-sm">
-              <Shell size={18} style={{ color: '#C21111' }} />
+              <Shell className="text-kanri-red" size={18} />
             </div>
             <span
-              className="fw-semibold font-montserrat justify-content-center gap-2"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-              }}
+              className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+              style={{ fontSize: '.88rem' }}
             >
               ROLLOS DE TELA A UTILIZAR
             </span>
@@ -123,12 +118,8 @@ const TableRolls = ({
                 onHide={() => setOpenPopover(null)}
                 title={
                   <div
-                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                    style={{
-                      color: '#991B1B',
-                      fontSize: '0.85rem',
-                      padding: '2px 0',
-                    }}
+                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                   >
                     <BadgeAlert size={15} className="text-danger" />
                     <span>Errores de validación</span>
@@ -136,27 +127,20 @@ const TableRolls = ({
                 }
                 content={
                   <div
-                    className="font-inter custom-popover-error"
-                    style={{
-                      maxWidth: '260px',
-                      fontSize: '0.82rem',
-                    }}
+                    className="font-inter custom-popover-error fs-sm"
+                    style={{ maxWidth: '260px' }}
                   >
                     {errors?.['rolls'].map((err, i) => (
                       <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                        <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                        <span className="ws-pre-line">{err}</span>
                       </div>
                     ))}
                   </div>
                 }
               >
                 <span
-                  style={{
-                    cursor: 'pointer',
-                    color: '#ef4444',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
+                  className="d-flex align-items-center cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={(e) => {
                     e.stopPropagation()
                     setOpenPopover((prev) => {
@@ -172,7 +156,7 @@ const TableRolls = ({
               </CPopover>
             )}
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="table-card-actions">
             <CButton
               color="primary"
               size="sm"
@@ -189,14 +173,10 @@ const TableRolls = ({
         </div>
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead style={{ backgroundColor: '#fdfdfd' }}>
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -341,43 +321,36 @@ const TableRolls = ({
                         className={`py-2 px-4 border-light align-middle ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
                       >
                         <div className="d-flex justify-content-center align-items-center h-100">
-                          <CTooltip content="Eliminar" placement="top" className="font-inter">
+                          <AppTooltip content="Eliminar" placement="top" className="font-inter">
                             <button
                               className="td-button-delete"
                               onClick={() => handleDeleteRow(index)}
                             >
                               <Trash2 size={16} />
                             </button>
-                          </CTooltip>
+                          </AppTooltip>
                         </div>
                       </td>
                     </tr>
                   ))}
-                  <tr style={{ backgroundColor: '#F8FAFC', borderTop: '2px solid #E2E8F0' }}>
+                  <tr
+                    className="bg-kanri-gray-50"
+                    style={{ borderTop: '2px solid var(--kanri-gray-200)' }}
+                  >
                     <td
                       colSpan={3}
-                      className="py-3 px-4 border-end border-light text-end fw-bold font-montserrat text-dark"
-                      style={{ fontSize: '13px' }}
+                      className="py-3 px-4 border-end border-light text-end fw-bold font-montserrat text-dark fs-sm"
                     >
                       TOTALES:
                     </td>
 
-                    <td
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                      style={{ fontSize: '13px' }}
-                    >
+                    <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                       {totalMetros} m
                     </td>
-                    <td
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                      style={{ fontSize: '13px' }}
-                    >
+                    <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                       {totalDisponibles} m
                     </td>
-                    <td
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                      style={{ fontSize: '13px' }}
-                    >
+                    <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                       {totalUtilizados} m
                     </td>
                     <td className=""></td>

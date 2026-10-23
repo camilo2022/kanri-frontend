@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CRow, CCol, CFormLabel, CTooltip } from '@coreui/react'
+import { CRow, CCol, CFormLabel } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
 import { Sheet, ImagePlus, ImageMinus, ZoomIn, X } from 'lucide-react'
 
@@ -54,14 +55,14 @@ const InformationTechnicalSheetProcess = ({
   }, [technical_sheet])
 
   return (
-    <div className="position-relative p-4 border rounded-3" style={{ borderColor: '#e2e8f0' }}>
+    <div className="position-relative p-4 border rounded-3 border-kanri">
       <CRow className="g-3 mb-1">
         <CCol md={12} lg={3}>
           <CRow className="g-3">
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Delantera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_d" className="image-wrapper">
@@ -90,6 +91,7 @@ const InformationTechnicalSheetProcess = ({
                         </div>
                         {!!photoDPreview.preview && !!technical_sheet && (
                           <div
+                            className="d-flex align-items-center rounded-circle cursor-pointer"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -98,36 +100,27 @@ const InformationTechnicalSheetProcess = ({
                             style={{
                               width: '34px',
                               height: '34px',
-                              borderRadius: '50%',
                               background: 'rgba(0,0,0,.65)',
-                              display: 'flex',
-                              alignItems: 'center',
                               justifyContent: 'center',
-                              cursor: 'pointer',
                               color: '#fff',
                             }}
                           >
-                            <CTooltip
+                            <AppTooltip
                               content="Eliminar imagen cargada"
                               style={{
                                 zIndex: 999999,
                               }}
                             >
                               <ImageMinus size={16} />
-                            </CTooltip>
+                            </AppTooltip>
                           </div>
                         )}
                       </div>
                       <img
                         src={photoDPreview.preview || photoDPreview.path}
                         alt="Foto Delantera"
-                        className="img-fluid rounded border"
-                        style={{
-                          width: '100%',
-                          height: '365px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
-                        }}
+                        className="img-fluid rounded border w-100 object-fit-contain"
+                        style={{ height: '365px', background: 'var(--kanri-gray-50)' }}
                       />
                     </>
                   ) : (
@@ -135,7 +128,7 @@ const InformationTechnicalSheetProcess = ({
                       className="rounded d-flex flex-column align-items-center justify-content-center border"
                       style={{
                         height: '365px',
-                        background: '#fafafa',
+                        background: 'var(--kanri-gray-50)',
                       }}
                     >
                       <ImagePlus size={40} className="mb-2 text-secondary" />
@@ -148,7 +141,7 @@ const InformationTechnicalSheetProcess = ({
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Trasera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_t" className="image-wrapper">
@@ -177,6 +170,7 @@ const InformationTechnicalSheetProcess = ({
                         </div>
                         {!!photoTPreview.preview && !!technical_sheet && (
                           <div
+                            className="d-flex align-items-center rounded-circle cursor-pointer"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -185,36 +179,27 @@ const InformationTechnicalSheetProcess = ({
                             style={{
                               width: '34px',
                               height: '34px',
-                              borderRadius: '50%',
                               background: 'rgba(0,0,0,.65)',
-                              display: 'flex',
-                              alignItems: 'center',
                               justifyContent: 'center',
-                              cursor: 'pointer',
                               color: '#fff',
                             }}
                           >
-                            <CTooltip
+                            <AppTooltip
                               content="Eliminar imagen cargada"
                               style={{
                                 zIndex: 999999,
                               }}
                             >
                               <ImageMinus size={16} />
-                            </CTooltip>
+                            </AppTooltip>
                           </div>
                         )}
                       </div>
                       <img
                         src={photoTPreview.preview || photoTPreview.path}
                         alt="Foto Trasera"
-                        className="img-fluid rounded border"
-                        style={{
-                          width: '100%',
-                          height: '365px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
-                        }}
+                        className="img-fluid rounded border w-100 object-fit-contain"
+                        style={{ height: '365px', background: 'var(--kanri-gray-50)' }}
                       />
                     </>
                   ) : (
@@ -222,7 +207,7 @@ const InformationTechnicalSheetProcess = ({
                       className="rounded d-flex flex-column align-items-center justify-content-center border"
                       style={{
                         height: '365px',
-                        background: '#fafafa',
+                        background: 'var(--kanri-gray-50)',
                       }}
                     >
                       <ImagePlus size={40} className="mb-2 text-secondary" />
@@ -504,13 +489,10 @@ const InformationTechnicalSheetProcess = ({
               <div className="d-flex flex-column gap-2">
                 <CFormLabel className="font-inter mb-2">Observación</CFormLabel>
                 <span
-                  className={`editable-field-disabled input-custom ${
+                  className={`ws-pre-line editable-field-disabled input-custom ${
                     !technical_sheet?.observation ? 'placeholder' : ''
                   }`}
-                  style={{
-                    whiteSpace: 'pre-line',
-                    minHeight: '80px',
-                  }}
+                  style={{ minHeight: '80px' }}
                 >
                   {technical_sheet?.observation || '-'}
                 </span>
@@ -520,13 +502,10 @@ const InformationTechnicalSheetProcess = ({
               <div className="d-flex flex-column gap-2">
                 <CFormLabel className="font-inter mb-2">Descripción</CFormLabel>
                 <span
-                  className={`editable-field-disabled input-custom ${
+                  className={`ws-pre-line editable-field-disabled input-custom ${
                     !technical_sheet?.description ? 'placeholder' : ''
                   }`}
-                  style={{
-                    whiteSpace: 'pre-line',
-                    minHeight: '80px',
-                  }}
+                  style={{ minHeight: '80px' }}
                 >
                   {technical_sheet?.description || '-'}
                 </span>
@@ -537,14 +516,13 @@ const InformationTechnicalSheetProcess = ({
       </CRow>
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen()}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0,0,0,.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
@@ -555,29 +533,22 @@ const InformationTechnicalSheetProcess = ({
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255,255,255,.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
             }}
-            className="style-btn-action-image"
+            className="style-btn-action-image border-0 rounded-circle cursor-pointer"
           >
             <X size={20} />
           </button>
 
           <img
+            className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              borderRadius: '12px',
-            }}
+            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
           />
         </div>
       )}

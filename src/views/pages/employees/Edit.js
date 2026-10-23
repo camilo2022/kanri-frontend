@@ -149,10 +149,7 @@ const Edit = ({
     Array.isArray(compensation_funds)
   if (!isDataReady) {
     return (
-      <CCard
-        className="mb-4 p-4 shadow-sm border-0 d-flex justify-content-center align-items-center"
-        style={{ minHeight: '500px' }}
-      >
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 d-flex justify-content-center align-items-center min-h-500">
         <div className="text-center">
           <div className="gears-loader mb-3">
             <div className="gears-container mb-3">
@@ -170,16 +167,16 @@ const Edit = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-4">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Empleado</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6} sm={12}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <UserRound size={15} /> Persona
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="person_id"
@@ -272,7 +269,7 @@ const Edit = ({
         <CCol md={3} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CalendarRange size={15} /> Fecha Inicio de Contrato
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="date"
@@ -331,7 +328,7 @@ const Edit = ({
         <CCol md={5} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <MapPinHouse size={15} /> Área
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -431,7 +428,7 @@ const Edit = ({
         <CCol md={7} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Briefcase size={15} /> Cargo
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -562,7 +559,7 @@ const Edit = ({
         <CCol md={3} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Administradora de Riesgos
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -666,7 +663,7 @@ const Edit = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Entidad de Salud
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -716,7 +713,7 @@ const Edit = ({
                     : '#dbdfe6',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
-              '&:hover': {
+                '&:hover': {
                   borderColor: '#1857b6',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
@@ -770,7 +767,7 @@ const Edit = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <BanknoteArrowDown size={15} /> Fondo de Pensión
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -820,7 +817,7 @@ const Edit = ({
                     : '#dbdfe6',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
-              '&:hover': {
+                '&:hover': {
                   borderColor: '#1857b6',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
@@ -874,7 +871,7 @@ const Edit = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <BanknoteArrowDown size={15} /> Caja de Compensación
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -928,7 +925,7 @@ const Edit = ({
                     : '#dbdfe6',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
-              '&:hover': {
+                '&:hover': {
                   borderColor: '#1857b6',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
@@ -980,7 +977,7 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
 
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

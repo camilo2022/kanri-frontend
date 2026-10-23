@@ -11,8 +11,8 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CTooltip,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import {
   FolderKanban,
   Bookmark,
@@ -208,7 +208,7 @@ export const CollectionManagement = ({
             photo_d: sheet.photo_d !== null ? sheet.photo_d : [],
             photo_t: sheet.photo_t !== null ? sheet.photo_t : [],
           }
-          
+
           const result = await save(aux)
 
           if (result.success) {
@@ -498,29 +498,20 @@ export const CollectionManagement = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex align-items-center justify-content-between mb-4">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div className="d-flex">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={32} />
+          <IoMdArrowDropright className="text-kanri-red" size={32} />
           <div className="d-flex flex-column">
             <span
-              className="fw-bold font-montserrat"
-              style={{
-                fontSize: '1.2rem',
-                color: '#0F172A',
-                lineHeight: '1.1',
-              }}
+              className="fw-bold font-montserrat text-kanri-strong"
+              style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
             >
               Gestión de Colecciones
             </span>
             <span
-              className="font-inter"
-              style={{
-                color: '#64748B',
-                fontSize: '.80rem',
-                fontWeight: 400,
-                marginTop: '2px',
-              }}
+              className="font-inter text-kanri-muted"
+              style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
             >
               Administra las colecciones disponibles
             </span>
@@ -548,7 +539,7 @@ export const CollectionManagement = ({
           Sincronizar Información
         </CButton>
       </div>
-      <div className="animate-fade-in px-4">
+      <div className="animate-fade-in px-0 px-md-4">
         {!selected ? (
           <>
             <div className="mb-3 animate-fade-in">
@@ -564,10 +555,10 @@ export const CollectionManagement = ({
             <div
               className="d-flex flex-column align-items-center text-center p-4"
               style={{
-                color: '#94A3B8',
+                color: 'var(--kanri-gray-400)',
               }}
             >
-              <FolderKanban size={60} strokeWidth={1.5} />
+              <FolderKanban size={60} strokeWidth={1.5} className="d-none d-md-block" />
               <div className="mt-3 fw-semibold fs-5">Ninguna colección seleccionada</div>
               <div className="mt-2">Elige una colección para comenzar la gestión</div>
             </div>
@@ -575,18 +566,14 @@ export const CollectionManagement = ({
         ) : loadingCollection || !collection ? (
           <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
             <CSpinner
+              className="size-24 text-kanri-navy"
               size="sm"
-              style={{
-                color: '#24247f',
-                width: '24px',
-                height: '24px',
-                borderWidth: '3px',
-              }}
+              style={{ borderWidth: '3px' }}
             />
             <div className="d-flex flex-column text-start mt-4">
               <span
-                className="font-montserrat small fw-bold"
-                style={{ color: '#24247f', letterSpacing: '0.3px' }}
+                className="font-montserrat small fw-bold text-kanri-navy"
+                style={{ letterSpacing: '0.3px' }}
               >
                 Cargando colección...
               </span>
@@ -594,21 +581,11 @@ export const CollectionManagement = ({
           </div>
         ) : (
           <div className="animate-fade-in">
-            <div
-              className="d-flex align-items-center justify-content-between p-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden"
-              style={{
-                borderColor: '#E2E8F0',
-                backgroundColor: '#F8FAFC',
-              }}
-            >
+            <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 p-md-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden border-kanri bg-kanri-gray-50">
               <div className="d-flex align-items-center gap-3">
                 <div
-                  className="d-flex align-items-center justify-content-center rounded-2 text-white shadow-sm"
-                  style={{
-                    width: '50px',
-                    height: '50px',
-                    backgroundColor: '#24247f',
-                  }}
+                  className="d-none d-md-flex align-items-center justify-content-center rounded-2 text-white shadow-sm bg-kanri-navy"
+                  style={{ width: '50px', height: '50px' }}
                 >
                   <FolderKanban size={24} />
                 </div>
@@ -620,45 +597,35 @@ export const CollectionManagement = ({
                     Colección Activa
                   </span>
                   <h4
-                    className="font-montserrat fw-bold mb-1 text-dark"
-                    style={{ color: '#0F172A', fontSize: '1.2rem' }}
+                    className="font-montserrat fw-bold mb-1 text-dark text-kanri-strong"
+                    style={{ fontSize: '1.2rem' }}
                   >
                     {collection?.name}
                   </h4>
                   <p
-                    className="font-montserrat text-muted mb-0"
-                    style={{ fontSize: '0.85rem', fontWeight: '500' }}
+                    className="font-montserrat text-muted mb-0 fs-sm"
+                    style={{ fontWeight: '500' }}
                   >
                     {collection?.description}
                   </p>
                   <div
-                    className="d-flex align-items-center flex-wrap gap-2 mt-1 font-inter"
-                    style={{
-                      fontSize: '.78rem',
-                      color: '#94A3B8',
-                      fontWeight: 600,
-                    }}
+                    className="d-flex align-items-center flex-wrap gap-2 mt-1 font-inter fw-semibold"
+                    style={{ fontSize: '.78rem', color: 'var(--kanri-gray-400)' }}
                   >
                     <span>
-                      Código ·{' '}
-                      <span style={{ color: '#334155' }}>{collection?.settings?.code}</span>
+                      Código · <span className="text-kanri-body">{collection?.settings?.code}</span>
                     </span>
                     <span style={{ opacity: 0.4 }}>•</span>
                     <span>
                       Vigencia ·{' '}
-                      <span style={{ color: '#334155' }}>
+                      <span className="text-kanri-body">
                         {collection?.settings?.start_date} — {collection?.settings?.end_date}
                       </span>
                     </span>
                   </div>
                 </div>
               </div>
-              <div
-                className="d-flex flex-column align-items-stretch gap-2 font-inter"
-                style={{
-                  width: '180px',
-                }}
-              >
+              <div className="d-flex flex-column align-items-stretch gap-2 font-inter collection-actions">
                 <CButton
                   className="d-flex align-items-center gap-2 px-3 font-inter button-change-collection"
                   size="sm"
@@ -690,21 +657,20 @@ export const CollectionManagement = ({
                 )}
               </div>
               <div
-                className="position-absolute top-0 start-0 h-100"
-                style={{ width: '4px', backgroundColor: '#24247f' }}
+                className="position-absolute top-0 start-0 h-100 bg-kanri-navy"
+                style={{ width: '4px' }}
               />
             </div>
             <div className="mt-3">
               <div className="d-flex align-items-center gap-2 mb-2 px-1">
-                <Bookmark size={18} style={{ color: '#24247f' }} />
+                <Bookmark className="text-kanri-navy" size={18} />
                 <span className="font-montserrat fw-bold text-dark" style={{ fontSize: '0.95rem' }}>
                   Marcas asociadas a la colección
                 </span>
               </div>
               <CNav
                 variant="pills"
-                className="p-1 bg-white border rounded-3 shadow-sm d-flex gap-1 flex-nowrap overflow-x-auto mb-3"
-                style={{ borderColor: '#E2E8F0' }}
+                className="p-1 bg-white border rounded-3 shadow-sm d-flex gap-1 flex-nowrap overflow-x-auto mb-3 border-kanri"
               >
                 {Array.isArray(trademarks) && trademarks.length > 0 ? (
                   trademarks.map((trademark) => {
@@ -730,16 +696,17 @@ export const CollectionManagement = ({
                         >
                           {trademark.name}
                           {hasErrors && (
-                            <CTooltip
+                            <AppTooltip
                               className="font-inter"
                               content="Esta marca tiene fichas tecnicas con errores pendientes por corregir"
                             >
                               <span
-                                style={{ cursor: 'pointer', color: '#ef4444', marginLeft: '2px' }}
+                                className="cursor-pointer"
+                                style={{ color: '#ef4444', marginLeft: '2px' }}
                               >
                                 <BadgeAlert size={17} className="style-badge-alerts" />
                               </span>
-                            </CTooltip>
+                            </AppTooltip>
                           )}
                         </CNavLink>
                       </CNavItem>
@@ -753,9 +720,9 @@ export const CollectionManagement = ({
               </CNav>
               {selectedBrand ? (
                 <>
-                  <div className="d-flex align-items-center justify-content-between mb-1">
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                     <div className="d-flex align-items-center gap-2 px-1">
-                      <Bookmark size={18} style={{ color: '#24247f' }} />
+                      <Bookmark className="text-kanri-navy" size={18} />
                       <span
                         className="font-montserrat fw-bold text-dark"
                         style={{ fontSize: '0.95rem' }}
@@ -792,43 +759,41 @@ export const CollectionManagement = ({
                               setSelectedCategory(category)
                             }
                           }}
-                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter"
+                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold"
                           style={{
-                            fontSize: '0.85rem',
-                            fontWeight: 600,
                             backgroundColor: isCatSelected
-                              ? '#EEF2FF'
+                              ? 'var(--kanri-info-soft)'
                               : hasErrors
-                                ? '#fef2f2'
-                                : '#F8FAFC',
-                            color: isCatSelected ? '#24247f' : '#475569',
-                            border: isCatSelected ? '1px solid #C7D2FE' : '1px solid #E2E8F0',
+                                ? 'var(--kanri-danger-soft)'
+                                : 'var(--kanri-gray-50)',
+                            color: isCatSelected
+                              ? 'var(--kanri-navy-text)'
+                              : 'var(--kanri-gray-600)',
+                            border: isCatSelected
+                              ? '1px solid var(--kanri-gray-300)'
+                              : '1px solid var(--kanri-gray-200)',
                           }}
                         >
                           {isCatSelected ? <FolderOpen size={16} /> : <Folder size={16} />}
                           {category.name}
                           {hasErrors && (
-                            <CTooltip
+                            <AppTooltip
                               className="font-inter"
                               content="Esta categoría tiene fichas tecnicas con errores pendientes por corregir"
                             >
                               <span
-                                style={{ cursor: 'pointer', color: '#ef4444', marginLeft: '2px' }}
+                                className="cursor-pointer"
+                                style={{ color: '#ef4444', marginLeft: '2px' }}
                               >
                                 <BadgeAlert size={17} className="style-badge-alerts" />
                               </span>
-                            </CTooltip>
+                            </AppTooltip>
                           )}
                         </button>
                       )
                     })}
                   </div>
-                  <div
-                    className="mt-4 p-3 rounded-4 border bg-white"
-                    style={{
-                      borderColor: '#E2E8F0',
-                    }}
-                  >
+                  <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
                       <div className="animate-fade-in d-flex flex-column gap-5">
                         {subcategories && Object.values(subcategories)?.length > 0 ? (
@@ -846,48 +811,39 @@ export const CollectionManagement = ({
                             {Object.values(subcategories).map((subcategory) => (
                               <div
                                 key={subcategory.id}
-                                className="bg-white border rounded-3 overflow-hidden"
-                                style={{
-                                  borderColor: '#E2E8F0',
-                                }}
+                                className="bg-white border rounded-3 overflow-hidden border-kanri"
                               >
                                 <div
-                                  className="d-flex align-items-center justify-content-between px-3 py-2"
+                                  className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
                                   style={{
-                                    borderBottom: '1px solid #E2E8F0',
+                                    borderBottom: '1px solid var(--kanri-gray-200)',
                                     backgroundColor: Object.values(
                                       subcategory?.technical_sheets || {},
                                     ).some((sheet) => errors[sheet.id])
-                                      ? '#fee2e2'
-                                      : '#FCFCFD',
+                                      ? 'var(--kanri-danger-soft)'
+                                      : 'var(--kanri-gray-50)',
                                   }}
                                 >
                                   <div className="d-flex align-items-center text-center gap-2">
                                     <span
-                                      className="fw-semibold font-montserrat justify-content-center gap-2"
-                                      style={{
-                                        fontSize: '.88rem',
-                                        color: '#0F172A',
-                                      }}
+                                      className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+                                      style={{ fontSize: '.88rem' }}
                                     >
                                       {subcategory.name}
                                       {Object.values(subcategory?.technical_sheets || {}).some(
                                         (sheet) => errors[sheet.id],
                                       ) && (
-                                        <CTooltip
+                                        <AppTooltip
                                           className="font-inter"
                                           content="Esta subcategoría tiene fichas tecnicas con errores pendientes por corregir"
                                         >
                                           <span
-                                            style={{
-                                              cursor: 'pointer',
-                                              color: '#ef4444',
-                                              marginLeft: '2px',
-                                            }}
+                                            className="cursor-pointer"
+                                            style={{ color: '#ef4444', marginLeft: '2px' }}
                                           >
                                             <BadgeAlert size={17} className="style-badge-alerts" />
                                           </span>
-                                        </CTooltip>
+                                        </AppTooltip>
                                       )}
                                     </span>
                                   </div>
@@ -993,10 +949,7 @@ export const CollectionManagement = ({
                             ))}
                           </div>
                         ) : (
-                          <div
-                            className="d-flex flex-column align-items-center text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed"
-                            style={{ borderColor: '#E2E8F0' }}
-                          >
+                          <div className="d-flex flex-column align-items-center text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed border-kanri">
                             <p className="mb-3 small fw-medium">
                               No se encontraron subcategorías asociadas a la categoría{' '}
                               <span className="fw-bold">{selectedCategory.name}</span>.
@@ -1024,10 +977,7 @@ export const CollectionManagement = ({
                   </div>
                 </>
               ) : (
-                <div
-                  className="mt-4 text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed"
-                  style={{ borderColor: '#CBD5E1' }}
-                >
+                <div className="mt-4 text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed">
                   <p className="mb-0 small fw-medium">
                     Selecciona una de las marcas de arriba para visualizar sus respectivas tablas de
                     datos.
@@ -1047,17 +997,12 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Asociar Nueva Marca a la Colección
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Asociar Nueva Marca a la Colección</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona una marca disponible en el sistema:
             </label>
             <Select
@@ -1078,7 +1023,9 @@ export const CollectionManagement = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -1087,7 +1034,7 @@ export const CollectionManagement = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -1101,8 +1048,7 @@ export const CollectionManagement = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={addTrademark}
           >
             <Save size={14} />
@@ -1119,17 +1065,12 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Asociar Categoría a la Marca
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Asociar Categoría a la Marca</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona una categoría disponible en el sistema:
             </label>
             <Select
@@ -1150,7 +1091,9 @@ export const CollectionManagement = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -1159,7 +1102,7 @@ export const CollectionManagement = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -1173,8 +1116,7 @@ export const CollectionManagement = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={addCategory}
           >
             <Save size={14} />
@@ -1191,17 +1133,12 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Asociar Subcategoría
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Asociar Subcategoría</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona una subcategoría disponible en el sistema:
             </label>
             <Select
@@ -1224,7 +1161,9 @@ export const CollectionManagement = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -1233,7 +1172,7 @@ export const CollectionManagement = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -1247,8 +1186,7 @@ export const CollectionManagement = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={addSubcategory}
           >
             <Save size={14} />

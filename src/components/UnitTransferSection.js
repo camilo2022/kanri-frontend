@@ -447,8 +447,7 @@ export const UnitTransferSection = ({
     const destinationReference = selected?.label || originReference
 
     Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Trasladar Unidades</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Trasladar Unidades</span>',
       html: `
       <div class="font-inter" style="font-size:14px; text-align:center; margin-bottom:16px;">
         ${
@@ -578,16 +577,11 @@ export const UnitTransferSection = ({
   console.log(transferQuantities)
   return (
     <>
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{
-          borderColor: '#E2E8F0',
-        }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className="d-flex align-items-center justify-content-between px-3 py-2"
+          className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
           style={{
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid var(--kanri-gray-200)',
             gap: '16px',
           }}
         >
@@ -598,22 +592,12 @@ export const UnitTransferSection = ({
                 justifyContent: 'center',
               }}
             >
-              <Group
-                size={18}
-                style={{
-                  color: '#C21111',
-                }}
-              />
+              <Group className="text-kanri-red" size={18} />
             </div>
 
             <span
-              className="fw-semibold font-montserrat"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-                lineHeight: '1',
-                whiteSpace: 'nowrap',
-              }}
+              className="fw-semibold font-montserrat text-kanri-strong"
+              style={{ fontSize: '.88rem', lineHeight: '1', whiteSpace: 'nowrap' }}
             >
               UNIDADES DISPONIBLES
             </span>
@@ -629,27 +613,21 @@ export const UnitTransferSection = ({
             {!isReassignmentMode ? (
               <div
                 className="d-flex flex-column px-3 py-1"
-                style={{ borderRight: '1px solid #E2E8F0' }}
+                style={{ borderRight: '1px solid var(--kanri-gray-200)' }}
               >
                 <span
-                  className="font-inter fw-semibold"
-                  style={{
-                    fontSize: '.65rem',
-                    color: '#64748B',
-                    letterSpacing: '.045em',
-                    marginBottom: 7,
-                  }}
+                  className="font-inter fw-semibold text-kanri-muted"
+                  style={{ fontSize: '.65rem', letterSpacing: '.045em', marginBottom: 7 }}
                 >
                   REASIGNACIÓN
                 </span>
 
                 <CButton
                   size="sm"
-                  className="transfer-button transfer-button--next d-flex align-items-center justify-content-center gap-2 font-inter"
+                  className="transfer-button transfer-button--next d-flex align-items-center justify-content-center gap-2 font-inter bg-kanri-navy"
                   style={{
-                    '--button-color': '#24247F',
-                    backgroundColor: '#24247F',
-                    borderColor: '#24247F',
+                    '--button-color': 'var(--kanri-navy-text)',
+                    borderColor: 'var(--kanri-navy-text)',
                     color: '#FFFFFF',
                     padding: '6px 10px',
                     fontSize: '.7rem',
@@ -669,17 +647,13 @@ export const UnitTransferSection = ({
                   className="d-flex flex-column px-3 py-1"
                   style={{
                     gap: 7,
-                    borderRight: '1px solid #E2E8F0',
+                    borderRight: '1px solid var(--kanri-gray-200)',
                     minWidth: 230,
                   }}
                 >
                   <span
-                    className="font-inter fw-semibold"
-                    style={{
-                      fontSize: '.65rem',
-                      color: '#64748B',
-                      letterSpacing: '.045em',
-                    }}
+                    className="font-inter fw-semibold text-kanri-muted"
+                    style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
                   >
                     REASIGNACIÓN
                   </span>
@@ -698,7 +672,9 @@ export const UnitTransferSection = ({
                           minHeight: '30px',
                           borderRadius: '10px',
                           width: '230px',
-                          border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                          border: state.isFocused
+                            ? '1px solid var(--kanri-navy-text)'
+                            : '1px solid var(--kanri-gray-200)',
                           boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                         }),
                         valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -724,16 +700,12 @@ export const UnitTransferSection = ({
                   className="d-flex flex-column px-3 py-1"
                   style={{
                     gap: 7,
-                    borderRight: '1px solid #E2E8F0',
+                    borderRight: '1px solid var(--kanri-gray-200)',
                   }}
                 >
                   <span
-                    className="font-inter fw-semibold"
-                    style={{
-                      fontSize: '.65rem',
-                      color: '#64748B',
-                      letterSpacing: '.045em',
-                    }}
+                    className="font-inter fw-semibold text-kanri-muted"
+                    style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
                   >
                     ACTUAL
                   </span>
@@ -766,16 +738,12 @@ export const UnitTransferSection = ({
                 className="d-flex flex-column px-3 py-1"
                 style={{
                   gap: '7px',
-                  borderRight: '1px solid #E2E8F0',
+                  borderRight: '1px solid var(--kanri-gray-200)',
                 }}
               >
                 <span
-                  className="font-inter fw-semibold"
-                  style={{
-                    fontSize: '.65rem',
-                    color: '#64748B',
-                    letterSpacing: '.045em',
-                  }}
+                  className="font-inter fw-semibold text-kanri-muted"
+                  style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
                 >
                   ANTERIORES
                 </span>
@@ -820,12 +788,8 @@ export const UnitTransferSection = ({
                 }}
               >
                 <span
-                  className="font-inter fw-semibold"
-                  style={{
-                    fontSize: '.65rem',
-                    color: '#64748B',
-                    letterSpacing: '.045em',
-                  }}
+                  className="font-inter fw-semibold text-kanri-muted"
+                  style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
                 >
                   SIGUIENTES
                 </span>
@@ -861,18 +825,10 @@ export const UnitTransferSection = ({
 
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead
-              style={{
-                backgroundColor: '#fdfdfd',
-              }}
-            >
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -926,11 +882,8 @@ export const UnitTransferSection = ({
                         {hasMovements && (
                           <button
                             type="button"
-                            className="border-0 bg-transparent p-0 d-flex align-items-center justify-content-center"
-                            style={{
-                              color: '#D97706',
-                              cursor: 'pointer',
-                            }}
+                            className="border-0 bg-transparent p-0 d-flex align-items-center justify-content-center cursor-pointer"
+                            style={{ color: '#D97706' }}
                             title={`Ver movimientos de la talla ${size.name}`}
                             onClick={() => setMovementDetailSizeId(size.id)}
                           >
@@ -965,15 +918,14 @@ export const UnitTransferSection = ({
                   return (
                     <td
                       key={size.id}
-                      className="py-2 px-2 text-center border-end border-light align-middle"
+                      className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                       style={{
-                        fontSize: '0.875rem',
                         backgroundColor: !(
                           Boolean(selectedReference) &&
                           !selectedReference.sizes?.some((id) => String(id) === String(size.id))
                         )
-                          ? '#FFFFFF'
-                          : 'rgb(250, 250, 250)',
+                          ? 'var(--kanri-surface)'
+                          : 'var(--kanri-gray-50)',
                       }}
                     >
                       <div className="d-flex align-items-center justify-content-center gap-1">
@@ -983,14 +935,7 @@ export const UnitTransferSection = ({
                               {original}
                             </span>
 
-                            <span
-                              className="text-muted"
-                              style={{
-                                fontSize: '0.75rem',
-                              }}
-                            >
-                              ➔
-                            </span>
+                            <span className="text-muted fs-xs">➔</span>
                           </>
                         )}
 
@@ -1018,14 +963,7 @@ export const UnitTransferSection = ({
                           {availableTotal}
                         </span>
 
-                        <span
-                          className="text-muted"
-                          style={{
-                            fontSize: '0.75rem',
-                          }}
-                        >
-                          ➔
-                        </span>
+                        <span className="text-muted fs-xs">➔</span>
                       </>
                     )}
 
@@ -1066,8 +1004,8 @@ export const UnitTransferSection = ({
                           Boolean(selectedReference) &&
                           !selectedReference.sizes?.some((id) => String(id) === String(size.id))
                         )
-                          ? '#FFFFFF'
-                          : 'rgb(250, 250, 250)',
+                          ? 'var(--kanri-surface)'
+                          : 'var(--kanri-gray-50)',
 
                         transition: 'background-color 0.2s ease',
                       }}
@@ -1114,30 +1052,22 @@ export const UnitTransferSection = ({
 
         {pendingDistributionTargets.length > 0 && (
           <div
-            className="px-3 py-2 d-flex align-items-center justify-content-between"
+            className="px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2"
             style={{
-              borderTop: '1px solid #E5E7EB',
-              backgroundColor: '#FFFBEB',
+              borderTop: '1px solid var(--kanri-gray-200)',
+              backgroundColor: 'var(--kanri-amber-wash)',
               gap: '12px',
             }}
           >
             <div className="d-flex align-items-center" style={{ gap: '8px' }}>
               <AlertTriangle
+                className="flex-shrink-0"
                 size={17}
                 strokeWidth={2}
-                style={{
-                  color: '#D97706',
-                  flexShrink: 0,
-                }}
+                style={{ color: '#D97706' }}
               />
 
-              <span
-                className="font-poppins"
-                style={{
-                  fontSize: '0.75rem',
-                  color: '#92400E',
-                }}
-              >
+              <span className="font-poppins fs-xs" style={{ color: 'var(--kanri-warning-dark)' }}>
                 Hay unidades pendientes de redistribuir en la talla{' '}
                 <strong>{pendingDistributionTargets[0].name}</strong>
               </span>
@@ -1145,7 +1075,7 @@ export const UnitTransferSection = ({
 
             <CButton
               size="sm"
-              className="font-poppins"
+              className="font-poppins flex-shrink-0"
               style={{
                 backgroundColor: '#D97706',
                 borderColor: '#D97706',
@@ -1153,7 +1083,6 @@ export const UnitTransferSection = ({
                 padding: '5px 12px',
                 fontSize: '0.72rem',
                 whiteSpace: 'nowrap',
-                flexShrink: 0,
               }}
               onClick={() => openDistributionModal(pendingDistributionTargets[0].id)}
             >
@@ -1170,44 +1099,20 @@ export const UnitTransferSection = ({
         size="lg"
         className="font-montserrat"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="text-kanri-strong" style={{ fontSize: '1rem', fontWeight: 700 }}>
             Movimientos de Talla {movementDetailSize?.name}
           </CModalTitle>
         </CModalHeader>
 
         <CModalBody>
           {movementDetail.length > 0 && (
-            <div
-              className="border rounded-3 overflow-hidden"
-              style={{
-                borderColor: '#E2E8F0',
-              }}
-            >
+            <div className="border rounded-3 overflow-hidden overflow-x-auto border-kanri">
               <table
-                className="table align-middle mb-0"
-                style={{
-                  width: '100%',
-                  borderCollapse: 'separate',
-                  borderSpacing: 0,
-                }}
+                className="table align-middle mb-0 w-100"
+                style={{ borderCollapse: 'separate', borderSpacing: 0 }}
               >
-                <thead
-                  style={{
-                    backgroundColor: '#fdfdfd',
-                  }}
-                >
+                <thead className="bg-kanri-gray-50">
                   <tr className="font-poppins">
                     <th
                       rowSpan={2}
@@ -1290,27 +1195,22 @@ export const UnitTransferSection = ({
                         {index === 0 && (
                           <td
                             rowSpan={movementDetail.length}
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                              fontWeight: 700,
-                              color: '#24247F',
-                            }}
+                            className="py-2 px-2 text-center border-end border-light align-middle fs-sm text-kanri-navy"
+                            style={{ fontWeight: 700 }}
                           >
                             {movementDetailSize?.name}
                           </td>
                         )}
 
                         <td
-                          className="py-2 px-2 text-center border-end border-light align-middle"
+                          className="py-2 px-2 text-center border-end border-light align-middle fw-semibold"
                           style={{
                             backgroundColor: isReceived
-                              ? 'rgba(236, 253, 245, 0.9)'
+                              ? 'var(--kanri-green-wash)'
                               : isDonated
-                                ? 'rgba(253, 236, 236, 0.9)'
-                                : 'rgba(239, 246, 255, 0.9)',
+                                ? 'var(--kanri-red-wash)'
+                                : 'var(--kanri-blue-wash)',
                             fontSize: '0.78rem',
-                            fontWeight: 600,
                           }}
                         >
                           <div className="d-flex align-items-center justify-content-center gap-1">
@@ -1319,14 +1219,13 @@ export const UnitTransferSection = ({
                         </td>
 
                         <td
-                          className="py-2 px-2 text-center border-end border-light align-middle"
+                          className="py-2 px-2 text-center border-end border-light align-middle fs-xs"
                           style={{
                             backgroundColor: isReceived
-                              ? 'rgba(236, 253, 245, 0.9)'
+                              ? 'var(--kanri-green-wash)'
                               : isDonated
-                                ? 'rgba(253, 236, 236, 0.9)'
-                                : 'rgba(239, 246, 255, 0.9)',
-                            fontSize: '0.8rem',
+                                ? 'var(--kanri-red-wash)'
+                                : 'var(--kanri-blue-wash)',
                             fontWeight: 700,
                           }}
                         >
@@ -1336,12 +1235,8 @@ export const UnitTransferSection = ({
                         {index === 0 && (
                           <td
                             rowSpan={movementDetail.length}
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              color: '#24247F',
-                            }}
+                            className="py-2 px-2 text-center border-end border-light align-middle fs-xs text-kanri-navy"
+                            style={{ fontWeight: 700 }}
                           >
                             {receivedByTarget[movementDetailSize?.id] +
                               usedFromRequestedSizes[movementDetailSize.id]}
@@ -1351,14 +1246,13 @@ export const UnitTransferSection = ({
                         {index === 0 && (
                           <td
                             rowSpan={movementDetail.length}
-                            className="py-2 px-2 text-center border-light align-middle"
+                            className="py-2 px-2 text-center border-light align-middle fs-xs"
                             style={{
-                              fontSize: '0.8rem',
                               fontWeight: 700,
                               color:
                                 remainingBySize[movementDetailSize?.id] === 0
-                                  ? '#C21111'
-                                  : '#198754',
+                                  ? 'var(--kanri-red)'
+                                  : 'var(--kanri-success)',
                             }}
                           >
                             {remainingBySize[movementDetailSize?.id] || 0}
@@ -1388,40 +1282,21 @@ export const UnitTransferSection = ({
         size="lg"
         className="font-montserrat"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
-            Distribuir unidades
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Distribuir unidades</CModalTitle>
         </CModalHeader>
         <CModalBody>
           {distributionTarget && (
             <>
               <div
-                className="rounded-3 p-3 mb-4"
-                style={{
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                }}
+                className="rounded-3 p-3 mb-4 bg-kanri-gray-50"
+                style={{ border: '1px solid var(--kanri-gray-200)' }}
               >
-                <div className="d-flex align-items-center justify-content-between">
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                   <div>
                     <div
-                      className="fw-bold font-montserrat"
-                      style={{
-                        color: '#0F172A',
-                        fontSize: '1rem',
-                      }}
+                      className="fw-bold font-montserrat text-kanri-strong"
+                      style={{ fontSize: '1rem' }}
                     >
                       TALLA {distributionTarget.name}
                     </div>
@@ -1437,21 +1312,11 @@ export const UnitTransferSection = ({
                   </div>
 
                   <div className="text-end">
-                    <div
-                      className="text-muted font-poppins"
-                      style={{
-                        fontSize: '0.7rem',
-                      }}
-                    >
-                      UNIDADES FALTANTES
-                    </div>
+                    <div className="text-muted font-poppins fs-xs">UNIDADES FALTANTES</div>
 
                     <div
-                      className="fw-bold font-inter"
-                      style={{
-                        color: '#24247f',
-                        fontSize: '1.35rem',
-                      }}
+                      className="fw-bold font-inter text-kanri-navy"
+                      style={{ fontSize: '1.35rem' }}
                     >
                       {distributionTargetShortage}
                     </div>
@@ -1459,13 +1324,7 @@ export const UnitTransferSection = ({
                 </div>
               </div>
               <div className="mb-3">
-                <div
-                  className="fw-semibold font-montserrat"
-                  style={{
-                    fontSize: '0.85rem',
-                    color: '#0F172A',
-                  }}
-                >
+                <div className="fw-semibold font-montserrat fs-sm text-kanri-strong">
                   ¿De qué tallas quieres sacar las unidades faltantes?
                 </div>
 
@@ -1497,11 +1356,15 @@ export const UnitTransferSection = ({
                         <div
                           className="border rounded-3 px-3 py-2"
                           style={{
-                            borderColor: hasContribution ? '#24247f' : '#E2E8F0',
-                            backgroundColor: hasContribution ? '#f9fbff' : '#FFFFFF',
+                            borderColor: hasContribution
+                              ? 'var(--kanri-navy-text)'
+                              : 'var(--kanri-gray-200)',
+                            backgroundColor: hasContribution
+                              ? 'var(--kanri-blue-wash)'
+                              : 'var(--kanri-surface)',
                           }}
                         >
-                          <div className="d-flex align-items-center justify-content-between mb-2">
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                             <div
                               className="fw-bold font-montserrat"
                               style={{
@@ -1513,16 +1376,13 @@ export const UnitTransferSection = ({
 
                             <div className="d-flex align-items-center gap-1">
                               <span
-                                className="font-poppins"
-                                style={{ fontSize: '0.66rem', color: '#64748B' }}
+                                className="font-poppins text-kanri-muted"
+                                style={{ fontSize: '0.66rem' }}
                               >
                                 DISP.
                               </span>
 
-                              <span
-                                className="fw-bold font-inter"
-                                style={{ fontSize: '0.82rem', color: '#24247F' }}
-                              >
+                              <span className="fw-bold font-inter fs-sm text-kanri-navy">
                                 {available}
                               </span>
                             </div>
@@ -1530,13 +1390,7 @@ export const UnitTransferSection = ({
 
                           <div className="d-flex align-items-center gap-2">
                             <div className="flex-grow-1">
-                              <div
-                                className="font-poppins mb-1"
-                                style={{
-                                  fontSize: '0.65rem',
-                                  color: '#64748B',
-                                }}
-                              >
+                              <div className="font-poppins mb-1 fs-2xs text-kanri-muted">
                                 APORTAR
                               </div>
 
@@ -1554,7 +1408,9 @@ export const UnitTransferSection = ({
                                 style={{
                                   height: '30px',
                                   fontSize: '0.78rem',
-                                  borderColor: hasContribution ? '#24247f' : '#CBD5E1',
+                                  borderColor: hasContribution
+                                    ? 'var(--kanri-navy-text)'
+                                    : 'var(--kanri-gray-300)',
                                 }}
                                 onFocus={() => setFocusedInput(`source-${size.id}`)}
                                 onBlur={() => setFocusedInput(null)}
@@ -1571,7 +1427,7 @@ export const UnitTransferSection = ({
                             <div
                               className="font-inter"
                               style={{
-                                color: '#94A3B8',
+                                color: 'var(--kanri-gray-400)',
                                 fontSize: '1rem',
                                 marginTop: '18px',
                               }}
@@ -1585,21 +1441,14 @@ export const UnitTransferSection = ({
                                 minWidth: '58px',
                               }}
                             >
-                              <div
-                                className="font-poppins"
-                                style={{
-                                  fontSize: '0.65rem',
-                                  color: '#64748B',
-                                }}
-                              >
-                                RESTA
-                              </div>
+                              <div className="font-poppins fs-2xs text-kanri-muted">RESTA</div>
 
                               <div
-                                className="fw-bold font-inter"
+                                className="fw-bold font-inter fs-sm"
                                 style={{
-                                  fontSize: '0.85rem',
-                                  color: hasContribution ? '#198754' : '#64748B',
+                                  color: hasContribution
+                                    ? 'var(--kanri-success)'
+                                    : 'var(--kanri-gray-500)',
                                 }}
                               >
                                 {remaining}
@@ -1612,31 +1461,27 @@ export const UnitTransferSection = ({
                   })}
               </div>
               <div
-                className="mt-4 rounded-3 px-3 py-3 d-flex align-items-center justify-content-between"
+                className="mt-4 rounded-3 px-3 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
                 style={{
-                  backgroundColor: distributionPending === 0 ? '#F0FDF4' : '#FFF7ED',
-                  border: distributionPending === 0 ? '1px solid #BBF7D0' : '1px solid #FED7AA',
+                  backgroundColor:
+                    distributionPending === 0
+                      ? 'var(--kanri-success-soft)'
+                      : 'var(--kanri-warning-soft)',
+                  border:
+                    distributionPending === 0
+                      ? '1px solid var(--kanri-green-line)'
+                      : '1px solid var(--kanri-amber-line)',
                 }}
               >
                 <div>
-                  <div
-                    className="font-inter fw-semibold"
-                    style={{
-                      fontSize: '0.8rem',
-                    }}
-                  >
+                  <div className="font-inter fw-semibold fs-xs">
                     {distributionPending === 0
                       ? 'Distribución completa'
                       : 'Unidades por distribuir'}
                   </div>
 
                   {distributionPending === 0 && (
-                    <div
-                      className="text-muted font-poppins mt-1"
-                      style={{
-                        fontSize: '0.7rem',
-                      }}
-                    >
+                    <div className="text-muted font-poppins mt-1 fs-xs">
                       Puedes guardar esta distribución.
                     </div>
                   )}
@@ -1646,7 +1491,7 @@ export const UnitTransferSection = ({
                   className="font-inter"
                   style={{
                     fontSize: '1rem',
-                    color: distributionPending === 0 ? '#198754' : '#C2410C',
+                    color: distributionPending === 0 ? 'var(--kanri-success)' : '#C2410C',
                   }}
                 >
                   {distributionDraftTotal} / {distributionTargetShortage}
@@ -1661,11 +1506,7 @@ export const UnitTransferSection = ({
           </CButton>
           <CButton
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             disabled={distributionPending !== 0}
             onClick={saveDistribution}
           >

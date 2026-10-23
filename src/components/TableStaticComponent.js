@@ -439,19 +439,16 @@ const TableStaticComponent = ({
         >
           <div
             className={
-              ' p-3 border-bottom d-flex align-items-center justify-content-between transition-colors'
+              ' p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 transition-colors'
             }
           >
             <div className="d-flex align-items-center gap-2">
               <Layout size={18} />
-              <span
-                className="fw-bold text-uppercase"
-                style={{ fontSize: '11px', letterSpacing: '1px' }}
-              >
+              <span className="fw-bold text-uppercase fs-xs tracking-wider">
                 {edit ? 'Editor de Estructura' : 'Vista Previa'}
               </span>
             </div>
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex flex-wrap align-items-center gap-2">
               {edit ? (
                 <CButton
                   color="secondary"
@@ -516,270 +513,277 @@ const TableStaticComponent = ({
           Object.keys(data?.header || {}).length > 0 ||
           Object.keys(structure?.header || {}).length > 0 ? (
             <>
-              <table
-                className="w-100 mb-0"
-                style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}
+              <div
+                className="table-scroll-x"
+                style={{ '--table-min-width': `${(header?.colspan || 1) * 160}px` }}
               >
-                <thead>
-                  <tr>
-                    <th
-                      colSpan={header.colspan}
-                      className="p-3 text-center font-inter position-relative"
-                      style={{
-                        fontSize: '17px',
-                        color: '#C21111',
-                        fontWeight: '600',
-                        textTransform: 'uppercase',
-                      }}
-                      onClick={() => edit && onEditHeader()}
-                    >
-                      {edit ? structure?.header.label || '' : data?.header.label || ''}
+                <table
+                  className="w-100 mb-0"
+                  style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        colSpan={header.colspan}
+                        className="p-3 text-center font-inter position-relative text-kanri-red fw-semibold text-uppercase"
+                        style={{ fontSize: '17px' }}
+                        onClick={() => edit && onEditHeader()}
+                      >
+                        {edit ? structure?.header.label || '' : data?.header.label || ''}
 
-                      {edit && (
-                        <div
-                          className="edit-overlay d-flex gap-1 position-absolute"
-                          style={{ top: '5px', right: '5px' }}
-                        >
-                          <button
-                            onClick={() => {
-                              setAuxEdit('header')
-                              setAuxHeader(structure?.header)
-                            }}
-                            className="btn btn-sm btn-white border shadow-sm p-1 text-primary bg-white"
+                        {edit && (
+                          <div
+                            className="edit-overlay d-flex gap-1 position-absolute"
+                            style={{ top: '5px', right: '5px' }}
                           >
-                            <Edit3 size={12} />
-                          </button>
-                        </div>
-                      )}
-                    </th>
-                  </tr>
-                </thead>
-                {data?.body?.length > 0 || structure.body?.length > 0 ? (
-                  <tbody>
-                    {body.map((row, i) => (
-                      <tr key={i}>
-                        {row.map((cell, j) => {
-                          const cellBaseStyle = {
-                            padding: '15px',
-                            border: '1px solid #e9ecef',
-                            verticalAlign: 'middle',
-                            textAlign: 'center',
-                            position: 'relative',
-                          }
-
-                          return (
-                            <td
-                              key={j}
-                              colSpan={cell.colspan}
-                              rowSpan={cell.rowspan}
-                              style={{
-                                ...cellBaseStyle,
-                                backgroundColor: cell.cell === 'th' ? '#f8f9fa' : '#fff',
-                                border: edit ? '1px dashed #0d6efd44' : '1px solid #e9ecef',
+                            <button
+                              onClick={() => {
+                                setAuxEdit('header')
+                                setAuxHeader(structure?.header)
                               }}
-                              className="preview-cell"
+                              className="btn btn-sm btn-white border shadow-sm p-1 text-primary bg-white"
                             >
-                              <div className="d-flex align-items-center justify-content-center">
-                                {cell.cell === 'th' ? (
-                                  <span
-                                    className="fw-bold text-secondary font-poppins"
-                                    style={{ fontSize: '13px' }}
-                                  >
-                                    {cell.label}
-                                  </span>
-                                ) : (
-                                  <div
-                                    className="d-flex align-items-center gap-2 bg-light p-2 rounded-2"
-                                    style={{ minWidth: '100%', border: '1px dashed #dee2e6' }}
-                                  >
-                                    {cell.type !== 'select' && cell.type !== 'selectdinamic' ? (
-                                      cell.type === 'textarea' ? (
-                                        <CFormTextarea
-                                          size="sm"
-                                          value={cell.value}
-                                          className="custom-input"
-                                        />
-                                      ) : cell.type === 'boolean' ? (
-                                        <CFormCheck defaultChecked className="custom-input" />
+                              <Edit3 size={12} />
+                            </button>
+                          </div>
+                        )}
+                      </th>
+                    </tr>
+                  </thead>
+                  {data?.body?.length > 0 || structure.body?.length > 0 ? (
+                    <tbody>
+                      {body.map((row, i) => (
+                        <tr key={i}>
+                          {row.map((cell, j) => {
+                            const cellBaseStyle = {
+                              padding: '15px',
+                              border: '1px solid var(--kanri-gray-200)',
+                              verticalAlign: 'middle',
+                              textAlign: 'center',
+                              position: 'relative',
+                            }
+
+                            return (
+                              <td
+                                key={j}
+                                colSpan={cell.colspan}
+                                rowSpan={cell.rowspan}
+                                style={{
+                                  ...cellBaseStyle,
+                                  backgroundColor:
+                                    cell.cell === 'th'
+                                      ? 'var(--kanri-gray-50)'
+                                      : 'var(--kanri-surface)',
+                                  border: edit
+                                    ? '1px dashed #0d6efd44'
+                                    : '1px solid var(--kanri-gray-200)',
+                                }}
+                                className="preview-cell"
+                              >
+                                <div className="d-flex align-items-center justify-content-center">
+                                  {cell.cell === 'th' ? (
+                                    <span className="fw-bold text-secondary font-poppins fs-sm">
+                                      {cell.label}
+                                    </span>
+                                  ) : (
+                                    <div
+                                      className="d-flex align-items-center gap-2 bg-light p-2 rounded-2"
+                                      style={{
+                                        minWidth: '100%',
+                                        border: '1px dashed var(--kanri-gray-300)',
+                                      }}
+                                    >
+                                      {cell.type !== 'select' && cell.type !== 'selectdinamic' ? (
+                                        cell.type === 'textarea' ? (
+                                          <CFormTextarea
+                                            size="sm"
+                                            value={cell.value}
+                                            className="custom-input"
+                                          />
+                                        ) : cell.type === 'boolean' ? (
+                                          <CFormCheck defaultChecked className="custom-input" />
+                                        ) : (
+                                          <CFormInput
+                                            size="sm"
+                                            type={cell.type}
+                                            value={cell.value}
+                                            className="custom-input"
+                                          />
+                                        )
                                       ) : (
-                                        <CFormInput
-                                          size="sm"
-                                          type={cell.type}
-                                          value={cell.value}
-                                          className="custom-input"
+                                        <Select
+                                          value={null}
+                                          options={
+                                            cell.type === 'select'
+                                              ? Object.values(cell.options).map((opt) => ({
+                                                  value: opt.trim(),
+                                                  label: opt.trim(),
+                                                }))
+                                              : catalogsData[cell.model]?.map((opt) => {
+                                                  const optionPath = Object.entries(models).find(
+                                                    ([_, value]) => value?.model === cell?.model,
+                                                  )?.[1]?.option
+
+                                                  return {
+                                                    value: opt.id,
+                                                    label: dataGet(optionPath, opt, ''),
+                                                  }
+                                                }) || []
+                                          }
+                                          isSearchable
+                                          filterOption={customFilterOption}
+                                          className="font-inter fs-xs"
+                                          style={{ with: '100%' }}
+                                          placeholder="Seleccione..."
+                                          menuPortalTarget={document.body}
+                                          menuPosition="fixed"
+                                          styles={{
+                                            container: (base) => ({
+                                              ...base,
+                                              width: '100%',
+                                            }),
+
+                                            control: (base, state) => ({
+                                              ...base,
+                                              width: '100%',
+                                              minHeight: '32px',
+                                              height: '32px',
+                                              borderRadius: '0.375rem',
+                                              borderColor: state.isFocused
+                                                ? '#86b7fe'
+                                                : 'var(--kanri-gray-300)',
+                                              boxShadow: state.isFocused
+                                                ? '0 0 0 0.15rem rgba(13, 110, 253, 0.15)'
+                                                : 'none',
+                                              '&:hover': {
+                                                borderColor: '#86b7fe',
+                                              },
+                                              fontSize: '11px',
+                                              fontFamily: 'Inter, sans-serif',
+                                              backgroundColor: 'var(--kanri-surface)',
+                                              overflow: 'hidden',
+                                            }),
+
+                                            valueContainer: (base) => ({
+                                              ...base,
+                                              height: '32px',
+                                              padding: '0 6px',
+                                              overflow: 'hidden',
+                                              flexWrap: 'nowrap',
+                                            }),
+
+                                            input: (base) => ({
+                                              ...base,
+                                              margin: 0,
+                                              padding: 0,
+                                            }),
+
+                                            indicatorsContainer: (base) => ({
+                                              ...base,
+                                              height: '32px',
+                                            }),
+
+                                            placeholder: (base) => ({
+                                              ...base,
+                                              color: 'var(--kanri-gray-500)',
+                                              fontSize: '11px',
+                                              whiteSpace: 'nowrap',
+                                              overflow: 'hidden',
+                                              textOverflow: 'ellipsis',
+                                            }),
+
+                                            singleValue: (base) => ({
+                                              ...base,
+                                              color: 'var(--kanri-gray-900)',
+                                              fontSize: '11px',
+                                              whiteSpace: 'nowrap',
+                                              overflow: 'hidden',
+                                              textOverflow: 'ellipsis',
+                                            }),
+
+                                            menuPortal: (base) => ({
+                                              ...base,
+                                              zIndex: 9999,
+                                            }),
+
+                                            menu: (base) => ({
+                                              ...base,
+                                              backgroundColor: 'var(--kanri-surface)',
+                                              borderRadius: '0.375rem',
+                                              overflow: 'hidden',
+                                              fontFamily: 'Inter, sans-serif',
+                                              fontSize: '12px',
+                                            }),
+
+                                            option: (base, state) => ({
+                                              ...base,
+                                              backgroundColor: state.isFocused
+                                                ? 'var(--kanri-gray-100)'
+                                                : 'var(--kanri-surface)',
+                                              color: 'var(--kanri-gray-900)',
+                                              cursor: 'pointer',
+                                              fontSize: '12px',
+                                            }),
+                                          }}
                                         />
-                                      )
-                                    ) : (
-                                      <Select
-                                        value={null}
-                                        options={
-                                          cell.type === 'select'
-                                            ? Object.values(cell.options).map((opt) => ({
-                                                value: opt.trim(),
-                                                label: opt.trim(),
-                                              }))
-                                            : catalogsData[cell.model]?.map((opt) => {
-                                                const optionPath = Object.entries(models).find(
-                                                  ([_, value]) => value?.model === cell?.model,
-                                                )?.[1]?.option
-
-                                                return {
-                                                  value: opt.id,
-                                                  label: dataGet(optionPath, opt, ''),
-                                                }
-                                              }) || []
-                                        }
-                                        isSearchable
-                                        filterOption={customFilterOption}
-                                        className="font-inter"
-                                        style={{ fontSize: '11px', with: '100%' }}
-                                        placeholder="Seleccione..."
-                                        menuPortalTarget={document.body}
-                                        menuPosition="fixed"
-                                        styles={{
-                                          container: (base) => ({
-                                            ...base,
-                                            width: '100%',
-                                          }),
-
-                                          control: (base, state) => ({
-                                            ...base,
-                                            width: '100%',
-                                            minHeight: '32px',
-                                            height: '32px',
-                                            borderRadius: '0.375rem',
-                                            borderColor: state.isFocused ? '#86b7fe' : '#ced4da',
-                                            boxShadow: state.isFocused
-                                              ? '0 0 0 0.15rem rgba(13, 110, 253, 0.15)'
-                                              : 'none',
-                                            '&:hover': {
-                                              borderColor: '#86b7fe',
-                                            },
-                                            fontSize: '11px',
-                                            fontFamily: 'Inter, sans-serif',
-                                            backgroundColor: '#fff',
-                                            overflow: 'hidden',
-                                          }),
-
-                                          valueContainer: (base) => ({
-                                            ...base,
-                                            height: '32px',
-                                            padding: '0 6px',
-                                            overflow: 'hidden',
-                                            flexWrap: 'nowrap',
-                                          }),
-
-                                          input: (base) => ({
-                                            ...base,
-                                            margin: 0,
-                                            padding: 0,
-                                          }),
-
-                                          indicatorsContainer: (base) => ({
-                                            ...base,
-                                            height: '32px',
-                                          }),
-
-                                          placeholder: (base) => ({
-                                            ...base,
-                                            color: '#6c757d',
-                                            fontSize: '11px',
-                                            whiteSpace: 'nowrap',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                          }),
-
-                                          singleValue: (base) => ({
-                                            ...base,
-                                            color: '#212529',
-                                            fontSize: '11px',
-                                            whiteSpace: 'nowrap',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                          }),
-
-                                          menuPortal: (base) => ({
-                                            ...base,
-                                            zIndex: 9999,
-                                          }),
-
-                                          menu: (base) => ({
-                                            ...base,
-                                            borderRadius: '0.375rem',
-                                            overflow: 'hidden',
-                                            fontFamily: 'Inter, sans-serif',
-                                            fontSize: '12px',
-                                          }),
-
-                                          option: (base, state) => ({
-                                            ...base,
-                                            backgroundColor: state.isFocused ? '#f8f9fa' : '#fff',
-                                            color: '#212529',
-                                            cursor: 'pointer',
-                                            fontSize: '12px',
-                                          }),
-                                        }}
-                                      />
-                                    )}
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                                {edit && (
+                                  <div
+                                    className="edit-overlay d-flex gap-1 position-absolute"
+                                    style={{ top: '5px', right: '5px' }}
+                                  >
+                                    <button
+                                      onClick={() => {
+                                        setAuxEdit(cell.cell)
+                                        cell.cell === 'th' ? setAuxTh(cell) : setAuxTd(cell)
+                                      }}
+                                      className="btn btn-sm btn-white border shadow-sm p-1 text-primary bg-white"
+                                    >
+                                      <Edit3 size={12} />
+                                    </button>
+                                    <button
+                                      onClick={() => deleteBlock(cell)}
+                                      className="btn btn-sm btn-white border shadow-sm p-1 text-danger bg-white"
+                                    >
+                                      <Trash2 size={12} />
+                                    </button>
                                   </div>
                                 )}
-                              </div>
-                              {edit && (
-                                <div
-                                  className="edit-overlay d-flex gap-1 position-absolute"
-                                  style={{ top: '5px', right: '5px' }}
-                                >
-                                  <button
-                                    onClick={() => {
-                                      setAuxEdit(cell.cell)
-                                      cell.cell === 'th' ? setAuxTh(cell) : setAuxTd(cell)
-                                    }}
-                                    className="btn btn-sm btn-white border shadow-sm p-1 text-primary bg-white"
-                                  >
-                                    <Edit3 size={12} />
-                                  </button>
-                                  <button
-                                    onClick={() => deleteBlock(cell)}
-                                    className="btn btn-sm btn-white border shadow-sm p-1 text-danger bg-white"
-                                  >
-                                    <Trash2 size={12} />
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                          )
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                ) : (
-                  <tbody>
-                    <tr>
-                      <td colSpan={data?.header?.colspan || structure.header?.colspan}>
-                        <div className="p-5 text-center bg-light rounded-bottom">
-                          <div className="mb-3">
-                            <Info size={40} className="text-muted opacity-50" />
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  ) : (
+                    <tbody>
+                      <tr>
+                        <td colSpan={data?.header?.colspan || structure.header?.colspan}>
+                          <div className="p-5 text-center bg-light rounded-bottom">
+                            <div className="mb-3">
+                              <Info size={40} className="text-muted opacity-50" />
+                            </div>
+
+                            <h6 className="font-montserrat fw-bold text-secondary">
+                              Aún no hay una estructura definida
+                            </h6>
+
+                            <p className="text-muted font-inter small mb-0">
+                              Utiliza el botón "Editar Estructura" para empezar a construir la
+                              estructura de la tabla.
+                            </p>
                           </div>
-
-                          <h6 className="font-montserrat fw-bold text-secondary">
-                            Aún no hay una estructura definida
-                          </h6>
-
-                          <p className="text-muted font-inter small mb-0">
-                            Utiliza el botón "Editar Estructura" para empezar a construir la
-                            estructura de la tabla.
-                          </p>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                )}
-              </table>
+                        </td>
+                      </tr>
+                    </tbody>
+                  )}
+                </table>
+              </div>
               <div className="p-2 bg-white border-top d-flex justify-content-end">
-                <small
-                  className="text-muted d-flex align-items-center gap-1"
-                  style={{ fontSize: '10px' }}
-                >
+                <small className="text-muted d-flex align-items-center gap-1 fs-2xs">
                   <Info size={12} /> Ajuste automático basado en spans
                 </small>
               </div>
@@ -820,28 +824,14 @@ const TableStaticComponent = ({
             md={Object.keys(structure?.header).length !== 0 && auxEdit !== 'header' ? 6 : 4}
             hidden={Object.keys(structure?.header).length !== 0 && auxEdit !== 'header'}
           >
-            <div
-              className="position-relative p-3 pt-4 border rounded-3 mb-4 mt-3"
-              style={{ borderColor: '#e2e8f0' }}
-            >
-              <div
-                className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                style={{
-                  top: '-10px',
-                  left: '15px',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: '#0934a8',
-                }}
-              >
+            <div className="position-relative p-3 pt-4 border rounded-3 mb-4 mt-3 border-kanri">
+              <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                 <Form size={15} strokeWidth={2.5} />
                 ENCABEZADO DE LA TABLA
               </div>
               <div className="d-flex flex-column gap-2">
                 <div className="d-flex flex-column mb-2">
-                  <label className="text-muted" style={{ fontSize: '9px', fontWeight: 'bold' }}>
-                    NOMBRE
-                  </label>
+                  <label className="text-muted fs-2xs fw-bold">NOMBRE</label>
                   <CFormInput
                     size="sm"
                     className="font-montserrat fw-semibold custom-input"
@@ -873,24 +863,19 @@ const TableStaticComponent = ({
                 </div>
                 <div className="bg-light p-2 rounded border">
                   <div className="d-flex align-items-center gap-2 mb-2">
-                    <span className="text-muted fw-bold" style={{ fontSize: '10px' }}>
-                      CONFIGURACIÓN DE DIMENSIONES
-                    </span>
+                    <span className="text-muted fw-bold fs-2xs">CONFIGURACIÓN DE DIMENSIONES</span>
                   </div>
                   <CRow className="g-2">
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           COLUMNAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxHeader.colspan}
                           min={minColspan}
                           onChange={(e) => {
@@ -940,17 +925,14 @@ const TableStaticComponent = ({
                     </CCol>
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           FILAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxHeader.rowspan}
                           onChange={(e) => {
                             structure?.body?.forEach((row) => {
@@ -1001,8 +983,7 @@ const TableStaticComponent = ({
                   size="sm"
                   color="success"
                   variant="outline"
-                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins"
-                  style={{ fontSize: '13px' }}
+                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins fs-sm"
                   onClick={() => addHeader(auxHeader)}
                   disabled={
                     auxHeader.label === '' || auxHeader.colspan === '' || auxHeader.rowspan === ''
@@ -1016,33 +997,21 @@ const TableStaticComponent = ({
           </CCol>
           <CCol md={Object.keys(structure?.header).length !== 0 && auxEdit !== 'header' ? 6 : 4}>
             <div
-              className="position-relative p-3 pt-4 border rounded-3 mb-4 mt-3 transition-all"
+              className="position-relative p-3 pt-4 border rounded-3 mb-4 mt-3 transition-all border-kanri"
               style={{
-                borderColor: '#e2e8f0',
                 opacity: isDisabled('th') ? 0.6 : 1,
                 pointerEvents: isDisabled('th') ? 'none' : 'auto',
                 filter: isDisabled('th') ? 'grayscale(0.5)' : 'none',
-                backgroundColor: isDisabled('th') ? '#f8fafc' : 'transparent',
+                backgroundColor: isDisabled('th') ? 'var(--kanri-gray-50)' : 'transparent',
               }}
             >
-              <div
-                className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                style={{
-                  top: '-10px',
-                  left: '15px',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: '#0934a8',
-                }}
-              >
+              <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                 <Form size={15} strokeWidth={2.5} />
                 NUEVO ENCABEZADO
               </div>
               <div className="d-flex flex-column gap-2">
                 <div className="d-flex flex-column mb-2">
-                  <label className="text-muted" style={{ fontSize: '9px', fontWeight: 'bold' }}>
-                    NOMBRE
-                  </label>
+                  <label className="text-muted fs-2xs fw-bold">NOMBRE</label>
                   <CFormInput
                     size="sm"
                     className="font-montserrat fw-semibold custom-input"
@@ -1072,24 +1041,19 @@ const TableStaticComponent = ({
                 </div>
                 <div className="bg-light p-2 rounded border">
                   <div className="d-flex align-items-center gap-2 mb-2">
-                    <span className="text-muted fw-bold" style={{ fontSize: '10px' }}>
-                      CONFIGURACIÓN DE DIMENSIONES
-                    </span>
+                    <span className="text-muted fw-bold fs-2xs">CONFIGURACIÓN DE DIMENSIONES</span>
                   </div>
                   <CRow className="g-2">
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           COLUMNAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxTh.colspan}
                           min={1}
                           max={data?.header?.colspan}
@@ -1145,17 +1109,14 @@ const TableStaticComponent = ({
                     </CCol>
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           FILAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxTh.rowspan}
                           onChange={(e) => {
                             let value = e.target.value
@@ -1206,8 +1167,7 @@ const TableStaticComponent = ({
                   size="sm"
                   color="success"
                   variant="outline"
-                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins"
-                  style={{ fontSize: '13px' }}
+                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins fs-sm"
                   onClick={() =>
                     auxEdit !== 'th' ? addBlock(auxTh, 'th') : updateBlock(auxTh, 'th')
                   }
@@ -1221,37 +1181,24 @@ const TableStaticComponent = ({
           </CCol>
           <CCol md={Object.keys(structure?.header).length !== 0 && auxEdit !== 'header' ? 6 : 4}>
             <div
-              className="position-relative p-3 pt-4 border rounded-3 mt-3"
+              className="position-relative p-3 pt-4 border rounded-3 mt-3 border-kanri"
               style={{
-                borderColor: '#e2e8f0',
                 opacity: isDisabled('td') ? 0.6 : 1,
                 pointerEvents: isDisabled('td') ? 'none' : 'auto',
                 filter: isDisabled('td') ? 'grayscale(0.5)' : 'none',
-                backgroundColor: isDisabled('td') ? '#f8fafc' : 'transparent',
+                backgroundColor: isDisabled('td') ? 'var(--kanri-gray-50)' : 'transparent',
               }}
             >
-              <div
-                className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                style={{
-                  top: '-10px',
-                  left: '15px',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: '#0934a8',
-                }}
-              >
+              <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                 <Form size={15} strokeWidth={2.5} />
                 NUEVO CAMPO
               </div>
               <div className="d-flex flex-column gap-2">
                 <div className="d-flex flex-column mb-2">
-                  <label className="text-muted" style={{ fontSize: '9px', fontWeight: 'bold' }}>
-                    NOMBRE VALOR
-                  </label>
+                  <label className="text-muted fs-2xs fw-bold">NOMBRE VALOR</label>
                   <CFormInput
                     size="sm"
-                    className="font-inter text-primary custom-input"
-                    style={{ fontSize: '12px' }}
+                    className="font-inter text-primary custom-input fs-xs"
                     value={auxTd.field}
                     onChange={(e) => setAuxTd({ ...auxTd, field: e.target.value.toLowerCase() })}
                     invalid={!!errors?.errors?.[`settings.schema.static.body.field`] && validated}
@@ -1278,24 +1225,19 @@ const TableStaticComponent = ({
                 </div>
                 <div className="bg-light p-2 rounded border">
                   <div className="d-flex align-items-center gap-2 mb-2">
-                    <span className="text-muted fw-bold" style={{ fontSize: '10px' }}>
-                      CONFIGURACIÓN DE DIMENSIONES
-                    </span>
+                    <span className="text-muted fw-bold fs-2xs">CONFIGURACIÓN DE DIMENSIONES</span>
                   </div>
                   <CRow className="g-2">
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           COLUMNAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxTd.colspan}
                           onChange={(e) => {
                             let value = e.target.value
@@ -1342,17 +1284,14 @@ const TableStaticComponent = ({
                     </CCol>
                     <CCol xs={6}>
                       <div className="d-flex flex-column">
-                        <label
-                          className="text-muted text-uppercase mb-1"
-                          style={{ fontSize: '9px', fontWeight: 'bold' }}
-                        >
+                        <label className="text-muted text-uppercase mb-1 fs-2xs fw-bold">
                           FILAS
                         </label>
                         <CFormInput
                           size="sm"
                           type="number"
-                          className="font-inter text-primary text-center input-custom"
-                          style={{ fontSize: '12px', height: '30px' }}
+                          className="font-inter text-primary text-center input-custom fs-xs"
+                          style={{ height: '30px' }}
                           value={auxTd.rowspan}
                           onChange={(e) => {
                             let value = e.target.value
@@ -1400,13 +1339,10 @@ const TableStaticComponent = ({
                   </CRow>
                 </div>
                 <div className="d-flex flex-column gap-1">
-                  <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-                    TIPO DE DATO
-                  </label>
+                  <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
                   <CFormSelect
                     size="sm"
-                    className="font-inter shadow-sm custom-input"
-                    style={{ fontSize: '12px' }}
+                    className="font-inter shadow-sm custom-input fs-xs"
                     value={auxTd.type}
                     invalid={!!errors?.errors?.[`settings.schema.static.body.type`] && validated}
                     valid={
@@ -1480,8 +1416,7 @@ const TableStaticComponent = ({
                   size="sm"
                   color="success"
                   variant="outline"
-                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins"
-                  style={{ fontSize: '13px' }}
+                  className="custom-success-btn d-flex align-items-center justify-content-center gap-1 mt-1 font-poppins fs-sm"
                   onClick={() =>
                     auxEdit !== 'td' ? addBlock(auxTd, 'td') : updateBlock(auxTd, 'td')
                   }

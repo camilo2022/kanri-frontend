@@ -56,8 +56,7 @@ const SelectField = ({
       disabled={disabled}
       invalid={!!error}
       valid={!error && value !== '' && validated}
-      className="font-montserrat input-custom border-1"
-      style={{ borderRadius: '8px' }}
+      className="font-montserrat input-custom border-1 rounded-3"
     >
       <option value="">{placeholder ?? 'Seleccione una opción'}</option>
       {options.map((o) => (
@@ -70,9 +69,7 @@ const SelectField = ({
       {error?.map((msg, i) => (
         <div key={i} className="d-flex align-items-center gap-1 mt-1">
           <BadgeAlert size={13} />
-          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-            {msg}
-          </small>
+          <small className="font-inter ws-pre-line">{msg}</small>
         </div>
       ))}
     </CFormFeedback>
@@ -192,13 +189,9 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     const { value } = e.target
     const row = catalogs[key]?.find((o) => String(o.id) === String(value))?.raw
 
-    console.log(key, value, row)
-
     const autos = {}
     if (row) {
-      console.log(relations)
       ;(relations[key] ?? []).forEach((other) => {
-        console.log(row, other)
         const v = getRelatedValue(row, other)
         if (v != null) autos[other] = String(v)
       })
@@ -218,8 +211,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
 
     setLockedBy((prev) => {
       const next = Object.fromEntries(Object.entries(prev).filter(([, by]) => by !== key))
-      console.log(next)
-      console.log(autos)
       Object.keys(autos).forEach((k) => (next[k] = key))
       return next
     })
@@ -250,12 +241,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
 
     scope_fields.forEach((field, index) => {
       const list = index === 0 ? (processes ?? []) : (parent_row?.[field.nested] ?? [])
-      result[field.key] = list
+      result[field.key] = list.filter((item) => item.settings.in_production_order === true)
       parent_row = list.find((o) => String(o.id) === String(formData[field.key])) ?? null
     })
 
     return result
   }, [scope_fields, processes, formData])
+
+  console.log(scope_options)
 
   const handleScopeChange = (key) => (e) => {
     const { value } = e.target
@@ -362,7 +355,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
             relations,
             settings,
           }
-          console.log(inf)
           const response = await onSubmit(inf)
           setValidated(true)
           Toast.fire({
@@ -404,21 +396,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     return row?.[`${key}_id`] ?? null
   }
 
-  console.log(formData)
-
   return (
     <CForm onSubmit={handleSubmit}>
-      <CCard
-        className="mb-4 p-4 shadow-sm border-0 animate-fade-in"
-        style={{ borderRadius: '12px' }}
-      >
-        <div className="d-flex align-items-center justify-content-between mb-4 pb-2">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in rounded-12">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2">
           <div className="d-flex align-items-center gap-2">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <div>
-              <h5 className="fw-bold mb-0 font-montserrat" style={{ color: '#1a202c' }}>
-                Crear Nueva Regla
-              </h5>
+              <h5 className="fw-bold mb-0 font-montserrat text-kanri-strong">Crear Nueva Regla</h5>
               <small className="text-muted font-inter">
                 Define el alcance, productos asignados y tiempos de ejecución
               </small>
@@ -427,20 +412,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
         </div>
 
         <CCol md={12} className="mb-5">
-          <div
-            className="position-relative py-3 px-4 border rounded-3"
-            style={{ borderColor: '#e2e8f0' }}
-          >
-            <div
-              className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat"
-              style={{
-                top: '-14px',
-                left: '20px',
-                fontSize: '0.8rem',
-                letterSpacing: '0.5px',
-                color: '#0934a8',
-              }}
-            >
+          <div className="position-relative py-3 px-3 px-md-4 border rounded-3 border-kanri">
+            <div className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos-lg fs-xs tracking-wide text-kanri-accent">
               <ListChecks size={14} /> ¿DÓNDE APLICA?
             </div>
             <CRow className="gx-3 gy-3">
@@ -470,10 +443,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       validated={validated}
                       rightElement={
                         !field.required && (
-                          <span
-                            className="badge bg-secondary bg-opacity-10 text-dark font-inter"
-                            style={{ fontSize: '0.68rem' }}
-                          >
+                          <span className="badge bg-secondary bg-opacity-10 text-dark font-inter fs-2xs">
                             Opcional
                           </span>
                         )
@@ -487,41 +457,21 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
         </CCol>
 
         <CCol md={12} className="mb-5">
-          <div
-            className="position-relative p-4 border rounded-3"
-            style={{ borderColor: '#e2e8f0' }}
-          >
-            <div
-              className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat"
-              style={{
-                top: '-14px',
-                left: '20px',
-                fontSize: '0.8rem',
-                letterSpacing: '0.5px',
-                color: '#0934a8',
-              }}
-            >
+          <div className="position-relative p-3 p-md-4 border rounded-3 border-kanri">
+            <div className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos-lg fs-xs tracking-wide text-kanri-accent">
               <Wrench size={14} /> ¿PARA QUÉ PRODUCTOS?
             </div>
 
             <div
-              className="position-absolute bg-white px-3 py-2 border rounded-3 d-flex align-items-center gap-2 font-montserrat shadow-sm"
-              style={{
-                top: '-30px',
-                right: '20px',
-                fontSize: '0.75rem',
-                minWidth: '220px',
-              }}
+              className="rule-points-box bg-white px-3 py-2 border rounded-3 d-flex align-items-center gap-2 font-montserrat shadow-sm fs-xs"
+              style={{ top: '-30px', right: '20px', minWidth: '220px' }}
             >
               <div className="w-100">
                 <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
-                  <span className="text-secondary fw-bold" style={{ fontSize: '0.7rem' }}>
+                  <span className="text-secondary fw-bold fs-xs">
                     {pointsCalculated.currentPoints} / {pointsCalculated.totalPossiblePoints} pts
                   </span>
-                  <span
-                    className="badge bg-primary bg-opacity-10 text-primary fw-bold"
-                    style={{ fontSize: '0.68rem' }}
-                  >
+                  <span className="badge bg-primary bg-opacity-10 text-primary fw-bold fs-2xs">
                     {pointsCalculated.percentage}%
                   </span>
                 </div>
@@ -539,7 +489,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
               {productFields.map((f) => {
                 const lockedFrom = lockedBy[f.key]
                 const waiting = f.param && !productData[f.param]
-                console.log(lockedFrom, waiting)
                 const isSelected = !!productData[f.key]
 
                 return (
@@ -558,12 +507,11 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       rightElement={
                         <div className="d-flex gap-1">
                           <span
-                            className={`badge font-inter ${
+                            className={`fs-xs badge font-inter ${
                               isSelected
                                 ? 'bg-success text-white fw-semibold'
                                 : 'bg-secondary bg-opacity-10 text-dark'
                             }`}
-                            style={{ fontSize: '0.7rem' }}
                           >
                             +{f.weight || 1} {f.weight === 1 ? 'punto' : 'puntos'}
                           </span>
@@ -578,20 +526,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
         </CCol>
 
         <CCol md={12} className="mb-4">
-          <div
-            className="position-relative py-3 px-4 border rounded-3"
-            style={{ borderColor: '#e2e8f0' }}
-          >
-            <div
-              className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat"
-              style={{
-                top: '-14px',
-                left: '20px',
-                fontSize: '0.8rem',
-                letterSpacing: '0.5px',
-                color: '#0934a8',
-              }}
-            >
+          <div className="position-relative py-3 px-3 px-md-4 border rounded-3 border-kanri">
+            <div className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos-lg fs-xs tracking-wide text-kanri-accent">
               <Settings2 size={14} /> ¿CUÁNTO SE NECESITA?
             </div>
             <CRow className="gx-3 gy-3">
@@ -608,8 +544,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                     onChange={handleSelectChange}
                     invalid={!!errors?.['settings.people']}
                     valid={!errors?.['settings.people'] && validated}
-                    className="font-montserrat input-custom border-1"
-                    style={{ borderRadius: '8px' }}
+                    className="font-montserrat input-custom border-1 rounded-3"
                     disabled={
                       processes?.find((item) => item.id === Number(formData.process || 0))?.settings
                         ?.productivity_measurement === 'units' || false
@@ -619,9 +554,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                     {errors?.['settings.people']?.map((msg, i) => (
                       <div key={i} className="d-flex align-items-center gap-1 mt-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {msg}
-                        </small>
+                        <small className="font-inter ws-pre-line">{msg}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -640,9 +573,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                   </CFormLabel>
 
                   <div
-                    className="d-flex gap-1 rounded-3"
+                    className="d-flex gap-1 rounded-3 rounded-3"
                     style={{
-                      borderRadius: '8px',
                       border: isInvalidTime
                         ? '1px solid #dc3545'
                         : isValidTime
@@ -665,17 +597,16 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       placeholder="0"
                     />
                     <div
-                      className="d-flex bg-light rounded-2 p-1 border align-items-center me-1 my-auto"
-                      style={{ borderRadius: '6px', height: '28px' }}
+                      className="d-flex bg-light rounded-2 p-1 border align-items-center me-1 my-auto rounded-2"
+                      style={{ height: '28px' }}
                     >
                       <button
                         type="button"
-                        className={`btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
+                        className={`fs-2xs rounded-1 h-px-20 btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
                           formData.time_unit === 'seg'
                             ? 'bg-primary text-white shadow-sm'
                             : 'text-muted bg-transparent'
                         }`}
-                        style={{ fontSize: '0.68rem', borderRadius: '4px', height: '20px' }}
                         onClick={() =>
                           handleSelectChange({ target: { name: 'time_unit', value: 'seg' } })
                         }
@@ -684,12 +615,11 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       </button>
                       <button
                         type="button"
-                        className={`btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
+                        className={`fs-2xs rounded-1 h-px-20 btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
                           formData.time_unit === 'min'
                             ? 'bg-primary text-white shadow-sm'
                             : 'text-muted bg-transparent'
                         }`}
-                        style={{ fontSize: '0.68rem', borderRadius: '4px', height: '20px' }}
                         onClick={() =>
                           handleSelectChange({ target: { name: 'time_unit', value: 'min' } })
                         }
@@ -705,24 +635,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                         .map((msg, i) => (
                           <div key={i} className="d-flex align-items-center gap-1">
                             <BadgeAlert size={13} />
-                            <span
-                              className="font-inter"
-                              style={{ whiteSpace: 'pre-line', fontSize: ' 0.77rem ' }}
-                            >
-                              {msg}
-                            </span>
+                            <span className="font-inter ws-pre-line fs-xs">{msg}</span>
                           </div>
                         ))}
                     </div>
                   ) : isValidTime ? (
                     <div className="text-success mt-1 d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <span
-                        className="font-inter"
-                        style={{ whiteSpace: 'pre-line', fontSize: ' 0.77rem ' }}
-                      >
-                        Dato válido
-                      </span>
+                      <span className="font-inter ws-pre-line fs-xs">Dato válido</span>
                     </div>
                   ) : null}
                 </div>
@@ -741,17 +661,15 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       placeholder="-"
                       invalid={!!errors?.name}
                       valid={!errors?.name && validated}
-                      className="font-montserrat input-custom border-1 text-uppercase"
-                      style={{ borderRadius: '8px' }}
+                      className="font-montserrat input-custom border-1 text-uppercase rounded-3"
                     />
 
                     {nameTouched && (
                       <CButton
                         color="light"
-                        className="border d-flex align-items-center"
+                        className="border d-flex align-items-center rounded-3"
                         title="Restablecer al nombre sugerido por el sistema"
                         onClick={() => setNameTouched(false)}
-                        style={{ borderRadius: '8px' }}
                       >
                         <RotateCcw size={15} />
                       </CButton>
@@ -763,24 +681,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       {(Array.isArray(errors.name) ? errors.name : [errors.name]).map((msg, i) => (
                         <div key={i} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <span
-                            className="font-inter"
-                            style={{ whiteSpace: 'pre-line', fontSize: ' 0.77rem ' }}
-                          >
-                            {msg}
-                          </span>
+                          <span className="font-inter ws-pre-line fs-xs">{msg}</span>
                         </div>
                       ))}
                     </div>
                   ) : validated ? (
                     <div className="text-success mt-1 d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <span
-                        className="font-inter"
-                        style={{ whiteSpace: 'pre-line', fontSize: ' 0.77rem ' }}
-                      >
-                        Dato válido
-                      </span>
+                      <span className="font-inter ws-pre-line fs-xs">Dato válido</span>
                     </div>
                   ) : null}
                 </div>
@@ -789,7 +697,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
           </div>
         </CCol>
 
-        <div className="d-flex justify-content-between align-items-center mt-2">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
             onClick={() => {

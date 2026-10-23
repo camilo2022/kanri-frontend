@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { CButton, CCard, CCardBody, CTooltip } from '@coreui/react'
+import { CButton, CCard, CCardBody } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { Images, ImageUp, ZoomIn, X, ImageMinus } from 'lucide-react'
 
 const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) => {
@@ -111,21 +112,16 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
           }}
         >
           <CCard
+            className="overflow-hidden border-0"
             style={{
               borderRadius: '16px',
-              overflow: 'hidden',
-              border: 'none',
               background: '#000',
               boxShadow: '0 20px 50px rgba(0,0,0,0.35)',
             }}
           >
             <div
-              style={{
-                height: '220px',
-                overflow: 'hidden',
-                background: '#e5e7eb',
-                position: 'relative',
-              }}
+              className="overflow-hidden"
+              style={{ height: '220px', background: 'var(--kanri-gray-200)', position: 'relative' }}
             >
               {(image || preview) && (
                 <div
@@ -138,6 +134,7 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                   }}
                 >
                   <div
+                    className="d-flex align-items-center rounded-circle cursor-pointer"
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
@@ -146,12 +143,8 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                     style={{
                       width: '34px',
                       height: '34px',
-                      borderRadius: '50%',
                       background: 'rgba(0,0,0,.65)',
-                      display: 'flex',
-                      alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: 'pointer',
                       color: '#fff',
                       marginBottom: '3px',
                     }}
@@ -161,6 +154,7 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
 
                   {preview && (
                     <div
+                      className="d-flex align-items-center rounded-circle cursor-pointer"
                       onClick={(e) => {
                         e.preventDefault()
                         e.stopPropagation()
@@ -170,31 +164,26 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                       style={{
                         width: '34px',
                         height: '34px',
-                        borderRadius: '50%',
                         background: 'rgba(0,0,0,.65)',
-                        display: 'flex',
-                        alignItems: 'center',
                         justifyContent: 'center',
-                        cursor: 'pointer',
                         color: '#fff',
                       }}
                     >
-                      <CTooltip
+                      <AppTooltip
                         content="Eliminar imagen cargada"
                         style={{
                           zIndex: 999999,
                         }}
                       >
                         <ImageMinus size={16} />
-                      </CTooltip>
+                      </AppTooltip>
                     </div>
                   )}
                 </div>
               )}
               <label
+                className="w-100 h-100"
                 style={{
-                  width: '100%',
-                  height: '100%',
                   display: 'block',
                   opacity: isLocked ? 0.5 : 1,
                   cursor: isLocked ? 'not-allowed' : 'pointer',
@@ -206,14 +195,8 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                     <img
                       src={preview || image?.path}
                       alt="preview"
-                      className="object-fit-contain p-3"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                        display: 'block',
-                        background: '#e5e7eb',
-                      }}
+                      className="object-fit-contain p-3 w-100 h-100 object-fit-contain"
+                      style={{ display: 'block', background: 'var(--kanri-gray-200)' }}
                     />
 
                     <div
@@ -223,48 +206,28 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                         background: 'rgba(0,0,0,0.45)',
                         opacity: 0,
                         transition: '0.2s',
-                        display: 'flex',
-                        alignItems: 'center',
                         justifyContent: 'center',
                         color: '#fff',
-                        fontSize: '14px',
-                        fontWeight: 600,
                       }}
-                      className="preview-overlay"
+                      className="preview-overlay d-flex align-items-center fs-base fw-semibold"
                     >
                       Cambiar imagen
                     </div>
                   </>
                 ) : (
                   <div
+                    className="d-flex align-items-center w-100 h-100"
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      display: 'flex',
                       flexDirection: 'column',
-                      alignItems: 'center',
                       justifyContent: 'center',
                       gap: '10px',
-                      color: '#6b7280',
+                      color: 'var(--kanri-gray-500)',
                     }}
                   >
                     <ImageUp size={42} />
-                    <div
-                      style={{
-                        fontSize: '14px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Cargar imagen
-                    </div>
+                    <div className="fs-base fw-semibold">Cargar imagen</div>
 
-                    <div
-                      style={{
-                        fontSize: '12px',
-                      }}
-                    >
-                      Click para seleccionar
-                    </div>
+                    <div className="fs-xs">Click para seleccionar</div>
                   </div>
                 )}
 
@@ -282,46 +245,39 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
       )}
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen(false)}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0,0,0,.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
         >
           <button
+            className="border-0 rounded-circle cursor-pointer"
             onClick={() => setShowFullscreen(false)}
             style={{
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255,255,255,.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
             }}
           >
             <X size={20} />
           </button>
 
           <img
+            className="object-fit-contain rounded-12"
             src={preview || image?.path}
             alt="preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              borderRadius: '12px',
-            }}
+            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
           />
         </div>
       )}

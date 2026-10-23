@@ -8,9 +8,9 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
   CButton,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -68,11 +68,11 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
   const handleConfirmDelete = (file_type) => {
     Swal.fire({
       title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Desactivar Tipo de Archivo</span>',
+        '<span class="font-montserrat fw-bold swal-title-text">Desactivar Tipo de Archivo</span>',
       html: `
-        <div class="font-inter" style="font-subline: 15px; color: #4b5563; line-height: 1.6;">
+        <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tipo de archivo <strong>${file_type.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
+          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
       iconColor: '#f0dc2b',
@@ -110,12 +110,11 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
 
   const handleConfirmRestore = (file_type) => {
     Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Activar Tipo de Archivo</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Tipo de Archivo</span>',
       html: `
-        <div class="font-inter" style="font-line: 15px; color: #4b5563; line-height: 1.6;">
+        <div class="font-inter swal-body-text">
           Estás a punto de activar el tipo de archivo <strong>${file_type.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
+          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
       iconColor: '#f0dc2b',
@@ -157,7 +156,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
       description: file_type.description || '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Editar" placement="top">
+          <AppTooltip content="Editar" placement="top">
             <button
               className="action-btn edit-btn"
               disabled={
@@ -175,8 +174,8 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             >
               <Pencil size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
-          <CTooltip content="Gestionar Subtipos de Archivos" placement="top">
+          </AppTooltip>
+          <AppTooltip content="Gestionar Subtipos de Archivos" placement="top">
             <button
               className="action-btn permisos-btn"
               disabled={
@@ -194,9 +193,9 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             >
               <ListTree size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
           {file_type.deleted_at === null ? (
-            <CTooltip content="Desactivar" placement="top">
+            <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
                 disabled={
@@ -206,9 +205,9 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
               >
                 <Trash2 size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           ) : (
-            <CTooltip content="Activar" placement="top">
+            <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
                 disabled={
@@ -220,7 +219,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           )}
         </div>
       ),
@@ -298,13 +297,13 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
 
   return (
     <>
-      <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Tipos de Archivo</span>
         </div>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div className="d-flex gap-2 w-50 ms-4">
+        <div className="page-toolbar mb-4">
+          <div className="page-toolbar-search">
             <CFormInput
               className="custom-input font-inter"
               placeholder="Buscar tipo de archivo..."
@@ -314,7 +313,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
           </div>
           <CButton
             variant="outline"
-            className="me-2 font-poppins btn-primary-dark"
+            className="me-md-2 font-poppins btn-primary-dark"
             disabled={
               !user_active?.permissions.some((p) => p.name === 'typification.file_types.store')
             }
@@ -364,7 +363,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             ) : (
               <tr>
                 <td colSpan={columns.length} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                  <img src={no_data} className="img-fluid empty-state-img" />
                   <br />
                   No hay datos para mostrar
                 </td>
@@ -375,11 +374,11 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
 
         <CRow className="align-items-center">
           <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
               Ver
               <CFormSelect
+                className="per-page-select"
                 file_type="sm"
-                style={{ width: '70px' }}
                 value={params.per_page}
                 onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
               >
@@ -391,7 +390,11 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             </div>
           </CCol>
 
-          <CCol xs={12} md={8} className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins">
+          <CCol
+            xs={12}
+            md={8}
+            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
+          >
             <CPagination file_type="sm" aria-label="Navegación de páginas">
               <CPaginationItem
                 disabled={currentPage === 1}
@@ -408,10 +411,10 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
               {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
               {pages.map((p) => (
                 <CPaginationItem
+                  className="cursor-pointer"
                   key={p}
                   active={p === currentPage}
                   onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                  style={{ cursor: 'pointer' }}
                 >
                   {p}
                 </CPaginationItem>

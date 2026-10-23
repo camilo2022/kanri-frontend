@@ -1,4 +1,5 @@
-import { CFormInput, CButton, CTooltip, CPopover } from '@coreui/react'
+import { CFormInput, CButton, CPopover } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { Plus, Trash2, ClipboardPaste, ScissorsLineDashed, BadgeAlert } from 'lucide-react'
 import { useState } from 'react'
 import Swal from 'sweetalert2'
@@ -79,24 +80,18 @@ const TablePieces = ({
 
   return (
     <>
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{ borderColor: '#E2E8F0' }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className={`d-flex align-items-center justify-content-between px-3 py-2 ${errors?.['pieces'] ? 'header-switch-container-error' : ''}`}
-          style={{ borderBottom: '1px solid #E2E8F0' }}
+          className={`table-card-header px-3 py-2 ${errors?.['pieces'] ? 'header-switch-container-error' : ''}`}
+          style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
         >
           <div className="d-flex align-items-center text-center gap-2">
             <div className="bg-white p-2 rounded shadow-sm">
-              <ScissorsLineDashed size={18} style={{ color: '#C21111' }} />
+              <ScissorsLineDashed className="text-kanri-red" size={18} />
             </div>
             <span
-              className="fw-semibold font-montserrat justify-content-center gap-2"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-              }}
+              className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+              style={{ fontSize: '.88rem' }}
             >
               PIEZAS DE LA REFERENCIA
             </span>
@@ -107,12 +102,8 @@ const TablePieces = ({
                 onHide={() => setOpenPopover(null)}
                 title={
                   <div
-                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                    style={{
-                      color: '#991B1B',
-                      fontSize: '0.85rem',
-                      padding: '2px 0',
-                    }}
+                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                   >
                     <BadgeAlert size={15} className="text-danger" />
                     <span>Errores de validación</span>
@@ -120,27 +111,20 @@ const TablePieces = ({
                 }
                 content={
                   <div
-                    className="font-inter custom-popover-error"
-                    style={{
-                      maxWidth: '260px',
-                      fontSize: '0.82rem',
-                    }}
+                    className="font-inter custom-popover-error fs-sm"
+                    style={{ maxWidth: '260px' }}
                   >
                     {errors?.['pieces'].map((err, i) => (
                       <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                        <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                        <span className="ws-pre-line">{err}</span>
                       </div>
                     ))}
                   </div>
                 }
               >
                 <span
-                  style={{
-                    cursor: 'pointer',
-                    color: '#ef4444',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
+                  className="d-flex align-items-center cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={(e) => {
                     e.stopPropagation()
                     setOpenPopover((prev) => {
@@ -156,7 +140,7 @@ const TablePieces = ({
               </CPopover>
             )}
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="table-card-actions">
             <CButton
               color="success"
               size="sm"
@@ -190,14 +174,10 @@ const TablePieces = ({
         </div>
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead style={{ backgroundColor: '#fdfdfd' }}>
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th className="text-center align-middle" style={{ ...thStyle, minWidth: '350px' }}>
                   PIEZA
@@ -239,8 +219,8 @@ const TablePieces = ({
                               onChange={(selected) => handleChange(index, 'piece', selected.value)}
                               isSearchable
                               filterOption={customFilterOption}
-                              className="font-inter w-100"
-                              style={{ fontSize: '11px', with: '100%' }}
+                              className="font-inter w-100 fs-xs"
+                              style={{ with: '100%' }}
                               placeholder="Seleccione una pieza"
                               menuPortalTarget={document.body}
                               menuPosition="fixed"
@@ -254,12 +234,8 @@ const TablePieces = ({
                               onHide={() => setOpenPopover(null)}
                               title={
                                 <div
-                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                  style={{
-                                    color: '#991B1B',
-                                    fontSize: '0.85rem',
-                                    padding: '2px 0',
-                                  }}
+                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                  style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                 >
                                   <BadgeAlert size={15} className="text-danger" />
                                   <span>Errores de validación</span>
@@ -267,31 +243,23 @@ const TablePieces = ({
                               }
                               content={
                                 <div
-                                  className="font-inter custom-popover-error"
-                                  style={{
-                                    maxWidth: '260px',
-                                    fontSize: '0.82rem',
-                                  }}
+                                  className="font-inter custom-popover-error fs-sm"
+                                  style={{ maxWidth: '260px' }}
                                 >
                                   {errors?.[value.piece].map((err, i) => (
                                     <div
                                       key={i}
                                       className="d-flex align-items-start gap-2 p-1 rounded-2"
                                     >
-                                      <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                      <span className="ws-pre-line">{err}</span>
                                     </div>
                                   ))}
                                 </div>
                               }
                             >
                               <span
-                                style={{
-                                  cursor: 'pointer',
-                                  color: '#ef4444',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  paddingLeft: '4px',
-                                }}
+                                className="d-flex align-items-center cursor-pointer"
+                                style={{ color: '#ef4444', paddingLeft: '4px' }}
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   setOpenPopover((prev) => {
@@ -328,7 +296,7 @@ const TablePieces = ({
                           style={{ width: '100px' }}
                         >
                           <div className="d-flex justify-content-center align-items-center h-100">
-                            <CTooltip content="Eliminar" placement="top" className="font-inter">
+                            <AppTooltip content="Eliminar" placement="top" className="font-inter">
                               <button
                                 className="td-button-delete"
                                 onClick={() => handleDeleteRow(index)}
@@ -336,15 +304,18 @@ const TablePieces = ({
                               >
                                 <Trash2 size={16} />
                               </button>
-                            </CTooltip>
+                            </AppTooltip>
                           </div>
                         </td>
                       </tr>
                     )
                   })}
-                  <tr style={{ backgroundColor: '#F8FAFC', borderTop: '2px solid #E2E8F0' }}>
+                  <tr
+                    className="bg-kanri-gray-50"
+                    style={{ borderTop: '2px solid var(--kanri-gray-200)' }}
+                  >
                     <td className="py-3 px-4 border-end border-light fw-bold font-montserrat text-dark">
-                      <span style={{ fontSize: '13px' }}>
+                      <span className="fs-sm">
                         Total piezas usadas:
                         <span className="text-primary ms-1">{Object.values(piecesAux).length}</span>
                       </span>
@@ -353,7 +324,7 @@ const TablePieces = ({
                       className="py-3 px-4 border-end border-light fw-bold font-montserrat text-dark"
                       colSpan={2}
                     >
-                      <span style={{ fontSize: '13px' }}>
+                      <span className="fs-sm">
                         Total cantidades:{' '}
                         <span className="text-primary ms-1">{totalQuantities}</span>
                       </span>

@@ -46,41 +46,16 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
       <div className="report-field-order">{index + 1}</div>
 
       <div className="flex-grow-1">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            minWidth: 0,
-          }}
-        >
-          <span
-            style={{
-              fontSize: '11px',
-              color: '#94A3B8',
-              fontWeight: 500,
-            }}
-          >
+        <div className="d-flex align-items-center" style={{ gap: '6px', minWidth: 0 }}>
+          <span className="fs-xs" style={{ color: 'var(--kanri-gray-400)', fontWeight: 500 }}>
             {field.groupLabel}
           </span>
 
-          <span
-            style={{
-              color: '#CBD5E1',
-              fontSize: '12px',
-            }}
-          >
+          <span className="fs-xs" style={{ color: 'var(--kanri-gray-300)' }}>
             /
           </span>
 
-          <span
-            className="report-field-label"
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#334155',
-            }}
-          >
+          <span className="report-field-label fs-sm fw-semibold text-kanri-body">
             {field.label}
           </span>
         </div>
@@ -108,8 +83,8 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
                 minHeight: '28px',
                 height: '28px',
                 width: '170px',
-                borderColor: state.isFocused ? '#24247F' : '#E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderColor: state.isFocused ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-200)',
+                backgroundColor: 'var(--kanri-gray-50)',
                 boxShadow: state.isFocused ? '0 0 0 2px rgba(36, 36, 127, 0.12)' : 'none',
                 borderRadius: '6px',
                 fontFamily: 'Inter',
@@ -118,7 +93,7 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
                 cursor: 'pointer',
 
                 '&:hover': {
-                  borderColor: '#24247F',
+                  borderColor: 'var(--kanri-navy-text)',
                 },
               }),
 
@@ -134,7 +109,7 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
 
               singleValue: (base) => ({
                 ...base,
-                color: '#475569',
+                color: 'var(--kanri-gray-600)',
                 fontFamily: 'Inter',
                 fontSize: '0.75rem',
                 fontWeight: 500,
@@ -148,10 +123,10 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
 
               dropdownIndicator: (base, state) => ({
                 ...base,
-                color: state.isFocused ? '#24247F' : '#64748B',
+                color: state.isFocused ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-500)',
                 padding: '4px',
                 '&:hover': {
-                  color: '#24247F',
+                  color: 'var(--kanri-navy-text)',
                 },
               }),
 
@@ -164,7 +139,7 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
                 zIndex: 9999,
                 marginTop: '4px',
                 borderRadius: '6px',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--kanri-gray-200)',
                 boxShadow: '0 4px 12px rgba(15, 23, 42, 0.10)',
                 overflow: 'hidden',
                 fontFamily: 'Inter',
@@ -183,16 +158,16 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
                 fontFamily: 'Inter',
                 fontSize: '0.75rem',
                 fontWeight: 500,
-                color: '#475569',
+                color: 'var(--kanri-gray-600)',
                 backgroundColor: state.isSelected
-                  ? '#EEF2FF'
+                  ? 'var(--kanri-info-soft)'
                   : state.isFocused
-                    ? '#F8FAFC'
+                    ? 'var(--kanri-gray-50)'
                     : 'transparent',
                 cursor: 'pointer',
 
                 '&:active': {
-                  backgroundColor: '#EEF2FF',
+                  backgroundColor: 'var(--kanri-info-soft)',
                 },
               }),
             }}
@@ -400,21 +375,8 @@ const ReportColumnsModal = ({
       className="font-montserrat"
       size="xl"
     >
-      <CModalHeader
-        style={{
-          borderBottom: '1px solid #E2E8F0',
-          backgroundColor: '#F8FAFC',
-        }}
-      >
-        <CModalTitle
-          style={{
-            fontSize: '1.05rem',
-            fontWeight: 700,
-            color: '#0F172A',
-          }}
-        >
-          Configurar columnas
-        </CModalTitle>
+      <CModalHeader className="modal-header-soft">
+        <CModalTitle className="modal-title-soft">Configurar columnas</CModalTitle>
       </CModalHeader>
 
       <CModalBody>
@@ -461,53 +423,47 @@ const ReportColumnsModal = ({
 
                   return (
                     <div
+                      className="rounded-3"
                       key={groupKey}
                       style={{
-                        border: '1px solid #E2E8F0',
-                        borderRadius: '8px',
-                        background: '#FFFFFF',
+                        border: '1px solid var(--kanri-gray-200)',
+                        background: 'var(--kanri-surface)',
                         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                         boxShadow: isOpen ? '0 2px 8px rgba(0,0,0,0.04)' : 'none',
                       }}
                     >
                       <div
+                        className="d-flex align-items-center cursor-pointer"
                         onClick={() => toggleGroup(groupKey)}
                         style={{
                           padding: '12px 14px',
-                          background: isOpen ? '#F1F5F9' : '#F8FAFC',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
+                          background: isOpen ? 'var(--kanri-gray-100)' : 'var(--kanri-gray-50)',
                           justifyContent: 'space-between',
-                          borderBottom: isOpen ? '1px solid #E2E8F0' : '1px solid transparent',
+                          borderBottom: isOpen
+                            ? '1px solid var(--kanri-gray-200)'
+                            : '1px solid transparent',
                           transition: 'background 0.2s ease, border-color 0.2s ease',
                           userSelect: 'none',
                         }}
                       >
                         <div
+                          className="d-flex align-items-center fs-sm tracking-wide text-uppercase"
                           style={{
-                            fontSize: '0.82rem',
                             fontWeight: '700',
-                            color: isOpen ? '#1E3A8A' : '#475569',
-                            letterSpacing: '0.5px',
-                            textTransform: 'uppercase',
-                            display: 'flex',
-                            alignItems: 'center',
+                            color: isOpen ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-600)',
                             gap: '8px',
                           }}
                         >
-                          <Folder size={15} color={isOpen ? '#1E3A8A' : '#64748B'} />
+                          <Folder
+                            size={15}
+                            color={isOpen ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-500)'}
+                          />
                           <span>{groupFields.label}</span>
                         </div>
 
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                          }}
-                        >
+                        <div className="d-flex align-items-center" style={{ gap: '10px' }}>
                           <button
+                            className="d-flex align-items-center rounded-1 cursor-pointer flex-shrink-0"
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
@@ -517,50 +473,38 @@ const ReportColumnsModal = ({
                               width: '18px',
                               height: '18px',
                               padding: 0,
-                              borderRadius: '4px',
                               border:
                                 allSelected || someSelected
-                                  ? '1px solid #24247F'
-                                  : '1px solid #CBD5E1',
+                                  ? '1px solid var(--kanri-navy-text)'
+                                  : '1px solid var(--kanri-gray-300)',
                               backgroundColor: allSelected
-                                ? '#24247F'
+                                ? 'var(--kanri-navy)'
                                 : someSelected
-                                  ? '#EEF2FF'
-                                  : '#FFFFFF',
-                              display: 'flex',
-                              alignItems: 'center',
+                                  ? 'var(--kanri-info-soft)'
+                                  : 'var(--kanri-surface)',
                               justifyContent: 'center',
-                              cursor: 'pointer',
-                              flexShrink: 0,
                             }}
                           >
                             {allSelected && <Check size={13} color="white" strokeWidth={3} />}
 
                             {someSelected && !allSelected && (
                               <div
-                                style={{
-                                  width: '8px',
-                                  height: '2px',
-                                  backgroundColor: '#24247F',
-                                  borderRadius: '2px',
-                                }}
+                                className="bg-kanri-navy"
+                                style={{ width: '8px', height: '2px', borderRadius: '2px' }}
                               />
                             )}
                           </button>
 
                           <span
-                            style={{
-                              fontSize: '11px',
-                              color: '#94A3B8',
-                              fontWeight: 500,
-                            }}
+                            className="fs-xs"
+                            style={{ color: 'var(--kanri-gray-400)', fontWeight: 500 }}
                           >
                             {selectedCount}/{groupItems.length}
                           </span>
 
                           <ChevronDown
                             size={15}
-                            color={isOpen ? '#1E3A8A' : '#64748B'}
+                            color={isOpen ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-500)'}
                             style={{
                               transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                               transition: 'transform 0.3s ease',
@@ -576,7 +520,7 @@ const ReportColumnsModal = ({
                           transition: 'grid-template-rows 0.3s ease-in-out',
                         }}
                       >
-                        <div style={{ overflow: 'hidden' }}>
+                        <div className="overflow-hidden">
                           <div
                             style={{
                               display: 'flex',
@@ -595,18 +539,14 @@ const ReportColumnsModal = ({
                                 <button
                                   key={field.data_key}
                                   type="button"
-                                  className={`report-available-field w-100 ${selected ? 'selected' : ''}`}
+                                  className={`d-flex align-items-center border-0 rounded-2 report-available-field w-100 ${selected ? 'selected' : ''}`}
                                   onClick={() =>
                                     !selected
                                       ? handleAddField(field, groupKey, groupFields.label)
                                       : handleRemoveField(field.data_key)
                                   }
                                   style={{
-                                    border: 'none',
-                                    background: selected ? '#F1F5F9' : 'transparent',
-                                    borderRadius: '6px',
-                                    display: 'flex',
-                                    alignItems: 'center',
+                                    background: selected ? 'var(--kanri-gray-100)' : 'transparent',
                                     gap: '10px',
                                     padding: '8px 10px',
                                     textAlign: 'left',
@@ -619,10 +559,7 @@ const ReportColumnsModal = ({
                                   </div>
 
                                   <div className="text-start">
-                                    <div
-                                      className="report-field-label"
-                                      style={{ fontSize: '13px', lineHeight: '1.2' }}
-                                    >
+                                    <div className="report-field-label fs-sm lh-sm">
                                       {field.label}
                                     </div>
                                   </div>
@@ -684,12 +621,7 @@ const ReportColumnsModal = ({
       </CModalBody>
 
       <CModalFooter>
-        <div
-          className="me-auto font-inter text-muted"
-          style={{
-            fontSize: '13px',
-          }}
-        >
+        <div className="me-auto font-inter text-muted fs-sm">
           {fields.length} {fields.length === 1 ? 'columna seleccionada' : 'columnas seleccionadas'}
         </div>
 

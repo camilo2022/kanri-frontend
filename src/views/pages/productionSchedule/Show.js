@@ -11,11 +11,11 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CTooltip,
   CFormInput,
   CFormLabel,
   CFormFeedback,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import {
   FolderKanban,
   Bookmark,
@@ -134,7 +134,6 @@ const ProductionSchedule = ({ schedule, processes }) => {
                 )
               )
             }, 0) || 0
-
 
         units += total
         units_satelite += total_satelite
@@ -507,29 +506,20 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex align-items-center justify-content-between mb-4">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div className="d-flex">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={32} />
+          <IoMdArrowDropright className="text-kanri-red" size={32} />
           <div className="d-flex flex-column">
             <span
-              className="fw-bold font-montserrat"
-              style={{
-                fontSize: '1.2rem',
-                color: '#0F172A',
-                lineHeight: '1.1',
-              }}
+              className="fw-bold font-montserrat text-kanri-strong"
+              style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
             >
               Cronograma de Producción
             </span>
             <span
-              className="font-inter"
-              style={{
-                color: '#64748B',
-                fontSize: '.80rem',
-                fontWeight: 400,
-                marginTop: '2px',
-              }}
+              className="font-inter text-kanri-muted"
+              style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
             >
               Administra las programaciones disponibles
             </span>
@@ -540,19 +530,15 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
         <div
           className="mb-4 font-inter"
           style={{
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid var(--kanri-gray-200)',
             paddingBottom: '18px',
           }}
         >
           <div className="row g-3 justify-content-center align-items-end">
             <div className="col-12 col-md-3">
               <CFormLabel
-                className="mb-1"
-                style={{
-                  color: '#64748B',
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                }}
+                className="mb-1 text-kanri-muted fw-semibold"
+                style={{ fontSize: '0.76rem' }}
               >
                 Fecha de inicio
               </CFormLabel>
@@ -560,13 +546,12 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               <div className="position-relative">
                 <CFormInput
                   type="date"
-                  className="input-custom"
+                  className="input-custom fs-sm"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   style={{
                     height: '38px',
-                    fontSize: '0.82rem',
-                    borderColor: errors?.['start_date'] ? '#dc3545' : undefined,
+                    borderColor: errors?.['start_date'] ? 'var(--kanri-danger)' : undefined,
                     boxShadow: errors?.['start_date']
                       ? '0 0 0 0.15rem rgba(220, 53, 69, 0.15)'
                       : undefined,
@@ -575,7 +560,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                 />
 
                 {errors?.['start_date'] && (
-                  <CTooltip
+                  <AppTooltip
                     content={
                       <div className="font-inter">
                         {errors['start_date'].map((error, index) => (
@@ -586,33 +571,27 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                     placement="top"
                   >
                     <span
-                      className="position-absolute d-flex align-items-center justify-content-center"
+                      className="position-absolute d-flex align-items-center justify-content-center size-24"
                       style={{
                         right: '12px',
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        width: '24px',
-                        height: '24px',
-                        color: '#dc3545',
+                        color: 'var(--kanri-danger)',
                         cursor: 'help',
                         zIndex: 10,
                       }}
                     >
                       <BadgeAlert size={17} strokeWidth={2} />
                     </span>
-                  </CTooltip>
+                  </AppTooltip>
                 )}
               </div>
             </div>
 
             <div className="col-12 col-md-3">
               <CFormLabel
-                className="mb-1"
-                style={{
-                  color: '#64748B',
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                }}
+                className="mb-1 text-kanri-muted fw-semibold"
+                style={{ fontSize: '0.76rem' }}
               >
                 Fecha de fin
               </CFormLabel>
@@ -620,13 +599,12 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               <div className="position-relative">
                 <CFormInput
                   type="date"
-                  className="input-custom"
+                  className="input-custom fs-sm"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   style={{
                     height: '38px',
-                    fontSize: '0.82rem',
-                    borderColor: errors?.['end_date'] ? '#dc3545' : undefined,
+                    borderColor: errors?.['end_date'] ? 'var(--kanri-danger)' : undefined,
                     boxShadow: errors?.['end_date']
                       ? '0 0 0 0.15rem rgba(220, 53, 69, 0.15)'
                       : undefined,
@@ -635,7 +613,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                 />
 
                 {errors?.['end_date'] && (
-                  <CTooltip
+                  <AppTooltip
                     content={
                       <div className="font-inter">
                         {errors['end_date'].map((error, index) => (
@@ -646,33 +624,27 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                     placement="top"
                   >
                     <span
-                      className="position-absolute d-flex align-items-center justify-content-center"
+                      className="position-absolute d-flex align-items-center justify-content-center size-24"
                       style={{
                         right: '12px',
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        width: '24px',
-                        height: '24px',
-                        color: '#dc3545',
+                        color: 'var(--kanri-danger)',
                         cursor: 'help',
                         zIndex: 10,
                       }}
                     >
                       <BadgeAlert size={17} strokeWidth={2} />
                     </span>
-                  </CTooltip>
+                  </AppTooltip>
                 )}
               </div>
             </div>
 
             <div className="col-12 col-md-5">
               <CFormLabel
-                className="mb-1"
-                style={{
-                  color: '#64748B',
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                }}
+                className="mb-1 text-kanri-muted fw-semibold"
+                style={{ fontSize: '0.76rem' }}
               >
                 Proceso
               </CFormLabel>
@@ -691,40 +663,33 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                   Option: ({ children, isSelected, innerProps }) => (
                     <div
                       {...innerProps}
-                      className="d-flex align-items-center"
-                      style={{
-                        padding: '9px 12px',
-                        cursor: 'pointer',
-                        backgroundColor: 'white',
-                        color: '#334155',
-                        fontSize: '0.82rem',
-                      }}
+                      className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
+                      style={{ padding: '9px 12px', backgroundColor: 'var(--kanri-surface)' }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#F8FAFC'
+                        e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'white'
+                        e.currentTarget.style.backgroundColor = 'var(--kanri-surface)'
                       }}
                     >
                       <div
-                        className="d-flex align-items-center justify-content-center me-2"
+                        className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
                         style={{
                           width: '16px',
                           height: '16px',
-                          border: isSelected ? '1px solid #24247F' : '1px solid #CBD5E1',
+                          border: isSelected
+                            ? '1px solid var(--kanri-navy-text)'
+                            : '1px solid var(--kanri-gray-300)',
                           borderRadius: '3px',
-                          backgroundColor: isSelected ? '#24247F' : 'white',
-                          flexShrink: 0,
+                          backgroundColor: isSelected
+                            ? 'var(--kanri-navy)'
+                            : 'var(--kanri-surface)',
                         }}
                       >
                         {isSelected && (
                           <span
-                            style={{
-                              color: 'white',
-                              fontSize: '11px',
-                              lineHeight: 1,
-                              fontWeight: 700,
-                            }}
+                            className="fs-xs"
+                            style={{ color: 'white', lineHeight: 1, fontWeight: 700 }}
                           >
                             ✓
                           </span>
@@ -739,13 +704,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                     const values = getValue()
 
                     return (
-                      <span
-                        style={{
-                          fontSize: '0.82rem',
-                          color: '#334155',
-                          marginRight: '4px',
-                        }}
-                      >
+                      <span className="fs-sm text-kanri-body" style={{ marginRight: '4px' }}>
                         {children}
                         {index < values.length - 1 ? ', ' : ''}
                       </span>
@@ -761,12 +720,14 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                     ...base,
                     minHeight: '38px',
                     height: '38px',
-                    borderColor: state.isFocused ? '#94A3B8' : '#DBDFE6',
+                    borderColor: state.isFocused
+                      ? 'var(--kanri-gray-400)'
+                      : 'var(--kanri-gray-200)',
                     boxShadow: 'none',
                     borderRadius: '0.375rem',
                     fontSize: '0.82rem',
                     '&:hover': {
-                      borderColor: '#1857b6',
+                      borderColor: 'var(--kanri-blue)',
                       boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                     },
                   }),
@@ -796,7 +757,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                   multiValueLabel: (base) => ({
                     ...base,
                     padding: 0,
-                    color: '#334155',
+                    color: 'var(--kanri-gray-700)',
                   }),
 
                   multiValueRemove: (base) => ({
@@ -841,30 +802,20 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
         </div>
         {loading ? (
           <div
-            className="d-flex flex-column align-items-center justify-content-center p-5"
-            style={{
-              minHeight: '250px',
-              color: '#64748B',
-            }}
+            className="d-flex flex-column align-items-center justify-content-center p-5 text-kanri-muted"
+            style={{ minHeight: '250px' }}
           >
             <CSpinner />
-            <div
-              className="mt-3 font-inter"
-              style={{
-                fontSize: '0.85rem',
-              }}
-            >
-              Consultando órdenes de producción...
-            </div>
+            <div className="mt-3 font-inter fs-sm">Consultando órdenes de producción...</div>
           </div>
         ) : !data ? (
           <div
             className="d-flex flex-column align-items-center text-center p-4"
             style={{
-              color: '#94A3B8',
+              color: 'var(--kanri-gray-400)',
             }}
           >
-            <FolderKanban size={60} strokeWidth={1.5} />
+            <FolderKanban size={60} strokeWidth={1.5} className="d-none d-md-block" />
 
             <div className="mt-2 font-inter">
               Elige los criterios de búsqueda para cargar la información
@@ -874,10 +825,10 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           <div
             className="d-flex flex-column align-items-center text-center p-4"
             style={{
-              color: '#94A3B8',
+              color: 'var(--kanri-gray-400)',
             }}
           >
-            <TextSearch size={60} strokeWidth={1.5} />
+            <TextSearch size={60} strokeWidth={1.5} className="d-none d-md-block" />
 
             <div className="mt-2 font-inter">No hay programaciones asociadas</div>
           </div>
@@ -885,7 +836,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           <div
             className="d-flex flex-column align-items-center text-center p-4"
             style={{
-              color: '#94A3B8',
+              color: 'var(--kanri-gray-400)',
             }}
           >
             <ProductionSchedule

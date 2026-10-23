@@ -45,30 +45,17 @@ const TableStaticTechnicalSheet = ({
 
   return (
     <div
-      className="border rounded-3 shadow-sm bg-white font-inter"
-      style={{
-        width: '100%',
-        overflowX: 'auto',
-      }}
+      className="border rounded-3 shadow-sm bg-white font-inter w-100"
+      style={{ overflowX: 'auto' }}
     >
       {(structure?.body?.length ?? 0) > 0 || Object.keys(structure?.header || {}).length > 0 ? (
-        <table
-          style={{
-            width: '100%',
-            minWidth: 'max-content',
-            borderCollapse: 'collapse',
-          }}
-        >
+        <table className="w-100" style={{ minWidth: 'max-content', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th
                 colSpan={structure?.header?.colspan}
-                className="p-3 text-center font-inter position-relative fw-bold"
-                style={{
-                  fontSize: '17px',
-                  color: '#C21111',
-                  textTransform: 'uppercase',
-                }}
+                className="p-3 text-center font-inter position-relative fw-bold text-kanri-red text-uppercase"
+                style={{ fontSize: '17px' }}
               >
                 {structure?.header.label || ''}
               </th>
@@ -81,7 +68,7 @@ const TableStaticTechnicalSheet = ({
                   {row.map((cell, j) => {
                     const cellBaseStyle = {
                       padding: '15px',
-                      border: '1px solid #e9ecef',
+                      border: '1px solid var(--kanri-gray-200)',
                       verticalAlign: 'middle',
                       textAlign: 'center',
                       position: 'relative',
@@ -124,7 +111,11 @@ const TableStaticTechnicalSheet = ({
                         style={{
                           ...cellBaseStyle,
                           backgroundColor:
-                            cell.cell === 'th' ? '#f8f9fa' : error_data_cell ? '#fee2e2' : '#fff',
+                            cell.cell === 'th'
+                              ? 'var(--kanri-gray-50)'
+                              : error_data_cell
+                                ? 'var(--kanri-danger-soft)'
+                                : 'var(--kanri-surface)',
                         }}
                         className="preview-cell"
                       >
@@ -132,10 +123,7 @@ const TableStaticTechnicalSheet = ({
                           <div className="flex-grow-1">
                             <div className="d-flex align-items-center justify-content-center">
                               {cell.cell === 'th' ? (
-                                <span
-                                  className="fw-bold text-secondary font-poppins"
-                                  style={{ fontSize: '13px' }}
-                                >
+                                <span className="fw-bold text-secondary font-poppins fs-sm">
                                   {cell.label}{' '}
                                   {isRequired && (
                                     <span className="text-danger fw-bold" title="Requerido">
@@ -187,8 +175,8 @@ const TableStaticTechnicalSheet = ({
                                       }
                                       isSearchable
                                       filterOption={customFilterOption}
-                                      className="font-inter w-100"
-                                      style={{ fontSize: '11px', with: '100%' }}
+                                      className="font-inter w-100 fs-xs"
+                                      style={{ with: '100%' }}
                                       placeholder="Seleccione..."
                                       menuPortalTarget={document.body}
                                       menuPosition="fixed"
@@ -208,12 +196,8 @@ const TableStaticTechnicalSheet = ({
                               trigger="focus"
                               title={
                                 <div
-                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                  style={{
-                                    color: '#991B1B',
-                                    fontSize: '0.85rem',
-                                    padding: '2px 0',
-                                  }}
+                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                  style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                 >
                                   <BadgeAlert size={15} className="text-danger" />
                                   <span>Errores de validación</span>
@@ -221,30 +205,23 @@ const TableStaticTechnicalSheet = ({
                               }
                               content={
                                 <div
-                                  className="font-inter custom-popover-error"
-                                  style={{
-                                    maxWidth: '260px',
-                                    fontSize: '0.82rem',
-                                  }}
+                                  className="font-inter custom-popover-error fs-sm"
+                                  style={{ maxWidth: '260px' }}
                                 >
                                   {error_data_cell.map((err, i) => (
                                     <div
                                       key={i}
                                       className="d-flex align-items-start gap-2 p-1 rounded-2"
                                     >
-                                      <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                      <span className="ws-pre-line">{err}</span>
                                     </div>
                                   ))}
                                 </div>
                               }
                             >
                               <span
-                                style={{
-                                  cursor: 'pointer',
-                                  color: '#ef4444',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                }}
+                                className="d-flex align-items-center cursor-pointer"
+                                style={{ color: '#ef4444' }}
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   setOpenPopover((prev) => {

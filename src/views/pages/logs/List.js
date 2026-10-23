@@ -22,10 +22,10 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
   CBadge,
   CCardBody,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { CModal, CModalHeader, CModalTitle, CModalBody } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import no_data from '../../../assets/images/no-data.png'
@@ -114,7 +114,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
       ),
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Ver detalles del cambio" placement="top">
+          <AppTooltip content="Ver detalles del cambio" placement="top">
             <button
               className="action-btn show-btn"
               disabled={!user?.permissions.some((p) => p.name === 'audits.find')}
@@ -127,7 +127,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
             >
               <Eye size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
         </div>
       ),
     }
@@ -207,7 +207,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
   return (
     <CCard className="mb-4 p-4 shadow-sm border-0">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Auditoria</span>
       </div>
       <div className="container-fluid px-3 mb-4">
@@ -263,7 +263,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                         boxShadow: 'none',
                         borderRadius: '0.375rem',
                         '&:hover': {
-                          borderColor: '#1857b6',
+                          borderColor: 'var(--kanri-blue)',
                           boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                         },
                       }),
@@ -284,8 +284,12 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       }),
                       option: (base, state) => ({
                         ...base,
-                        backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                        color: state.isSelected ? '#1b3761' : '#212529',
+                        backgroundColor: state.isFocused
+                          ? 'var(--kanri-gray-100)'
+                          : 'var(--kanri-surface)',
+                        color: state.isSelected
+                          ? 'var(--kanri-blue-dark)'
+                          : 'var(--kanri-gray-900)',
                         fontWeight: state.isSelected ? 'bold' : '',
                         borderRadius: '0px',
                       }),
@@ -335,7 +339,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                         boxShadow: 'none',
                         borderRadius: '0.375rem',
                         '&:hover': {
-                          borderColor: '#1857b6',
+                          borderColor: 'var(--kanri-blue)',
                           boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                         },
                       }),
@@ -356,8 +360,12 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       }),
                       option: (base, state) => ({
                         ...base,
-                        backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                        color: state.isSelected ? '#1b3761' : '#212529',
+                        backgroundColor: state.isFocused
+                          ? 'var(--kanri-gray-100)'
+                          : 'var(--kanri-surface)',
+                        color: state.isSelected
+                          ? 'var(--kanri-blue-dark)'
+                          : 'var(--kanri-gray-900)',
                         fontWeight: state.isSelected ? 'bold' : '',
                         borderRadius: '0px',
                       }),
@@ -407,7 +415,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                         boxShadow: 'none',
                         borderRadius: '0.375rem',
                         '&:hover': {
-                          borderColor: '#1857b6',
+                          borderColor: 'var(--kanri-blue)',
                           boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                         },
                       }),
@@ -428,8 +436,12 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       }),
                       option: (base, state) => ({
                         ...base,
-                        backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                        color: state.isSelected ? '#1b3761' : '#212529',
+                        backgroundColor: state.isFocused
+                          ? 'var(--kanri-gray-100)'
+                          : 'var(--kanri-surface)',
+                        color: state.isSelected
+                          ? 'var(--kanri-blue-dark)'
+                          : 'var(--kanri-gray-900)',
                         fontWeight: state.isSelected ? 'bold' : '',
                         borderRadius: '0px',
                       }),
@@ -528,7 +540,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
           ) : (
             <tr>
               <td colSpan={columns.length} className="text-muted p-4">
-                <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                <img src={no_data} className="img-fluid empty-state-img" />
                 <br />
                 No hay datos para mostrar
               </td>
@@ -541,8 +553,8 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
           <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
             Ver
             <CFormSelect
+              className="per-page-select"
               size="sm"
-              style={{ width: '70px' }}
               value={params.per_page}
               onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
             >
@@ -571,10 +583,10 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
             {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
             {pages.map((p) => (
               <CPaginationItem
+                className="cursor-pointer"
                 key={p}
                 active={p === currentPage}
                 onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                style={{ cursor: 'pointer' }}
               >
                 {p}
               </CPaginationItem>
@@ -636,8 +648,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       <CBadge
                         shape="rounded-pill"
                         color={eventStyles[audit.event]?.color}
-                        className="px-3 py-2 shadow-sm"
-                        style={{ fontSize: '0.75rem', fontWeight: '600' }}
+                        className="px-3 py-2 shadow-sm fs-xs fw-semibold"
                       >
                         {events[audit.event]?.toUpperCase()}
                       </CBadge>
@@ -649,17 +660,14 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                     <CRow className="g-3">
                       <CCol sm={3} className="border-end-md">
                         <div className="d-flex flex-column">
-                          <small
-                            className="text-muted fw-bold mb-2"
-                            style={{ fontSize: '0.65rem', letterSpacing: '0.5px' }}
-                          >
+                          <small className="text-muted fw-bold mb-2 fs-2xs tracking-wide">
                             <i className="cil-calendar me-1"></i> FECHA Y HORA
                           </small>
                           <div className="ps-1">
                             <div className="fw-bold text-dark fs-5 mb-0">
                               {dayjs(audit.created_at).format('DD/MM/YYYY')}
                             </div>
-                            <div className="text-muted" style={{ fontSize: '0.85rem' }}>
+                            <div className="text-muted fs-sm">
                               <i className="cil-clock me-1"></i>
                               {dayjs(audit.created_at).format('hh:mm A')}
                             </div>
@@ -668,10 +676,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       </CCol>
                       <CCol sm={3} className="border-end-md">
                         <div className="d-flex flex-column">
-                          <small
-                            className="text-muted fw-bold mb-2"
-                            style={{ fontSize: '0.65rem', letterSpacing: '0.5px' }}
-                          >
+                          <small className="text-muted fw-bold mb-2 fs-2xs tracking-wide">
                             <i className="cil-lan me-1"></i> DIRECCIÓN IP
                           </small>
                           <div>
@@ -683,19 +688,14 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       </CCol>
                       <CCol sm={6}>
                         <div className="d-flex flex-column">
-                          <small
-                            className="text-muted fw-bold mb-2"
-                            style={{ fontSize: '0.65rem', letterSpacing: '0.5px' }}
-                          >
+                          <small className="text-muted fw-bold mb-2 fs-2xs tracking-wide">
                             <i className="cil-code me-1"></i> RUTA DEL SISTEMA
                           </small>
                           <div className="ps-1">
                             <span
-                              className="badge bg-light text-primary border border-primary border-opacity-25 px-2 py-1 font-monospace"
+                              className="badge bg-light text-primary border border-primary border-opacity-25 px-2 py-1 font-monospace fs-sm text-break"
                               style={{
-                                fontSize: '0.85rem',
                                 whiteSpace: 'normal',
-                                wordBreak: 'break-all',
                                 textAlign: 'left',
                                 display: 'inline-block',
                               }}
@@ -711,17 +711,11 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
               </CRow>
               <CRow className="g-4 mb-4 align-items-stretch">
                 <CCol md={6}>
-                  <CCard
-                    className="h-100 shadow-sm border-0"
-                    style={{ borderRadius: '12px', overflow: 'hidden' }}
-                  >
+                  <CCard className="h-100 shadow-sm border-0 rounded-12 overflow-hidden">
                     <CCardBody className="px-4 py-3">
                       <div className="d-flex align-items-center gap-2 mb-2">
-                        <User size={16} strokeWidth={2.5} style={{ color: '#0934a8' }} />
-                        <h6
-                          className="mb-0 fw-bold font-montserrat text-uppercase"
-                          style={{ color: '#0934a8', fontSize: '0.8rem', letterSpacing: '0.5px' }}
-                        >
+                        <User className="text-kanri-accent" size={16} strokeWidth={2.5} />
+                        <h6 className="mb-0 fw-bold font-montserrat text-uppercase text-kanri-accent fs-xs tracking-wide">
                           ¿Quién hizo el cambio?
                         </h6>
                       </div>
@@ -736,22 +730,16 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                               : 'Super Admin'}
                           </span>
                         </div>
-                        <div className="p-2 rounded-3" style={{ backgroundColor: '#f8fafc' }}>
-                          <span
-                            className="text-muted d-block small fw-medium mb-1"
-                            style={{ fontSize: '0.7rem', textTransform: 'uppercase' }}
-                          >
+                        <div className="p-2 rounded-3 bg-kanri-gray-50">
+                          <span className="text-muted d-block small fw-medium mb-1 fs-xs text-uppercase">
                             Área
                           </span>
                           <span className="fw-semibold text-dark d-block">
                             {audit.user?.employee?.position?.area[0].name || 'No aplica'}
                           </span>
                         </div>
-                        <div className="p-2 rounded-3" style={{ backgroundColor: '#f8fafc' }}>
-                          <span
-                            className="text-muted d-block small fw-medium mb-1"
-                            style={{ fontSize: '0.7rem', textTransform: 'uppercase' }}
-                          >
+                        <div className="p-2 rounded-3 bg-kanri-gray-50">
+                          <span className="text-muted d-block small fw-medium mb-1 fs-xs text-uppercase">
                             Cargo
                           </span>
                           <span className="fw-semibold text-dark d-block">
@@ -763,17 +751,11 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                   </CCard>
                 </CCol>
                 <CCol md={6}>
-                  <CCard
-                    className="h-100 shadow-sm border-0"
-                    style={{ borderRadius: '12px', overflow: 'hidden' }}
-                  >
+                  <CCard className="h-100 shadow-sm border-0 rounded-12 overflow-hidden">
                     <CCardBody className="px-4 py-3">
                       <div className="d-flex align-items-center gap-2 mb-2">
-                        <Component size={18} strokeWidth={2.5} style={{ color: '#0934a8' }} />
-                        <h6
-                          className="mb-0 fw-bold font-montserrat text-uppercase"
-                          style={{ color: '#0934a8', fontSize: '0.8rem', letterSpacing: '0.5px' }}
-                        >
+                        <Component className="text-kanri-accent" size={18} strokeWidth={2.5} />
+                        <h6 className="mb-0 fw-bold font-montserrat text-uppercase text-kanri-accent fs-xs tracking-wide">
                           ¿Qué elemento fue alterado?
                         </h6>
                       </div>
@@ -781,20 +763,14 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                         <div className="p-2 border-bottom bg-light bg-opacity-10">
                           <CRow className="align-items-start">
                             <CCol>
-                              <span
-                                className="text-muted d-block small fw-medium mb-1 text-uppercase"
-                                style={{ letterSpacing: '0.5px' }}
-                              >
+                              <span className="text-muted d-block small fw-medium mb-1 text-uppercase tracking-wide">
                                 Sección
                               </span>
                               <span className="fw-bold text-dark fs-5">{model || 'No existe'}</span>
                             </CCol>
                             {audit?.tags && (
                               <CCol className="border-start ps-4">
-                                <span
-                                  className="text-muted d-block small fw-medium mb-1 text-uppercase"
-                                  style={{ letterSpacing: '0.5px' }}
-                                >
+                                <span className="text-muted d-block small fw-medium mb-1 text-uppercase tracking-wide">
                                   Etiqueta
                                 </span>
                                 <CBadge color="primary" shape="rounded-pill" className="px-3 py-2">
@@ -811,8 +787,7 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                             .map((key) => (
                               <code
                                 key={key}
-                                className="d-block p-2 bg-light rounded text-primary small"
-                                style={{ wordBreak: 'break-all', border: '1px solid #e2e8f0' }}
+                                className="d-block p-2 bg-light rounded text-primary small text-break border border-kanri"
                               >
                                 {key}: {JSON.stringify(audit.auditable[key])}
                               </code>
@@ -835,23 +810,21 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                 <CCol md={6} className="p-0 border-end border-light">
                   <div
                     className="px-3 py-2 d-flex align-items-center justify-content-between"
-                    style={{ backgroundColor: '#fff5f5', borderBottom: '1px solid #fee2e2' }}
+                    style={{
+                      backgroundColor: 'var(--kanri-red-wash)',
+                      borderBottom: '1px solid var(--kanri-red-line)',
+                    }}
                   >
                     <div className="d-flex align-items-center gap-2">
                       <div
                         className="rounded-circle bg-danger"
                         style={{ width: '8px', height: '8px' }}
                       ></div>
-                      <span
-                        className="text-danger fw-bold"
-                        style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}
-                      >
+                      <span className="text-danger fw-bold fs-xs tracking-wide">
                         VALORES ANTERIORES
                       </span>
                     </div>
-                    <small className="text-muted font-monospace" style={{ fontSize: '0.7rem' }}>
-                      JSON
-                    </small>
+                    <small className="text-muted font-monospace fs-xs">JSON</small>
                   </div>
                   <div className="json-container bg-white p-3">
                     {!audit.old_values || Object.keys(audit.old_values).length === 0 ? (
@@ -861,10 +834,9 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       </div>
                     ) : (
                       <pre
-                        className="m-0 p-3 rounded-3 shadow-inner"
+                        className="m-0 p-3 rounded-3 shadow-inner fs-sm"
                         style={{
                           maxHeight: '350px',
-                          fontSize: '0.85rem',
                           lineHeight: '1.6',
                           backgroundColor: '#1e1e1e',
                           color: '#9cdcfe',
@@ -883,23 +855,21 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                 <CCol md={6}>
                   <div
                     className="px-3 py-2 d-flex align-items-center justify-content-between"
-                    style={{ backgroundColor: '#f5fff8', borderBottom: '1px solid #e2feef' }}
+                    style={{
+                      backgroundColor: 'var(--kanri-green-wash)',
+                      borderBottom: '1px solid var(--kanri-green-line)',
+                    }}
                   >
                     <div className="d-flex align-items-center gap-2">
                       <div
                         className="rounded-circle bg-success"
                         style={{ width: '8px', height: '8px' }}
                       ></div>
-                      <span
-                        className="text-success fw-bold"
-                        style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}
-                      >
+                      <span className="text-success fw-bold fs-xs tracking-wide">
                         VALORES NUEVOS
                       </span>
                     </div>
-                    <small className="text-muted font-monospace" style={{ fontSize: '0.7rem' }}>
-                      JSON
-                    </small>
+                    <small className="text-muted font-monospace fs-xs">JSON</small>
                   </div>
                   <div className="json-container bg-white p-3">
                     {!audit.new_values || Object.keys(audit.new_values).length === 0 ? (
@@ -909,10 +879,9 @@ export const List = ({ data, models, audit, loading, fetchAudits, findAudit, use
                       </div>
                     ) : (
                       <pre
-                        className="m-0 p-3 rounded-3 shadow-inner"
+                        className="m-0 p-3 rounded-3 shadow-inner fs-sm"
                         style={{
                           maxHeight: '350px',
-                          fontSize: '0.85rem',
                           lineHeight: '1.6',
                           backgroundColor: '#1e1e1e',
                           color: '#9cdcfe',

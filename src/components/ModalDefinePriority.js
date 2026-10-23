@@ -153,49 +153,21 @@ const ModalDefinePriority = ({
       alignment="center"
       className="font-montserrat"
     >
-      <CModalHeader
-        style={{
-          borderBottom: '1px solid #E2E8F0',
-          backgroundColor: '#F8FAFC',
-        }}
-      >
-        <CModalTitle
-          style={{
-            fontSize: '1.05rem',
-            fontWeight: 700,
-            color: '#0F172A',
-          }}
-        >
-          Definir Prioridad
-        </CModalTitle>
+      <CModalHeader className="modal-header-soft">
+        <CModalTitle className="modal-title-soft">Definir Prioridad</CModalTitle>
       </CModalHeader>
 
       <CModalBody className="px-4 py-3">
         <div className="d-flex flex-column gap-3">
           <div
-            className="p-3 rounded-3"
-            style={{
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
-            }}
+            className="p-3 rounded-3 bg-kanri-gray-50"
+            style={{ border: '1px solid var(--kanri-gray-200)' }}
           >
-            <div
-              style={{
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                color: '#0F172A',
-              }}
-            >
+            <div className="fs-base fw-semibold text-kanri-strong">
               Selecciona los criterios de prioridad
             </div>
 
-            <div
-              className="mt-1"
-              style={{
-                fontSize: '0.8rem',
-                color: '#64748B',
-              }}
-            >
+            <div className="mt-1 fs-xs text-kanri-muted">
               La prioridad se calculará automáticamente según los criterios seleccionados.
             </div>
           </div>
@@ -203,7 +175,7 @@ const ModalDefinePriority = ({
           <div
             className="d-flex flex-column rounded-3 overflow-hidden"
             style={{
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--kanri-gray-200)',
             }}
           >
             {Object.values(priority_checks || {}).map((item, index) => {
@@ -212,15 +184,14 @@ const ModalDefinePriority = ({
               return (
                 <div
                   key={item.value}
-                  className="d-flex align-items-center justify-content-between px-3 py-2"
+                  className="d-flex align-items-center justify-content-between px-3 py-2 cursor-pointer"
                   style={{
                     minHeight: '52px',
-                    backgroundColor: isChecked ? '#F5F5FF' : '#FFFFFF',
+                    backgroundColor: isChecked ? 'var(--kanri-info-soft)' : 'var(--kanri-surface)',
                     borderBottom:
                       index < Object.values(priority_checks || {}).length - 1
-                        ? '1px solid #E2E8F0'
+                        ? '1px solid var(--kanri-gray-200)'
                         : 'none',
-                    cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
                   onClick={() => handlePriorityCheck(item.value)}
@@ -234,10 +205,10 @@ const ModalDefinePriority = ({
                     />
 
                     <span
+                      className="fs-sm"
                       style={{
-                        fontSize: '0.85rem',
                         fontWeight: isChecked ? 600 : 500,
-                        color: isChecked ? '#24247F' : '#334155',
+                        color: isChecked ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-700)',
                       }}
                     >
                       {item.label}
@@ -245,11 +216,11 @@ const ModalDefinePriority = ({
                   </div>
 
                   <div
+                    className="rounded-circle"
                     style={{
                       width: '8px',
                       height: '8px',
-                      borderRadius: '50%',
-                      backgroundColor: isChecked ? '#24247F' : '#CBD5E1',
+                      backgroundColor: isChecked ? 'var(--kanri-navy)' : 'var(--kanri-gray-300)',
                       transition: 'all 0.15s ease',
                     }}
                   />
@@ -259,33 +230,21 @@ const ModalDefinePriority = ({
           </div>
 
           <div
-            className="p-3 rounded-3"
-            style={{
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
-            }}
+            className="p-3 rounded-3 bg-kanri-gray-50"
+            style={{ border: '1px solid var(--kanri-gray-200)' }}
           >
             <div className="d-flex align-items-center justify-content-between">
               <div>
                 <div
-                  style={{
-                    fontSize: '0.75rem',
-                    color: '#64748B',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.03em',
-                  }}
+                  className="fs-xs text-kanri-muted text-uppercase"
+                  style={{ fontWeight: 700, letterSpacing: '0.03em' }}
                 >
                   Nivel de prioridad
                 </div>
 
                 <div
-                  className="mt-1"
-                  style={{
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    color: currentLevel?.color || '#64748B',
-                  }}
+                  className="mt-1 fs-sm fw-semibold"
+                  style={{ color: currentLevel?.color || 'var(--kanri-gray-500)' }}
                 >
                   {currentLevel?.label || 'Sin prioridad'}
                 </div>
@@ -308,16 +267,15 @@ const ModalDefinePriority = ({
                       ? unifiedColor
                       : isActive
                         ? `${unifiedColor}77`
-                        : '#CBD5E1'
+                        : 'var(--kanri-gray-300)'
 
                     return (
                       <span
+                        className="d-flex align-items-center"
                         key={level.value}
                         title={`Nivel ${level.value}`}
                         style={{
                           padding: '2px',
-                          display: 'flex',
-                          alignItems: 'center',
                           justifyContent: 'center',
                           filter: isExactCurrent
                             ? `drop-shadow(0 0 5px ${unifiedColor}88)`
@@ -397,11 +355,7 @@ const ModalDefinePriority = ({
 
         <CButton
           size="sm"
-          className="text-white d-flex align-items-center gap-2"
-          style={{
-            backgroundColor: '#24247F',
-            border: 'none',
-          }}
+          className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
           onClick={handleSubmit}
         >
           <Save size={16} />

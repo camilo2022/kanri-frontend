@@ -59,37 +59,25 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
           <div className="d-flex justify-content-center align-items-center h-100">
             {technical_sheet?.photo_d?.path ? (
               <div
+                className="overflow-hidden rounded-12"
                 style={{
                   width: '110px',
                   height: '125px',
-                  overflow: 'hidden',
-                  borderRadius: '12px',
-                  border: '1px solid #dee2e6',
-                  background: '#fff',
+                  border: '1px solid var(--kanri-gray-200)',
+                  background: 'var(--kanri-surface)',
                   padding: '3px',
                 }}
               >
                 <img
+                  className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={technical_sheet.photo_d.path}
                   alt="Foto delantera"
                   onClick={() => setShowFullscreen(technical_sheet.photo_d.path)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    cursor: 'pointer',
-                    borderRadius: '9px',
-                  }}
+                  style={{ borderRadius: '9px' }}
                 />
               </div>
             ) : (
-              <span
-                className="font-inter"
-                style={{
-                  color: '#94A3B8',
-                  fontSize: '14px',
-                }}
-              >
+              <span className="font-inter fs-base" style={{ color: 'var(--kanri-gray-400)' }}>
                 N/A
               </span>
             )}
@@ -100,37 +88,25 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
           <div className="d-flex justify-content-center align-items-center h-100">
             {technical_sheet?.photo_t?.path ? (
               <div
+                className="overflow-hidden rounded-12"
                 style={{
                   width: '110px',
                   height: '125px',
-                  overflow: 'hidden',
-                  borderRadius: '12px',
-                  border: '1px solid #dee2e6',
-                  background: '#fff',
+                  border: '1px solid var(--kanri-gray-200)',
+                  background: 'var(--kanri-surface)',
                   padding: '3px',
                 }}
               >
                 <img
+                  className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={technical_sheet.photo_t.path}
                   alt="Foto delantera"
                   onClick={() => setShowFullscreen(technical_sheet.photo_t.path)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    cursor: 'pointer',
-                    borderRadius: '9px',
-                  }}
+                  style={{ borderRadius: '9px' }}
                 />
               </div>
             ) : (
-              <span
-                className="font-inter"
-                style={{
-                  color: '#94A3B8',
-                  fontSize: '14px',
-                }}
-              >
+              <span className="font-inter fs-base" style={{ color: 'var(--kanri-gray-400)' }}>
                 N/A
               </span>
             )}
@@ -144,14 +120,13 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
 
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen(null)}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0, 0, 0, 0.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
@@ -163,23 +138,19 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255, 255, 255, 0.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
               justifyContent: 'center',
             }}
-            className="style-btn-action-image"
+            className="style-btn-action-image d-flex align-items-center border-0 rounded-circle cursor-pointer"
           >
             <X size={20} />
           </button>
 
           <img
+            className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="Vista ampliada"
             onClick={(e) => e.stopPropagation()}
@@ -188,9 +159,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
               maxHeight: '90vh',
               width: 'auto',
               height: 'auto',
-              objectFit: 'contain',
-              borderRadius: '12px',
-              background: '#fff',
+              background: 'var(--kanri-surface)',
               padding: '4px',
             }}
           />

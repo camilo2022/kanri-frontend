@@ -41,14 +41,8 @@ const CustomValueContainer = ({ children, getValue, ...props }) => {
     <components.ValueContainer {...props}>
       {selected.length > 0 ? (
         <div
-          className="text-truncate text-dark small"
-          style={{
-            maxWidth: '100%',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            fontSize: '0.85rem',
-          }}
+          className="text-truncate text-dark small overflow-hidden fs-sm"
+          style={{ maxWidth: '100%', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}
           title={selected.map((item) => item.label).join(', ')}
         >
           {selected.map((item) => item.label).join(', ')}
@@ -72,7 +66,7 @@ const CustomOption = (props) => {
           className="form-check-input mt-0 cursor-pointer"
           style={{ pointerEvents: 'none' }}
         />
-        <span style={{ fontSize: '0.85rem' }}>{props.label}</span>
+        <span className="fs-sm">{props.label}</span>
       </div>
     </components.Option>
   )
@@ -90,7 +84,7 @@ const ModalBuilderCurveProgramationManagement = ({
   delete_builder,
   errors_builder,
   builders,
-  fetchBuilders
+  fetchBuilders,
 }) => {
   const [editingBuilderId, setEditingBuilderId] = useState(null)
   const [selectedTrademarks, setSelectedTrademarks] = useState([])
@@ -418,17 +412,17 @@ const ModalBuilderCurveProgramationManagement = ({
   }
 
   const getCustomSelectStyles = (isInvalid, isValid) => {
-    let borderColor = '#E2E8F0'
-    let focusBorderColor = '#24247f'
+    let borderColor = 'var(--kanri-gray-200)'
+    let focusBorderColor = 'var(--kanri-navy-text)'
     let focusBoxShadow = '0 0 0 0.2rem rgba(13, 110, 253, 0.25)'
 
     if (isInvalid) {
-      borderColor = '#dc3545'
-      focusBorderColor = '#dc3545'
+      borderColor = 'var(--kanri-danger)'
+      focusBorderColor = 'var(--kanri-danger)'
       focusBoxShadow = '0 0 0 3px rgba(220, 53, 69, 0.25)'
     } else if (isValid) {
-      borderColor = '#198754'
-      focusBorderColor = '#198754'
+      borderColor = 'var(--kanri-success)'
+      focusBorderColor = 'var(--kanri-success)'
       focusBoxShadow = '0 0 0 3px rgba(25, 135, 84, 0.25)'
     }
 
@@ -464,24 +458,11 @@ const ModalBuilderCurveProgramationManagement = ({
       visible={openModalBuilder}
       onClose={handleClose}
       alignment="center"
-      className="font-montserrat"
+      className="font-montserrat modal-fluid"
       size="xl"
     >
-      <CModalHeader
-        style={{
-          borderBottom: '1px solid #E2E8F0',
-          backgroundColor: '#F8FAFC',
-        }}
-      >
-        <CModalTitle
-          style={{
-            fontSize: '1.05rem',
-            fontWeight: 700,
-            color: '#0F172A',
-          }}
-        >
-          Gestión de Constructor
-        </CModalTitle>
+      <CModalHeader className="modal-header-soft">
+        <CModalTitle className="modal-title-soft">Gestión de Constructor</CModalTitle>
       </CModalHeader>
 
       <CForm onSubmit={handleSubmit}>
@@ -503,40 +484,33 @@ const ModalBuilderCurveProgramationManagement = ({
                   Option: ({ children, isSelected, innerProps }) => (
                     <div
                       {...innerProps}
-                      className="d-flex align-items-center"
-                      style={{
-                        padding: '9px 12px',
-                        cursor: 'pointer',
-                        backgroundColor: 'white',
-                        color: '#334155',
-                        fontSize: '0.82rem',
-                      }}
+                      className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
+                      style={{ padding: '9px 12px', backgroundColor: 'var(--kanri-surface)' }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#F8FAFC'
+                        e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'white'
+                        e.currentTarget.style.backgroundColor = 'var(--kanri-surface)'
                       }}
                     >
                       <div
-                        className="d-flex align-items-center justify-content-center me-2"
+                        className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
                         style={{
                           width: '16px',
                           height: '16px',
-                          border: isSelected ? '1px solid #24247F' : '1px solid #CBD5E1',
+                          border: isSelected
+                            ? '1px solid var(--kanri-navy-text)'
+                            : '1px solid var(--kanri-gray-300)',
                           borderRadius: '3px',
-                          backgroundColor: isSelected ? '#24247F' : 'white',
-                          flexShrink: 0,
+                          backgroundColor: isSelected
+                            ? 'var(--kanri-navy)'
+                            : 'var(--kanri-surface)',
                         }}
                       >
                         {isSelected && (
                           <span
-                            style={{
-                              color: 'white',
-                              fontSize: '11px',
-                              lineHeight: 1,
-                              fontWeight: 700,
-                            }}
+                            className="fs-xs"
+                            style={{ color: 'white', lineHeight: 1, fontWeight: 700 }}
                           >
                             ✓
                           </span>
@@ -651,7 +625,7 @@ const ModalBuilderCurveProgramationManagement = ({
                         {availableSizes.map((sizeObj) => (
                           <th
                             key={sizeObj.key}
-                            className="text-center align-middle"
+                            className="text-center align-middle curve-size-cell"
                             style={{ ...thStyle }}
                           >
                             {sizeObj.label}
@@ -664,9 +638,7 @@ const ModalBuilderCurveProgramationManagement = ({
                     </thead>
                     <tbody className="font-inter">
                       <tr>
-                        <td className="text-center align-middle" style={{ fontSize: '0.8rem' }}>
-                          %
-                        </td>
+                        <td className="text-center align-middle fs-xs">%</td>
                         {availableSizes.map((sizeObj) => {
                           const isFocused = focusedInput?.size === sizeObj.key
 
@@ -719,8 +691,7 @@ const ModalBuilderCurveProgramationManagement = ({
                                   ? 'danger'
                                   : 'warning'
                             }
-                            className="d-inline-flex align-items-center gap-1 px-2 py-1"
-                            style={{ fontSize: '0.85rem' }}
+                            className="d-inline-flex align-items-center gap-1 px-2 py-1 fs-sm"
                           >
                             {Math.round(totalPercentage) === 100 ? (
                               <CheckCircle2 size={14} />
@@ -761,11 +732,7 @@ const ModalBuilderCurveProgramationManagement = ({
           <CButton
             type="submit"
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             disabled={isSubmitting || Math.round(totalPercentage) !== 100}
           >
             <Save size={16} />
@@ -781,13 +748,10 @@ const ModalBuilderCurveProgramationManagement = ({
       {/* LISTADO DE CONSTRUCTORES CONFIGURADOS */}
       {Array.isArray(builders) && builders.length > 0 && (
         <div className="mb-5 px-4">
-          <h6 className="fw-bold text-dark mb-2" style={{ fontSize: '0.9rem' }}>
+          <h6 className="fw-bold text-dark mb-2 fs-base">
             Constructores Configurados ({builders.length})
           </h6>
-          <div
-            className="d-flex flex-column gap-3"
-            style={{ maxHeight: '300px', overflowY: 'auto' }}
-          >
+          <div className="d-flex flex-column gap-3 dropdown-scroll">
             {builders.map((item, index) => {
               const isBeingEdited = editingBuilderId === item.id
 
@@ -797,7 +761,7 @@ const ModalBuilderCurveProgramationManagement = ({
                   className={`border shadow-sm ${isBeingEdited ? 'border-primary bg-light' : ''}`}
                 >
                   <CCardBody className="p-3">
-                    <div className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div className="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2 mb-2 pb-2 border-bottom">
                       <span className="fw-bold text-secondary small">
                         Constructor #{item.id || index + 1}
                       </span>
@@ -806,7 +770,7 @@ const ModalBuilderCurveProgramationManagement = ({
                           color="primary"
                           variant="outline"
                           size="sm"
-                          className="d-flex align-items-center gap-1 py-1 px-2"
+                          className="d-flex align-items-center gap-1 py-1 px-2 flex-fill flex-md-grow-0"
                           onClick={() => handleEditBuilder(item)}
                         >
                           <Pencil size={13} /> Editar
@@ -815,7 +779,7 @@ const ModalBuilderCurveProgramationManagement = ({
                           color="danger"
                           variant="outline"
                           size="sm"
-                          className="d-flex align-items-center gap-1 py-1 px-2"
+                          className="d-flex align-items-center gap-1 py-1 px-2 flex-fill flex-md-grow-0"
                           style={{
                             '--cui-btn-hover-color': '#fff',
                             '--bs-btn-hover-color': '#fff',
@@ -828,7 +792,7 @@ const ModalBuilderCurveProgramationManagement = ({
                     </div>
 
                     <CRow className="g-3 align-items-center">
-                      <CCol md={6} className="border-end pe-md-3">
+                      <CCol md={6} className="border-md-end pe-md-3">
                         <div className="d-flex flex-column gap-2">
                           <div>
                             <div className="d-flex align-items-center gap-2">
@@ -889,8 +853,8 @@ const ModalBuilderCurveProgramationManagement = ({
                                   {item.percentages.map((p, idx) => (
                                     <th
                                       key={p.size?.id || idx}
-                                      style={{ ...thStyle, fontSize: '0.75rem' }}
-                                      className="text-center px-2"
+                                      style={{ ...thStyle }}
+                                      className="text-center px-2 fs-xs"
                                     >
                                       {p.size?.name || p.size?.description || '-'}
                                     </th>
@@ -902,8 +866,7 @@ const ModalBuilderCurveProgramationManagement = ({
                                   {item.percentages.map((p, idx) => (
                                     <td
                                       key={p.size?.id || idx}
-                                      className="text-center fw-bold text-dark px-2 py-3"
-                                      style={{ fontSize: '0.8rem' }}
+                                      className="text-center fw-bold text-dark px-2 py-3 fs-xs"
                                     >
                                       {p.percentage}%
                                     </td>

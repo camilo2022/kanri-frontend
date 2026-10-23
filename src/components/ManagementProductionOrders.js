@@ -202,10 +202,7 @@ const ManagementProductionOrders = ({
               TRASERA
             </th>
 
-            <th
-              className="text-center"
-              style={{ ...thStyleGroup, width: '130px', minWidth: '130px' }}
-            >
+            <th className="text-center w-px-130" style={{ ...thStyleGroup, minWidth: '130px' }}>
               DESTINO
             </th>
 
@@ -226,7 +223,7 @@ const ManagementProductionOrders = ({
               </th>
             ))}
 
-            <th className="text-center" style={{ ...thStyleGroup, width: '70px' }}>
+            <th className="text-center per-page-select" style={{ ...thStyleGroup }}>
               TOTAL
             </th>
 

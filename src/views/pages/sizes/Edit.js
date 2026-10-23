@@ -109,16 +109,16 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Talla</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -147,7 +147,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -176,7 +176,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Código
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -206,13 +206,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListChecks size={15} /> ¿Aplica a Producto Terminado?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="finished_product"
               label={
@@ -245,7 +239,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => onChangeView({ name: 'list', title: 'Listar Tallas' })}

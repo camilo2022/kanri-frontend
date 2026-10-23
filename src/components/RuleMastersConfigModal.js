@@ -59,9 +59,9 @@ const SortableMaster = ({
     gap: '10px',
     padding: '12px',
     marginBottom: '8px',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--kanri-gray-200)',
     borderRadius: '10px',
-    background: '#FFFFFF',
+    background: 'var(--kanri-surface)',
     boxShadow: isDragging
       ? '0 8px 20px rgba(15, 23, 42, 0.12)'
       : '0 1px 2px rgba(15, 23, 42, 0.03)',
@@ -83,7 +83,7 @@ const SortableMaster = ({
           padding: '3px',
           border: 0,
           background: 'transparent',
-          color: '#94A3B8',
+          color: 'var(--kanri-gray-400)',
           cursor: isDragging ? 'grabbing' : 'grab',
           touchAction: 'none',
           flexShrink: 0,
@@ -97,7 +97,7 @@ const SortableMaster = ({
       <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <div
           style={{
-            color: '#1E293B',
+            color: 'var(--kanri-gray-800)',
             fontWeight: 700,
             fontSize: '13px',
             overflowWrap: 'anywhere',
@@ -113,7 +113,7 @@ const SortableMaster = ({
             title={`Peso: ${getWeight(index)}`}
             style={{
               padding: '3px 9px',
-              color: '#16a34a',
+              color: 'var(--kanri-success)',
               fontSize: '13px',
               fontWeight: 800,
               whiteSpace: 'nowrap',
@@ -130,7 +130,7 @@ const SortableMaster = ({
             style={{
               border: 0,
               background: 'transparent',
-              color: '#94A3B8',
+              color: 'var(--kanri-gray-400)',
               padding: '5px',
               cursor: 'pointer',
             }}
@@ -150,8 +150,8 @@ const SortableMaster = ({
             padding: '7px',
             display: 'flex',
             alignItems: 'center',
-            background: '#EEF2FF',
-            color: PRIMARY,
+            background: 'var(--kanri-info-soft)',
+            color: 'var(--kanri-navy-text)',
             cursor: 'pointer',
             flexShrink: 0,
           }}
@@ -180,7 +180,7 @@ const DropZone = ({ id, children, emptyText, isEmpty, style, className }) => {
           <div
             style={{
               marginTop: '10px',
-              color: '#475569',
+              color: 'var(--kanri-gray-600)',
               fontSize: '12px',
               fontWeight: 700,
             }}
@@ -366,8 +366,8 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
     >
       <CModalHeader
         style={{
-          borderBottom: '1px solid #E2E8F0',
-          background: '#F8FAFC',
+          borderBottom: '1px solid var(--kanri-gray-200)',
+          background: 'var(--kanri-gray-50)',
         }}
       >
         <CModalTitle
@@ -375,7 +375,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
             width: '100%',
             fontSize: '1.05rem',
             fontWeight: 700,
-            color: '#0F172A',
+            color: 'var(--kanri-gray-900)',
           }}
         >
           <div
@@ -386,7 +386,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
               style={{
                 fontSize: '1.05rem',
                 fontWeight: 700,
-                color: '#334155',
+                color: 'var(--kanri-gray-700)',
               }}
             >
               Configuración del Ítem
@@ -451,8 +451,8 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
                     className="report-selected-list mt-2"
                     style={{
                       borderRadius: '10px',
-                      border: '1px dashed #CBD5E1',
-                      background: '#F8FAFC',
+                      border: '1px dashed var(--kanri-gray-300)',
+                      background: 'var(--kanri-gray-50)',
                       transition: 'background 150ms, border-color 150ms',
                     }}
                   >
@@ -481,14 +481,16 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
                     gap: '4px',
                     padding: '4px 10px',
                     borderRadius: '7px',
-                    background: '#F0FDF4',
-                    border: '1px solid #BBF7D0',
+                    background: 'var(--kanri-success-soft)',
+                    border: '1px solid rgba(22, 163, 74, 0.35)',
                     fontSize: '12px',
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <span style={{ color: '#16a34a', fontSize: '14px', fontWeight: 800 }}>
+                  <span
+                    style={{ color: 'var(--kanri-success)', fontSize: '14px', fontWeight: 800 }}
+                  >
                     {points} pts
                   </span>
                 </span>
@@ -525,7 +527,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
 
       <CModalFooter
         style={{
-          borderTop: '1px solid #E2E8F0',
+          borderTop: '1px solid var(--kanri-gray-200)',
           gap: '8px',
         }}
       >

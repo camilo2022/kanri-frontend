@@ -699,10 +699,10 @@ export const Create = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex align-items-center justify-content-between">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div className="d-flex align-items-center">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Crear Transformación</span>
         </div>
         <div className="d-flex justify-content-end align-items-center mt-3 gap-2">
@@ -761,13 +761,13 @@ export const Create = ({
         />
       </div>
 
-      <div className="p-4">
+      <div className="px-0 py-3 p-md-4">
         <div className="d-flex align-items-center gap-3">
           <div
             style={{
               flex: 0.02,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
           <h5 className="mb-0 fw-bold font-montserrat">Tipos de Insumos</h5>
@@ -775,12 +775,12 @@ export const Create = ({
             style={{
               flex: 1,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
         </div>
 
-        <p className="text-muted mt-2 mb-3 font-poppins" style={{ fontSize: '13px' }}>
+        <p className="text-muted mt-2 mb-3 font-poppins fs-sm">
           Seleccione el insumo correspondiente para cada tipo de insumo requerido por la ficha
           técnica.
         </p>
@@ -791,22 +791,18 @@ export const Create = ({
               <tr>
                 <th
                   scope="col"
-                  className="text-dark fw-bold font-montserrat"
-                  style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                  className="text-dark fw-bold font-montserrat fs-base"
+                  style={{ whiteSpace: 'nowrap' }}
                 >
                   Tipo de Insumo
                 </th>
-                <th
-                  scope="col"
-                  className="text-dark fw-bold font-montserrat"
-                  style={{ fontSize: '14px' }}
-                >
+                <th scope="col" className="text-dark fw-bold font-montserrat fs-base">
                   Descripción
                 </th>
                 <th
                   scope="col"
-                  className="text-dark fw-bold font-montserrat"
-                  style={{ minWidth: 220, fontSize: '14px' }}
+                  className="text-dark fw-bold font-montserrat fs-base"
+                  style={{ minWidth: 220 }}
                 >
                   Insumo
                 </th>
@@ -863,12 +859,8 @@ export const Create = ({
                           onHide={() => setOpenPopoverSupply(null)}
                           title={
                             <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                              style={{
-                                color: '#991B1B',
-                                fontSize: '0.85rem',
-                                padding: '2px 0',
-                              }}
+                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                             >
                               <BadgeAlert size={15} className="text-danger" />
                               <span>Errores de validación</span>
@@ -876,31 +868,23 @@ export const Create = ({
                           }
                           content={
                             <div
-                              className="font-inter custom-popover-error"
-                              style={{
-                                maxWidth: '260px',
-                                fontSize: '0.82rem',
-                              }}
+                              className="font-inter custom-popover-error fs-sm"
+                              style={{ maxWidth: '260px' }}
                             >
                               {errors?.[`supply.${supply_type.id}`].map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
                                 >
-                                  <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                  <span className="ws-pre-line">{err}</span>
                                 </div>
                               ))}
                             </div>
                           }
                         >
                           <span
-                            style={{
-                              cursor: 'pointer',
-                              color: '#ef4444',
-                              display: 'flex',
-                              alignItems: 'center',
-                              paddingLeft: '4px',
-                            }}
+                            className="d-flex align-items-center cursor-pointer"
+                            style={{ color: '#ef4444', paddingLeft: '4px' }}
                             onClick={(e) => {
                               e.stopPropagation()
                               setOpenPopoverSupply((prev) => {
@@ -924,13 +908,13 @@ export const Create = ({
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="px-0 py-3 p-md-4">
         <div className="d-flex align-items-center gap-3">
           <div
             style={{
               flex: 0.02,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
           <h5 className="mb-0 fw-bold font-montserrat">Especificación de Curva</h5>
@@ -938,12 +922,12 @@ export const Create = ({
             style={{
               flex: 1,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
         </div>
 
-        <p className="text-muted mt-2 mb-3 font-poppins" style={{ fontSize: '13px' }}>
+        <p className="text-muted mt-2 mb-3 font-poppins fs-sm">
           Especifique las unidades de cada talla de la curva original que se utilizarán en esta
           transformación.
         </p>

@@ -161,45 +161,25 @@ const Create = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-4">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Persona</span>
       </div>
       <CForm className="needs-validation" onSubmit={handleSubmit}>
         <div className="row">
-          <CCol md={3} className="text-center border-end">
+          <CCol md={3} className="text-center border-md-end mb-4 mb-md-0">
             <div className="d-flex flex-column align-items-center mt-4 mb-4">
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
-              <div className="position-relative mb-3" style={{ width: '150px', height: '150px' }}>
+              <div className="position-relative mb-3 size-150">
                 <div
-                  className="rounded-circle d-flex align-items-center justify-content-center overflow-hidden"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    backgroundColor: '#f8f9fa',
-                    border: isInvalid
-                      ? '2px solid #dc3545'
-                      : isValid
-                        ? '2px solid #198754'
-                        : '2px solid #ccc',
-                    boxShadow: isInvalid
-                      ? '0 0 10px rgba(220, 53, 69, 0.6)'
-                      : isValid
-                        ? '0 0 10px rgba(25, 135, 84, 0.6)'
-                        : 'none',
-                    transition: 'all 0.3s ease-in-out',
-                  }}
+                  className={`rounded-circle d-flex align-items-center justify-content-center overflow-hidden w-100 h-100 bg-kanri-gray-50 transition-all photo-frame ${isInvalid ? 'is-invalid' : isValid ? 'is-valid' : ''}`}
                 >
                   {preview ? (
-                    <img
-                      src={preview}
-                      alt="Preview"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
+                    <img className="w-100 h-100 object-fit-cover" src={preview} alt="Preview" />
                   ) : (
                     <Camera
                       size={40}
@@ -211,8 +191,7 @@ const Create = ({
                 </div>
                 <label
                   htmlFor="photo-upload"
-                  className="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 shadow-sm"
-                  style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                  className="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 shadow-sm d-flex align-items-center cursor-pointer"
                 >
                   <Camera size={16} />
                   <input
@@ -247,7 +226,7 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <UserRound size={15} /> Nombres
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -276,7 +255,7 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <UserRound size={15} /> Apellidos
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -305,11 +284,11 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <UserRound size={15} /> Tipo de Persona
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CInputGroup>
                   <CFormSelect
-                    className="font-montserrat input-custom"
+                    className="font-montserrat input-custom rounded"
                     name="person_type_id"
                     value={formData.person_type_id}
                     onChange={(e) => {
@@ -330,15 +309,12 @@ const Create = ({
                     }
                     invalid={!!errors?.person_type_id}
                     valid={!errors?.person_type_id && formData.person_type_id !== '' && validated}
-                    style={{ borderRadius: '5px 5px 5px 5px' }}
                   />
                   <CFormFeedback invalid>
                     {errors?.person_type_id?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -353,11 +329,11 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <IdCard size={15} /> T. de Documento
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CInputGroup>
                   <CFormSelect
-                    className="font-montserrat input-custom"
+                    className="font-montserrat input-custom rounded"
                     name="document_type_id"
                     value={formData.document_type_id}
                     onChange={handleChange}
@@ -377,15 +353,12 @@ const Create = ({
                     valid={
                       !errors?.document_type_id && formData.document_type_id !== '' && validated
                     }
-                    style={{ borderRadius: '5px 5px 5px 5px' }}
                   />
                   <CFormFeedback invalid>
                     {errors?.document_type_id?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -400,7 +373,7 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <IdCard size={15} /> N° de Documento
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -429,7 +402,7 @@ const Create = ({
               <CCol md={4} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <MapPinHouse size={15} /> Dirección
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -458,7 +431,7 @@ const Create = ({
               <CCol md={3} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <Phone size={15} /> Telefono
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -488,7 +461,7 @@ const Create = ({
               <CCol md={3} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <UserRound size={15} /> F. de Nacimiento
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="date"
@@ -505,9 +478,7 @@ const Create = ({
                   {errors?.birth_date?.map((error, index) => (
                     <div key={index} className="invalid-feedback d-flex align-items-start gap-1">
                       <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                        {error}
-                      </small>
+                      <small className="font-inter ws-pre-line">{error}</small>
                     </div>
                   ))}
                 </CFormFeedback>
@@ -521,11 +492,11 @@ const Create = ({
               <CCol md={3} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <Droplets size={15} /> Tipo de Sangre
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CInputGroup>
                   <CFormSelect
-                    className="font-montserrat input-custom"
+                    className="font-montserrat input-custom rounded"
                     name="blood_type_id"
                     value={formData.blood_type_id}
                     onChange={handleChange}
@@ -543,15 +514,12 @@ const Create = ({
                     }
                     invalid={!!errors?.blood_type_id}
                     valid={!errors?.blood_type_id && formData.blood_type_id !== '' && validated}
-                    style={{ borderRadius: '5px 5px 5px 5px' }}
                   />
                   <CFormFeedback invalid>
                     {errors?.blood_type_id?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -566,11 +534,11 @@ const Create = ({
               <CCol md={3} sm={6}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <VenusAndMars size={15} /> Género
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CInputGroup>
                   <CFormSelect
-                    className="font-montserrat input-custom"
+                    className="font-montserrat input-custom rounded"
                     name="gender_id"
                     value={formData.gender_id}
                     onChange={handleChange}
@@ -588,15 +556,12 @@ const Create = ({
                     }
                     invalid={!!errors?.gender_id}
                     valid={!errors?.gender_id && formData.gender_id !== '' && validated}
-                    style={{ borderRadius: '5px 5px 5px 5px' }}
                   />
                   <CFormFeedback invalid>
                     {errors?.gender_id?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -609,7 +574,7 @@ const Create = ({
                 </CInputGroup>
               </CCol>
             </div>
-            <div className="d-flex justify-content-between align-items-center mt-5">
+            <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
               <CButton
                 className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
                 onClick={() => {

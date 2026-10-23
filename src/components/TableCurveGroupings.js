@@ -1,4 +1,5 @@
-import { CFormInput, CButton, CTooltip, CPopover } from '@coreui/react'
+import { CFormInput, CButton, CPopover } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import {
   Plus,
   Trash2,
@@ -117,11 +118,11 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
     if (info === null) return
     const diff = (producido ?? 0) - (esperado ?? 0)
     if (diff === 0) {
-      return { backgroundColor: '#F0FDF4', color: '#166534' }
+      return { backgroundColor: 'var(--kanri-success-soft)', color: 'var(--kanri-success-dark)' }
     } else if (diff < 0) {
-      return { backgroundColor: '#FEF2F2', color: '#991B1B' }
+      return { backgroundColor: 'var(--kanri-danger-soft)', color: 'var(--kanri-danger-dark)' }
     } else {
-      return { backgroundColor: '#EFF6FF', color: '#1E40AF' }
+      return { backgroundColor: 'var(--kanri-info-soft)', color: 'var(--kanri-blue-dark)' }
     }
   }
 
@@ -130,39 +131,26 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
     const diferencia = (producido ?? 0) - (esperado ?? 0)
     if (diferencia === 0) {
       return (
-        <div
-          className="d-flex align-items-center justify-content-center gap-1 cursor-pointer"
-          style={{ cursor: 'pointer' }}
-        >
-          <span className="fw-bold text-success" style={{ fontSize: '13px' }}>
-            0
-          </span>
+        <div className="d-flex align-items-center justify-content-center gap-1 cursor-pointer cursor-pointer">
+          <span className="fw-bold text-success fs-sm">0</span>
           <CheckCircle2 size={13} className="text-success" />
         </div>
       )
     } else if (diferencia < 0) {
       const unidadesFaltantes = Math.abs(diferencia)
       return (
-        <div
-          className="d-flex align-items-center justify-content-center gap-1"
-          style={{ cursor: 'pointer' }}
-        >
-          <span className="fw-bold text-danger" style={{ fontSize: '13px' }}>
-            {diferencia}
-          </span>
+        <div className="d-flex align-items-center justify-content-center gap-1 cursor-pointer">
+          <span className="fw-bold text-danger fs-sm">{diferencia}</span>
           <AlertTriangle size={13} className="text-danger" />
         </div>
       )
     } else {
       return (
-        <div
-          className="d-flex align-items-center justify-content-center gap-1"
-          style={{ cursor: 'pointer' }}
-        >
-          <span className="fw-bold" style={{ color: '#0d6efd', fontSize: '13px' }}>
+        <div className="d-flex align-items-center justify-content-center gap-1 cursor-pointer">
+          <span className="fw-bold fs-sm" style={{ color: 'var(--kanri-blue)' }}>
             +{diferencia}
           </span>
-          <TrendingUp size={13} style={{ color: '#0d6efd' }} />
+          <TrendingUp size={13} style={{ color: 'var(--kanri-blue)' }} />
         </div>
       )
     }
@@ -200,24 +188,18 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
 
   return (
     <>
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{ borderColor: '#E2E8F0' }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className={`d-flex align-items-center justify-content-between px-3 py-2 ${errors?.length > 0 ? 'header-switch-container-error' : ''}`}
-          style={{ borderBottom: '1px solid #E2E8F0' }}
+          className={`table-card-header px-3 py-2 ${errors?.length > 0 ? 'header-switch-container-error' : ''}`}
+          style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
         >
           <div className="d-flex align-items-center text-center gap-2">
             <div className="bg-white p-2 rounded shadow-sm">
-              <ChartNetwork size={18} style={{ color: '#C21111' }} />
+              <ChartNetwork className="text-kanri-red" size={18} />
             </div>
             <span
-              className="fw-semibold font-montserrat justify-content-center gap-2"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-              }}
+              className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+              style={{ fontSize: '.88rem' }}
             >
               AGRUPACIONES DE CURVA
             </span>
@@ -228,12 +210,8 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                 onHide={() => setOpenPopover(null)}
                 title={
                   <div
-                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                    style={{
-                      color: '#991B1B',
-                      fontSize: '0.85rem',
-                      padding: '2px 0',
-                    }}
+                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                   >
                     <BadgeAlert size={15} className="text-danger" />
                     <span>Errores de validación</span>
@@ -241,27 +219,20 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                 }
                 content={
                   <div
-                    className="font-inter custom-popover-error"
-                    style={{
-                      maxWidth: '260px',
-                      fontSize: '0.82rem',
-                    }}
+                    className="font-inter custom-popover-error fs-sm"
+                    style={{ maxWidth: '260px' }}
                   >
                     {errors?.map((err, i) => (
                       <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                        <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                        <span className="ws-pre-line">{err}</span>
                       </div>
                     ))}
                   </div>
                 }
               >
                 <span
-                  style={{
-                    cursor: 'pointer',
-                    color: '#ef4444',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
+                  className="d-flex align-items-center cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={(e) => {
                     e.stopPropagation()
                     setOpenPopover((prev) => {
@@ -277,7 +248,7 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
               </CPopover>
             )}
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="table-card-actions">
             <CButton
               color="primary"
               disabled={(rows?.length ?? 0) === 0 || (rows?.length ?? 0) === 4}
@@ -304,14 +275,10 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
         </div>
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead style={{ backgroundColor: '#fdfdfd' }}>
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -381,29 +348,27 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                     hidden={(rows?.length ?? 0) === 0 || (rows?.length ?? 0) === 1}
                   >
                     <div className="d-flex justify-content-center align-items-center h-100">
-                      <CTooltip content="Eliminar" placement="top" className="font-inter">
+                      <AppTooltip content="Eliminar" placement="top" className="font-inter">
                         <button
                           className="td-button-delete"
                           onClick={() => handleDeleteRow(row.id)}
                         >
                           <Trash2 size={16} />
                         </button>
-                      </CTooltip>
+                      </AppTooltip>
                     </div>
                   </td>
                   {rowIndex === 0 && (
                     <>
                       <td
-                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
-                        style={{ fontSize: '0.82rem' }}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm"
                         rowSpan={rows.length || 0}
                       >
                         {info?.fabric_name || '-'}
                       </td>
 
                       <td
-                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
-                        style={{ fontSize: '0.875rem' }}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm"
                         rowSpan={rows?.length || 0}
                       >
                         <div className="d-flex text-center align-items-center gap-2">
@@ -472,9 +437,8 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                 {sizes.map((size) => {
                   return (
                     <td
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
+                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm"
                       style={{
-                        fontSize: '13px',
                         ...getCellStyle(
                           rows?.reduce((acc, row) => acc + row.sizes[size.id].quantity, 0) || 0,
                           data?.reduce((acc, row) => acc + row.sizes[size.id].quantity, 0) || 0,
@@ -486,8 +450,8 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                   )
                 })}
                 <td
-                  className="py-3 px-2 text-center border-light fw-bold font-inter"
-                  style={{ fontSize: '13px', ...getCellStyle(totalProducido, totalPresupuestado) }}
+                  className="py-3 px-2 text-center border-light fw-bold font-inter fs-sm"
+                  style={{ ...getCellStyle(totalProducido, totalPresupuestado) }}
                 >
                   {totalProducido || 0}
                 </td>
@@ -502,10 +466,7 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                 </td>
                 {sizes.map((size) => {
                   return (
-                    <td
-                      className="py-3 px-1 text-center border-end border-light font-inter align-middle border-bottom-0"
-                      style={{ fontSize: '13px' }}
-                    >
+                    <td className="py-3 px-1 text-center border-end border-light font-inter align-middle border-bottom-0 fs-sm">
                       {renderStatusBadge(
                         rows?.reduce((acc, row) => acc + row.sizes[size.id].quantity, 0) || 0,
                         data?.reduce((acc, row) => acc + row.sizes[size.id].quantity, 0) || 0,
@@ -515,7 +476,7 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                 })}
                 <td
                   className="py-3 px-2 text-center border-end border-light fw-extrabold font-inter align-middle"
-                  style={{ backgroundColor: '#F1F5F9', fontSize: '13.5px' }}
+                  style={{ backgroundColor: 'var(--kanri-gray-100)', fontSize: '13.5px' }}
                 >
                   {renderStatusBadge(totalProducido, totalPresupuestado) || 0}
                 </td>

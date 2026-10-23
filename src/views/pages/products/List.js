@@ -10,7 +10,6 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
   CButton,
   CModal,
   CModalHeader,
@@ -18,6 +17,7 @@ import {
   CModalTitle,
   CModalBody,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -191,25 +191,19 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
           <div className="d-flex justify-content-center align-items-center">
             {product.technical_sheet?.photo_d ? (
               <div
+                className="overflow-hidden rounded-12"
                 style={{
                   width: '90px',
                   height: '102.5px',
-                  overflow: 'hidden',
-                  borderRadius: '12px',
-                  border: '1px solid #dee2e6',
-                  background: '#fff',
+                  border: '1px solid var(--kanri-gray-200)',
+                  background: 'var(--kanri-surface)',
                 }}
               >
                 <img
+                  className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={product.technical_sheet?.photo_d?.path}
                   alt="Foto Delantera"
                   onClick={() => setShowFullscreen(product.technical_sheet?.photo_d?.path)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    cursor: 'pointer',
-                  }}
                 />
               </div>
             ) : (
@@ -222,25 +216,19 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
           <div className="d-flex justify-content-center align-items-center">
             {product.technical_sheet?.photo_t ? (
               <div
+                className="overflow-hidden rounded-12"
                 style={{
                   width: '90px',
                   height: '102.5px',
-                  overflow: 'hidden',
-                  borderRadius: '12px',
-                  border: '1px solid #dee2e6',
-                  background: '#fff',
+                  border: '1px solid var(--kanri-gray-200)',
+                  background: 'var(--kanri-surface)',
                 }}
               >
                 <img
+                  className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={product.technical_sheet?.photo_t?.path}
                   alt="Foto Trasera"
                   onClick={() => setShowFullscreen(product.technical_sheet?.photo_t?.path)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    cursor: 'pointer',
-                  }}
                 />
               </div>
             ) : (
@@ -255,7 +243,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <div className="position-relative">
-            <CTooltip content="Editar" placement="top">
+            <AppTooltip content="Editar" placement="top">
               <button
                 className="action-btn edit-btn"
                 disabled={
@@ -278,7 +266,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
               >
                 <Pencil size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
             {showEditMenu === product.id && (
               <div className="edit-menu">
                 <button
@@ -367,7 +355,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                 document.body,
               )}
           </div>
-          <CTooltip content="Agregar Ficha Tecnica" placement="top">
+          <AppTooltip content="Agregar Ficha Tecnica" placement="top">
             <button
               className="action-btn show-btn"
               hidden={product.technical_sheet}
@@ -387,8 +375,8 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             >
               <Plus size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
-          <CTooltip content="Cambiar Estado de Ficha Técnica" placement="top">
+          </AppTooltip>
+          <AppTooltip content="Cambiar Estado de Ficha Técnica" placement="top">
             <button
               className="action-btn gestion-btn"
               hidden={!product.technical_sheet}
@@ -406,10 +394,10 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             >
               <RefreshCcw size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
           {!!product.technical_sheet && product.technical_sheet.production_orders?.length > 0 && (
             <div className="position-relative">
-              <CTooltip content="Transformar" placement="top">
+              <AppTooltip content="Transformar" placement="top">
                 <button
                   className="action-btn btn-teal"
                   disabled={
@@ -424,7 +412,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                 >
                   <Recycle size={18} strokeWidth={1.5} />
                 </button>
-              </CTooltip>
+              </AppTooltip>
               {showTransforMenu === product.id && (
                 <div className="transfor-menu">
                   {product.technical_sheet.production_orders.map((production_order) => {
@@ -452,7 +440,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
               )}
             </div>
           )}
-          <CTooltip content="Listar ordenes de producción" placement="top">
+          <AppTooltip content="Listar ordenes de producción" placement="top">
             <button
               className="action-btn restore-btn"
               hidden={!product.technical_sheet}
@@ -473,7 +461,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             >
               <ClipboardList size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
         </div>
       ),
     }
@@ -606,13 +594,13 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
 
   return (
     <>
-      <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Productos</span>
         </div>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div className="d-flex gap-2 w-50 ms-4">
+        <div className="page-toolbar mb-4">
+          <div className="page-toolbar-search">
             <CFormInput
               className="custom-input font-inter"
               placeholder="Buscar productos..."
@@ -622,7 +610,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
           </div>
           <CButton
             variant="outline"
-            className="me-2 font-poppins btn-primary-dark"
+            className="me-md-2 font-poppins btn-primary-dark"
             disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
           >
@@ -710,7 +698,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             ) : (
               <tr>
                 <td colSpan={columns.length + 1} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                  <img src={no_data} className="img-fluid empty-state-img" />
                   <br />
                   No hay datos para mostrar
                 </td>
@@ -721,11 +709,11 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
 
         <CRow className="align-items-center">
           <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
               Ver
               <CFormSelect
+                className="per-page-select"
                 size="sm"
-                style={{ width: '70px' }}
                 value={params.per_page}
                 onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
               >
@@ -737,7 +725,11 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             </div>
           </CCol>
 
-          <CCol xs={12} md={8} className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins">
+          <CCol
+            xs={12}
+            md={8}
+            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
+          >
             <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
                 disabled={currentPage === 1}
@@ -754,10 +746,10 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
               {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
               {pages.map((p) => (
                 <CPaginationItem
+                  className="cursor-pointer"
                   key={p}
                   active={p === currentPage}
                   onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                  style={{ cursor: 'pointer' }}
                 >
                   {p}
                 </CPaginationItem>
@@ -781,14 +773,13 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
       </CCard>
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen()}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0,0,0,.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
@@ -799,28 +790,21 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255,255,255,.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
             }}
-            className="style-btn-action-image"
+            className="style-btn-action-image border-0 rounded-circle cursor-pointer"
           >
             <X size={20} />
           </button>
           <img
+            className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              borderRadius: '12px',
-            }}
+            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
           />
         </div>
       )}
@@ -834,17 +818,12 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Cambiar Estado
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Cambiar Estado</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona el nuevo estado de la ficha técnica:
             </label>
             <Select
@@ -873,7 +852,9 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -882,7 +863,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -897,8 +878,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleChangeStatus(selectedDetail, selectedStatus, selectedProduct)}
           >
             <RefreshCcw size={14} />

@@ -7,6 +7,7 @@ import {
   ArrowLeftCircle,
   ClipboardX,
   ClipboardCheck,
+  Factory,
   Layers,
   ArrowRight,
   BetweenHorizontalStart,
@@ -191,25 +192,42 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between mb-4">
-          <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
-            <span className="fw-bold fs-5 font-montserrat">Información del Proceso</span>
-            <CBadge
-              color={process?.settings?.in_technical_sheet ? 'success' : 'secondary'}
-              variant="outline"
-              className="ms-3 p-2 d-flex align-items-center gap-1 font-inter"
-            >
-              {process?.settings?.in_technical_sheet ? (
-                <>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <div className="d-flex flex-wrap align-items-center row-gap-2">
+            <div className="d-flex align-items-center">
+              <IoMdArrowDropright className="text-kanri-red" size={35} />
+              <span className="fw-bold fs-5 font-montserrat">Información del Proceso</span>
+            </div>
+            <div className="d-flex flex-wrap gap-2 ms-md-3">
+              {process?.settings?.in_technical_sheet && (
+                <CBadge
+                  color="success"
+                  variant="outline"
+                  className="p-2 d-flex align-items-center gap-1 font-inter"
+                >
                   <ClipboardCheck size={14} /> Pertenece a Ficha Técnica
-                </>
-              ) : (
-                <>
-                  <ClipboardX size={14} /> Proceso General
-                </>
+                </CBadge>
               )}
-            </CBadge>
+              {process?.settings?.in_production_order && (
+                <CBadge
+                  color="primary"
+                  variant="outline"
+                  className="p-2 d-flex align-items-center gap-1 font-inter"
+                >
+                  <Factory size={14} /> Pertenece a Orden de Producción
+                </CBadge>
+              )}
+              {!process?.settings?.in_technical_sheet &&
+                !process?.settings?.in_production_order && (
+                  <CBadge
+                    color="secondary"
+                    variant="outline"
+                    className="p-2 d-flex align-items-center gap-1 font-inter"
+                  >
+                    <ClipboardX size={14} /> Proceso General
+                  </CBadge>
+                )}
+            </div>
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -222,7 +240,7 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={4}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
@@ -250,12 +268,12 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
             </CForm>
           </CCol>
           <CCol md={12}>
-            <div className="mb-3 mt-3 px-4">
+            <div className="mb-3 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <Layers size={18} style={{ color: '#C21111' }} />
+                <Layers className="text-kanri-red" size={18} />
                 Línea de Secuencia
               </h6>
-              <div className="d-flex align-items-center justify-content-center gap-4">
+              <div className="d-flex flex-column flex-md-row align-items-center justify-content-center gap-3 gap-md-4">
                 {process?.before_processes?.length > 0 && (
                   <div className="d-flex flex-column gap-2">
                     {process.before_processes.map((prev) => (
@@ -267,14 +285,14 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
                   </div>
                 )}
                 {process?.before_processes?.length > 0 && (
-                  <ArrowRight className="text-muted opacity-50" size={30} />
+                  <ArrowRight className="text-muted opacity-50 sequence-arrow" size={30} />
                 )}
                 <div className="node node-active shadow-lg">
                   <span className="node-label text-white-50">Proceso Actual</span>
                   <div className="node-content text-white fs-5">{process?.name}</div>
                 </div>
                 {process?.after_processes?.length > 0 && (
-                  <ArrowRight className="text-muted opacity-50" size={30} />
+                  <ArrowRight className="text-muted opacity-50 sequence-arrow" size={30} />
                 )}
                 {process?.after_processes?.length > 0 && (
                   <div className="d-flex flex-column gap-2">
@@ -290,15 +308,12 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
             </div>
           </CCol>
           <CCol md={12}>
-            <div className="mb-3 mt-3 px-4">
+            <div className="mb-3 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <BetweenHorizontalStart size={18} style={{ color: '#C21111' }} />
+                <BetweenHorizontalStart className="text-kanri-red" size={18} />
                 Configuración de Estructura
               </h6>
-              <div
-                className="mb-5 shadow-sm border-start border-4 rounded-end"
-                style={{ borderLeftColor: '#C21111', backgroundColor: '#fcfcfc' }}
-              >
+              <div className="mb-5 shadow-sm border-start border-4 rounded-end bg-kanri-gray-50">
                 <div className="p-3 d-flex align-items-center gap-2 border-bottom bg-white rounded-top">
                   <Layers size={18} className="text-muted" />
                   <span className="fw-semibold font-poppins text-dark">Tabla Dinámica</span>
@@ -318,10 +333,7 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
                 </div>
               </div>
 
-              <div
-                className="mb-4 shadow-sm border-start border-4 rounded-end"
-                style={{ borderLeftColor: '#4A5568', backgroundColor: '#fcfcfc' }}
-              >
+              <div className="mb-4 shadow-sm border-start border-4 rounded-end bg-kanri-gray-50">
                 <div className="p-3 d-flex align-items-center gap-2 border-bottom bg-white rounded-top">
                   <Layers size={18} className="text-muted" />
                   <span className="fw-semibold font-poppins text-dark">Tabla Estática</span>

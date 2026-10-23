@@ -32,7 +32,6 @@ import {
   CCard,
   CButton,
   CTable,
-  CTooltip,
   CRow,
   CFormSelect,
   CPagination,
@@ -40,6 +39,7 @@ import {
   CFormFeedback,
   CFormSwitch,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 
@@ -291,7 +291,7 @@ const Show = ({
       ...setting,
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Editar" placement="top">
+          <AppTooltip content="Editar" placement="top">
             <button
               className="action-btn edit-btn"
               disabled={!!setting.deleted_at}
@@ -312,22 +312,22 @@ const Show = ({
             >
               <Pencil size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
           {!setting.deleted_at || setting.deleted_at === null ? (
-            <CTooltip content="Desactivar" placement="top">
+            <AppTooltip content="Desactivar" placement="top">
               <button className="action-btn delete-btn" onClick={() => handleSubmitDelete(setting)}>
                 <Trash2 size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           ) : (
-            <CTooltip content="Activar" placement="top">
+            <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
                 onClick={() => handleSubmitRestore(setting)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           )}
         </div>
       ),
@@ -390,9 +390,9 @@ const Show = ({
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Información de la Marca</span>
           </div>
           <CButton
@@ -406,7 +406,7 @@ const Show = ({
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
               <CCol md={4}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
@@ -436,16 +436,16 @@ const Show = ({
           <CCol md={12}>
             <div className="mb-3 mt-3 px-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <PencilRuler size={18} style={{ color: '#C21111' }} />
+                <PencilRuler className="text-kanri-red" size={18} />
                 Tallas Asociadas
               </h6>
               <div>
                 <CTable hover responsive align="middle" className="small border">
                   <thead className="table-light font-poppins">
                     <tr>
-                      <th style={{ width: '30%' }}>Nombre</th>
-                      <th style={{ width: '50%' }}>Descripción</th>
-                      <th style={{ width: '20%' }}>Estado</th>
+                      <th className="w-30">Nombre</th>
+                      <th className="w-50">Descripción</th>
+                      <th className="w-20">Estado</th>
                     </tr>
                   </thead>
                   <tbody className="font-inter">
@@ -499,7 +499,7 @@ const Show = ({
                     ) : (
                       <tr>
                         <td colSpan={3} className="text-muted p-4 text-center">
-                          <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                          <img src={no_data} className="img-fluid empty-state-img" />
                           <br />
                           No hay datos para mostrar
                         </td>
@@ -511,11 +511,11 @@ const Show = ({
             </div>
           </CCol>
           <CCol md={12}>
-            <div className="mb-4 mt-3 px-4">
-              <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="mb-4 mt-3 px-0 px-md-4">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <h6 className="m-0 fw-bold d-flex align-items-center gap-2 font-poppins">
                   <span style={{ position: 'relative', width: 20, height: 20 }}>
-                    <Settings size={18} style={{ color: '#C21111' }} />
+                    <Settings className="text-kanri-red" size={18} />
                     <Settings
                       size={10}
                       style={{ position: 'absolute', bottom: -4, right: -5, color: '#7B1E3A' }}
@@ -526,8 +526,7 @@ const Show = ({
                 {!showForm && (
                   <CButton
                     variant="outline"
-                    className="me-2 font-poppins btn-primary-dark btn-sm"
-                    style={{ borderRadius: '7px 7px 7px 7px' }}
+                    className="me-2 font-poppins btn-primary-dark btn-sm rounded-2"
                     onClick={() => {
                       setShowForm(true)
                       setValidated(false)
@@ -546,21 +545,8 @@ const Show = ({
                 )}
               </div>
               {showForm && (
-                <div
-                  className="position-relative p-3 border rounded-3 mb-5 mt-3 animate-fade-in"
-                  style={{ borderColor: '#124385' }}
-                >
-                  <div
-                    className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                    style={{
-                      top: '-10px',
-                      left: '15px',
-                      fontSize: '0.75rem',
-                      letterSpacing: '0.5px',
-                      color: '#0934a8',
-                      zIndex: 1,
-                    }}
-                  >
+                <div className="position-relative p-3 border rounded-3 mb-5 mt-3 animate-fade-in">
+                  <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent z-1">
                     DATOS REGLA DE VALIDACIÓN
                   </div>
                   <CButton
@@ -571,16 +557,8 @@ const Show = ({
                       setValidated(false)
                       setAux({})
                     }}
-                    className="position-absolute d-flex align-items-center justify-content-center p-1"
-                    style={{
-                      top: '-12px',
-                      right: '10px',
-                      borderRadius: '50%',
-                      width: '24px',
-                      height: '24px',
-                      border: '1px solid #e2e8f0',
-                      backgroundColor: '#fff',
-                    }}
+                    className="position-absolute d-flex align-items-center justify-content-center p-1 size-24 rounded-circle border border-kanri bg-kanri-surface"
+                    style={{ top: '-12px', right: '10px' }}
                   >
                     <X size={14} color="#64748b" />
                   </CButton>
@@ -726,7 +704,7 @@ const Show = ({
                   ) : (
                     <tr>
                       <td colSpan={columns.length} className="text-muted p-4">
-                        <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                        <img src={no_data} className="img-fluid empty-state-img" />
                         <br />
                         No hay datos para mostrar
                       </td>
@@ -736,11 +714,11 @@ const Show = ({
               </CTable>
               <CRow className="align-items-center">
                 <CCol xs={12} md={4}>
-                  <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+                  <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
                     Ver
                     <CFormSelect
+                      className="per-page-select"
                       size="sm"
-                      style={{ width: '70px' }}
                       value={perPage}
                       onChange={(e) => setPerPage(e.target.value)}
                     >
@@ -755,7 +733,7 @@ const Show = ({
                 <CCol
                   xs={12}
                   md={8}
-                  className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins"
+                  className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
                 >
                   <CPagination size="sm" aria-label="Navegación de páginas">
                     <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
@@ -773,13 +751,13 @@ const Show = ({
                     {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
                     {pages.map((p) => (
                       <CPaginationItem
+                        className="cursor-pointer"
                         key={p}
                         active={p === currentPage}
                         onClick={() => {
                           setPage(p)
                           setCurrent(p)
                         }}
-                        style={{ cursor: 'pointer' }}
                       >
                         {p}
                       </CPaginationItem>

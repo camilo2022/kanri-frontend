@@ -8,8 +8,8 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -133,7 +133,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
       status: movement.status ?? '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Ver Detalles" placement="top">
+          <AppTooltip content="Ver Detalles" placement="top">
             <button
               className="action-btn btn-teal"
               onClick={() =>
@@ -146,7 +146,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
             >
               <Eye size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
         </div>
       ),
     }
@@ -378,13 +378,13 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
 
   return (
     <>
-      <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Movimientos</span>
         </div>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div className="d-flex gap-2 w-50 ms-4">
+        <div className="page-toolbar mb-4">
+          <div className="page-toolbar-search">
             <CFormInput
               className="custom-input font-inter"
               placeholder="Buscar..."
@@ -442,7 +442,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
             ) : (
               <tr>
                 <td colSpan={columns.length} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                  <img src={no_data} className="img-fluid empty-state-img" />
                   <br />
                   No hay datos para mostrar
                 </td>
@@ -453,11 +453,11 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
 
         <CRow className="align-items-center">
           <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
               Ver
               <CFormSelect
+                className="per-page-select"
                 size="sm"
-                style={{ width: '70px' }}
                 value={params.per_page}
                 onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
               >
@@ -469,7 +469,11 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
             </div>
           </CCol>
 
-          <CCol xs={12} md={8} className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins">
+          <CCol
+            xs={12}
+            md={8}
+            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
+          >
             <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
                 disabled={currentPage === 1}
@@ -486,10 +490,10 @@ export const List = ({ data, loading, fetchMovements, onChangeView, restore, err
               {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
               {pages.map((p) => (
                 <CPaginationItem
+                  className="cursor-pointer"
                   key={p}
                   active={p === currentPage}
                   onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                  style={{ cursor: 'pointer' }}
                 >
                   {p}
                 </CPaginationItem>

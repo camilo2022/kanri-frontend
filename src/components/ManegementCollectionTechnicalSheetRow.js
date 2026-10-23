@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react'
-import { CFormInput, CFormTextarea, CTooltip, CPopover, CButton } from '@coreui/react'
+import { CFormInput, CFormTextarea, CPopover, CButton } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import Select from 'react-select'
 import {
   tableSelectStyles,
@@ -482,7 +483,7 @@ const ManagementCollectionTechnicalSheetRow = ({
           className={`style-table-td sticky-actions cell-width-100 ${getErrorIndex('index')}`}
         >
           <div className="overlay-loading">
-            <CTooltip content="Reasignar" placement="top">
+            <AppTooltip content="Reasignar" placement="top">
               <button
                 onClick={() => {
                   onOpenModal(sheet)
@@ -491,8 +492,8 @@ const ManagementCollectionTechnicalSheetRow = ({
               >
                 <RefreshCw size={16} />
               </button>
-            </CTooltip>
-            <CTooltip content="Eliminar" placement="top">
+            </AppTooltip>
+            <AppTooltip content="Eliminar" placement="top">
               <button
                 onClick={handleDeleteRow}
                 className="td-button-delete"
@@ -500,19 +501,20 @@ const ManagementCollectionTechnicalSheetRow = ({
               >
                 <Trash2 size={16} />
               </button>
-            </CTooltip>
+            </AppTooltip>
             {!!Object.keys(errors?.errors || {}).length > 0 && (
               <div style={{ position: 'relative' }}>
-                <CTooltip content="Hay errorres en esta fila" placement="top">
+                <AppTooltip content="Hay errorres en esta fila" placement="top">
                   <span
-                    style={{ cursor: 'pointer', color: '#ef4444' }}
+                    className="cursor-pointer"
+                    style={{ color: '#ef4444' }}
                     onClick={() =>
                       setOpenPopover(openPopover === 'observation' ? null : 'observation')
                     }
                   >
                     <BadgeAlert size={16} />
                   </span>
-                </CTooltip>
+                </AppTooltip>
               </div>
             )}
           </div>
@@ -531,7 +533,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('code').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() => setOpenPopover(openPopover === 'code' ? null : 'code')}
                 >
                   <BadgeAlert size={16} />
@@ -542,12 +545,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -555,15 +554,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('code').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -603,7 +599,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('product').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() => setOpenPopover(openPopover === 'product' ? null : 'product')}
                 >
                   <BadgeAlert size={16} />
@@ -614,12 +611,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -627,15 +620,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('product').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -685,7 +675,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('garment_type_id').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() =>
                     setOpenPopover(openPopover === 'garment_type_id' ? null : 'garment_type_id')
                   }
@@ -698,12 +689,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -711,15 +698,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('garment_type_id').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -769,7 +753,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('wash_tone_id').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() =>
                     setOpenPopover(openPopover === 'wash_tone_id' ? null : 'wash_tone_id')
                   }
@@ -782,12 +767,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -795,15 +776,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('wash_tone_id').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -853,7 +831,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('boot_type_id').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() =>
                     setOpenPopover(openPopover === 'boot_type_id' ? null : 'boot_type_id')
                   }
@@ -866,12 +845,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -879,15 +854,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('boot_type_id').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -929,7 +901,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('observation').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() =>
                     setOpenPopover(openPopover === 'observation' ? null : 'observation')
                   }
@@ -942,12 +915,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -955,15 +924,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('observation').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -987,8 +953,9 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('photo_d').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
+                  className="cursor-pointer"
                   ref={errorIconRef}
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  style={{ color: '#ef4444' }}
                   onClick={() => setOpenPopover(openPopover === 'photo_d' ? null : 'photo_d')}
                 >
                   <BadgeAlert size={16} />
@@ -999,12 +966,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -1013,15 +976,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   content={
                     <div
                       ref={errorPopoverRef}
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('photo_d').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -1045,7 +1005,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('photo_t').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() => setOpenPopover(openPopover === 'photo_t' ? null : 'photo_t')}
                 >
                   <BadgeAlert size={16} />
@@ -1056,12 +1017,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -1069,15 +1026,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('photo_t').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -1094,17 +1048,11 @@ const ManagementCollectionTechnicalSheetRow = ({
             <div
               className="d-flex flex-column align-items-center justify-content-center gap-1 py-1"
               style={{
-                color: '#6b7280',
+                color: 'var(--kanri-gray-500)',
               }}
             >
               <BadgeAlert size={20} />
-              <span
-                style={{
-                  fontSize: '11px',
-                  textAlign: 'center',
-                  lineHeight: '1',
-                }}
-              >
+              <span className="fs-xs" style={{ textAlign: 'center', lineHeight: '1' }}>
                 No hay tipos de insumo registrados.
               </span>
             </div>
@@ -1166,7 +1114,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   {getFieldErrors(`supply.${supplyType.id}`).length > 0 && (
                     <div style={{ position: 'relative' }}>
                       <span
-                        style={{ cursor: 'pointer', color: '#ef4444' }}
+                        className="cursor-pointer"
+                        style={{ color: '#ef4444' }}
                         onClick={() =>
                           setOpenPopover(
                             openPopover === `supply.${supplyType.id}`
@@ -1183,12 +1132,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                         onHide={() => setOpenPopover(null)}
                         title={
                           <div
-                            className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                            style={{
-                              color: '#991B1B',
-                              fontSize: '0.85rem',
-                              padding: '2px 0',
-                            }}
+                            className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                            style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                           >
                             <BadgeAlert size={15} className="text-danger" />
                             <span>Errores de validación</span>
@@ -1196,15 +1141,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                         }
                         content={
                           <div
-                            className="font-inter custom-popover-error"
-                            style={{
-                              maxWidth: '260px',
-                              fontSize: '0.82rem',
-                            }}
+                            className="font-inter custom-popover-error fs-sm"
+                            style={{ maxWidth: '260px' }}
                           >
                             {getFieldErrors(`supply.${supplyType.id}`).map((err, i) => (
                               <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                                <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                <span className="ws-pre-line">{err}</span>
                               </div>
                             ))}
                           </div>
@@ -1282,7 +1224,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   {getFieldErrors(`technical_sheet_details.${index}`).length > 0 && (
                     <div style={{ position: 'relative' }}>
                       <span
-                        style={{ cursor: 'pointer', color: '#ef4444' }}
+                        className="cursor-pointer"
+                        style={{ color: '#ef4444' }}
                         onClick={() =>
                           setOpenPopover(
                             openPopover === `technical_sheet_details.${index}`
@@ -1299,12 +1242,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                         onHide={() => setOpenPopover(null)}
                         title={
                           <div
-                            className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                            style={{
-                              color: '#991B1B',
-                              fontSize: '0.85rem',
-                              padding: '2px 0',
-                            }}
+                            className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                            style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                           >
                             <BadgeAlert size={15} className="text-danger" />
                             <span>Errores de validación</span>
@@ -1312,15 +1251,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                         }
                         content={
                           <div
-                            className="font-inter custom-popover-error"
-                            style={{
-                              maxWidth: '260px',
-                              fontSize: '0.82rem',
-                            }}
+                            className="font-inter custom-popover-error fs-sm"
+                            style={{ maxWidth: '260px' }}
                           >
                             {getFieldErrors(`technical_sheet_details.${index}`).map((err, i) => (
                               <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                                <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                <span className="ws-pre-line">{err}</span>
                               </div>
                             ))}
                           </div>
@@ -1380,7 +1316,8 @@ const ManagementCollectionTechnicalSheetRow = ({
             {getFieldErrors('status').length > 0 && (
               <div style={{ position: 'relative' }}>
                 <span
-                  style={{ cursor: 'pointer', color: '#ef4444' }}
+                  className="cursor-pointer"
+                  style={{ color: '#ef4444' }}
                   onClick={() => setOpenPopover(openPopover === 'status' ? null : 'status')}
                 >
                   <BadgeAlert size={16} />
@@ -1391,12 +1328,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onHide={() => setOpenPopover(null)}
                   title={
                     <div
-                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                      style={{
-                        color: '#991B1B',
-                        fontSize: '0.85rem',
-                        padding: '2px 0',
-                      }}
+                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                      style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                     >
                       <BadgeAlert size={15} className="text-danger" />
                       <span>Errores de validación</span>
@@ -1404,15 +1337,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                   }
                   content={
                     <div
-                      className="font-inter custom-popover-error"
-                      style={{
-                        maxWidth: '260px',
-                        fontSize: '0.82rem',
-                      }}
+                      className="font-inter custom-popover-error fs-sm"
+                      style={{ maxWidth: '260px' }}
                     >
                       {getFieldErrors('status').map((err, i) => (
                         <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                          <span className="ws-pre-line">{err}</span>
                         </div>
                       ))}
                     </div>
@@ -1481,7 +1411,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                   {getFieldErrors(`technical_sheet_details.${index}`).length > 0 && (
                     <div style={{ position: 'relative' }}>
                       <span
-                        style={{ cursor: 'pointer', color: '#ef4444' }}
+                        className="cursor-pointer"
+                        style={{ color: '#ef4444' }}
                         onClick={() =>
                           setOpenPopover(
                             openPopover === `technical_sheet_details.${index}`
@@ -1498,12 +1429,8 @@ const ManagementCollectionTechnicalSheetRow = ({
                         onHide={() => setOpenPopover(null)}
                         title={
                           <div
-                            className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                            style={{
-                              color: '#991B1B',
-                              fontSize: '0.85rem',
-                              padding: '2px 0',
-                            }}
+                            className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                            style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                           >
                             <BadgeAlert size={15} className="text-danger" />
                             <span>Errores de validación</span>
@@ -1511,15 +1438,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                         }
                         content={
                           <div
-                            className="font-inter custom-popover-error"
-                            style={{
-                              maxWidth: '260px',
-                              fontSize: '0.82rem',
-                            }}
+                            className="font-inter custom-popover-error fs-sm"
+                            style={{ maxWidth: '260px' }}
                           >
                             {getFieldErrors(`technical_sheet_details.${index}`).map((err, i) => (
                               <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                                <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                <span className="ws-pre-line">{err}</span>
                               </div>
                             ))}
                           </div>

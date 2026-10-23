@@ -592,10 +592,10 @@ export const Create = ({
   }
 
   return (
-    <CCard className="mb-3 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex align-items-center justify-content-between">
+    <CCard className="mb-3 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div className="d-flex align-items-center mb-1">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Crear Orden de Producción</span>
         </div>
         <div className="d-flex justify-content-end align-items-center gap-2">
@@ -755,18 +755,11 @@ export const Create = ({
         </CCol>
         <CCol md={4} className="d-flex flex-column gap-3">
           <div
-            className="p-3 rounded-3 border-0 style-kpi-card shadow-sm position-relative overflow-hidden d-flex justify-content-between align-items-center"
-            style={{
-              backgroundColor: '#f8fafc',
-              borderLeft: '4px solid #3b82f6',
-              minHeight: '85px',
-            }}
+            className="p-3 rounded-3 border-0 style-kpi-card shadow-sm position-relative overflow-hidden d-flex justify-content-between align-items-center bg-kanri-gray-50"
+            style={{ borderLeft: '4px solid #3b82f6', minHeight: '85px' }}
           >
             <div>
-              <small
-                className="text-muted font-inter fw-semibold d-block mb-1"
-                style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}
-              >
+              <small className="text-muted font-inter fw-semibold d-block mb-1 fs-xs tracking-wide">
                 METROS REALES
               </small>
               <span className="fs-3 fw-bold text-dark font-montserrat">{metrosReales} m</span>
@@ -779,18 +772,11 @@ export const Create = ({
             </div>
           </div>
           <div
-            className="p-3 rounded-3 border-0 style-kpi-card shadow-sm position-relative overflow-hidden d-flex justify-content-between align-items-center"
-            style={{
-              backgroundColor: '#f8fafc',
-              borderLeft: '4px solid #8b5cf6',
-              minHeight: '85px',
-            }}
+            className="p-3 rounded-3 border-0 style-kpi-card shadow-sm position-relative overflow-hidden d-flex justify-content-between align-items-center bg-kanri-gray-50"
+            style={{ borderLeft: '4px solid #8b5cf6', minHeight: '85px' }}
           >
             <div>
-              <small
-                className="text-muted font-inter fw-semibold d-block mb-1"
-                style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}
-              >
+              <small className="text-muted font-inter fw-semibold d-block mb-1 fs-xs tracking-wide">
                 PROMEDIO
               </small>
               <span className="fs-3 fw-bold text-dark font-montserrat">{promedio}</span>
@@ -805,7 +791,7 @@ export const Create = ({
           <div
             className="p-3 rounded-3 border-0 style-kpi-card shadow-sm position-relative overflow-hidden d-flex justify-content-between align-items-center transition-all"
             style={{
-              backgroundColor: excedente ? '#FEF2F2' : '#F0FDF4',
+              backgroundColor: excedente ? 'var(--kanri-danger-soft)' : 'var(--kanri-success-soft)',
               borderLeft: excedente ? '4px solid #EF4444' : '4px solid #10B981',
               minHeight: '85px',
               transition: 'background-color 0.3s ease, border-color 0.3s ease',
@@ -813,18 +799,18 @@ export const Create = ({
           >
             <div>
               <small
-                className="font-inter fw-semibold d-block mb-1"
+                className="font-inter fw-semibold d-block mb-1 fs-xs tracking-wide"
                 style={{
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: excedente ? '#991B1B' : '#166534',
+                  color: excedente ? 'var(--kanri-danger-dark)' : 'var(--kanri-success-dark)',
                 }}
               >
                 CANTIDAD CM²
               </small>
               <span
                 className="fs-3 fw-bold font-montserrat"
-                style={{ color: excedente ? '#991B1B' : '#166534' }}
+                style={{
+                  color: excedente ? 'var(--kanri-danger-dark)' : 'var(--kanri-success-dark)',
+                }}
               >
                 {cantidadCm2} cm²
               </span>
@@ -849,21 +835,8 @@ export const Create = ({
         className="font-montserrat"
         size="lg"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
-            Insertar filas
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Insertar filas</CModalTitle>
         </CModalHeader>
         <CModalBody>
           <div className="row g-4">
@@ -881,22 +854,19 @@ export const Create = ({
               <div className="col-md-7 border-start ps-4">
                 <h6 className="font-poppins text-dark border-bottom pb-2 mb-2 d-flex justify-content-between align-items-center">
                   <span>Vista previa</span>
-                  <span
-                    className="badge bg-primary rounded-pill small"
-                    style={{ fontSize: '12px' }}
-                  >
+                  <span className="badge bg-primary rounded-pill small fs-xs">
                     {previewRows.length} filas detectadas
                   </span>
                 </h6>
                 <div className="mb-2 small text-muted lh-sm d-flex align-items-start gap-2">
                   <span
+                    className="flex-shrink-0"
                     style={{
                       display: 'inline-block',
                       width: 14,
                       height: 14,
-                      backgroundColor: '#f5b4b4',
-                      border: '1px solid #ccc',
-                      flexShrink: 0,
+                      backgroundColor: 'var(--kanri-danger-mark)',
+                      border: '1px solid var(--kanri-gray-300)',
                       marginTop: 2,
                     }}
                   />
@@ -911,10 +881,7 @@ export const Create = ({
                   style={{ maxHeight: '280px', overflowY: 'auto' }}
                 >
                   <CTable striped hover align="middle" size="sm" className="mb-0">
-                    <CTableHead
-                      className="bg-light"
-                      style={{ position: 'sticky', top: 0, zIndex: 1 }}
-                    >
+                    <CTableHead className="bg-light z-1" style={{ position: 'sticky', top: 0 }}>
                       <CTableRow>
                         <CTableHeaderCell className="p-2">Pieza</CTableHeaderCell>
                         <CTableHeaderCell className="p-2" style={{ width: '120px' }}>
@@ -934,7 +901,9 @@ export const Create = ({
                               className="p-2 text-truncate"
                               style={{
                                 maxWidth: '220px',
-                                background: exists ? '#ffffff' : '#f5b4b4',
+                                background: exists
+                                  ? 'var(--kanri-surface)'
+                                  : 'var(--kanri-danger-mark)',
                               }}
                             >
                               {row.piece || <span className="text-danger style-italic">Vacío</span>}
@@ -942,7 +911,9 @@ export const Create = ({
                             <CTableDataCell
                               className="p-2 fw-bold"
                               style={{
-                                background: exists ? '#ffffff' : '#f5b4b4',
+                                background: exists
+                                  ? 'var(--kanri-surface)'
+                                  : 'var(--kanri-danger-mark)',
                               }}
                             >
                               {row.quantity || (
@@ -973,11 +944,7 @@ export const Create = ({
           </CButton>
           <CButton
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             disabled={previewRows.length === 0}
             onClick={handleInsert}
           >
@@ -995,31 +962,17 @@ export const Create = ({
         className="font-montserrat"
         size="xl"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
-            Listado de Rollos Disponibles
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Listado de Rollos Disponibles</CModalTitle>
         </CModalHeader>
         <CModalBody className="px-4 py-3">
           <div className="d-flex justify-content-between align-items-center mb-4">
-            <div className="position-relative w-50">
+            <div className="position-relative w-100 w-md-50">
               <CFormInput
-                className="custom-input font-inter shadow-sm"
+                className="custom-input font-inter shadow-sm rounded-2"
                 placeholder="Buscar rollo..."
                 value={searchInputRolls}
                 onChange={(e) => setSearchInputRolls(e.target.value)}
-                style={{ borderRadius: '6px' }}
               />
             </div>
             {selectedRolls.length > 0 && (
@@ -1035,7 +988,8 @@ export const Create = ({
           >
             <CTable hover align="middle" className="text-center font-inter mb-0 border-0">
               <CTableHead
-                style={{ backgroundColor: '#F8FAFC', position: 'sticky', top: 0, zIndex: 2 }}
+                className="bg-kanri-gray-50"
+                style={{ position: 'sticky', top: 0, zIndex: 2 }}
               >
                 <CTableRow className="border-bottom border-light">
                   <CTableHeaderCell
@@ -1093,9 +1047,9 @@ export const Create = ({
                       >
                         <CTableDataCell className="p-3 text-center">
                           <CFormCheck
+                            className="cursor-pointer"
                             checked={isChecked}
                             onChange={() => handleSelectRow(item)}
-                            style={{ cursor: 'pointer' }}
                           />
                         </CTableDataCell>
                         {columns.map((col) => (
@@ -1131,8 +1085,9 @@ export const Create = ({
               <div className="d-flex align-items-center gap-2 text-muted small font-poppins px-2">
                 Ver
                 <CFormSelect
+                  className="rounded-1"
                   size="sm"
-                  style={{ width: '75px', borderRadius: '4px' }}
+                  style={{ width: '75px' }}
                   value={paramsRolls.per_page}
                   onChange={(e) =>
                     setParamsRolls({ ...paramsRolls, per_page: e.target.value, page: 1 })
@@ -1149,7 +1104,7 @@ export const Create = ({
             <CCol
               xs={12}
               md={8}
-              className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins"
+              className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
             >
               <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0">
                 <CPaginationItem
@@ -1167,10 +1122,10 @@ export const Create = ({
                 {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
                 {pages.map((p) => (
                   <CPaginationItem
+                    className="cursor-pointer"
                     key={p}
                     active={p === currentPage}
                     onClick={() => setParamsRolls((prev) => ({ ...prev, page: p }))}
-                    style={{ cursor: 'pointer' }}
                   >
                     {p}
                   </CPaginationItem>
@@ -1205,11 +1160,7 @@ export const Create = ({
           </CButton>
           <CButton
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             disabled={Object.values(selectedRolls).length === 0}
             onClick={() => handleInsertRolls(selectedRolls)}
           >

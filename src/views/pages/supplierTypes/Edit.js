@@ -122,16 +122,16 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Tipo de Proveedor</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -160,7 +160,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -190,13 +190,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Solicita datos de persona?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="has_person"
               label={
@@ -225,13 +219,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Solicita datos de cuenta bancaria?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="has_account_bank"
               label={
@@ -261,13 +249,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListChecks size={15} /> ¿Pertenece a la orden de producción?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="in_production_order"
               label={
@@ -314,16 +296,13 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
               ]}
               invalid={!!errors?.paragraph}
               valid={!errors?.paragraph && formData.paragraph !== '' && validated}
-              style={{ borderRadius: '5px 5px 5px 5px' }}
-              className="font-montserrat input-custom"
+              className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
               {errors?.paragraph?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -335,7 +314,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' })}

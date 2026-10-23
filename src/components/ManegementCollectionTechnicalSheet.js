@@ -438,29 +438,20 @@ const ManagementCollectionTechnicalSheet = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Editar información del producto
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Editar información del producto</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Colleccion asociada:
             </label>
             <div
-              className="d-flex align-items-center font-inter"
+              className="d-flex align-items-center font-inter input-box bg-kanri-gray-50 text-kanri-body fs-base"
               style={{
-                minHeight: '40px',
                 borderRadius: '10px',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--kanri-gray-200)',
                 padding: '0 12px',
-                backgroundColor: '#F8FAFC',
-                color: '#334155',
-                fontSize: '14px',
                 fontWeight: 500,
               }}
             >
@@ -468,22 +459,15 @@ const ManagementCollectionTechnicalSheet = ({
             </div>
           </div>
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Marca asociada:
             </label>
             <div
-              className="d-flex align-items-center font-inter"
+              className="d-flex align-items-center font-inter input-box bg-kanri-gray-50 text-kanri-body fs-base"
               style={{
-                minHeight: '40px',
                 borderRadius: '10px',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--kanri-gray-200)',
                 padding: '0 12px',
-                backgroundColor: '#F8FAFC',
-                color: '#334155',
-                fontSize: '14px',
                 fontWeight: 500,
               }}
             >
@@ -491,10 +475,7 @@ const ManagementCollectionTechnicalSheet = ({
             </div>
           </div>
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Categoria asociada:
             </label>
             <Select
@@ -509,7 +490,9 @@ const ManagementCollectionTechnicalSheet = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -518,10 +501,7 @@ const ManagementCollectionTechnicalSheet = ({
             />
           </div>
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Subcategoria asociada:
             </label>
             <Select
@@ -536,7 +516,9 @@ const ManagementCollectionTechnicalSheet = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -545,7 +527,7 @@ const ManagementCollectionTechnicalSheet = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -558,8 +540,7 @@ const ManagementCollectionTechnicalSheet = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={handleUpdateRow}
           >
             <Save size={14} /> Guardar Cambios

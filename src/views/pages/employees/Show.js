@@ -41,10 +41,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
   return (
     <div className="animate-fade-in">
       {!employee ? (
-        <CCard
-          className="mb-4 p-4 shadow-sm border-0 d-flex justify-content-center align-items-center"
-          style={{ minHeight: '500px' }}
-        >
+        <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 d-flex justify-content-center align-items-center min-h-500">
           <div className="text-center">
             <div className="gears-loader mb-3">
               <div className="gears-container mb-3">
@@ -59,10 +56,10 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
           </div>
         </CCard>
       ) : (
-        <CCard className="mb-4 p-4 shadow-sm border-0">
-          <div className="d-flex align-items-center justify-content-between mb-4">
+        <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0">
+          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div className="d-flex align-items-center">
-              <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+              <IoMdArrowDropright className="text-kanri-red" size={35} />
               <span className="fw-bold fs-5 font-montserrat">Información del Empleado</span>
             </div>
             <CButton
@@ -74,35 +71,21 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
               <ArrowLeftCircle size={16} /> Volver
             </CButton>
           </div>
-          <div className="fade-in font-inter p-3" style={{ background: '#f8fafc' }}>
+          <div className="fade-in font-inter p-2 p-md-3 bg-kanri-gray-50">
             <CRow>
               <CCol md={4} className="mb-4 d-flex">
                 <CCard className="p-3 shadow-sm border-0 bg-white w-100">
                   <CCardBody className="text-center d-flex flex-column justify-content-center">
                     <div className="d-flex flex-column align-items-center mb-4">
-                      <div
-                        className="rounded-circle d-flex align-items-center justify-content-center shadow-sm"
-                        style={{
-                          width: '140px',
-                          height: '140px',
-                          borderRadius: '50%',
-                          overflow: 'hidden',
-                          background: 'linear-gradient(135deg, #e0f2fe 0%, #38bdf8 100%)',
-                          border: '5px solid white',
-                          boxShadow: '0 6px 15px rgba(0,0,0,0.08)',
-                        }}
-                      >
+                      <div className="rounded-circle d-flex align-items-center justify-content-center shadow-sm avatar-xl rounded-circle overflow-hidden">
                         {employee.person?.photo ? (
                           <img
+                            className="w-100 h-100 object-fit-cover"
                             src={employee.person.photo.path}
                             alt="profile"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
                         ) : (
-                          <span
-                            className="fw-bold text-white font-montserrat"
-                            style={{ fontSize: '3.5rem' }}
-                          >
+                          <span className="fw-bold text-white font-montserrat fs-avatar-xl">
                             {getInitials(employee.person?.names)}
                           </span>
                         )}
@@ -113,18 +96,14 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                       {employee.person?.last_names}
                     </h4>
                     <div className="mb-3">
-                      <small
-                        className="text-uppercase text-muted fw-bold font-inter"
-                        style={{ fontSize: '0.65rem', letterSpacing: '1px' }}
-                      >
+                      <small className="text-uppercase text-muted fw-bold font-inter fs-2xs tracking-wider">
                         Área
                       </small>
                       <div className="mt-2">
                         <CBadge
                           color="light"
-                          className="text-dark font-inter py-2 px-3 border"
+                          className="text-dark font-inter py-2 px-3 border fs-sm bg-kanri-gray-50"
                           shape="pill"
-                          style={{ fontSize: '0.85rem', backgroundColor: '#f8fafc' }}
                         >
                           <MapPinHouse size={14} className="me-2 text-primary" />
                           {employee.position?.area[0]?.name || 'No aplica'}
@@ -132,10 +111,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                       </div>
                     </div>
                     <div>
-                      <small
-                        className="text-uppercase text-muted fw-bold font-inter"
-                        style={{ fontSize: '0.65rem', letterSpacing: '1px' }}
-                      >
+                      <small className="text-uppercase text-muted fw-bold font-inter fs-2xs tracking-wider">
                         Cargo Ocupado
                       </small>
                       <div className="text-primary font-montserrat fw-bold fs-5 mt-1">
@@ -148,22 +124,10 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
               </CCol>
 
               <CCol md={8} className="mb-4">
-                <CCard className="p-4 shadow-sm border-0 bg-white">
+                <CCard className="p-3 p-md-4 shadow-sm border-0 bg-white">
                   <CCardBody>
-                    <div
-                      className="position-relative p-3 border rounded-3 mb-5 mt-3"
-                      style={{ borderColor: '#e2e8f0' }}
-                    >
-                      <div
-                        className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                        style={{
-                          top: '-10px',
-                          left: '15px',
-                          fontSize: '0.75rem',
-                          letterSpacing: '0.5px',
-                          color: '#0934a8',
-                        }}
-                      >
+                    <div className="position-relative p-3 border rounded-3 mb-5 mt-3 border-kanri">
+                      <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                         <User size={15} strokeWidth={2.5} />
                         DATOS PERSONALES
                       </div>
@@ -177,21 +141,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           >
                             <tbody>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-100 w-md-auto" style={{ width: '130px' }}>
+                                <td className="py-1 w-100 w-md-auto w-px-130">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <IdCard
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                      Documento:
-                                    </span>
+                                    <span className="fw-medium text-kanri-muted">Documento:</span>
                                   </div>
                                 </td>
                                 <td className="py-1 text-dark w-100">
@@ -199,21 +158,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                 </td>
                               </tr>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-100 w-md-auto" style={{ width: '130px' }}>
+                                <td className="py-1 w-100 w-md-auto w-px-130">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <Phone
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                      Telefono:
-                                    </span>
+                                    <span className="fw-medium text-kanri-muted">Telefono:</span>
                                   </div>
                                 </td>
                                 <td className="py-1 text-dark w-100">{employee.person?.phone}</td>
@@ -229,21 +183,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           >
                             <tbody>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-md-auto" style={{ width: '105px' }}>
+                                <td className="py-1 w-md-auto w-px-105">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <Mail
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                      T. Sangre:
-                                    </span>
+                                    <span className="fw-medium text-kanri-muted">T. Sangre:</span>
                                   </div>
                                 </td>
                                 <td className="py-1">
@@ -253,21 +202,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                 </td>
                               </tr>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-md-auto" style={{ width: '105px' }}>
+                                <td className="py-1 w-md-auto w-px-105">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <VenusAndMars
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                      Género:
-                                    </span>
+                                    <span className="fw-medium text-kanri-muted">Género:</span>
                                   </div>
                                 </td>
                                 <td className="py-1 text-dark">
@@ -285,19 +229,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           >
                             <tbody>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-md-auto" style={{ width: '135px' }}>
+                                <td className="py-1 w-md-auto w-px-135">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <CalendarFold
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
+                                    <span className="fw-medium text-kanri-muted">
                                       F. Nacimiento:
                                     </span>
                                   </div>
@@ -305,21 +246,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                 <td className="py-1 text-dark">{employee.person?.birth_date}</td>
                               </tr>
                               <tr className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
-                                <td className="py-1 w-md-auto" style={{ width: '105px' }}>
+                                <td className="py-1 w-md-auto w-px-105">
                                   <div className="d-flex align-items-center gap-2">
-                                    <div
-                                      className="d-flex align-items-center justify-content-center"
-                                      style={{ width: '20px' }}
-                                    >
+                                    <div className="d-flex align-items-center justify-content-center icon-slot">
                                       <MapPinned
                                         size={15}
                                         strokeWidth={1.5}
                                         className="text-secondary"
                                       />
                                     </div>
-                                    <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                      Dirección:
-                                    </span>
+                                    <span className="fw-medium text-kanri-muted">Dirección:</span>
                                   </div>
                                 </td>
                                 <td className="py-1 text-dark">{employee.person?.address}</td>
@@ -329,34 +265,17 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                         </CCol>
                       </CRow>
                     </div>
-                    <div
-                      className="position-relative p-3 border rounded-3 mb-3"
-                      style={{ borderColor: '#e2e8f0' }}
-                    >
-                      <div
-                        className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                        style={{
-                          top: '-10px',
-                          left: '15px',
-                          fontSize: '0.75rem',
-                          letterSpacing: '0.5px',
-                          color: '#0934a8',
-                        }}
-                      >
+                    <div className="position-relative p-3 border rounded-3 mb-3 border-kanri">
+                      <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                         <Building size={15} strokeWidth={2.5} />
                         DATOS DE CONTRATACIÓN
                       </div>
 
                       <div className="container-fluid p-0 font-inter small">
                         <div className="row py-1 border-bottom-dashed align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <Hospital size={15} strokeWidth={1.5} className="text-secondary" />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
+                            <span className="fw-medium text-kanri-muted">
                               Administradora de Riesgos:
                             </span>
                           </div>
@@ -365,88 +284,53 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           </div>
                         </div>
                         <div className="row py-1 border-bottom-dashed align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <Hospital size={15} strokeWidth={1.5} className="text-secondary" />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                              Entidad de Salud:
-                            </span>
+                            <span className="fw-medium text-kanri-muted">Entidad de Salud:</span>
                           </div>
                           <div className="col-12 col-sm-7 col-md-7 text-dark">
                             {employee.health_entity?.name || 'No aplica'}
                           </div>
                         </div>
                         <div className="row py-1 border-bottom-dashed align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <BanknoteArrowDown
                               size={15}
                               strokeWidth={1.5}
                               className="text-secondary"
                             />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                              Fondo Pensión:
-                            </span>
+                            <span className="fw-medium text-kanri-muted">Fondo Pensión:</span>
                           </div>
                           <div className="col-12 col-sm-7 col-md-7 text-dark">
                             {employee.pension_fund?.name || 'No aplica'}
                           </div>
                         </div>
                         <div className="row py-1 border-bottom-dashed align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <BanknoteArrowDown
                               size={15}
                               strokeWidth={1.5}
                               className="text-secondary"
                             />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                              Caja Compensación:
-                            </span>
+                            <span className="fw-medium text-kanri-muted">Caja Compensación:</span>
                           </div>
                           <div className="col-12 col-sm-7 col-md-7 text-dark">
                             {employee.compensation_fund?.name || 'No aplica'}
                           </div>
                         </div>
                         <div className="row py-1 align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <CalendarRange size={15} strokeWidth={1.5} className="text-secondary" />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                              Fecha Inicio:
-                            </span>
+                            <span className="fw-medium text-kanri-muted">Fecha Inicio:</span>
                           </div>
                           <div className="col-12 col-sm-7 col-md-7 text-dark">
                             {dayjs(employee.start_date).format('DD/MM/YYYY')}
                           </div>
                         </div>
                         <div className="row py-1 align-items-center">
-                          <div
-                            className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted"
-                            style={{
-                              width: '234px',
-                            }}
-                          >
+                          <div className="col-12 col-sm-5 col-md-5 d-flex align-items-center gap-2 text-muted detail-label-col">
                             <CalendarRange size={15} strokeWidth={1.5} className="text-secondary" />
-                            <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                              Fecha Fin:
-                            </span>
+                            <span className="fw-medium text-kanri-muted">Fecha Fin:</span>
                           </div>
                           <div className="col-12 col-sm-7 col-md-7 text-dark">
                             {employee.end_date
@@ -461,19 +345,14 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
               </CCol>
 
               <CCol md={12} className="mb-2">
-                <CCard className="shadow-sm border-0 bg-white p-4">
-                  <div
-                    className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat"
-                    style={{
-                      color: '#0934a8',
-                    }}
-                  >
+                <CCard className="shadow-sm border-0 bg-white p-3 p-md-4">
+                  <div className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat text-kanri-accent">
                     <ShieldCheck size={20} />
                     <span>Seguridad y Accesos</span>
                   </div>
                   {employee.user?.roles ? (
                     <CRow>
-                      <CCol sm={12} md={6} className="border-end">
+                      <CCol sm={12} md={6} className="border-md-end mb-4 mb-md-0">
                         <div className="small text-muted mb-3 fw-medium d-flex align-items-center gap-1">
                           <Fingerprint size={14} /> Roles Asignados
                         </div>
@@ -491,36 +370,18 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                 <div
                                   key={r.id}
                                   onClick={() => findRole(r.id)}
-                                  className={`h-100 p-2 border rounded-3 bg-white shadow-sm permission-card ${role?.id === r.id ? 'active' : ''}`}
-                                  style={{
-                                    cursor: 'pointer',
-                                  }}
+                                  className={`cursor-pointer h-100 p-2 border rounded-3 bg-white shadow-sm permission-card ${role?.id === r.id ? 'active' : ''}`}
                                 >
                                   <div className="d-flex align-items-start gap-2">
                                     <div className="p-1 bg-light rounded text-primary">
                                       <ShieldCheck size={14} />
                                     </div>
-                                    <div style={{ lineHeight: '1.2' }}>
-                                      <div
-                                        className="fw-bold text-dark mb-1"
-                                        style={{ fontSize: '0.8rem' }}
-                                      >
-                                        {r?.title}
-                                      </div>
-                                      <div
-                                        className="text-muted mb-1"
-                                        style={{
-                                          fontSize: '0.7rem',
-                                          fontFamily: 'monospace',
-                                          wordBreak: 'break-all',
-                                        }}
-                                      >
+                                    <div className="lh-sm">
+                                      <div className="fw-bold text-dark mb-1 fs-xs">{r?.title}</div>
+                                      <div className="text-muted mb-1 fs-xs font-monospace text-break">
                                         {r?.name}
                                       </div>
-                                      <div
-                                        className="text-secondary"
-                                        style={{ fontSize: '0.65rem', fontStyle: 'italic' }}
-                                      >
+                                      <div className="text-secondary fs-2xs fst-italic">
                                         {r?.description || 'Sin descripción disponible'}
                                       </div>
                                     </div>
@@ -531,7 +392,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           </CRow>
                         </div>
                       </CCol>
-                      <CCol sm={12} md={6} className="ps-4">
+                      <CCol sm={12} md={6} className="ps-md-4">
                         <div className="small text-muted mb-3 fw-medium d-flex align-items-center gap-1">
                           <Lock size={14} /> Detalle de Permisos para {role?.title}
                         </div>
@@ -553,27 +414,14 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                         <div className="p-1 bg-light rounded text-primary">
                                           <ShieldCheck size={14} />
                                         </div>
-                                        <div style={{ lineHeight: '1.2' }}>
-                                          <div
-                                            className="fw-bold text-dark mb-1"
-                                            style={{ fontSize: '0.8rem' }}
-                                          >
+                                        <div className="lh-sm">
+                                          <div className="fw-bold text-dark mb-1 fs-xs">
                                             {p.title || formatTitle(p.name)}
                                           </div>
-                                          <div
-                                            className="text-muted mb-1"
-                                            style={{
-                                              fontSize: '0.7rem',
-                                              fontFamily: 'monospace',
-                                              wordBreak: 'break-all',
-                                            }}
-                                          >
+                                          <div className="text-muted mb-1 fs-xs font-monospace text-break">
                                             {p.name}
                                           </div>
-                                          <div
-                                            className="text-secondary"
-                                            style={{ fontSize: '0.65rem', fontStyle: 'italic' }}
-                                          >
+                                          <div className="text-secondary fs-2xs fst-italic">
                                             {p.description || 'Sin descripción disponible'}
                                           </div>
                                         </div>
@@ -599,23 +447,12 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                     </CRow>
                   ) : (
                     <CCol md={12} className="mb-4 pt-md-4">
-                      <div
-                        className="p-3 rounded-3 shadow-sm font-inter"
-                        style={{
-                          backgroundColor: '#fff9e6',
-                          borderLeft: '4px solid #ffc107',
-                          fontSize: '12px',
-                          marginTop: '-30px',
-                        }}
-                      >
-                        <div
-                          className="d-flex align-items-center gap-2 mb-1 fw-bold"
-                          style={{ color: '#856404' }}
-                        >
+                      <div className="p-3 rounded-3 shadow-sm font-inter alert-note fs-xs mt-n30">
+                        <div className="d-flex align-items-center gap-2 mb-1 fw-bold text-kanri-warning-dark">
                           <Info size={16} />
                           <span>Sin roles registrados</span>
                         </div>
-                        <p className="m-0" style={{ color: '#856404', opacity: 0.8 }}>
+                        <p className="m-0 text-kanri-warning-dark opacity-75">
                           No hay roles ni permisos asociados al usuario.
                         </p>
                       </div>

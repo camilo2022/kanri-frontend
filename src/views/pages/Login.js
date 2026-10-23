@@ -53,43 +53,38 @@ const Login = () => {
     },
   })
 
-  const errorGroupStyle = {
-    boxShadow: '0 0 0 0.25rem rgba(220, 53, 69, 0.25)',
-    border: '1px solid #dc3545',
-    borderRadius: '0.375rem',
-    transition: 'box-shadow 0.15s ease-in-out',
-  }
-
   return (
     <div className="min-vh-100 overflow-hidden">
       <CRow className="g-0 min-vh-100">
         <CCol
           lg={7}
           xl={8}
-          className="d-none d-lg-flex align-items-center justify-content-center position-relative"
-          style={{ backgroundColor: '#f2f6fa' }}
+          className="d-none d-lg-flex align-items-center justify-content-center position-relative login-aside"
         >
           <div className="text-center p-5">
-            <img
-              src={login}
-              alt="Login Background"
-              className="img-fluid"
-              style={{ maxHeight: '500px' }}
-            />
+            <img src={login} alt="Login Background" className="img-fluid login-illustration" />
           </div>
         </CCol>
 
         <CCol xs={12} lg={5} xl={4} className="d-flex align-items-center bg-white">
-          <div className="w-100 p-4 p-md-5">
-            <div className="mb-5">
+          <div className="w-100 mx-auto px-3 py-4 p-sm-4 p-md-5 login-form-wrapper">
+            <div className="d-lg-none text-center mb-4">
+              <img
+                src={login}
+                alt="Login Background"
+                className="img-fluid login-illustration-mobile"
+              />
+            </div>
+
+            <div className="mb-4 mb-lg-5 text-center text-lg-start">
               <h2 className="fw-bold font-poppins">¡Bienvenido!</h2>
-              <p className="text-muted font-inter">Ingresa tus credenciales para continuar</p>
+              <p className="text-muted font-inter mb-0">Ingresa tus credenciales para continuar</p>
             </div>
 
             <CForm onSubmit={formik.handleSubmit}>
               <div className="mb-3">
                 <label className="form-label fw-semibold font-inter">Usuario</label>
-                <CInputGroup style={errors?.email?.length > 0 ? errorGroupStyle : {}}>
+                <CInputGroup className={errors?.email?.length > 0 ? 'input-group-error' : ''}>
                   <CInputGroupText
                     className={`bg-light border-end-0 ${errors?.email?.length > 0 ? 'border-danger' : ''}`}
                   >
@@ -111,13 +106,13 @@ const Login = () => {
               </div>
 
               <div className="mb-4">
-                <div className="d-flex justify-content-between">
+                <div className="d-flex flex-wrap justify-content-between align-items-baseline column-gap-3">
                   <label className="form-label fw-semibold font-inter">Contraseña</label>
-                  <Link to="/forgot" className="text-decoration-none small font-inter">
+                  <Link to="/forgot" className="text-decoration-none small font-inter mb-2">
                     ¿Olvidaste tu contraseña?
                   </Link>
                 </div>
-                <CInputGroup style={errors?.password?.length > 0 ? errorGroupStyle : {}}>
+                <CInputGroup className={errors?.password?.length > 0 ? 'input-group-error' : ''}>
                   <CInputGroupText
                     className={`bg-light border-end-0 ${errors?.password?.length > 0 ? 'border-danger' : ''}`}
                   >
@@ -132,8 +127,7 @@ const Login = () => {
                     className={`custom-input bg-light border-start-1 py-2 font-inter ${errors?.password?.length > 0 ? 'border-danger' : ''}`}
                   />
                   <CInputGroupText
-                    className="custom-input bg-light border-start-0"
-                    style={{ cursor: 'pointer' }}
+                    className="custom-input bg-light border-start-0 cursor-pointer"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <IoMdEyeOff /> : <IoMdEye />}
@@ -151,8 +145,7 @@ const Login = () => {
                   color="primary"
                   size="lg"
                   type="submit"
-                  className="py-2 fw-bold shadow-sm font-montserrat"
-                  style={{ backgroundColor: '#5d87ff' }}
+                  className="py-2 fw-bold shadow-sm font-montserrat btn-login"
                 >
                   Iniciar Sesión
                 </CButton>

@@ -41,9 +41,9 @@ const Show = ({ category, loading, onChangeView, errors, subcategories = [], ass
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Detalles de la Categoría</span>
           </div>
           <CButton
@@ -57,7 +57,7 @@ const Show = ({ category, loading, onChangeView, errors, subcategories = [], ass
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={5}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} />
@@ -89,16 +89,16 @@ const Show = ({ category, loading, onChangeView, errors, subcategories = [], ass
           <CCol md={12}>
             <div className="mb-3 mt-3 px-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <LayersPlus size={18} style={{ color: '#C21111' }} />
+                <LayersPlus className="text-kanri-red" size={18} />
                 Subcategorías
               </h6>
               <div className="mb-4">
                 <CTable hover responsive align="middle" className="small border">
                   <thead className="table-light font-poppins">
                     <tr>
-                      <th style={{ width: '25%' }}>Nombre</th>
-                      <th style={{ width: '70%' }}>Descripción</th>
-                      <th style={{ width: '5%' }}>Estado</th>
+                      <th className="w-25">Nombre</th>
+                      <th className="w-70">Descripción</th>
+                      <th className="w-5">Estado</th>
                     </tr>
                   </thead>
                   <tbody className="font-inter">
@@ -155,7 +155,7 @@ const Show = ({ category, loading, onChangeView, errors, subcategories = [], ass
                     ) : (
                       <tr>
                         <td colSpan={3} className="text-muted p-4">
-                          <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                          <img src={no_data} className="img-fluid empty-state-img" />
                           <br />
                           No hay datos para mostrar
                         </td>

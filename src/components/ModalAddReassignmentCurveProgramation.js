@@ -741,65 +741,35 @@ const ModalAddReassignmentCurveProgramation = ({
         visible={openModalReasigned}
         onClose={() => {
           setOpenModalReasigned(false)
+          setSelectedReferences([])
         }}
         alignment="center"
-        className="font-montserrat"
+        className="font-montserrat modal-fluid"
         size="xl"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
-            Reasignación de Curva
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Reasignación de Curva</CModalTitle>
         </CModalHeader>
-        <CModalBody className="px-4 py-3">
+        <CModalBody className="px-3 px-md-4 py-3">
           <div
-            className="p-3 rounded-3"
-            style={{
-              backgroundColor: '#F8FAFC',
-              border: '1px solid #E2E8F0',
-            }}
+            className="p-3 rounded-3 bg-kanri-gray-50"
+            style={{ border: '1px solid var(--kanri-gray-200)' }}
           >
-            <div className="d-flex align-items-center justify-content-between">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
-                <div
-                  className="font-montserrat fw-bold"
-                  style={{
-                    fontSize: '0.85rem',
-                    color: '#0F172A',
-                  }}
-                >
+                <div className="font-montserrat fw-bold fs-sm text-kanri-strong">
                   Referencias a reasignar
                 </div>
 
-                <div
-                  className="font-inter text-muted"
-                  style={{
-                    fontSize: '0.75rem',
-                  }}
-                >
+                <div className="font-inter text-muted fs-xs">
                   Seleccione una o varias referencias para consultar sus curvas.
                 </div>
               </div>
 
               {selectedReferences.length > 0 && (
                 <span
-                  className="badge rounded-pill"
-                  style={{
-                    backgroundColor: '#EEF2FF',
-                    color: '#24247F',
-                    fontSize: '0.72rem',
-                  }}
+                  className="badge rounded-pill text-kanri-navy"
+                  style={{ backgroundColor: 'var(--kanri-info-soft)', fontSize: '0.72rem' }}
                 >
                   {selectedReferences.length}{' '}
                   {selectedReferences.length === 1 ? 'referencia' : 'referencias'}
@@ -823,40 +793,31 @@ const ModalAddReassignmentCurveProgramation = ({
                 Option: ({ children, isSelected, innerProps }) => (
                   <div
                     {...innerProps}
-                    className="d-flex align-items-center"
-                    style={{
-                      padding: '9px 12px',
-                      cursor: 'pointer',
-                      backgroundColor: 'white',
-                      color: '#334155',
-                      fontSize: '0.82rem',
-                    }}
+                    className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
+                    style={{ padding: '9px 12px', backgroundColor: 'var(--kanri-surface)' }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#F8FAFC'
+                      e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'white'
+                      e.currentTarget.style.backgroundColor = 'var(--kanri-surface)'
                     }}
                   >
                     <div
-                      className="d-flex align-items-center justify-content-center me-2"
+                      className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
                       style={{
                         width: '16px',
                         height: '16px',
-                        border: isSelected ? '1px solid #24247F' : '1px solid #CBD5E1',
+                        border: isSelected
+                          ? '1px solid var(--kanri-navy-text)'
+                          : '1px solid var(--kanri-gray-300)',
                         borderRadius: '3px',
-                        backgroundColor: isSelected ? '#24247F' : 'white',
-                        flexShrink: 0,
+                        backgroundColor: isSelected ? 'var(--kanri-navy)' : 'var(--kanri-surface)',
                       }}
                     >
                       {isSelected && (
                         <span
-                          style={{
-                            color: 'white',
-                            fontSize: '11px',
-                            lineHeight: 1,
-                            fontWeight: 700,
-                          }}
+                          className="fs-xs"
+                          style={{ color: 'white', lineHeight: 1, fontWeight: 700 }}
                         >
                           ✓
                         </span>
@@ -871,14 +832,12 @@ const ModalAddReassignmentCurveProgramation = ({
 
                   return (
                     <span
+                      className="fs-sm text-kanri-body flex-shrink-0"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        fontSize: '0.82rem',
-                        color: '#334155',
                         marginRight: '4px',
                         whiteSpace: 'nowrap',
-                        flexShrink: 0,
                         minWidth: 'max-content',
                       }}
                     >
@@ -898,12 +857,12 @@ const ModalAddReassignmentCurveProgramation = ({
                   ...base,
                   minHeight: '38px',
                   height: '38px',
-                  borderColor: state.hasValue ? '#24247F' : '#DBDFE6',
+                  borderColor: state.hasValue ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-200)',
                   boxShadow: 'none',
                   borderRadius: '0.375rem',
                   fontSize: '0.82rem',
                   '&:hover': {
-                    borderColor: '#1857b6',
+                    borderColor: 'var(--kanri-blue)',
                     boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                   },
                 }),
@@ -934,7 +893,7 @@ const ModalAddReassignmentCurveProgramation = ({
                 multiValueLabel: (base) => ({
                   ...base,
                   padding: 0,
-                  color: '#334155',
+                  color: 'var(--kanri-gray-700)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -969,7 +928,7 @@ const ModalAddReassignmentCurveProgramation = ({
             <>
               <div className="d-flex align-items-center justify-content-between mb-2 mt-3">
                 <div className="d-flex align-items-center gap-2">
-                  <span className="badge bg-primary text-white fw-bold px-2 py-2 rounded">
+                  <span className="badge bg-primary text-white fw-bold px-2 py-2 rounded text-wrap text-start">
                     <Layers size={14} className="me-1" />{' '}
                     {selectedReferences.length > 1
                       ? 'TABLAS DE ORIGEN (STOCK DISPONIBLE)'
@@ -982,7 +941,7 @@ const ModalAddReassignmentCurveProgramation = ({
                   className="d-flex gap-1"
                   style={{
                     overflowX: 'auto',
-                    borderBottom: '1px solid #E2E8F0',
+                    borderBottom: '1px solid var(--kanri-gray-200)',
                     paddingLeft: '4px',
                   }}
                 >
@@ -996,8 +955,8 @@ const ModalAddReassignmentCurveProgramation = ({
                         onClick={() => setActiveReferenceId(reference.value)}
                         className="border-0"
                         style={{
-                          backgroundColor: isActive ? '#24247F' : '#F8FAFC',
-                          color: isActive ? '#FFFFFF' : '#64748B',
+                          backgroundColor: isActive ? 'var(--kanri-navy)' : 'var(--kanri-gray-50)',
+                          color: isActive ? '#FFFFFF' : 'var(--kanri-gray-500)',
                           padding: '9px 14px',
                           borderRadius: '8px 8px 0 0',
                           fontSize: '0.76rem',
@@ -1014,23 +973,19 @@ const ModalAddReassignmentCurveProgramation = ({
                 </div>
                 <div
                   style={{
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid var(--kanri-gray-200)',
                     borderTop: 'none',
                     borderRadius: '0 0 10px 10px',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--kanri-surface)',
                     padding: '16px',
                   }}
                 >
                   <div className="table-responsive border rounded">
                     <table
-                      className="table align-middle mb-0"
-                      style={{
-                        width: '100%',
-                        borderCollapse: 'separate',
-                        borderSpacing: 0,
-                      }}
+                      className="table align-middle mb-0 w-100"
+                      style={{ borderCollapse: 'separate', borderSpacing: 0 }}
                     >
-                      <thead style={{ backgroundColor: '#fdfdfd' }}>
+                      <thead className="bg-kanri-gray-50">
                         <tr className="font-poppins">
                           <th
                             rowSpan={2}
@@ -1090,7 +1045,11 @@ const ModalAddReassignmentCurveProgramation = ({
                           return (
                             <tr
                               key={row.location}
-                              style={{ backgroundColor: isChecked ? '#fafafa' : '#FFFFFF' }}
+                              style={{
+                                backgroundColor: isChecked
+                                  ? 'var(--kanri-gray-50)'
+                                  : 'var(--kanri-surface)',
+                              }}
                               className="font-inter"
                             >
                               <td className="table-input-spc text-center align-middle border-end">
@@ -1117,10 +1076,7 @@ const ModalAddReassignmentCurveProgramation = ({
                               >
                                 {row.location || '-'}
                               </td>
-                              <td
-                                className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle"
-                                style={{ fontSize: '0.875rem' }}
-                              >
+                              <td className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                                 {row.reference || '-'}
                               </td>
                               {activeReference?.sizes?.map((size) => {
@@ -1146,12 +1102,7 @@ const ModalAddReassignmentCurveProgramation = ({
                                           <span className="text-muted text-decoration-line-through small">
                                             {originalQty}
                                           </span>
-                                          <span
-                                            className="text-muted small"
-                                            style={{ fontSize: '0.75rem' }}
-                                          >
-                                            ➔
-                                          </span>
+                                          <span className="text-muted small fs-xs">➔</span>
                                         </>
                                       )}
 
@@ -1188,20 +1139,14 @@ const ModalAddReassignmentCurveProgramation = ({
                           </td>
                           {activeReference?.sizes?.map((size) => {
                             return (
-                              <td
-                                className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                                style={{ fontSize: '13px' }}
-                              >
+                              <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                                 {activeDataAux?.reduce((acc, row) => {
                                   return acc + Number(row.sizes[size.id].quantity || 0)
                                 }, 0)}
                               </td>
                             )
                           })}
-                          <td
-                            className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                            style={{ fontSize: '13px' }}
-                          >
+                          <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                             {activeDataAux?.reduce((total, row) => {
                               return (
                                 total +
@@ -1225,17 +1170,13 @@ const ModalAddReassignmentCurveProgramation = ({
                             return (
                               <td
                                 key={size.id}
-                                className={`py-3 px-2 text-center border-end border-light fw-bold font-inter ${state?.isNegative ? 'text-danger bg-danger-subtle' : 'text-success'}`}
-                                style={{ fontSize: '13px' }}
+                                className={`fs-sm py-3 px-2 text-center border-end border-light fw-bold font-inter ${state?.isNegative ? 'text-danger bg-danger-subtle' : 'text-success'}`}
                               >
                                 {state?.remaining ?? 0}
                               </td>
                             )
                           })}
-                          <td
-                            className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                            style={{ fontSize: '13px' }}
-                          >
+                          <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                             {Object.values(availablePerSize).reduce(
                               (acc, curr) => acc + (curr.remaining || 0),
                               0,
@@ -1248,14 +1189,10 @@ const ModalAddReassignmentCurveProgramation = ({
 
                   <div className="table-responsive border rounded mt-2">
                     <table
-                      className="table align-middle mb-0"
-                      style={{
-                        width: '100%',
-                        borderCollapse: 'separate',
-                        borderSpacing: 0,
-                      }}
+                      className="table align-middle mb-0 w-100"
+                      style={{ borderCollapse: 'separate', borderSpacing: 0 }}
                     >
-                      <thead style={{ backgroundColor: '#fdfdfd' }}>
+                      <thead className="bg-kanri-gray-50">
                         <tr className="font-poppins">
                           <th
                             rowSpan={2}
@@ -1295,9 +1232,9 @@ const ModalAddReassignmentCurveProgramation = ({
                                 style={{
                                   ...thStyleGroup,
                                   backgroundColor: isSizeAvailable
-                                    ? '#F8FAFC'
-                                    : 'rgb(250, 250, 250)',
-                                  color: isSizeAvailable ? undefined : 'rgb(195 195 195)',
+                                    ? 'var(--kanri-gray-50)'
+                                    : 'var(--kanri-gray-50)',
+                                  color: isSizeAvailable ? undefined : 'var(--kanri-gray-300)',
                                   minWidth: '100px',
                                 }}
                               >
@@ -1325,10 +1262,9 @@ const ModalAddReassignmentCurveProgramation = ({
                                   onHide={() => setOpenPopover(null)}
                                   title={
                                     <div
-                                      className="d-flex align-items-center gap-2 font-montserrat fw-bold"
+                                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
                                       style={{
-                                        color: '#991B1B',
-                                        fontSize: '0.85rem',
+                                        color: 'var(--kanri-danger-dark)',
                                         padding: '2px 0',
                                       }}
                                     >
@@ -1338,30 +1274,23 @@ const ModalAddReassignmentCurveProgramation = ({
                                   }
                                   content={
                                     <div
-                                      className="font-inter custom-popover-error"
-                                      style={{
-                                        maxWidth: '260px',
-                                        fontSize: '0.82rem',
-                                      }}
+                                      className="font-inter custom-popover-error fs-sm"
+                                      style={{ maxWidth: '260px' }}
                                     >
                                       {errors?.[row.location].map((err, i) => (
                                         <div
                                           key={i}
                                           className="d-flex align-items-start gap-2 p-1 rounded-2"
                                         >
-                                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                          <span className="ws-pre-line">{err}</span>
                                         </div>
                                       ))}
                                     </div>
                                   }
                                 >
                                   <span
-                                    style={{
-                                      cursor: 'pointer',
-                                      color: '#ef4444',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                    }}
+                                    className="d-flex align-items-center cursor-pointer"
+                                    style={{ color: '#ef4444' }}
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       setOpenPopover((prev) => {
@@ -1377,10 +1306,7 @@ const ModalAddReassignmentCurveProgramation = ({
                                 </CPopover>
                               )}
                             </td>
-                            <td
-                              className="py-2 px-2 text-muted text-center border-end border-light align-middle"
-                              style={{ fontSize: '0.875rem' }}
-                            >
+                            <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                               {row.location !== 'STARA' ? (
                                 <Select
                                   value={
@@ -1446,8 +1372,8 @@ const ModalAddReassignmentCurveProgramation = ({
                                   className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                                   style={{
                                     backgroundColor: isSizeAvailable
-                                      ? '#FFFFFF'
-                                      : 'rgb(250, 250, 250)',
+                                      ? 'var(--kanri-surface)'
+                                      : 'var(--kanri-gray-50)',
 
                                     transition: 'background-color 0.2s ease',
                                   }}
@@ -1466,7 +1392,7 @@ const ModalAddReassignmentCurveProgramation = ({
                                     style={{
                                       color: isSizeAvailable
                                         ? undefined
-                                        : 'rgb(195 195 195) !important',
+                                        : 'var(--kanri-gray-300) !important',
                                     }}
                                     className={`table-input border-0 shadow-none py-1 font-inter w-100 text-center ${!isSizeAvailable ? 'size-unavailable' : ''}`}
                                     onFocus={() =>
@@ -1516,13 +1442,12 @@ const ModalAddReassignmentCurveProgramation = ({
                             const isSizeAvailable = hasSizeInActiveReference(size.id)
                             return (
                               <td
-                                className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
+                                className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm"
                                 style={{
-                                  fontSize: '13px',
                                   backgroundColor: isSizeAvailable
-                                    ? '#FFFFFF'
-                                    : 'rgb(250, 250, 250)',
-                                  color: isSizeAvailable ? undefined : 'rgb(195 195 195)',
+                                    ? 'var(--kanri-surface)'
+                                    : 'var(--kanri-gray-50)',
+                                  color: isSizeAvailable ? undefined : 'var(--kanri-gray-300)',
                                 }}
                               >
                                 {activeDataModal?.reduce((acc, row) => {
@@ -1531,10 +1456,7 @@ const ModalAddReassignmentCurveProgramation = ({
                               </td>
                             )
                           })}
-                          <td
-                            className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                            style={{ fontSize: '13px' }}
-                          >
+                          <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                             {activeDataModal?.reduce((total, row) => {
                               return (
                                 total +
@@ -1552,20 +1474,16 @@ const ModalAddReassignmentCurveProgramation = ({
               </div>
 
               <div className="d-flex align-items-center gap-2 mb-2">
-                <span className="badge bg-success text-white fw-bold px-2 py-2 rounded">
+                <span className="badge bg-success text-white fw-bold px-2 py-2 rounded text-wrap text-start">
                   <ArrowDownRight size={14} className="me-1" /> TABLA DE DESTINO (REASIGNACIÓN)
                 </span>
               </div>
               <div className="table-responsive border rounded mb-2">
                 <table
-                  className="table align-middle mb-0"
-                  style={{
-                    width: '100%',
-                    borderCollapse: 'separate',
-                    borderSpacing: 0,
-                  }}
+                  className="table align-middle mb-0 w-100"
+                  style={{ borderCollapse: 'separate', borderSpacing: 0 }}
                 >
-                  <thead style={{ backgroundColor: '#fdfdfd' }}>
+                  <thead className="bg-kanri-gray-50">
                     <tr className="font-poppins">
                       <th
                         rowSpan={2}
@@ -1630,12 +1548,8 @@ const ModalAddReassignmentCurveProgramation = ({
                               onHide={() => setOpenPopover(null)}
                               title={
                                 <div
-                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                  style={{
-                                    color: '#991B1B',
-                                    fontSize: '0.85rem',
-                                    padding: '2px 0',
-                                  }}
+                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                  style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                 >
                                   <BadgeAlert size={15} className="text-danger" />
                                   <span>Errores de validación</span>
@@ -1643,30 +1557,23 @@ const ModalAddReassignmentCurveProgramation = ({
                               }
                               content={
                                 <div
-                                  className="font-inter custom-popover-error"
-                                  style={{
-                                    maxWidth: '260px',
-                                    fontSize: '0.82rem',
-                                  }}
+                                  className="font-inter custom-popover-error fs-sm"
+                                  style={{ maxWidth: '260px' }}
                                 >
                                   {errors?.[row.location].map((err, i) => (
                                     <div
                                       key={i}
                                       className="d-flex align-items-start gap-2 p-1 rounded-2"
                                     >
-                                      <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                      <span className="ws-pre-line">{err}</span>
                                     </div>
                                   ))}
                                 </div>
                               }
                             >
                               <span
-                                style={{
-                                  cursor: 'pointer',
-                                  color: '#ef4444',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                }}
+                                className="d-flex align-items-center cursor-pointer"
+                                style={{ color: '#ef4444' }}
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   setOpenPopover((prev) => {
@@ -1682,10 +1589,7 @@ const ModalAddReassignmentCurveProgramation = ({
                             </CPopover>
                           )}
                         </td>
-                        <td
-                          className="py-2 px-2 text-muted text-center border-end border-light align-middle"
-                          style={{ fontSize: '0.875rem' }}
-                        >
+                        <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                           {row.location !== 'STARA' ? (
                             <Select
                               value={
@@ -1760,20 +1664,12 @@ const ModalAddReassignmentCurveProgramation = ({
                       </td>
                       {sizes.map((size) => {
                         return (
-                          <td
-                            className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                            style={{
-                              fontSize: '13px',
-                            }}
-                          >
+                          <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                             {totalDestinationBySize[size.id] ?? 0}
                           </td>
                         )
                       })}
-                      <td
-                        className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                        style={{ fontSize: '13px' }}
-                      >
+                      <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                         {Object.values(totalDestinationBySize).reduce(
                           (total, quantity) => total + Number(quantity || 0),
                           0,
@@ -1792,17 +1688,14 @@ const ModalAddReassignmentCurveProgramation = ({
             size="sm"
             onClick={() => {
               setOpenModalReasigned(false)
+              setSelectedReferences([])
             }}
           >
             Cancelar
           </CButton>
           <CButton
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleSubmit()}
           >
             <Save size={16} />

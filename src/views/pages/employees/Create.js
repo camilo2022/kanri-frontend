@@ -137,16 +137,16 @@ const Create = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Empleado</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6} sm={12}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <UserRound size={15} /> Persona
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="person_id"
@@ -246,7 +246,7 @@ const Create = ({
         <CCol md={3} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CalendarRange size={15} /> Fecha Inicio de Contrato
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="date"
@@ -315,7 +315,7 @@ const Create = ({
         <CCol md={5} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <MapPinHouse size={15} /> Área
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -415,7 +415,7 @@ const Create = ({
         <CCol md={7} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Briefcase size={15} /> Cargo
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -545,7 +545,7 @@ const Create = ({
         <CCol md={3} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Administradora de Riesgos
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -649,7 +649,7 @@ const Create = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Entidad de Salud
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -753,7 +753,7 @@ const Create = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <BanknoteArrowDown size={15} /> Fondo de Pensión
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -857,7 +857,7 @@ const Create = ({
         <CCol md={6} sm={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <BanknoteArrowDown size={15} /> Caja de Compensación
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             classNamePrefix="react-select"
@@ -945,7 +945,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

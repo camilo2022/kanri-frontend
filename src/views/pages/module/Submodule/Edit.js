@@ -144,12 +144,12 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Submódulo</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
@@ -216,10 +216,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
                 {formData.icon || 'Selecciona un icono...'}
               </CDropdownToggle>
             </CInputGroup>
-            <CDropdownMenu
-              className="w-100 p-3 shadow border-0 rounded-3"
-              style={{ maxHeight: '300px', overflowY: 'auto' }}
-            >
+            <CDropdownMenu className="w-100 p-3 shadow border-0 rounded-3 dropdown-scroll">
               <CFormInput
                 placeholder="Escribe para filtrar (ej: home, user...)"
                 className="mb-3 sticky-top shadow-sm"
@@ -227,10 +224,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
                 onChange={handleSearch}
                 onClick={(e) => e.stopPropagation()}
               />
-              <div
-                className="d-flex flex-wrap gap-2 justify-content-center mb-3"
-                style={{ minHeight: '150px' }}
-              >
+              <div className="d-flex flex-wrap gap-2 justify-content-center mb-3 min-h-150">
                 {currentIcons.length > 0 ? (
                   currentIcons.map((iconName) => {
                     const IconComponent = FaIcons[iconName]
@@ -303,7 +297,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Link size={15} />
             URL
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -343,7 +337,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CirclePile size={15} />
             Permiso Asociado
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="permission_id"
@@ -444,7 +438,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => onChangeView({ name: 'list', title: 'Listar Roles' })}

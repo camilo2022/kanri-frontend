@@ -130,9 +130,9 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Detalles de la Subcategoría</span>
           </div>
           <CButton
@@ -146,7 +146,7 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={5}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} />
@@ -178,12 +178,12 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
           <CCol md={12}>
             <div className="mb-3 mt-3 px-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <Layers size={18} style={{ color: '#C21111' }} />
+                <Layers className="text-kanri-red" size={18} />
                 Categorías
               </h6>
 
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                <div className="d-flex gap-2 w-50 ms-4">
+              <div className="page-toolbar mb-4">
+                <div className="page-toolbar-search">
                   <CFormInput
                     className="custom-input"
                     placeholder="Buscar categoria..."
@@ -258,11 +258,7 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
                       ) : (
                         <tr>
                           <td colSpan={columns.length} className="text-muted p-4">
-                            <img
-                              src={no_data}
-                              className="img-fluid"
-                              style={{ maxHeight: '120px' }}
-                            />
+                            <img src={no_data} className="img-fluid empty-state-img" />
                             <br />
                             No hay datos para mostrar
                           </td>
@@ -273,11 +269,11 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
 
                   <CRow className="align-items-center">
                     <CCol xs={12} md={4}>
-                      <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+                      <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
                         Ver
                         <CFormSelect
+                          className="per-page-select"
                           size="sm"
-                          style={{ width: '70px' }}
                           value={params.per_page}
                           onChange={(e) =>
                             setParams({ ...params, per_page: e.target.value, page: 1 })
@@ -294,7 +290,7 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
                     <CCol
                       xs={12}
                       md={8}
-                      className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins"
+                      className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
                     >
                       <CPagination size="sm" aria-label="Navegación de páginas">
                         <CPaginationItem
@@ -312,10 +308,10 @@ const Show = ({ subcategory, loading, onChangeView, errors, categories = [], all
                         {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
                         {pages.map((p) => (
                           <CPaginationItem
+                            className="cursor-pointer"
                             key={p}
                             active={p === currentPage}
                             onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                            style={{ cursor: 'pointer' }}
                           >
                             {p}
                           </CPaginationItem>

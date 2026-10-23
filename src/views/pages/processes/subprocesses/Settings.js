@@ -3,8 +3,15 @@ import { getConfig } from '../../../../axiosConfig'
 import { useState, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { ArrowLeftCircle, Layers, BetweenHorizontalStart, TextInitial } from 'lucide-react'
-import { CCol, CForm, CFormLabel, CFormInput, CCard, CButton, CRow } from '@coreui/react'
+import {
+  ArrowLeftCircle,
+  ClipboardCheck,
+  Factory,
+  Layers,
+  BetweenHorizontalStart,
+  TextInitial,
+} from 'lucide-react'
+import { CCol, CForm, CFormLabel, CFormInput, CCard, CButton, CRow, CBadge } from '@coreui/react'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import TableDinamicComponent from '@/components/TableDinamicComponent'
@@ -143,10 +150,32 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between mb-4">
-          <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
-            <span className="fw-bold fs-5 font-montserrat">Información del Subproceso</span>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <div className="d-flex flex-wrap align-items-center row-gap-2">
+            <div className="d-flex align-items-center">
+              <IoMdArrowDropright className="text-kanri-red" size={35} />
+              <span className="fw-bold fs-5 font-montserrat">Información del Subproceso</span>
+            </div>
+            <div className="d-flex flex-wrap gap-2 ms-md-3">
+              {subprocess?.settings?.in_technical_sheet && (
+                <CBadge
+                  color="success"
+                  variant="outline"
+                  className="p-2 d-flex align-items-center gap-1 font-inter"
+                >
+                  <ClipboardCheck size={14} /> Pertenece a Ficha Técnica
+                </CBadge>
+              )}
+              {subprocess?.settings?.in_production_order && (
+                <CBadge
+                  color="primary"
+                  variant="outline"
+                  className="p-2 d-flex align-items-center gap-1 font-inter"
+                >
+                  <Factory size={14} /> Pertenece a Orden de Producción
+                </CBadge>
+              )}
+            </div>
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -159,7 +188,7 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={4}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
@@ -187,15 +216,12 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
             </CForm>
           </CCol>
           <CCol md={12}>
-            <div className="mb-3 mt-3 px-4">
+            <div className="mb-3 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <BetweenHorizontalStart size={18} style={{ color: '#C21111' }} />
+                <BetweenHorizontalStart className="text-kanri-red" size={18} />
                 Configuración de Estructura
               </h6>
-              <div
-                className="mb-5 shadow-sm border-start border-4 rounded-end"
-                style={{ borderLeftColor: '#C21111', backgroundColor: '#fcfcfc' }}
-              >
+              <div className="mb-5 shadow-sm border-start border-4 rounded-end bg-kanri-gray-50">
                 <div className="p-3 d-flex align-items-center gap-2 border-bottom bg-white rounded-top">
                   <Layers size={18} className="text-muted" />
                   <span className="fw-semibold font-poppins text-dark">Tabla Dinámica</span>
@@ -214,10 +240,7 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
                 </div>
               </div>
 
-              <div
-                className="mb-4 shadow-sm border-start border-4 rounded-end"
-                style={{ borderLeftColor: '#4A5568', backgroundColor: '#fcfcfc' }}
-              >
+              <div className="mb-4 shadow-sm border-start border-4 rounded-end bg-kanri-gray-50">
                 <div className="p-3 d-flex align-items-center gap-2 border-bottom bg-white rounded-top">
                   <Layers size={18} className="text-muted" />
                   <span className="fw-semibold font-poppins text-dark">Tabla Estática</span>

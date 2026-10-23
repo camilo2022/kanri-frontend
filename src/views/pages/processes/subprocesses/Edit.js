@@ -10,7 +10,15 @@ import {
   CFormCheck,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial, Workflow } from 'lucide-react'
+import {
+  Save,
+  ArrowLeftCircle,
+  BadgeCheck,
+  BadgeAlert,
+  TextInitial,
+  Workflow,
+  FileCheckCorner,
+} from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
@@ -26,6 +34,8 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
         name: subprocess.name || '',
         description: subprocess.description || '',
         operations: subprocess.settings.operations,
+        in_technical_sheet: subprocess.settings.in_technical_sheet || false,
+        in_production_order: subprocess.settings.in_production_order || false,
       })
     }
   }, [subprocess])
@@ -53,6 +63,8 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
             description: formData.description,
             settings: {
               operations: formData.operations,
+              in_technical_sheet: formData.in_technical_sheet,
+              in_production_order: formData.in_production_order,
             },
           }
           const response = await onSubmit(subprocess?.id, inf)
@@ -61,13 +73,8 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Subprocesos' })
-          }, 2510)
+          setFormData({})
+          onChangeView({ name: 'list', title: 'Listar Subprocesos' })
         } catch (error) {
           setValidated(true)
         }
@@ -100,16 +107,16 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Subproceso</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -138,7 +145,7 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -168,13 +175,7 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Workflow size={15} /> ¿Tiene Operaciones?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="operations"
               label={
@@ -197,7 +198,66 @@ const Edit = ({ process, subprocess, onChangeView, onSubmit, errors }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-4">
+
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="in_technical_sheet"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el subproceso pertenece a la ficha tecnica
+                </span>
+              }
+              checked={formData.in_technical_sheet}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  in_technical_sheet: e.target.checked,
+                }))
+              }}
+              valid={formData.in_technical_sheet && validated}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato Válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="in_production_order"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el subproceso pertenece a la orden de producción
+                </span>
+              }
+              checked={formData.in_production_order}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  in_production_order: e.target.checked,
+                }))
+              }}
+              valid={formData.in_production_order && validated}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato Válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

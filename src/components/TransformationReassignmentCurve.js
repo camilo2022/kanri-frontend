@@ -314,7 +314,7 @@ const TransformationReassignmentCurve = ({
       <div>
         <div className="d-flex align-items-center justify-content-between mb-2">
           <div className="d-flex align-items-center gap-2">
-            <span className="badge bg-primary text-white fw-bold px-2 py-2 rounded">
+            <span className="badge bg-primary text-white fw-bold px-2 py-2 rounded text-wrap text-start">
               <Layers size={14} className="me-1" />{' '}
               {`CURVA DE ORIGEN REF. ${technical_sheet.product.code} - ${production_order.cut}`}
             </span>
@@ -322,14 +322,10 @@ const TransformationReassignmentCurve = ({
         </div>
         <div className="table-responsive mb-4 border rounded">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead style={{ backgroundColor: '#fdfdfd' }}>
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -390,7 +386,9 @@ const TransformationReassignmentCurve = ({
                 return (
                   <tr
                     key={row.location}
-                    style={{ backgroundColor: isChecked ? '#fafafa' : '#FFFFFF' }}
+                    style={{
+                      backgroundColor: isChecked ? 'var(--kanri-gray-50)' : 'var(--kanri-surface)',
+                    }}
                     className="font-inter"
                   >
                     <td className="table-input-spc text-center align-middle border-end">
@@ -416,10 +414,7 @@ const TransformationReassignmentCurve = ({
                     >
                       {row.location || '-'}
                     </td>
-                    <td
-                      className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle"
-                      style={{ fontSize: '0.875rem' }}
-                    >
+                    <td className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                       {row.reference || '-'}
                     </td>
                     {sizes?.map((size) => {
@@ -439,9 +434,7 @@ const TransformationReassignmentCurve = ({
                                 <span className="text-muted text-decoration-line-through small">
                                   {originalQty}
                                 </span>
-                                <span className="text-muted small" style={{ fontSize: '0.75rem' }}>
-                                  ➔
-                                </span>
+                                <span className="text-muted small fs-xs">➔</span>
                               </>
                             )}
 
@@ -476,8 +469,7 @@ const TransformationReassignmentCurve = ({
                   return (
                     <td
                       key={size.id}
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                      style={{ fontSize: '13px' }}
+                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm"
                     >
                       {dataOrigin?.reduce((acc, row) => {
                         return acc + row.sizes[size.id].quantity
@@ -485,10 +477,7 @@ const TransformationReassignmentCurve = ({
                     </td>
                   )
                 })}
-                <td
-                  className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                  style={{ fontSize: '13px' }}
-                >
+                <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                   {dataOrigin?.reduce((total, row) => {
                     return (
                       total +
@@ -509,17 +498,13 @@ const TransformationReassignmentCurve = ({
                     return (
                       <td
                         key={size.id}
-                        className={`py-3 px-2 text-center border-end border-light fw-bold font-inter ${state?.isNegative ? 'text-danger bg-danger-subtle' : 'text-success'}`}
-                        style={{ fontSize: '13px' }}
+                        className={`fs-sm py-3 px-2 text-center border-end border-light fw-bold font-inter ${state?.isNegative ? 'text-danger bg-danger-subtle' : 'text-success'}`}
                       >
                         {state?.remaining ?? 0}
                       </td>
                     )
                   })}
-                  <td
-                    className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                    style={{ fontSize: '13px' }}
-                  >
+                  <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                     {Object.values(availablePerSize).reduce(
                       (acc, curr) => acc + (curr.remaining || 0),
                       0,
@@ -533,20 +518,16 @@ const TransformationReassignmentCurve = ({
         {sizes_now?.length > 0 && (
           <>
             <div className="d-flex align-items-center gap-2 mb-2">
-              <span className="badge bg-success text-white fw-bold px-2 py-2 rounded">
+              <span className="badge bg-success text-white fw-bold px-2 py-2 rounded text-wrap text-start">
                 <ArrowDownRight size={14} className="me-1" /> TABLA DE DESTINO (REASIGNACIÓN)
               </span>
             </div>
             <div className="table-responsive border rounded">
               <table
-                className="table align-middle mb-0"
-                style={{
-                  width: '100%',
-                  borderCollapse: 'separate',
-                  borderSpacing: 0,
-                }}
+                className="table align-middle mb-0 w-100"
+                style={{ borderCollapse: 'separate', borderSpacing: 0 }}
               >
-                <thead style={{ backgroundColor: '#fdfdfd' }}>
+                <thead className="bg-kanri-gray-50">
                   <tr className="font-poppins">
                     <th
                       rowSpan={2}
@@ -612,12 +593,8 @@ const TransformationReassignmentCurve = ({
                             onHide={() => setOpenPopover(null)}
                             title={
                               <div
-                                className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                style={{
-                                  color: '#991B1B',
-                                  fontSize: '0.85rem',
-                                  padding: '2px 0',
-                                }}
+                                className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                               >
                                 <BadgeAlert size={15} className="text-danger" />
                                 <span>Errores de validación</span>
@@ -625,30 +602,23 @@ const TransformationReassignmentCurve = ({
                             }
                             content={
                               <div
-                                className="font-inter custom-popover-error"
-                                style={{
-                                  maxWidth: '260px',
-                                  fontSize: '0.82rem',
-                                }}
+                                className="font-inter custom-popover-error fs-sm"
+                                style={{ maxWidth: '260px' }}
                               >
                                 {errors?.[row.location].map((err, i) => (
                                   <div
                                     key={i}
                                     className="d-flex align-items-start gap-2 p-1 rounded-2"
                                   >
-                                    <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                    <span className="ws-pre-line">{err}</span>
                                   </div>
                                 ))}
                               </div>
                             }
                           >
                             <span
-                              style={{
-                                cursor: 'pointer',
-                                color: '#ef4444',
-                                display: 'flex',
-                                alignItems: 'center',
-                              }}
+                              className="d-flex align-items-center cursor-pointer"
+                              style={{ color: '#ef4444' }}
                               onClick={(e) => {
                                 e.stopPropagation()
                                 setOpenPopover((prev) => {
@@ -664,10 +634,7 @@ const TransformationReassignmentCurve = ({
                           </CPopover>
                         )}
                       </td>
-                      <td
-                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
-                        style={{ fontSize: '0.875rem' }}
-                      >
+                      <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                         {row.location !== 'STARA' ? (
                           <Select
                             value={
@@ -780,8 +747,7 @@ const TransformationReassignmentCurve = ({
                       return (
                         <td
                           key={size.id}
-                          className="py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                          style={{ fontSize: '13px' }}
+                          className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm"
                         >
                           {data?.reduce((acc, row) => {
                             return acc + row.sizes[size.id]?.quantity
@@ -789,10 +755,7 @@ const TransformationReassignmentCurve = ({
                         </td>
                       )
                     })}
-                    <td
-                      className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter"
-                      style={{ fontSize: '13px' }}
-                    >
+                    <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                       {data?.reduce((total, row) => {
                         return (
                           total +
@@ -818,28 +781,15 @@ const TransformationReassignmentCurve = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader
-          style={{
-            borderBottom: '1px solid #E2E8F0',
-            backgroundColor: '#F8FAFC',
-          }}
-        >
-          <CModalTitle
-            style={{
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: '#0F172A',
-            }}
-          >
-            Crear Producto
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Crear Producto</CModalTitle>
         </CModalHeader>
-        <CModalBody className="px-4 py-1">
-          <CForm className="row g-3 needs-validation p-4">
+        <CModalBody className="px-3 px-md-4 py-1">
+          <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
             <CCol md={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> Referencia
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
                 type="text"
@@ -860,9 +810,7 @@ const TransformationReassignmentCurve = ({
                 {errors?.['product_stara.code']?.map((error, index) => (
                   <div key={index} className="d-flex align-items-center gap-1">
                     <BadgeAlert size={13} />
-                    <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                      {error}
-                    </small>
+                    <small className="font-inter ws-pre-line">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
@@ -876,7 +824,7 @@ const TransformationReassignmentCurve = ({
             <CCol md={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> Marca
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
                 type="text"
@@ -913,7 +861,7 @@ const TransformationReassignmentCurve = ({
             <CCol md={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> Grupo
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
                 type="text"
@@ -937,9 +885,7 @@ const TransformationReassignmentCurve = ({
                 {errors?.['product_stara.trademark_id']?.map((error, index) => (
                   <div key={index} className="d-flex align-items-center gap-1">
                     <BadgeAlert size={13} />
-                    <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                      {error}
-                    </small>
+                    <small className="font-inter ws-pre-line">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
@@ -953,7 +899,7 @@ const TransformationReassignmentCurve = ({
             <CCol md={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> Categoria
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
                 type="text"
@@ -986,7 +932,7 @@ const TransformationReassignmentCurve = ({
             <CCol md={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> Subcategoría
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
                 type="text"
@@ -1030,11 +976,7 @@ const TransformationReassignmentCurve = ({
           </CButton>
           <CButton
             size="sm"
-            className="text-white d-flex align-items-center gap-2"
-            style={{
-              backgroundColor: '#24247F',
-              border: 'none',
-            }}
+            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => {
               setModalAddProductStara(false)
               setProductStara({

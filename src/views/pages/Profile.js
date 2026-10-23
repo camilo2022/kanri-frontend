@@ -64,7 +64,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="fade-in font-inter p-3" style={{ background: '#f8fafc' }}>
+    <div className="fade-in font-inter p-3 bg-kanri-gray-50">
       <CRow>
         <CCol md={6} className="mb-4">
           <CCard className="p-3 shadow-sm border-0 bg-white">
@@ -98,20 +98,8 @@ const Profile = () => {
                 {user.employee.position?.area[0].name || 'No aplica'}
               </CBadge>
 
-              <div
-                className="position-relative mt-4 p-3 border rounded-3"
-                style={{ borderColor: '#e2e8f0' }}
-              >
-                <div
-                  className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                  style={{
-                    top: '-10px',
-                    left: '15px',
-                    fontSize: '0.75rem',
-                    letterSpacing: '0.5px',
-                    color: '#0934a8',
-                  }}
-                >
+              <div className="position-relative mt-4 p-3 border rounded-3 border-kanri">
+                <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                   <User size={15} strokeWidth={2.5} />
                   DATOS PERSONALES
                 </div>
@@ -121,66 +109,46 @@ const Profile = () => {
                     <CTable borderless small className="text-start font-inter small text-muted m-0">
                       <tbody>
                         <tr className="align-items-center">
-                          <td className="py-1" style={{ width: '130px' }}>
+                          <td className="py-1 w-px-130">
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <IdCard size={15} strokeWidth={1.5} className="text-secondary" />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Documento:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Documento:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">{user.employee.person.document}</td>
                         </tr>
                         <tr className="align-items-center">
-                          <td className="py-1" style={{ width: '130px' }}>
+                          <td className="py-1 w-px-130">
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <MapPinned size={15} strokeWidth={1.5} className="text-secondary" />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Dirección:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Dirección:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">{user.employee.person.address}</td>
                         </tr>
 
                         <tr className="align-items-center">
-                          <td className="py-1" style={{ width: '130px' }}>
+                          <td className="py-1 w-px-130">
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <Phone size={15} strokeWidth={1.5} className="text-secondary" />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Télefono:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Télefono:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">{user.employee.person.phone}</td>
                         </tr>
                         <tr className="align-items-center">
-                          <td className="py-1" style={{ width: '130px' }}>
+                          <td className="py-1 w-px-130">
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <Mail size={15} strokeWidth={1.5} className="text-secondary" />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Correo:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Correo:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">{user.email}</td>
@@ -194,19 +162,14 @@ const Profile = () => {
                         <tr className="align-items-center">
                           <td className="py-1" style={{ width: '100px' }}>
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <VenusAndMars
                                   size={15}
                                   strokeWidth={1.5}
                                   className="text-secondary"
                                 />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Género:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Género:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">
@@ -220,19 +183,14 @@ const Profile = () => {
                         <tr className="align-items-center">
                           <td className="py-1" style={{ width: '100px' }}>
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <CalendarFold
                                   size={15}
                                   strokeWidth={1.5}
                                   className="text-secondary"
                                 />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                Nacimiento:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">Nacimiento:</span>
                             </div>
                           </td>
                           <td className="py-1 text-dark">{user.employee.person.birth_date}</td>
@@ -240,15 +198,10 @@ const Profile = () => {
                         <tr className="align-items-center">
                           <td className="py-1" style={{ width: '100px' }}>
                             <div className="d-flex align-items-center gap-2">
-                              <div
-                                className="d-flex align-items-center justify-content-center"
-                                style={{ width: '20px' }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center icon-slot">
                                 <Mail size={15} strokeWidth={1.5} className="text-secondary" />
                               </div>
-                              <span className="fw-medium" style={{ color: '#8f8f8f' }}>
-                                T. Sangre:
-                              </span>
+                              <span className="fw-medium text-kanri-muted">T. Sangre:</span>
                             </div>
                           </td>
                           <td className="py-1">
@@ -277,12 +230,7 @@ const Profile = () => {
         <CCol md={6} className="mb-4">
           <CCard className="h-100 p-4 shadow-sm border-0 bg-white">
             <CCardBody>
-              <div
-                className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat"
-                style={{
-                  color: '#0934a8',
-                }}
-              >
+              <div className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat text-kanri-accent">
                 <Building size={18} />
                 <span className="fs-6">Detalles de Contratación y Salud</span>
               </div>
@@ -368,12 +316,7 @@ const Profile = () => {
 
         <CCol md={12} className="mb-2">
           <CCard className="shadow-sm border-0 bg-white p-4">
-            <div
-              className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat"
-              style={{
-                color: '#0934a8',
-              }}
-            >
+            <div className="d-flex align-items-center gap-2 mb-4 fw-bold font-montserrat text-kanri-accent">
               <ShieldCheck size={20} />
               <span>Seguridad y Accesos</span>
             </div>
@@ -395,36 +338,18 @@ const Profile = () => {
                         <div
                           key={r.id}
                           onClick={() => setRole(r)}
-                          className={`h-100 p-2 border rounded-3 bg-white shadow-sm permission-card ${role?.id === r.id ? 'active' : ''}`}
-                          style={{
-                            cursor: 'pointer',
-                          }}
+                          className={`cursor-pointer h-100 p-2 border rounded-3 bg-white shadow-sm permission-card ${role?.id === r.id ? 'active' : ''}`}
                         >
                           <div className="d-flex align-items-start gap-2">
                             <div className="p-1 bg-light rounded text-primary">
                               <ShieldCheck size={14} />
                             </div>
-                            <div style={{ lineHeight: '1.2' }}>
-                              <div
-                                className="fw-bold text-dark mb-1"
-                                style={{ fontSize: '0.8rem' }}
-                              >
-                                {r?.title}
-                              </div>
-                              <div
-                                className="text-muted mb-1"
-                                style={{
-                                  fontSize: '0.7rem',
-                                  fontFamily: 'monospace',
-                                  wordBreak: 'break-all',
-                                }}
-                              >
+                            <div className="lh-sm">
+                              <div className="fw-bold text-dark mb-1 fs-xs">{r?.title}</div>
+                              <div className="text-muted mb-1 fs-xs font-monospace text-break">
                                 {r?.name}
                               </div>
-                              <div
-                                className="text-secondary"
-                                style={{ fontSize: '0.65rem', fontStyle: 'italic' }}
-                              >
+                              <div className="text-secondary fs-2xs fst-italic">
                                 {r?.description || 'Sin descripción disponible'}
                               </div>
                             </div>
@@ -458,27 +383,14 @@ const Profile = () => {
                                 <div className="p-1 bg-light rounded text-primary">
                                   <ShieldCheck size={14} />
                                 </div>
-                                <div style={{ lineHeight: '1.2' }}>
-                                  <div
-                                    className="fw-bold text-dark mb-1"
-                                    style={{ fontSize: '0.8rem' }}
-                                  >
+                                <div className="lh-sm">
+                                  <div className="fw-bold text-dark mb-1 fs-xs">
                                     {p.title || formatTitle(p.name)}
                                   </div>
-                                  <div
-                                    className="text-muted mb-1"
-                                    style={{
-                                      fontSize: '0.7rem',
-                                      fontFamily: 'monospace',
-                                      wordBreak: 'break-all',
-                                    }}
-                                  >
+                                  <div className="text-muted mb-1 fs-xs font-monospace text-break">
                                     {p.name}
                                   </div>
-                                  <div
-                                    className="text-secondary"
-                                    style={{ fontSize: '0.65rem', fontStyle: 'italic' }}
-                                  >
+                                  <div className="text-secondary fs-2xs fst-italic">
                                     {p.description || 'Sin descripción disponible'}
                                   </div>
                                 </div>

@@ -8,9 +8,9 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
   CButton,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -84,11 +84,11 @@ export const List = ({
   const handleConfirmDelete = (wash_tone) => {
     Swal.fire({
       title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Desactivar Tono de Lavado</span>',
+        '<span class="font-montserrat fw-bold swal-title-text">Desactivar Tono de Lavado</span>',
       html: `
-        <div class="font-inter" style="font-subline: 15px; color: #4b5563; line-height: 1.6;">
+        <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tono de lavado <strong>${wash_tone.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
+          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
       iconColor: '#f0dc2b',
@@ -126,12 +126,11 @@ export const List = ({
 
   const handleConfirmRestore = (wash_tone) => {
     Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold" style="color: #1f2937;">Activar Tono de Lavado</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Tono de Lavado</span>',
       html: `
-        <div class="font-inter" style="font-line: 15px; color: #4b5563; line-height: 1.6;">
+        <div class="font-inter swal-body-text">
           Estás a punto de activar el tono de lavado <strong>${wash_tone.name}</strong>.<br/>
-          <div className="mt-2" style="font-weight: 600; color: #111827;">¿Deseas continuar?</div>
+          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
       iconColor: '#f0dc2b',
@@ -174,7 +173,7 @@ export const List = ({
       code: wash_tone.settings?.code || '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Editar" placement="top">
+          <AppTooltip content="Editar" placement="top">
             <button
               className="action-btn edit-btn"
               disabled={
@@ -192,9 +191,9 @@ export const List = ({
             >
               <Pencil size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
           {wash_tone.deleted_at === null ? (
-            <CTooltip content="Desactivar" placement="top">
+            <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
                 disabled={!user_active?.permissions.some((p) => p.name === 'wash_tones.delete')}
@@ -202,9 +201,9 @@ export const List = ({
               >
                 <Trash2 size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           ) : (
-            <CTooltip content="Activar" placement="top">
+            <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
                 disabled={!user_active?.permissions.some((p) => p.name === 'wash_tones.restore')}
@@ -212,7 +211,7 @@ export const List = ({
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
               </button>
-            </CTooltip>
+            </AppTooltip>
           )}
         </div>
       ),
@@ -298,13 +297,13 @@ export const List = ({
 
   return (
     <>
-      <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Tonos de Lavado</span>
         </div>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div className="d-flex gap-2 w-50 ms-4">
+        <div className="page-toolbar mb-4">
+          <div className="page-toolbar-search">
             <CFormInput
               className="custom-input font-inter"
               placeholder="Buscar tono de lavado..."
@@ -314,7 +313,7 @@ export const List = ({
           </div>
           <CButton
             variant="outwash_tone"
-            className="me-2 font-poppins btn-primary-dark"
+            className="me-md-2 font-poppins btn-primary-dark"
             disabled={!user_active?.permissions.some((p) => p.name === 'wash_tones.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Tono de Lavado' })}
           >
@@ -362,7 +361,7 @@ export const List = ({
             ) : (
               <tr>
                 <td colSpan={columns.length} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                  <img src={no_data} className="img-fluid empty-state-img" />
                   <br />
                   No hay datos para mostrar
                 </td>
@@ -373,11 +372,11 @@ export const List = ({
 
         <CRow className="align-items-center">
           <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center gap-2 text-muted small font-poppins">
+            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
               Ver
               <CFormSelect
+                className="per-page-select"
                 wash_tone="sm"
-                style={{ width: '70px' }}
                 value={params.per_page}
                 onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
               >
@@ -389,7 +388,11 @@ export const List = ({
             </div>
           </CCol>
 
-          <CCol xs={12} md={8} className="d-flex justify-content-md-end mt-2 mt-md-0 font-poppins">
+          <CCol
+            xs={12}
+            md={8}
+            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
+          >
             <CPagination wash_tone="sm" aria-label="Navegación de páginas">
               <CPaginationItem
                 disabled={currentPage === 1}
@@ -406,10 +409,10 @@ export const List = ({
               {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
               {pages.map((p) => (
                 <CPaginationItem
+                  className="cursor-pointer"
                   key={p}
                   active={p === currentPage}
                   onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                  style={{ cursor: 'pointer' }}
                 >
                   {p}
                 </CPaginationItem>

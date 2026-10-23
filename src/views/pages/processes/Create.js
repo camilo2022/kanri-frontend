@@ -112,16 +112,16 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Proceso</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -150,7 +150,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -180,13 +180,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="in_technical_sheet"
               label={
@@ -215,13 +209,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Workflow size={15} /> ¿Tiene Subprocesos?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="subprocesses"
               label={<span className="font-montserrat">Selecciona si tiene subprocesos</span>}
@@ -246,13 +234,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="in_production_order"
               label={
@@ -298,16 +280,13 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               ]}
               invalid={!!errors?.['settings.paragraph']}
               valid={!errors?.['settings.paragraph'] && formData.paragraph !== '' && validated}
-              style={{ borderRadius: '5px 5px 5px 5px' }}
-              className="font-montserrat input-custom"
+              className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
               {errors?.['settings.paragraph']?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -345,16 +324,13 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                 formData.productivity_measurement !== '' &&
                 validated
               }
-              style={{ borderRadius: '5px 5px 5px 5px' }}
-              className="font-montserrat input-custom"
+              className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
               {errors?.['settings.productivity_measurement']?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -389,14 +365,19 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             styles={{
               control: (base, state) => ({
                 ...base,
-                borderColor: isInvalid ? '#dc3545' : isValid ? '#198754' : '#dbdfe6',
+                backgroundColor: 'var(--kanri-surface)',
+                borderColor: isInvalid
+                  ? 'var(--kanri-danger)'
+                  : isValid
+                    ? 'var(--kanri-success)'
+                    : 'var(--kanri-gray-200)',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
                 minHeight: '38px',
                 maxHeight: '38px',
                 overflow: 'hidden',
                 '&:hover': {
-                  borderColor: '#1857b6',
+                  borderColor: 'var(--kanri-blue)',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
               }),
@@ -415,12 +396,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               }),
               input: (base) => ({
                 ...base,
+                color: 'var(--kanri-gray-900)',
                 margin: 0,
               }),
               indicatorsContainer: (base) => ({
                 ...base,
                 height: '38px',
               }),
+              singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
               menuPortal: (base) => ({
                 ...base,
                 zIndex: 9999,
@@ -428,6 +411,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               }),
               menu: (base) => ({
                 ...base,
+                backgroundColor: 'var(--kanri-surface)',
                 zIndex: 9999,
                 borderRadius: '0.375rem',
                 overflow: 'hidden',
@@ -438,8 +422,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
+                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                 fontWeight: state.isSelected ? 'bold' : '',
               }),
             }}
@@ -463,7 +447,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

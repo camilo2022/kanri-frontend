@@ -105,9 +105,9 @@ export const Show = ({
   return (
     <>
       <CCard className="mb-4 py-4 px-5 shadow-sm border-0 animate-fade-in gap-3">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Movimientos de Lote</span>
           </div>
           <CButton
@@ -120,14 +120,11 @@ export const Show = ({
           </CButton>
         </div>
 
-        <div
-          className="bg-white border rounded-3 overflow-hidden mt-3 mb-4"
-          style={{ borderColor: '#E2E8F0' }}
-        >
+        <div className="bg-white border rounded-3 overflow-hidden mt-3 mb-4 border-kanri">
           <div
-            className="d-flex align-items-center justify-content-between px-3 py-2"
+            className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
             style={{
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--kanri-gray-200)',
             }}
           >
             <div className="d-flex align-items-center text-center gap-2">
@@ -135,16 +132,12 @@ export const Show = ({
                 className="d-flex bg-white p-2 rounded shadow-sm"
                 style={{ justifyContent: 'center' }}
               >
-                <Info size={18} style={{ color: '#C21111' }} />
+                <Info className="text-kanri-red" size={18} />
               </div>
 
               <span
-                className="fw-semibold font-montserrat"
-                style={{
-                  fontSize: '.88rem',
-                  color: '#0F172A',
-                  lineHeight: '1',
-                }}
+                className="fw-semibold font-montserrat text-kanri-strong"
+                style={{ fontSize: '.88rem', lineHeight: '1' }}
               >
                 INFORMACION DEL MOVIMIENTO
               </span>
@@ -153,18 +146,10 @@ export const Show = ({
 
           <div className="table-responsive ">
             <table
-              className="table align-middle mb-0"
-              style={{
-                width: '100%',
-                borderCollapse: 'separate',
-                borderSpacing: 0,
-              }}
+              className="table align-middle mb-0 w-100"
+              style={{ borderCollapse: 'separate', borderSpacing: 0 }}
             >
-              <thead
-                style={{
-                  backgroundColor: '#fdfdfd',
-                }}
-              >
+              <thead className="bg-kanri-gray-50">
                 <tr className="font-poppins">
                   <th
                     rowSpan={2}
@@ -273,20 +258,14 @@ export const Show = ({
               <tbody>
                 <tr key={movement.id} className="font-inter">
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle"
-                    style={{
-                      fontSize: '0.875rem',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                     rowSpan={3}
                   >
                     {movement.production_order_detail?.model?.trademark?.name || '-'}
                   </td>
 
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle"
-                    style={{
-                      fontSize: '0.875rem',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                     rowSpan={3}
                   >
                     {`${
@@ -299,30 +278,21 @@ export const Show = ({
                   </td>
 
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle"
-                    style={{
-                      fontSize: '0.875rem',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                     rowSpan={3}
                   >
                     {movement.model?.name || '-'}
                   </td>
 
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle"
-                    style={{
-                      fontSize: '0.875rem',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                     rowSpan={3}
                   >
                     {movement.production_order_detail?.destination || '-'}
                   </td>
 
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle"
-                    style={{
-                      fontSize: '0.875rem',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                     rowSpan={3}
                   >
                     {`${movement.production_order_detail?.model?.code || '-'}-${
@@ -331,11 +301,8 @@ export const Show = ({
                   </td>
 
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle border_curva"
-                    style={{
-                      fontSize: '0.875rem',
-                      background: 'rgba(239, 246, 255, 0.9)',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle border_curva fs-sm"
+                    style={{ background: 'var(--kanri-blue-wash)' }}
                   >
                     CURVA
                   </td>
@@ -343,11 +310,8 @@ export const Show = ({
                   {sizes.map((size) => (
                     <td
                       key={size.id}
-                      className="py-2 px-2 text-center border-end border-light align-middle"
-                      style={{
-                        fontSize: '0.875rem',
-                        background: 'rgba(239, 246, 255, 0.9)',
-                      }}
+                      className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
+                      style={{ background: 'var(--kanri-blue-wash)' }}
                     >
                       {curve_original?.[size.id] ?? 0}
                     </td>
@@ -359,11 +323,8 @@ export const Show = ({
                 </tr>
                 <tr key={movement.id} className="font-inter">
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle border_ingreso"
-                    style={{
-                      fontSize: '0.875rem',
-                      background: 'rgba(236, 253, 245, 0.9)',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle border_ingreso fs-sm"
+                    style={{ background: 'var(--kanri-green-wash)' }}
                   >
                     INGRESO
                   </td>
@@ -371,11 +332,8 @@ export const Show = ({
                   {sizes.map((size) => (
                     <td
                       key={size.id}
-                      className="py-2 px-2 text-center border-end border-light align-middle"
-                      style={{
-                        fontSize: '0.875rem',
-                        background: 'rgba(236, 253, 245, 0.9)',
-                      }}
+                      className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
+                      style={{ background: 'var(--kanri-green-wash)' }}
                     >
                       {movement.movement_details_input
                         ?.filter((item) => item.status === 'Aprobado')
@@ -405,11 +363,8 @@ export const Show = ({
                 </tr>
                 <tr key={movement.id} className="font-inter">
                   <td
-                    className="py-2 px-2 text-center border-end border-light align-middle border_salida"
-                    style={{
-                      fontSize: '0.875rem',
-                      background: 'rgba(253, 236, 236, 0.9)',
-                    }}
+                    className="py-2 px-2 text-center border-end border-light align-middle border_salida fs-sm"
+                    style={{ background: 'var(--kanri-red-wash)' }}
                   >
                     SALIDA
                   </td>
@@ -417,11 +372,8 @@ export const Show = ({
                   {sizes.map((size) => (
                     <td
                       key={size.id}
-                      className="py-2 px-2 text-center border-end border-light align-middle"
-                      style={{
-                        fontSize: '0.875rem',
-                        background: 'rgba(253, 236, 236, 0.9)',
-                      }}
+                      className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
+                      style={{ background: 'var(--kanri-red-wash)' }}
                     >
                       {movement.movement_details_output
                         ?.filter(
@@ -462,7 +414,7 @@ export const Show = ({
               style={{
                 flex: 0.02,
                 height: '2px',
-                backgroundColor: '#e9ecef',
+                backgroundColor: 'var(--kanri-gray-200)',
               }}
             />
 
@@ -472,7 +424,7 @@ export const Show = ({
               style={{
                 flex: 1,
                 height: '2px',
-                backgroundColor: '#e9ecef',
+                backgroundColor: 'var(--kanri-gray-200)',
               }}
             />
           </div>
@@ -498,7 +450,7 @@ export const Show = ({
               style={{
                 flex: 0.02,
                 height: '2px',
-                backgroundColor: '#e9ecef',
+                backgroundColor: 'var(--kanri-gray-200)',
               }}
             />
 
@@ -508,7 +460,7 @@ export const Show = ({
               style={{
                 flex: 1,
                 height: '2px',
-                backgroundColor: '#e9ecef',
+                backgroundColor: 'var(--kanri-gray-200)',
               }}
             />
           </div>
@@ -517,8 +469,8 @@ export const Show = ({
             <div
               className="mt-3 px-3 py-3 rounded"
               style={{
-                backgroundColor: '#f4f8fc',
-                border: '1px solid #dbe9f5',
+                backgroundColor: 'var(--kanri-blue-wash)',
+                border: '1px solid var(--kanri-blue-line)',
                 margin: '0 auto',
                 textAlign: 'center',
               }}
@@ -531,20 +483,13 @@ export const Show = ({
                 className="fw-semibold font-montserrat mb-1"
                 style={{
                   fontSize: '16px',
-                  color: '#3d7199',
+                  color: 'var(--kanri-blue)',
                 }}
               >
                 UNIDADES YA TRASLADADAS
               </div>
 
-              <div
-                className="font-inter mx-auto"
-                style={{
-                  fontSize: '14px',
-                  lineHeight: '1.5',
-                  color: '#607d94',
-                }}
-              >
+              <div className="font-inter mx-auto fs-base lh-base" style={{ color: '#607d94' }}>
                 Los traslados de ingreso registrados ya fueron movidos a un proceso posterior de la
                 misma referencia, o fueron reasignados a otras referencias. Por esta razón, no hay
                 cantidades disponibles para realizar nuevos traslados desde este proceso.

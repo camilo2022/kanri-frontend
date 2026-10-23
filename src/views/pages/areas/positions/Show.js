@@ -55,9 +55,9 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Detalles del Cargo</span>
           </div>
           <CButton
@@ -71,7 +71,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={8}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
@@ -99,9 +99,9 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
             </CForm>
           </CCol>
           <CCol md={12}>
-            <div className="mb-4 mt-3 px-4">
+            <div className="mb-4 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <ShieldCheck size={18} style={{ color: '#C21111' }} /> Roles y Permisos Disponibles
+                <ShieldCheck className="text-kanri-red" size={18} /> Roles y Permisos Disponibles
               </h6>
               {!Array.isArray(roles) ? (
                 <div className="text-center">
@@ -135,8 +135,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                   return (
                     <CCard key={role.id} className="mb-2 border-0 shadow-sm overflow-hidden">
                       <div
-                        className="p-3 d-flex align-items-center justify-content-between"
-                        style={{ cursor: 'pointer', backgroundColor: isOpen ? '#f8f9fa' : 'white' }}
+                        className={`p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
                         onClick={() => toggleRole(role.id)}
                       >
                         <div className="d-flex align-items-center gap-3">
@@ -147,7 +146,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                           )}
 
                           <div>
-                            <div className="d-flex align-items-center gap-2">
+                            <div className="d-flex flex-wrap align-items-center column-gap-2">
                               <span className="fw-bold text-dark font-montserrat">
                                 {role.title}
                               </span>
@@ -161,7 +160,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                         {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                       </div>
                       <CCollapse visible={isOpen}>
-                        <div className="p-4 border-top bg-white">
+                        <div className="p-3 p-md-4 border-top bg-white">
                           <div className="d-flex align-items-center gap-2 mb-3 text-secondary small fw-bold font-poppins">
                             <Key size={14} /> LISTADO DE PERMISOS PARA ESTE ROL
                           </div>
@@ -169,15 +168,15 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                           <CTable hover responsive align="middle" className="small border">
                             <thead className="table-light font-poppins">
                               <tr>
-                                <th style={{ width: '25%' }}>Nombre (Key)</th>
-                                <th style={{ width: '25%' }}>Título</th>
-                                <th style={{ width: '35%' }}>Descripción</th>
-                                <th style={{ width: '2%' }} className="text-center">
+                                <th className="w-25">Nombre (Key)</th>
+                                <th className="w-25">Título</th>
+                                <th className="w-35">Descripción</th>
+                                <th className="text-center w-2">
                                   <div className="d-flex gap-2 align-items-center justify-content-center">
                                     <div className="d-flex flex-column align-items-center justify-content-center">
                                       <CFormSwitch
+                                        className="cursor-pointer scale-120"
                                         id={`check-all-${role.id}`}
-                                        style={{ cursor: 'pointer', transform: 'scale(1.2)' }}
                                         checked={role.permissions.every((p) =>
                                           position?.permissions?.some((up) => up.id === p.id),
                                         )}

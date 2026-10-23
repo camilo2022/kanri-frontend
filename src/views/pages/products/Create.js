@@ -107,16 +107,16 @@ const Create = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Producto</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Referencia
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -131,9 +131,7 @@ const Create = ({
             {errors?.code?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
-                <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                  {error}
-                </small>
+                <small className="font-inter ws-pre-line">{error}</small>
               </div>
             ))}
           </CFormFeedback>
@@ -147,7 +145,7 @@ const Create = ({
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Marca
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="trademark_id"
@@ -176,14 +174,14 @@ const Create = ({
               control: (base) => ({
                 ...base,
                 borderColor: isInvalidTrademark
-                  ? '#dc3545'
+                  ? 'var(--kanri-danger)'
                   : isValidTrademark
-                    ? '#198754'
-                    : '#dbdfe6',
+                    ? 'var(--kanri-success)'
+                    : 'var(--kanri-gray-200)',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
                 '&:hover': {
-                  borderColor: '#1857b6',
+                  borderColor: 'var(--kanri-blue)',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
               }),
@@ -204,8 +202,8 @@ const Create = ({
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
+                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                 fontWeight: state.isSelected ? 'bold' : '',
                 borderRadius: '0px',
               }),
@@ -229,7 +227,7 @@ const Create = ({
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Grupo
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -244,9 +242,7 @@ const Create = ({
             {errors?.trademark_id?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
-                <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                  {error}
-                </small>
+                <small className="font-inter ws-pre-line">{error}</small>
               </div>
             ))}
           </CFormFeedback>
@@ -260,7 +256,7 @@ const Create = ({
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Categoria
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="category"
@@ -284,14 +280,14 @@ const Create = ({
               control: (base) => ({
                 ...base,
                 borderColor: isInvalidCategory
-                  ? '#dc3545'
+                  ? 'var(--kanri-danger)'
                   : isValidCategory
-                    ? '#198754'
-                    : '#dbdfe6',
+                    ? 'var(--kanri-success)'
+                    : 'var(--kanri-gray-200)',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
                 '&:hover': {
-                  borderColor: '#1857b6',
+                  borderColor: 'var(--kanri-blue)',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
               }),
@@ -312,8 +308,8 @@ const Create = ({
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
+                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                 fontWeight: state.isSelected ? 'bold' : '',
                 borderRadius: '0px',
               }),
@@ -337,7 +333,7 @@ const Create = ({
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Subcategoría
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="subcategory_id"
@@ -366,14 +362,14 @@ const Create = ({
               control: (base) => ({
                 ...base,
                 borderColor: isInvalidTrademark
-                  ? '#dc3545'
+                  ? 'var(--kanri-danger)'
                   : isValidTrademark
-                    ? '#198754'
-                    : '#dbdfe6',
+                    ? 'var(--kanri-success)'
+                    : 'var(--kanri-gray-200)',
                 boxShadow: 'none',
                 borderRadius: '0.375rem',
                 '&:hover': {
-                  borderColor: '#1857b6',
+                  borderColor: 'var(--kanri-blue)',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
               }),
@@ -394,8 +390,8 @@ const Create = ({
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
+                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                 fontWeight: state.isSelected ? 'bold' : '',
                 borderRadius: '0px',
               }),
@@ -416,7 +412,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

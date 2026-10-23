@@ -8,11 +8,7 @@ import {
   CDropdownMenu,
   CDropdownToggle,
 } from '@coreui/react'
-import {
-  cilLockLocked,
-  cilSettings,
-  cilUser,
-} from '@coreui/icons'
+import { cilLockLocked, cilSettings, cilUser } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { FaRegUser } from 'react-icons/fa'
 import { useSelector } from 'react-redux'
@@ -62,19 +58,27 @@ const AppHeaderDropdown = () => {
     <CDropdown variant="nav-item" className="font-poppins">
       <CDropdownToggle placement="bottom-end" className="py-0 pe-0" caret={false}>
         <div className="d-flex align-items-center">
-          <div className="d-flex flex-column text-end me-2 lh-1">
+          <div className="d-none d-md-flex flex-column text-end me-2 lh-1">
             <span className="fw-semibold font-poppins">
               {user?.employee?.person.names} {user?.employee?.person.last_names}
             </span>
             <small className="text-medium-emphasis font-inter">{user?.email}</small>
           </div>
-          <CAvatar style={{ background: '#24247F' }} size="md">
+          <CAvatar className="bg-kanri-navy" size="md">
             <FaRegUser className="text-white" />
           </CAvatar>
         </div>
       </CDropdownToggle>
-      <CDropdownMenu className="pt-0" placement="bottom-end" style={{ cursor: 'pointer' }}>
+      <CDropdownMenu className="pt-0 cursor-pointer" placement="bottom-end">
         <CDropdownHeader className="bg-body-secondary fw-semibold mb-2">Cuenta</CDropdownHeader>
+        <div className="d-md-none px-3 pb-2 mb-2 border-bottom lh-sm header-user-info">
+          <div className="fw-semibold text-truncate">
+            {user?.employee?.person.names} {user?.employee?.person.last_names}
+          </div>
+          <small className="text-medium-emphasis font-inter text-truncate d-block">
+            {user?.email}
+          </small>
+        </div>
         <CDropdownItem href="/profile">
           <CIcon icon={cilUser} className="me-2" />
           Perfil

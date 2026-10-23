@@ -445,10 +445,10 @@ export const EditProcess = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex align-items-center justify-content-between">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div className="d-flex align-items-center">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
           <span className="fw-bold fs-5 font-montserrat">Editar Proceso</span>
         </div>
         <div className="d-flex justify-content-end align-items-center mt-3 gap-2">

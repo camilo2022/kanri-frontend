@@ -893,36 +893,27 @@ export const Show = ({
 
   return (
     <>
-      <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-        <div className="d-flex align-items-center justify-content-between mb-4">
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
           <div className="d-flex">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={32} />
+            <IoMdArrowDropright className="text-kanri-red" size={32} />
             <div className="d-flex flex-column">
               <span
-                className="fw-bold font-montserrat"
-                style={{
-                  fontSize: '1.2rem',
-                  color: '#0F172A',
-                  lineHeight: '1.1',
-                }}
+                className="fw-bold font-montserrat text-kanri-strong"
+                style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
               >
                 Reportes
               </span>
               <span
-                className="font-inter"
-                style={{
-                  color: '#64748B',
-                  fontSize: '.80rem',
-                  fontWeight: 400,
-                  marginTop: '2px',
-                }}
+                className="font-inter text-kanri-muted"
+                style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
               >
                 Visualiza los reportes
               </span>
             </div>
           </div>
         </div>
-        <div className="animate-fade-in px-4">
+        <div className="animate-fade-in px-0 px-md-4">
           {!selectedReport ? (
             <>
               <div className="mb-3 animate-fade-in">
@@ -955,28 +946,24 @@ export const Show = ({
               <div
                 className="d-flex flex-column align-items-center text-center p-4"
                 style={{
-                  color: '#94A3B8',
+                  color: 'var(--kanri-gray-400)',
                 }}
               >
-                <FileChartColumn size={60} strokeWidth={1.5} />
+                <FileChartColumn size={60} strokeWidth={1.5} className="d-none d-md-block" />
                 <div className="mt-3 fw-semibold fs-5 font-inter">Ningun reporte seleccionado</div>
               </div>
             </>
           ) : !report ? (
             <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
               <CSpinner
+                className="size-24 text-kanri-navy"
                 size="sm"
-                style={{
-                  color: '#24247f',
-                  width: '24px',
-                  height: '24px',
-                  borderWidth: '3px',
-                }}
+                style={{ borderWidth: '3px' }}
               />
               <div className="d-flex flex-column text-start mt-4">
                 <span
-                  className="font-montserrat small fw-bold"
-                  style={{ color: '#24247f', letterSpacing: '0.3px' }}
+                  className="font-montserrat small fw-bold text-kanri-navy"
+                  style={{ letterSpacing: '0.3px' }}
                 >
                   Cargando reporte...
                 </span>
@@ -984,21 +971,11 @@ export const Show = ({
             </div>
           ) : (
             <div className="animate-fade-in">
-              <div
-                className="d-flex align-items-center justify-content-between p-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden mb-3"
-                style={{
-                  borderColor: '#E2E8F0',
-                  backgroundColor: '#F8FAFC',
-                }}
-              >
+              <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 p-md-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden mb-3 border-kanri bg-kanri-gray-50">
                 <div className="d-flex align-items-center gap-3">
                   <div
-                    className="d-flex align-items-center justify-content-center rounded-2 text-white shadow-sm"
-                    style={{
-                      width: '50px',
-                      height: '50px',
-                      backgroundColor: '#24247f',
-                    }}
+                    className="d-none d-md-flex align-items-center justify-content-center rounded-2 text-white shadow-sm bg-kanri-navy"
+                    style={{ width: '50px', height: '50px' }}
                   >
                     <FileCog size={24} />
                   </div>
@@ -1010,25 +987,20 @@ export const Show = ({
                       Reporte Seleccionado
                     </span>
                     <h4
-                      className="font-montserrat fw-bold mb-1 text-dark"
-                      style={{ color: '#0F172A', fontSize: '1.2rem' }}
+                      className="font-montserrat fw-bold mb-1 text-dark text-kanri-strong"
+                      style={{ fontSize: '1.2rem' }}
                     >
                       {report?.name}
                     </h4>
                     <p
-                      className="font-montserrat text-muted mb-0"
-                      style={{ fontSize: '0.85rem', fontWeight: '500' }}
+                      className="font-montserrat text-muted mb-0 fs-sm"
+                      style={{ fontWeight: '500' }}
                     >
                       {report?.description}
                     </p>
                   </div>
                 </div>
-                <div
-                  className="d-flex flex-column align-items-stretch gap-2 font-inter"
-                  style={{
-                    width: '180px',
-                  }}
-                >
+                <div className="d-flex flex-column align-items-stretch gap-2 font-inter collection-actions">
                   <CButton
                     className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-change-collection"
                     size="sm"
@@ -1066,29 +1038,25 @@ export const Show = ({
                   )}
                 </div>
                 <div
-                  className="position-absolute top-0 start-0 h-100"
-                  style={{ width: '4px', backgroundColor: '#24247f' }}
+                  className="position-absolute top-0 start-0 h-100 bg-kanri-navy"
+                  style={{ width: '4px' }}
                 />
               </div>
 
               <div
-                className={`p-3 rounded-2 bg-white position-relative  ${
+                className={`bg-kanri-gray-50 p-3 rounded-2 bg-white position-relative  ${
                   errors?.fields || errors?.filters ? 'report-config-error' : ''
                 }`}
                 style={{
-                  border: `1px solid ${errors?.fields || errors?.filters ? '#DC3545' : '#dbdfe6'}`,
-                  backgroundColor: '#F8FAFC',
+                  border: `1px solid ${errors?.fields || errors?.filters ? 'var(--kanri-danger)' : 'var(--kanri-gray-200)'}`,
                 }}
               >
                 {report?.settings?.context && hierarchy.length > 0 && (
                   <>
                     <div>
-                      <div className="d-flex align-items-center justify-content-between mb-2">
+                      <div className="report-section-header mb-2">
                         <div className="d-flex align-items-center gap-2">
-                          <span
-                            className="font-inter fw-semibold text-secondary"
-                            style={{ fontSize: '0.75rem' }}
-                          >
+                          <span className="font-inter fw-semibold text-secondary fs-xs">
                             ORIGEN DE LA INFORMACIÓN
                           </span>
 
@@ -1106,12 +1074,7 @@ export const Show = ({
                           {errors?.fields && (
                             <div className="d-flex align-items-center gap-1 text-danger error-message">
                               <AlertCircle size={14} />
-                              <span
-                                className="font-inter fw-semibold"
-                                style={{ fontSize: '0.7rem' }}
-                              >
-                                {errors.fields}
-                              </span>
+                              <span className="font-inter fw-semibold fs-xs">{errors.fields}</span>
                             </div>
                           )}
                         </div>
@@ -1146,12 +1109,9 @@ export const Show = ({
                                 style={{ minWidth: '200px' }}
                               >
                                 <div
-                                  className="font-inter mb-1"
+                                  className="font-inter mb-1 fs-2xs fw-semibold text-uppercase"
                                   style={{
-                                    fontSize: '0.68rem',
-                                    color: '#94A3B8',
-                                    fontWeight: 600,
-                                    textTransform: 'uppercase',
+                                    color: 'var(--kanri-gray-400)',
                                     letterSpacing: '0.04em',
                                   }}
                                 >
@@ -1187,13 +1147,13 @@ export const Show = ({
                                       fontSize: '0.78rem',
                                       borderColor:
                                         level === currentLevel && state.hasValue
-                                          ? '#24247F'
-                                          : '#DBDFE6',
+                                          ? 'var(--kanri-navy-text)'
+                                          : 'var(--kanri-gray-200)',
                                       boxShadow: 'none',
                                       borderRadius: '7px',
-                                      backgroundColor: '#FFFFFF',
+                                      backgroundColor: 'var(--kanri-surface)',
                                       '&:hover': {
-                                        borderColor: '#1857b6',
+                                        borderColor: 'var(--kanri-blue)',
                                         boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                                       },
                                     }),
@@ -1211,13 +1171,13 @@ export const Show = ({
 
                                     singleValue: (base) => ({
                                       ...base,
-                                      color: '#334155',
+                                      color: 'var(--kanri-gray-700)',
                                       fontWeight: 600,
                                     }),
 
                                     placeholder: (base) => ({
                                       ...base,
-                                      color: '#94A3B8',
+                                      color: 'var(--kanri-gray-400)',
                                       fontWeight: 500,
                                     }),
 
@@ -1230,7 +1190,7 @@ export const Show = ({
                                       ...base,
                                       zIndex: 99999,
                                       fontSize: '0.78rem',
-                                      border: '1px solid #E2E8F0',
+                                      border: '1px solid var(--kanri-gray-200)',
                                       boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)',
                                       borderRadius: '7px',
                                       overflow: 'hidden',
@@ -1247,8 +1207,10 @@ export const Show = ({
                                       fontSize: '0.78rem',
                                       borderRadius: '5px',
                                       cursor: 'pointer',
-                                      backgroundColor: state.isFocused ? '#F1F5F9' : '#FFFFFF',
-                                      color: '#334155',
+                                      backgroundColor: state.isFocused
+                                        ? 'var(--kanri-gray-100)'
+                                        : 'var(--kanri-surface)',
+                                      color: 'var(--kanri-gray-700)',
                                     }),
                                   }}
                                 />
@@ -1258,28 +1220,24 @@ export const Show = ({
                               {hasNextLevel && hasChildren && (
                                 <button
                                   type="button"
-                                  className="border-0 d-flex align-items-center justify-content-center flex-shrink-0"
+                                  className="border-0 d-flex align-items-center justify-content-center flex-shrink-0 rounded-2 bg-kanri-gray-50 text-kanri-navy cursor-pointer"
                                   style={{
                                     width: '28px',
                                     height: '28px',
                                     padding: 0,
                                     marginTop: '19px',
-                                    borderRadius: '6px',
-                                    backgroundColor: '#F8FAFC',
-                                    border: '1px solid #E2E8F0',
-                                    color: '#24247F',
-                                    cursor: 'pointer',
+                                    border: '1px solid var(--kanri-gray-200)',
                                     transition: 'all .2s ease',
                                   }}
                                   title={`Seleccionar ${nextLevel.label.toLowerCase()}`}
                                   onClick={() => goToContextLevel(level + 1)}
                                   onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor = '#EEF2FF'
-                                    e.currentTarget.style.borderColor = '#C7D2FE'
+                                    e.currentTarget.style.backgroundColor = 'var(--kanri-info-soft)'
+                                    e.currentTarget.style.borderColor = 'var(--kanri-gray-300)'
                                   }}
                                   onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor = '#F8FAFC'
-                                    e.currentTarget.style.borderColor = '#E2E8F0'
+                                    e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
+                                    e.currentTarget.style.borderColor = 'var(--kanri-gray-200)'
                                   }}
                                 >
                                   <ChevronRight size={15} />
@@ -1294,28 +1252,24 @@ export const Show = ({
                     <div
                       className="my-3"
                       style={{
-                        borderTop: '1px solid #E2E8F0',
+                        borderTop: '1px solid var(--kanri-gray-200)',
                       }}
                     />
                   </>
                 )}
                 <div>
-                  <div className="d-flex align-items-center justify-content-between mb-2">
+                  <div className="report-section-header mb-2">
                     <div className="d-flex align-items-center gap-2">
-                      <span
-                        className="font-inter fw-semibold text-secondary"
-                        style={{ fontSize: '0.75rem' }}
-                      >
+                      <span className="font-inter fw-semibold text-secondary fs-xs">
                         COLUMNAS DEL REPORTE
                       </span>
 
                       {selectedFields?.length > 0 && (
                         <span
-                          className="font-inter fw-semibold px-2 py-1 rounded-pill"
+                          className="font-inter fw-semibold px-2 py-1 rounded-pill fs-2xs"
                           style={{
-                            fontSize: '0.65rem',
-                            backgroundColor: '#EEF2FF',
-                            color: '#3730A3',
+                            backgroundColor: 'var(--kanri-info-soft)',
+                            color: 'var(--kanri-blue-dark)',
                           }}
                         >
                           {selectedFields.length}{' '}
@@ -1326,9 +1280,7 @@ export const Show = ({
                       {errors?.fields && (
                         <div className="d-flex align-items-center gap-1 text-danger error-message">
                           <AlertCircle size={14} />
-                          <span className="font-inter fw-semibold" style={{ fontSize: '0.7rem' }}>
-                            {errors.fields}
-                          </span>
+                          <span className="font-inter fw-semibold fs-xs">{errors.fields}</span>
                         </div>
                       )}
                     </div>
@@ -1352,8 +1304,10 @@ export const Show = ({
                             key={field.data_key}
                             className="d-inline-flex align-items-center gap-1 px-2 py-2 rounded-pill border"
                             style={{
-                              borderColor: isNew ? '#22C55E' : '#E2E8F0',
-                              backgroundColor: isNew ? '#F0FDF4' : '#F8FAFC',
+                              borderColor: isNew ? '#22C55E' : 'var(--kanri-gray-200)',
+                              backgroundColor: isNew
+                                ? 'var(--kanri-success-soft)'
+                                : 'var(--kanri-gray-50)',
                               boxShadow: isNew ? '0 0 0 1px rgba(34, 197, 94, 0.08)' : 'none',
                             }}
                             title={
@@ -1363,9 +1317,9 @@ export const Show = ({
                             }
                           >
                             <span
+                              className="fs-2xs"
                               style={{
-                                fontSize: '0.68rem',
-                                color: isNew ? '#16A34A' : '#94A3B8',
+                                color: isNew ? 'var(--kanri-success)' : 'var(--kanri-gray-400)',
                                 fontWeight: 500,
                               }}
                             >
@@ -1373,19 +1327,19 @@ export const Show = ({
                             </span>
 
                             <span
-                              style={{
-                                color: isNew ? '#86EFAC' : '#CBD5E1',
-                                fontSize: '0.7rem',
-                              }}
+                              className="fs-xs"
+                              style={{ color: isNew ? '#86EFAC' : 'var(--kanri-gray-300)' }}
                             >
                               /
                             </span>
 
                             <span
+                              className="fw-semibold"
                               style={{
                                 fontSize: '0.72rem',
-                                color: isNew ? '#15803D' : '#475569',
-                                fontWeight: 600,
+                                color: isNew
+                                  ? 'var(--kanri-success-dark)'
+                                  : 'var(--kanri-gray-600)',
                               }}
                             >
                               {field.label}
@@ -1394,7 +1348,7 @@ export const Show = ({
                         )
                       })
                     ) : (
-                      <span className="font-inter text-muted" style={{ fontSize: '0.75rem' }}>
+                      <span className="font-inter text-muted fs-xs">
                         No hay columnas configuradas.
                       </span>
                     )}
@@ -1404,26 +1358,21 @@ export const Show = ({
                 <div
                   className="my-3"
                   style={{
-                    borderTop: '1px solid #E2E8F0',
+                    borderTop: '1px solid var(--kanri-gray-200)',
                   }}
                 />
 
                 <div>
-                  <div className="d-flex align-items-center justify-content-between mb-3">
+                  <div className="report-section-header mb-3">
                     <div className="d-flex align-items-center gap-2">
-                      <span
-                        className="font-inter fw-semibold text-secondary"
-                        style={{ fontSize: '0.75rem' }}
-                      >
+                      <span className="font-inter fw-semibold text-secondary fs-xs">
                         FILTROS APLICABLES
                       </span>
 
                       {errors?.filters && (
                         <div className="d-flex align-items-center gap-1 text-danger error-message">
                           <AlertCircle size={14} />
-                          <span className="font-inter fw-semibold" style={{ fontSize: '0.7rem' }}>
-                            {errors.filters}
-                          </span>
+                          <span className="font-inter fw-semibold fs-xs">{errors.filters}</span>
                         </div>
                       )}
 
@@ -1452,39 +1401,25 @@ export const Show = ({
                       {openFilterMenu && (
                         <div
                           ref={filterMenuRef}
-                          className="position-absolute bg-white rounded-3 shadow-sm font-inter"
+                          className="position-absolute bg-white rounded-3 shadow-sm font-inter overflow-hidden"
                           style={{
                             top: 'calc(100% + 8px)',
                             right: 0,
                             width: '300px',
+                            maxWidth: 'calc(100vw - 2rem)',
                             zIndex: 99999,
-                            overflow: 'hidden',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid var(--kanri-gray-200)',
                           }}
                         >
-                          <div
-                            className="px-3 py-3 border-bottom"
-                            style={{
-                              backgroundColor: '#F8FAFC',
-                            }}
-                          >
+                          <div className="px-3 py-3 border-bottom bg-kanri-gray-50">
                             <div
-                              className="fw-bold"
-                              style={{
-                                fontSize: '0.72rem',
-                                letterSpacing: '0.05em',
-                                color: '#24247F',
-                              }}
+                              className="fw-bold text-kanri-navy"
+                              style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}
                             >
                               FILTROS DEL REPORTE
                             </div>
 
-                            <div
-                              className="text-muted mt-1"
-                              style={{
-                                fontSize: '0.7rem',
-                              }}
-                            >
+                            <div className="text-muted mt-1 fs-xs">
                               Selecciona los filtros que deseas aplicar
                             </div>
                           </div>
@@ -1507,12 +1442,13 @@ export const Show = ({
                                   <button
                                     key={filter.key}
                                     type="button"
-                                    className="w-100 border-0 d-flex align-items-center justify-content-between px-3 py-2"
+                                    className="w-100 border-0 d-flex align-items-center justify-content-between px-3 py-2 cursor-pointer"
                                     style={{
-                                      cursor: 'pointer',
                                       fontSize: '0.78rem',
                                       textAlign: 'left',
-                                      backgroundColor: isSelected ? '#F8FAFC' : '#FFFFFF',
+                                      backgroundColor: isSelected
+                                        ? 'var(--kanri-gray-50)'
+                                        : 'var(--kanri-surface)',
                                       transition: 'background-color 0.15s ease',
                                     }}
                                     onClick={() => {
@@ -1523,18 +1459,20 @@ export const Show = ({
                                       }
                                     }}
                                     onMouseEnter={(e) => {
-                                      e.currentTarget.style.backgroundColor = '#F8FAFC'
+                                      e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
                                     }}
                                     onMouseLeave={(e) => {
                                       e.currentTarget.style.backgroundColor = isSelected
-                                        ? '#F8FAFC'
-                                        : '#FFFFFF'
+                                        ? 'var(--kanri-gray-50)'
+                                        : 'var(--kanri-surface)'
                                     }}
                                   >
                                     <span
                                       className="d-flex align-items-center gap-2"
                                       style={{
-                                        color: isSelected ? '#24247F' : '#475569',
+                                        color: isSelected
+                                          ? 'var(--kanri-navy-text)'
+                                          : 'var(--kanri-gray-600)',
                                         fontWeight: isSelected ? 600 : 500,
                                       }}
                                     >
@@ -1542,14 +1480,15 @@ export const Show = ({
                                     </span>
 
                                     <span
-                                      className="d-flex align-items-center justify-content-center rounded-circle"
+                                      className="d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0"
                                       style={{
-                                        width: '24px',
-                                        height: '24px',
-                                        backgroundColor: isSelected ? '#FEE2E2' : '#EEF2FF',
-                                        color: isSelected ? '#DC3545' : '#24247F',
+                                        backgroundColor: isSelected
+                                          ? 'var(--kanri-danger-soft)'
+                                          : 'var(--kanri-info-soft)',
+                                        color: isSelected
+                                          ? 'var(--kanri-danger)'
+                                          : 'var(--kanri-navy-text)',
                                         transition: 'all 0.2s ease',
-                                        flexShrink: 0,
                                       }}
                                     >
                                       {isSelected ? (
@@ -1562,12 +1501,7 @@ export const Show = ({
                                 )
                               })
                             ) : (
-                              <div
-                                className="px-3 py-4 text-center text-muted"
-                                style={{
-                                  fontSize: '0.75rem',
-                                }}
-                              >
+                              <div className="px-3 py-4 text-center text-muted fs-xs">
                                 <div className="mb-1">No hay filtros disponibles</div>
 
                                 <small>Agrega filtros para configurar el reporte.</small>
@@ -1589,14 +1523,10 @@ export const Show = ({
 
                         return (
                           <div key={key} className="col-12 col-md-3">
-                            <div className="d-flex align-items-center justify-content-between mb-1">
+                            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                               <CFormLabel
-                                className="mb-0"
-                                style={{
-                                  color: '#64748B',
-                                  fontSize: '0.76rem',
-                                  fontWeight: 600,
-                                }}
+                                className="mb-0 text-kanri-muted fw-semibold"
+                                style={{ fontSize: '0.76rem' }}
                               >
                                 {item.label}
                               </CFormLabel>
@@ -1604,13 +1534,10 @@ export const Show = ({
                               {!isDefault && (
                                 <button
                                   type="button"
-                                  className="border-0 bg-transparent p-0 d-flex align-items-center justify-content-center"
+                                  className="border-0 bg-transparent p-0 d-flex align-items-center justify-content-center cursor-pointer"
                                   onClick={() => removeFilter(key)}
                                   title="Quitar filtro"
-                                  style={{
-                                    color: '#94A3B8',
-                                    cursor: 'pointer',
-                                  }}
+                                  style={{ color: 'var(--kanri-gray-400)' }}
                                 >
                                   <X size={14} />
                                 </button>
@@ -1639,39 +1566,39 @@ export const Show = ({
                                   Option: ({ children, isSelected, innerProps }) => (
                                     <div
                                       {...innerProps}
-                                      className="d-flex align-items-center"
+                                      className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
                                       style={{
                                         padding: '9px 12px',
-                                        cursor: 'pointer',
-                                        backgroundColor: 'white',
-                                        color: '#334155',
-                                        fontSize: '0.82rem',
+                                        backgroundColor: 'var(--kanri-surface)',
                                       }}
                                       onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = '#F8FAFC'
+                                        e.currentTarget.style.backgroundColor =
+                                          'var(--kanri-gray-50)'
                                       }}
                                       onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'white'
+                                        e.currentTarget.style.backgroundColor =
+                                          'var(--kanri-surface)'
                                       }}
                                     >
                                       <div
-                                        className="d-flex align-items-center justify-content-center me-2"
+                                        className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
                                         style={{
                                           width: '16px',
                                           height: '16px',
                                           border: isSelected
-                                            ? '1px solid #24247F'
-                                            : '1px solid #CBD5E1',
+                                            ? '1px solid var(--kanri-navy-text)'
+                                            : '1px solid var(--kanri-gray-300)',
                                           borderRadius: '3px',
-                                          backgroundColor: isSelected ? '#24247F' : 'white',
-                                          flexShrink: 0,
+                                          backgroundColor: isSelected
+                                            ? 'var(--kanri-navy)'
+                                            : 'var(--kanri-surface)',
                                         }}
                                       >
                                         {isSelected && (
                                           <span
+                                            className="fs-xs"
                                             style={{
                                               color: 'white',
-                                              fontSize: '11px',
                                               lineHeight: 1,
                                               fontWeight: 700,
                                             }}
@@ -1690,14 +1617,12 @@ export const Show = ({
 
                                     return (
                                       <span
+                                        className="fs-sm text-kanri-body flex-shrink-0"
                                         style={{
                                           display: 'inline-flex',
                                           alignItems: 'center',
-                                          fontSize: '0.82rem',
-                                          color: '#334155',
                                           marginRight: '4px',
                                           whiteSpace: 'nowrap',
-                                          flexShrink: 0,
                                           minWidth: 'max-content',
                                         }}
                                       >
@@ -1721,12 +1646,14 @@ export const Show = ({
                                     ...base,
                                     minHeight: '38px',
                                     height: '38px',
-                                    borderColor: state.hasValue ? '#24247F' : '#DBDFE6',
+                                    borderColor: state.hasValue
+                                      ? 'var(--kanri-navy-text)'
+                                      : 'var(--kanri-gray-200)',
                                     boxShadow: 'none',
                                     borderRadius: '0.375rem',
                                     fontSize: '0.82rem',
                                     '&:hover': {
-                                      borderColor: '#1857b6',
+                                      borderColor: 'var(--kanri-blue)',
                                       boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                                     },
                                   }),
@@ -1757,7 +1684,7 @@ export const Show = ({
                                   multiValueLabel: (base) => ({
                                     ...base,
                                     padding: 0,
-                                    color: '#334155',
+                                    color: 'var(--kanri-gray-700)',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -1811,39 +1738,39 @@ export const Show = ({
                                   Option: ({ children, isSelected, innerProps }) => (
                                     <div
                                       {...innerProps}
-                                      className="d-flex align-items-center"
+                                      className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
                                       style={{
                                         padding: '9px 12px',
-                                        cursor: 'pointer',
-                                        backgroundColor: 'white',
-                                        color: '#334155',
-                                        fontSize: '0.82rem',
+                                        backgroundColor: 'var(--kanri-surface)',
                                       }}
                                       onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = '#F8FAFC'
+                                        e.currentTarget.style.backgroundColor =
+                                          'var(--kanri-gray-50)'
                                       }}
                                       onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'white'
+                                        e.currentTarget.style.backgroundColor =
+                                          'var(--kanri-surface)'
                                       }}
                                     >
                                       <div
-                                        className="d-flex align-items-center justify-content-center me-2"
+                                        className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
                                         style={{
                                           width: '16px',
                                           height: '16px',
                                           border: isSelected
-                                            ? '1px solid #24247F'
-                                            : '1px solid #CBD5E1',
+                                            ? '1px solid var(--kanri-navy-text)'
+                                            : '1px solid var(--kanri-gray-300)',
                                           borderRadius: '3px',
-                                          backgroundColor: isSelected ? '#24247F' : 'white',
-                                          flexShrink: 0,
+                                          backgroundColor: isSelected
+                                            ? 'var(--kanri-navy)'
+                                            : 'var(--kanri-surface)',
                                         }}
                                       >
                                         {isSelected && (
                                           <span
+                                            className="fs-xs"
                                             style={{
                                               color: 'white',
-                                              fontSize: '11px',
                                               lineHeight: 1,
                                               fontWeight: 700,
                                             }}
@@ -1862,14 +1789,12 @@ export const Show = ({
 
                                     return (
                                       <span
+                                        className="fs-sm text-kanri-body flex-shrink-0"
                                         style={{
                                           display: 'inline-flex',
                                           alignItems: 'center',
-                                          fontSize: '0.82rem',
-                                          color: '#334155',
                                           marginRight: '4px',
                                           whiteSpace: 'nowrap',
-                                          flexShrink: 0,
                                           minWidth: 'max-content',
                                         }}
                                       >
@@ -1888,12 +1813,14 @@ export const Show = ({
                                     ...base,
                                     minHeight: '38px',
                                     height: '38px',
-                                    borderColor: state.hasValue ? '#24247F' : '#DBDFE6',
+                                    borderColor: state.hasValue
+                                      ? 'var(--kanri-navy-text)'
+                                      : 'var(--kanri-gray-200)',
                                     boxShadow: 'none',
                                     borderRadius: '0.375rem',
                                     fontSize: '0.82rem',
                                     '&:hover': {
-                                      borderColor: '#1857b6',
+                                      borderColor: 'var(--kanri-blue)',
                                       boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                                     },
                                   }),
@@ -1924,7 +1851,7 @@ export const Show = ({
                                   multiValueLabel: (base) => ({
                                     ...base,
                                     padding: 0,
-                                    color: '#334155',
+                                    color: 'var(--kanri-gray-700)',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -2002,20 +1929,19 @@ export const Show = ({
               </div>
               {data && (
                 <div
-                  className="mt-4 animate-fade-in"
+                  className="mt-4 animate-fade-in rounded-3 overflow-hidden"
                   style={{
-                    border: '1px solid #DBDFE6',
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    backgroundColor: '#FFFFFF',
+                    border: '1px solid var(--kanri-gray-200)',
+                    backgroundColor: 'var(--kanri-surface)',
                   }}
                 >
                   <div className="p-0">
                     {loading ? (
                       <div className="d-flex flex-column align-items-center justify-content-center p-5">
                         <CSpinner
+                          className="text-kanri-navy"
                           size="sm"
-                          style={{ color: '#24247f', width: '28px', height: '28px' }}
+                          style={{ width: '28px', height: '28px' }}
                         />
                         <span className="font-inter small fw-semibold mt-3 text-muted">
                           Generando reporte...
@@ -2028,8 +1954,8 @@ export const Show = ({
                           style={{
                             width: '56px',
                             height: '56px',
-                            backgroundColor: '#F1F5F9',
-                            color: '#94A3B8',
+                            backgroundColor: 'var(--kanri-gray-100)',
+                            color: 'var(--kanri-gray-400)',
                           }}
                         >
                           <FileSpreadsheet size={28} />
@@ -2041,8 +1967,8 @@ export const Show = ({
                           No hay datos para mostrar
                         </span>
                         <p
-                          className="font-inter text-muted mb-0 mt-1"
-                          style={{ fontSize: '0.8rem', maxWidth: '360px' }}
+                          className="font-inter text-muted mb-0 mt-1 fs-xs"
+                          style={{ maxWidth: '360px' }}
                         >
                           Ajusta los filtros o columnas y haz clic en "Filtrar" para generar la
                           información.
@@ -2064,33 +1990,24 @@ export const Show = ({
                             <tr className="font-poppins">
                               <th
                                 colSpan={selectedFields.length}
-                                className="text-center align-middle"
-                                style={{
-                                  ...thStyle,
-                                  padding: '14px 18px',
-                                  backgroundColor: '#F8FAFC',
-                                  borderBottom: '1px solid #E2E8F0',
-                                }}
+                                className="text-center align-middle modal-header-soft"
+                                style={{ ...thStyle, padding: '14px 18px' }}
                               >
-                                <div className="d-flex align-items-center justify-content-between">
+                                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                   <div className="d-flex align-items-center gap-2">
                                     <span
-                                      className="fw-bold"
-                                      style={{
-                                        color: '#1E293B',
-                                        fontSize: '0.9rem',
-                                      }}
+                                      className="fw-bold fs-base"
+                                      style={{ color: 'var(--kanri-gray-800)' }}
                                     >
                                       {report.name}
                                     </span>
 
                                     <CBadge
                                       shape="rounded-pill"
-                                      className="px-2 py-1 font-inter fw-semibold"
+                                      className="px-2 py-1 font-inter fw-semibold fs-xs"
                                       style={{
-                                        backgroundColor: '#F1F5F9',
-                                        color: '#475569',
-                                        fontSize: '0.7rem',
+                                        backgroundColor: 'var(--kanri-gray-100)',
+                                        color: 'var(--kanri-gray-600)',
                                       }}
                                     >
                                       {data.length} {data.length === 1 ? 'registro' : 'registros'}

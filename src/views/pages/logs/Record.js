@@ -22,10 +22,10 @@ import {
   CFormSelect,
   CRow,
   CCol,
-  CTooltip,
   CBadge,
   CCardBody,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { CModal, CModalHeader, CModalTitle, CModalBody } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import no_data from '../../../assets/images/no-data.png'
@@ -138,7 +138,7 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
       ),
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <CTooltip content="Ver detalles del cambio" placement="top">
+          <AppTooltip content="Ver detalles del cambio" placement="top">
             <button
               className="action-btn show-btn"
               disabled={!user?.permissions.some((p) => p.name === 'audits.find')}
@@ -151,7 +151,7 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
             >
               <Eye size={18} strokeWidth={1.5} />
             </button>
-          </CTooltip>
+          </AppTooltip>
         </div>
       ),
     }
@@ -231,7 +231,7 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
   return (
     <CCard className="mb-4 p-4 shadow-sm border-0">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Auditoria</span>
       </div>
       <div className="container-fluid px-3 mb-4">
@@ -287,7 +287,7 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
                         boxShadow: 'none',
                         borderRadius: '0.375rem',
                         '&:hover': {
-                          borderColor: '#1857b6',
+                          borderColor: 'var(--kanri-blue)',
                           boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                         },
                       }),
@@ -308,8 +308,12 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
                       }),
                       option: (base, state) => ({
                         ...base,
-                        backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                        color: state.isSelected ? '#1b3761' : '#212529',
+                        backgroundColor: state.isFocused
+                          ? 'var(--kanri-gray-100)'
+                          : 'var(--kanri-surface)',
+                        color: state.isSelected
+                          ? 'var(--kanri-blue-dark)'
+                          : 'var(--kanri-gray-900)',
                         fontWeight: state.isSelected ? 'bold' : '',
                         borderRadius: '0px',
                       }),
@@ -390,7 +394,7 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
                         boxShadow: 'none',
                         borderRadius: '0.375rem',
                         '&:hover': {
-                          borderColor: '#1857b6',
+                          borderColor: 'var(--kanri-blue)',
                           boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                         },
                       }),
@@ -411,8 +415,12 @@ export const Record = ({ data, models, audit, loading, fetchAudits, findAudit, u
                       }),
                       option: (base, state) => ({
                         ...base,
-                        backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                        color: state.isSelected ? '#1b3761' : '#212529',
+                        backgroundColor: state.isFocused
+                          ? 'var(--kanri-gray-100)'
+                          : 'var(--kanri-surface)',
+                        color: state.isSelected
+                          ? 'var(--kanri-blue-dark)'
+                          : 'var(--kanri-gray-900)',
                         fontWeight: state.isSelected ? 'bold' : '',
                         borderRadius: '0px',
                       }),

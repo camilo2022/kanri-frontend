@@ -40,7 +40,7 @@ import routes from '../routes'
  */
 const AppContent = () => {
   return (
-    <div className="px-5 mb-4">
+    <div className="px-2 px-sm-3 px-lg-5 mb-4">
       <Suspense fallback={<CSpinner color="primary" />}>
         <Routes>
           {routes.map((route, idx) => {

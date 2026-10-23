@@ -1,13 +1,6 @@
 import { useState } from 'react'
-import {
-  CFormInput,
-  CRow,
-  CCol,
-  CFormLabel,
-  CFormTextarea,
-  CFormCheck,
-  CTooltip,
-} from '@coreui/react'
+import { CFormInput, CRow, CCol, CFormLabel, CFormTextarea, CFormCheck } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
 import {
   Sheet,
@@ -39,7 +32,7 @@ const EditableField = ({
       <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
         <CFormLabel className="d-flex gap-2 font-inter mb-0">
           {label}
-          {is_required ? <span style={{ color: 'red', marginLeft: '-5px' }}>*</span> : ''}
+          {is_required ? <span className="required-mark">*</span> : ''}
         </CFormLabel>
         <div className="position-relative">
           {editing ? editor : display}
@@ -52,9 +45,7 @@ const EditableField = ({
             {error.map((message, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} className="flex-shrink-0" />
-                <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                  {message}
-                </small>
+                <small className="font-inter ws-pre-line">{message}</small>
               </div>
             ))}
           </div>
@@ -372,14 +363,14 @@ const InformationTransformation = ({
   }
 
   return (
-    <div className="position-relative p-4 border rounded-3" style={{ borderColor: '#e2e8f0' }}>
+    <div className="position-relative p-4 border rounded-3 border-kanri">
       <CRow className="g-3 mb-1">
         <CCol md={12} lg={3}>
           <CRow className="g-3">
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Delantera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <input
@@ -415,6 +406,7 @@ const InformationTransformation = ({
                         </div>
                         {!!photoDPreview.preview && (
                           <div
+                            className="d-flex align-items-center rounded-circle cursor-pointer"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -423,35 +415,29 @@ const InformationTransformation = ({
                             style={{
                               width: '34px',
                               height: '34px',
-                              borderRadius: '50%',
                               background: 'rgba(0,0,0,.65)',
-                              display: 'flex',
-                              alignItems: 'center',
                               justifyContent: 'center',
-                              cursor: 'pointer',
                               color: '#fff',
                             }}
                           >
-                            <CTooltip
+                            <AppTooltip
                               content="Eliminar imagen cargada"
                               style={{
                                 zIndex: 999999,
                               }}
                             >
                               <ImageMinus size={16} />
-                            </CTooltip>
+                            </AppTooltip>
                           </div>
                         )}
                       </div>
                       <img
                         src={photoDPreview.preview || photoDPreview.path}
                         alt="Foto Delantera"
-                        className={`img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
+                        className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
                         style={{
-                          width: '100%',
                           height: validated ? '375px' : '365px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
+                          background: 'var(--kanri-gray-50)',
                         }}
                       />
                       <div className="image-overlay gap-2">
@@ -464,7 +450,7 @@ const InformationTransformation = ({
                       className={`rounded d-flex flex-column align-items-center justify-content-center ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
                       style={{
                         height: validated ? '375px' : '365px',
-                        background: '#fafafa',
+                        background: 'var(--kanri-gray-50)',
                       }}
                     >
                       <ImagePlus size={40} className="mb-2 text-secondary" />
@@ -477,9 +463,7 @@ const InformationTransformation = ({
                     {errors?.['photo_d.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -497,7 +481,7 @@ const InformationTransformation = ({
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Trasera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <input
@@ -531,6 +515,7 @@ const InformationTransformation = ({
                         </div>
                         {!!photoTPreview.preview && (
                           <div
+                            className="d-flex align-items-center rounded-circle cursor-pointer"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -539,35 +524,29 @@ const InformationTransformation = ({
                             style={{
                               width: '34px',
                               height: '34px',
-                              borderRadius: '50%',
                               background: 'rgba(0,0,0,.65)',
-                              display: 'flex',
-                              alignItems: 'center',
                               justifyContent: 'center',
-                              cursor: 'pointer',
                               color: '#fff',
                             }}
                           >
-                            <CTooltip
+                            <AppTooltip
                               content="Eliminar imagen cargada"
                               style={{
                                 zIndex: 999999,
                               }}
                             >
                               <ImageMinus size={16} />
-                            </CTooltip>
+                            </AppTooltip>
                           </div>
                         )}
                       </div>
                       <img
                         src={photoTPreview.preview || photoTPreview.path}
                         alt="Foto Trasera"
-                        className={`img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
+                        className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
                         style={{
-                          width: '100%',
                           height: validated ? '375px' : '365px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
+                          background: 'var(--kanri-gray-50)',
                         }}
                       />
                       <div className="image-overlay gap-2">
@@ -580,7 +559,7 @@ const InformationTransformation = ({
                       className={`rounded d-flex flex-column align-items-center justify-content-center ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
                       style={{
                         height: validated ? '375px' : '365px',
-                        background: '#fafafa',
+                        background: 'var(--kanri-gray-50)',
                       }}
                     >
                       <ImagePlus size={40} className="mb-2 text-secondary" />
@@ -593,9 +572,7 @@ const InformationTransformation = ({
                     {errors?.['photo_t.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -701,9 +678,7 @@ const InformationTransformation = ({
                     {errors?.['product.trademark_id'].map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -1100,7 +1075,7 @@ const InformationTransformation = ({
                     />
 
                     {!errors?.['technical_sheet.physical_sample'] && validated && (
-                      <Check size={16} strokeWidth={5} color="#198754" />
+                      <Check size={16} strokeWidth={5} color="var(--kanri-success)" />
                     )}
                   </div>
                 </div>
@@ -1109,9 +1084,7 @@ const InformationTransformation = ({
                     {errors?.['technical_sheet.physical_sample'].map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -1516,9 +1489,7 @@ const InformationTransformation = ({
                     {errors?.['technical_sheet.observation'].map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -1561,9 +1532,7 @@ const InformationTransformation = ({
                     {errors?.['technical_sheet.description'].map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -1583,14 +1552,13 @@ const InformationTransformation = ({
       </CRow>
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen()}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0,0,0,.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
@@ -1601,29 +1569,22 @@ const InformationTransformation = ({
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255,255,255,.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
             }}
-            className="style-btn-action-image"
+            className="style-btn-action-image border-0 rounded-circle cursor-pointer"
           >
             <X size={20} />
           </button>
 
           <img
+            className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              borderRadius: '12px',
-            }}
+            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
           />
         </div>
       )}

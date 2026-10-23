@@ -43,7 +43,7 @@ const EditableField = ({
       <div className="d-flex flex-column gap-1">
         <CFormLabel className="d-flex gap-2 font-inter mb-0">
           {label}
-          {is_required ? <span style={{ color: 'red', marginLeft: '-5px' }}>*</span> : ''}
+          {is_required ? <span className="required-mark">*</span> : ''}
         </CFormLabel>
         <div className="position-relative">
           {editing ? editor : display}
@@ -56,9 +56,7 @@ const EditableField = ({
             {error.map((message, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} className="flex-shrink-0" />
-                <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                  {message}
-                </small>
+                <small className="font-inter ws-pre-line">{message}</small>
               </div>
             ))}
           </div>
@@ -229,26 +227,23 @@ const InformationProductionOrder = ({
   }
 
   return (
-    <div className="position-relative mt-4 p-4 border rounded-3" style={{ borderColor: '#e2e8f0' }}>
+    <div className="position-relative mt-4 p-3 p-md-4 border rounded-3 border-kanri">
       <div
-        className="position-absolute d-flex align-items-center text-white fw-bold font-montserrat shadow-sm"
+        className="position-absolute d-flex align-items-center text-white fw-bold font-montserrat shadow-sm fs-xs tracking-wider"
         style={{
           top: '-14px',
           right: '20px',
           backgroundColor: '#0934a8',
           padding: '6px 16px',
           borderRadius: '50px',
-          fontSize: '0.8rem',
-          letterSpacing: '1px',
         }}
       >
-        <span style={{ opacity: 0.85, marginRight: '6px', fontSize: '0.75rem' }}>LOTE</span>
+        <span className="fs-xs" style={{ opacity: 0.85, marginRight: '6px' }}>
+          LOTE
+        </span>
         <span
-          style={{
-            fontSize: '0.9rem',
-            borderLeft: '1px solid rgba(255,255,255,0.3)',
-            paddingLeft: '6px',
-          }}
+          className="fs-base"
+          style={{ borderLeft: '1px solid rgba(255,255,255,0.3)', paddingLeft: '6px' }}
         >
           {formData.cut || ''}
         </span>
@@ -259,7 +254,7 @@ const InformationProductionOrder = ({
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Delantera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_d" className="image-wrapper">
@@ -288,12 +283,10 @@ const InformationProductionOrder = ({
                       <img
                         src={technical_sheet?.photo_d?.path || ''}
                         alt="Foto Delantera"
-                        className={`img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
+                        className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
                         style={{
-                          width: '100%',
                           height: validated ? '270px' : '255px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
+                          background: 'var(--kanri-gray-50)',
                         }}
                       />
                     </>
@@ -304,9 +297,7 @@ const InformationProductionOrder = ({
                     {errors?.['photo_d.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -324,7 +315,7 @@ const InformationProductionOrder = ({
             <CCol md={6} lg={12}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 Foto Trasera
-                <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                <span className="required-mark">*</span>
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_t" className="image-wrapper">
@@ -353,12 +344,10 @@ const InformationProductionOrder = ({
                       <img
                         src={technical_sheet?.photo_t?.path || ''}
                         alt="Foto Trasera"
-                        className={`img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
+                        className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
                         style={{
-                          width: '100%',
                           height: validated ? '270px' : '255px',
-                          objectFit: 'contain',
-                          background: '#f8f9fa',
+                          background: 'var(--kanri-gray-50)',
                         }}
                       />
                     </>
@@ -369,9 +358,7 @@ const InformationProductionOrder = ({
                     {errors?.['photo_t.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -733,7 +720,7 @@ const InformationProductionOrder = ({
                     />
 
                     {!errors?.pocket_fabric && validated && (
-                      <Check size={16} strokeWidth={5} color="#198754" />
+                      <Check size={16} strokeWidth={5} color="var(--kanri-success)" />
                     )}
                   </div>
                 </div>
@@ -742,9 +729,7 @@ const InformationProductionOrder = ({
                     {errors?.pocket_fabric.map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -900,9 +885,7 @@ const InformationProductionOrder = ({
                     {errors?.observation.map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -923,23 +906,15 @@ const InformationProductionOrder = ({
                 <div className="flex-grow-1 d-flex flex-column">
                   {trazosFile ? (
                     <div
-                      className="d-flex align-items-center justify-content-between p-4 rounded-3 flex-grow-1 border"
-                      style={{
-                        backgroundColor: '#f8fafc',
-                        borderColor: '#cbd5e1',
-                        borderStyle: 'solid',
-                        minHeight: '130px',
-                      }}
+                      className="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 p-md-4 rounded-3 flex-grow-1 border bg-kanri-gray-50"
+                      style={{ minHeight: '130px' }}
                     >
                       <div className="d-flex align-items-center gap-3">
                         <div className="p-2 rounded bg-danger bg-opacity-10 text-danger">
                           <FileText size={24} />
                         </div>
                         <div className="d-flex flex-column">
-                          <span
-                            className="fw-medium text-dark font-inter text-break"
-                            style={{ fontSize: '0.875rem' }}
-                          >
+                          <span className="fw-medium text-dark font-inter text-break fs-sm">
                             {trazosFile.name}
                           </span>
                         </div>
@@ -947,8 +922,8 @@ const InformationProductionOrder = ({
 
                       <button
                         type="button"
-                        className="btn p-1 rounded-circle hover-bg-gray d-flex align-items-center justify-content-center"
-                        style={{ width: '32px', height: '32px', transition: 'all 0.2s' }}
+                        className="btn p-1 rounded-circle hover-bg-gray d-flex align-items-center justify-content-center size-32"
+                        style={{ transition: 'all 0.2s' }}
                         onClick={removeTrazosFile}
                       >
                         <X size={18} className="text-secondary" />
@@ -957,12 +932,8 @@ const InformationProductionOrder = ({
                   ) : (
                     <label
                       htmlFor="trazos_pdf"
-                      className="d-flex flex-column align-items-center justify-content-center p-3 rounded-3 flex-grow-1 text-center cursor-pointer editable-field-textarea"
-                      style={{
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                        minHeight: '130px',
-                      }}
+                      className="d-flex flex-column align-items-center justify-content-center p-3 rounded-3 flex-grow-1 text-center cursor-pointer editable-field-textarea cursor-pointer"
+                      style={{ transition: 'all 0.2s', minHeight: '130px' }}
                     >
                       <input
                         type="file"
@@ -972,10 +943,7 @@ const InformationProductionOrder = ({
                         onChange={handleTrazosChange}
                       />
                       <UploadCloud size={28} className="text-muted mb-2" />
-                      <span
-                        className="fw-semibold font-inter text-secondary"
-                        style={{ fontSize: '0.85rem' }}
-                      >
+                      <span className="fw-semibold font-inter text-secondary fs-sm">
                         Cargar archivo con los trazos
                       </span>
                     </label>
@@ -986,9 +954,7 @@ const InformationProductionOrder = ({
                     {errors?.strokes.map((message, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {message}
-                        </small>
+                        <small className="font-inter ws-pre-line">{message}</small>
                       </div>
                     ))}
                   </div>
@@ -1008,14 +974,13 @@ const InformationProductionOrder = ({
       </CRow>
       {showFullscreen && (
         <div
+          className="d-flex align-items-center"
           onClick={() => setShowFullscreen()}
           style={{
             position: 'fixed',
             inset: 0,
             background: 'rgba(0,0,0,.9)',
             zIndex: 99999999,
-            display: 'flex',
-            alignItems: 'center',
             justifyContent: 'center',
             padding: '40px',
           }}
@@ -1026,29 +991,22 @@ const InformationProductionOrder = ({
               position: 'absolute',
               top: '20px',
               right: '20px',
-              border: 'none',
               background: 'rgba(255,255,255,.15)',
               color: '#fff',
               width: '42px',
               height: '42px',
-              borderRadius: '50%',
-              cursor: 'pointer',
             }}
-            className="style-btn-action-image"
+            className="style-btn-action-image border-0 rounded-circle cursor-pointer"
           >
             <X size={20} />
           </button>
 
           <img
+            className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              borderRadius: '12px',
-            }}
+            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
           />
         </div>
       )}

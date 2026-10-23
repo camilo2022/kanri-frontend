@@ -9,9 +9,9 @@ import {
   CTableDataCell,
   CFormTextarea,
   CFormCheck,
-  CTooltip,
   CPopover,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { BadgeAlert, Database, Info, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Swal from 'sweetalert2'
@@ -154,22 +154,18 @@ const TableDinamicTechnicalSheet = ({
   return (
     <>
       {structure?.header && (
-        <div className="p-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+        <div className="p-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center gap-3 flex-grow-1">
             <div className="bg-white p-2 rounded shadow-sm">
-              <Database size={18} style={{ color: '#C21111' }} />
+              <Database className="text-kanri-red" size={18} />
             </div>
             <div className="d-flex flex-column w-100">
               <div className="d-flex align-items-center gap-2">
                 <div className="position-relative flex-grow-1" style={{ maxWidth: '300px' }}>
                   <span
                     size="sm"
-                    className="fw-bold font-poppins shadow-none transition-all border-0 p-0 bg-transparent custom-input-readonly"
-                    style={{
-                      fontSize: '17px',
-                      color: '#C21111',
-                      minWidth: '200px',
-                    }}
+                    className="fw-bold font-poppins shadow-none transition-all border-0 p-0 bg-transparent custom-input-readonly text-kanri-red"
+                    style={{ fontSize: '17px', minWidth: '200px' }}
                   >
                     {structure?.header || ''}
                   </span>
@@ -206,7 +202,7 @@ const TableDinamicTechnicalSheet = ({
       <div className="table-responsive">
         {structure?.body?.length > 0 ? (
           <CTable align="middle" className="mb-0 border-0">
-            <CTableHead style={{ backgroundColor: '#fdfdfd' }}>
+            <CTableHead className="bg-kanri-gray-50">
               <CTableRow>
                 {structure?.body?.map((field, index) => (
                   <CTableHeaderCell
@@ -217,8 +213,8 @@ const TableDinamicTechnicalSheet = ({
                     <div className="d-flex align-items-center justify-content-between gap-3 w-100">
                       <div className="d-flex align-items-center gap-1">
                         <span
-                          className="text-dark fw-bold font-montserrat"
-                          style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                          className="text-dark fw-bold font-montserrat fs-base"
+                          style={{ whiteSpace: 'nowrap' }}
                         >
                           {field.label}
                         </span>
@@ -234,8 +230,8 @@ const TableDinamicTechnicalSheet = ({
                 <CTableHeaderCell className="py-3 px-4 border-end border-light position-relative group-hover">
                   <div className="d-flex align-items-center justify-content-between gap-3 w-100">
                     <span
-                      className="text-dark fw-bold font-montserrat"
-                      style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                      className="text-dark fw-bold font-montserrat fs-base"
+                      style={{ whiteSpace: 'nowrap' }}
                     >
                       {'ACCIONES'}
                     </span>
@@ -374,8 +370,8 @@ const TableDinamicTechnicalSheet = ({
                                     }
                                     isSearchable
                                     filterOption={customFilterOption}
-                                    className="font-inter w-100"
-                                    style={{ fontSize: '11px', with: '100%' }}
+                                    className="font-inter w-100 fs-xs"
+                                    style={{ with: '100%' }}
                                     placeholder="Seleccione una opción"
                                     menuPortalTarget={document.body}
                                     menuPosition="fixed"
@@ -415,8 +411,8 @@ const TableDinamicTechnicalSheet = ({
                                 }}
                                 isSearchable
                                 filterOption={customFilterOption}
-                                className="font-inter w-100"
-                                style={{ fontSize: '11px', with: '100%' }}
+                                className="font-inter w-100 fs-xs"
+                                style={{ with: '100%' }}
                                 placeholder="Seleccione una opción"
                                 menuPortalTarget={document.body}
                                 menuPosition="fixed"
@@ -434,12 +430,8 @@ const TableDinamicTechnicalSheet = ({
                                 trigger="focus"
                                 title={
                                   <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                    style={{
-                                      color: '#991B1B',
-                                      fontSize: '0.85rem',
-                                      padding: '2px 0',
-                                    }}
+                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                   >
                                     <BadgeAlert size={15} className="text-danger" />
                                     <span>Errores de validación</span>
@@ -447,30 +439,23 @@ const TableDinamicTechnicalSheet = ({
                                 }
                                 content={
                                   <div
-                                    className="font-inter custom-popover-error"
-                                    style={{
-                                      maxWidth: '260px',
-                                      fontSize: '0.82rem',
-                                    }}
+                                    className="font-inter custom-popover-error fs-sm"
+                                    style={{ maxWidth: '260px' }}
                                   >
                                     {error_data_cell.map((err, i) => (
                                       <div
                                         key={i}
                                         className="d-flex align-items-start gap-2 p-1 rounded-2"
                                       >
-                                        <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                        <span className="ws-pre-line">{err}</span>
                                       </div>
                                     ))}
                                   </div>
                                 }
                               >
                                 <span
-                                  style={{
-                                    cursor: 'pointer',
-                                    color: '#ef4444',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                  }}
+                                  className="d-flex align-items-center cursor-pointer"
+                                  style={{ color: '#ef4444' }}
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     setOpenPopover((prev) => {
@@ -497,14 +482,14 @@ const TableDinamicTechnicalSheet = ({
                       style={{ width: '100px' }}
                     >
                       <div className="d-flex justify-content-center align-items-center h-100">
-                        <CTooltip content="Eliminar" placement="top" className="font-inter">
+                        <AppTooltip content="Eliminar" placement="top" className="font-inter">
                           <button
                             className="td-button-delete"
                             onClick={() => handleDeleteRow(index)}
                           >
                             <Trash2 size={16} />
                           </button>
-                        </CTooltip>
+                        </AppTooltip>
                       </div>
                     </CTableDataCell>
                   </CTableRow>

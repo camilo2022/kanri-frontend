@@ -361,9 +361,9 @@ const Settings = ({
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Configuración del Tipo de Insumo</span>
           </div>
           <CButton
@@ -377,7 +377,7 @@ const Settings = ({
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={4}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
@@ -409,19 +409,16 @@ const Settings = ({
           <div className="mb-3 mt-3 px-4">
             <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
               <span style={{ position: 'relative', width: 20, height: 20 }}>
-                <BetweenHorizontalStart size={18} style={{ color: '#C21111' }} />
+                <BetweenHorizontalStart className="text-kanri-red" size={18} />
               </span>
               Configuración de Estructura
             </h6>
             <small className="text-muted">
               Configura los datos que el usuario deberá llenar para este tipo de insumo.
             </small>
-            <div
-              className="mt-3 shadow-sm border-start border-4 rounded-end"
-              style={{ borderLeftColor: '#C21111', backgroundColor: '#fcfcfc' }}
-            >
-              <div className="d-flex flex-column gap-3 max-w-4xl mx-auto p-4">
-                <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="mt-3 shadow-sm border-start border-4 rounded-end bg-kanri-gray-50">
+              <div className="d-flex flex-column gap-3 max-w-4xl mx-auto p-2 p-md-4">
+                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                   <CButton
                     color="primary"
                     size="sm"
@@ -436,9 +433,8 @@ const Settings = ({
                   {editingIndex !== null && (
                     <div className="d-flex align-items-center gap-2">
                       <CButton
-                        color="success"
                         size="sm"
-                        className="d-flex align-items-center gap-2 font-inter btn-primary-revolve"
+                        className="d-flex align-items-center gap-2 font-inter btn-save-structure"
                         onClick={async () => {
                           const success = await handleSubmitEdit(structure)
                           setTimeout(() => {
@@ -490,11 +486,7 @@ const Settings = ({
                             >
                               <button
                                 type="button"
-                                className="btn text-primary btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn"
-                                style={{
-                                  width: '32px',
-                                  height: '32px',
-                                }}
+                                className="btn text-primary btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
                                 onClick={() => {
                                   const deepCopy = supply_type.settings.form.map((field) => ({
                                     ...field,
@@ -508,11 +500,7 @@ const Settings = ({
 
                               <button
                                 type="button"
-                                className="btn text-danger btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn"
-                                style={{
-                                  width: '32px',
-                                  height: '32px',
-                                }}
+                                className="btn text-danger btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
                                 onClick={() => handleRemoveField(index)}
                               >
                                 <Trash2 size={12} />
@@ -520,16 +508,16 @@ const Settings = ({
                             </div>
                           )}
                           <div
-                            className="p-3"
+                            className="p-3 border-kanri"
                             style={{
-                              borderColor: '#e2e8f0',
                               opacity: editingIndex !== index ? 0.6 : 1,
                               pointerEvents: editingIndex !== index ? 'none' : 'auto',
                               filter: editingIndex !== index ? 'grayscale(0.5)' : 'none',
-                              backgroundColor: editingIndex !== index ? '#f8fafc' : 'transparent',
+                              backgroundColor:
+                                editingIndex !== index ? 'var(--kanri-gray-50)' : 'transparent',
                             }}
                           >
-                            <div className="d-flex justify-content-between align-items-center mb-3">
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                               <div className="d-flex align-items-center gap-2">
                                 <div className="text-muted cursor-grab">
                                   <GripVertical size={20} />
@@ -543,10 +531,7 @@ const Settings = ({
                               <div className="col-md-5">
                                 <div className="row g-3">
                                   <div className="col-md-12">
-                                    <label
-                                      className="text-muted fw-bold"
-                                      style={{ fontSize: '9px' }}
-                                    >
+                                    <label className="text-muted fw-bold fs-2xs">
                                       NOMBRE VISIBLE
                                     </label>
                                     <CFormInput
@@ -589,16 +574,12 @@ const Settings = ({
                                     </CFormFeedback>
                                   </div>
                                   <div className="col-md-12">
-                                    <label
-                                      className="text-muted fw-bold"
-                                      style={{ fontSize: '9px' }}
-                                    >
+                                    <label className="text-muted fw-bold fs-2xs">
                                       NOMBRE VALOR
                                     </label>
                                     <CFormInput
                                       size="sm"
-                                      className="font-inter text-primary custom-input"
-                                      style={{ fontSize: '12px' }}
+                                      className="font-inter text-primary custom-input fs-xs"
                                       value={field.field}
                                       onChange={(e) =>
                                         handleChangeField(
@@ -638,13 +619,10 @@ const Settings = ({
                                 </div>
                               </div>
                               <div className="col-md-7 border-start ps-4">
-                                <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-                                  TIPO DE DATO
-                                </label>
+                                <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
                                 <CFormSelect
                                   size="sm"
-                                  className="font-inter shadow-sm custom-input"
-                                  style={{ fontSize: '12px' }}
+                                  className="font-inter shadow-sm custom-input fs-xs"
                                   value={field.type}
                                   onChange={(e) => {
                                     const selected = fieldTypes
@@ -733,10 +711,7 @@ const Settings = ({
                                   {field?.param && (
                                     <CCol md={4}>
                                       <div className="d-flex flex-column gap-2 mt-3">
-                                        <label
-                                          className="text-muted fw-bold"
-                                          style={{ fontSize: '9px' }}
-                                        >
+                                        <label className="text-muted fw-bold fs-2xs">
                                           {Object.values(models)
                                             .find((item) => item.model === field?.param)
                                             ?.label?.toUpperCase()}{' '}
@@ -744,8 +719,7 @@ const Settings = ({
                                         </label>
                                         <CFormSelect
                                           size="sm"
-                                          className="font-inter shadow-sm custom-input"
-                                          style={{ fontSize: '12px' }}
+                                          className="font-inter shadow-sm custom-input fs-xs"
                                           value={
                                             field[
                                               Object.values(models).find(
@@ -776,16 +750,12 @@ const Settings = ({
                                   <CCol md={4}>
                                     {field?.type === 'selectdinamic' && (
                                       <div className="d-flex flex-column gap-2 mt-3">
-                                        <label
-                                          className="text-muted fw-bold"
-                                          style={{ fontSize: '9px' }}
-                                        >
+                                        <label className="text-muted fw-bold fs-2xs">
                                           CANTIDAD DE VALORES
                                         </label>
                                         <CFormSelect
                                           size="sm"
-                                          className="font-inter shadow-sm custom-input"
-                                          style={{ fontSize: '12px' }}
+                                          className="font-inter shadow-sm custom-input fs-xs"
                                           value={field.cardinality || ''}
                                           onChange={(e) => {
                                             updateField(index, 'cardinality', e.target.value)
@@ -820,10 +790,7 @@ const Settings = ({
                                       : 'bg-white border'
                                   }`}
                                 >
-                                  <span
-                                    className="small font-inter fw-medium text-secondary"
-                                    style={{ fontSize: '11px' }}
-                                  >
+                                  <span className="small font-inter fw-medium text-secondary fs-xs">
                                     ¿Es obligatorio?
                                   </span>
                                   <CFormCheck

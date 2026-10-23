@@ -7,8 +7,8 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CTooltip,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import {
   TrendingDown,
   X,
@@ -108,26 +108,26 @@ export const SummaryMovementSection = ({
         return {
           icon: Clock3,
           color: '#eab308',
-          background: '#FFFCF0',
-          border: '#F0D875',
+          background: 'var(--kanri-amber-wash)',
+          border: 'var(--kanri-amber-line)',
           label: 'Pendiente',
         }
 
       case 'Aprobado':
         return {
           icon: CircleCheck,
-          color: '#16A34A',
-          background: '#F8FCF9',
-          border: '#D7F0DE',
+          color: 'var(--kanri-success)',
+          background: 'var(--kanri-green-wash)',
+          border: 'var(--kanri-green-line)',
           label: 'Aprobado',
         }
 
       case 'Rechazado':
         return {
           icon: CircleX,
-          color: '#DC2626',
-          background: '#FFF9F9',
-          border: '#F4D6D6',
+          color: 'var(--kanri-danger)',
+          background: 'var(--kanri-red-wash)',
+          border: 'var(--kanri-red-line)',
           label: 'Rechazado',
         }
 
@@ -135,17 +135,17 @@ export const SummaryMovementSection = ({
         return {
           icon: BanIcon,
           color: '#f97316',
-          background: '#FFF8F2',
-          border: '#F6C9A8',
+          background: 'var(--kanri-amber-wash)',
+          border: 'var(--kanri-amber-line)',
           label: 'Cancelado',
         }
 
       default:
         return {
           icon: Clock3,
-          color: '#64748B',
-          background: '#F8FAFC',
-          border: '#E2E8F0',
+          color: 'var(--kanri-gray-500)',
+          background: 'var(--kanri-gray-50)',
+          border: 'var(--kanri-gray-200)',
           label: status,
         }
     }
@@ -938,16 +938,11 @@ export const SummaryMovementSection = ({
 
   return (
     <>
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{
-          borderColor: '#E2E8F0',
-        }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className="d-flex align-items-center justify-content-between px-3 py-2"
+          className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
           style={{
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid var(--kanri-gray-200)',
             gap: '16px',
           }}
         >
@@ -958,22 +953,12 @@ export const SummaryMovementSection = ({
                 justifyContent: 'center',
               }}
             >
-              <TrendingDown
-                size={18}
-                style={{
-                  color: '#C21111',
-                }}
-              />
+              <TrendingDown className="text-kanri-red" size={18} />
             </div>
 
             <span
-              className="fw-semibold font-montserrat"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-                lineHeight: '1',
-                whiteSpace: 'nowrap',
-              }}
+              className="fw-semibold font-montserrat text-kanri-strong"
+              style={{ fontSize: '.88rem', lineHeight: '1', whiteSpace: 'nowrap' }}
             >
               MOVIMIENTOS DE INGRESO
             </span>
@@ -982,18 +967,10 @@ export const SummaryMovementSection = ({
 
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead
-              style={{
-                backgroundColor: '#fdfdfd',
-              }}
-            >
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -1199,11 +1176,9 @@ export const SummaryMovementSection = ({
                 return (
                   <React.Fragment key={key}>
                     <tr
+                      className="cursor-pointer"
                       onClick={() => toggleStatus(key)}
-                      style={{
-                        cursor: 'pointer',
-                        backgroundColor: config.background,
-                      }}
+                      style={{ backgroundColor: config.background }}
                     >
                       <td
                         colSpan={10}
@@ -1213,21 +1188,19 @@ export const SummaryMovementSection = ({
                           backgroundColor: config.background,
                           borderBottom: !isExpanded
                             ? `1px solid ${config.border}`
-                            : `1px solid rgba(243, 244, 247)`,
+                            : `1px solid var(--kanri-gray-100)`,
                           borderLeft: `3px solid ${config.color}`,
                         }}
                       >
                         <div className="d-flex align-items-center">
                           <div
-                            className="d-flex align-items-center justify-content-center me-2"
+                            className="d-flex align-items-center justify-content-center me-2 rounded-2 flex-shrink-0"
                             style={{
                               width: '26px',
                               height: '26px',
-                              borderRadius: '6px',
-                              backgroundColor: '#FFFFFF',
+                              backgroundColor: 'var(--kanri-surface)',
                               border: `1px solid ${config.border}`,
                               color: config.color,
-                              flexShrink: 0,
                             }}
                           >
                             {isExpanded ? (
@@ -1238,15 +1211,13 @@ export const SummaryMovementSection = ({
                           </div>
 
                           <div
-                            className="d-flex align-items-center justify-content-center me-2"
+                            className="d-flex align-items-center justify-content-center me-2 rounded-circle flex-shrink-0"
                             style={{
                               width: '30px',
                               height: '30px',
-                              borderRadius: '50%',
-                              backgroundColor: '#FFFFFF',
+                              backgroundColor: 'var(--kanri-surface)',
                               color: config.color,
                               border: `1px solid ${config.border}`,
-                              flexShrink: 0,
                             }}
                           >
                             <StatusIcon size={16} strokeWidth={2.2} />
@@ -1254,8 +1225,8 @@ export const SummaryMovementSection = ({
 
                           <div>
                             <div
+                              className="text-kanri-body"
                               style={{
-                                color: '#334155',
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
                                 letterSpacing: '0.02em',
@@ -1266,7 +1237,7 @@ export const SummaryMovementSection = ({
 
                             <div
                               style={{
-                                color: '#94A3B8',
+                                color: 'var(--kanri-gray-400)',
                                 fontSize: '0.70rem',
                                 marginTop: '1px',
                               }}
@@ -1280,15 +1251,14 @@ export const SummaryMovementSection = ({
                       {sizes.map((size) => (
                         <td
                           key={size.id}
-                          className="text-center align-middle"
+                          className="text-center align-middle text-kanri-body"
                           style={{
                             padding: '8px 6px',
                             backgroundColor: config.background,
                             borderBottom: !isExpanded
                               ? `1px solid ${config.border}`
-                              : `1px solid rgba(243, 244, 247)`,
-                            borderLeft: '1px solid rgba(255,255,255,0.7)',
-                            color: '#334155',
+                              : `1px solid var(--kanri-gray-100)`,
+                            borderLeft: '1px solid var(--kanri-surface)',
                             fontSize: '0.84rem',
                             fontWeight: 700,
                           }}
@@ -1304,9 +1274,9 @@ export const SummaryMovementSection = ({
                           backgroundColor: config.background,
                           borderBottom: !isExpanded
                             ? `1px solid ${config.border}`
-                            : `1px solid rgba(243, 244, 247)`,
-                          borderLeft: '1px solid rgba(255,255,255,0.7)',
-                          color: '#1E293B',
+                            : `1px solid var(--kanri-gray-100)`,
+                          borderLeft: '1px solid var(--kanri-surface)',
+                          color: 'var(--kanri-gray-800)',
                           fontSize: '0.88rem',
                           fontWeight: 700,
                         }}
@@ -1322,7 +1292,7 @@ export const SummaryMovementSection = ({
                             backgroundColor: config.background,
                             borderBottom: !isExpanded
                               ? `1px solid ${config.border}`
-                              : `1px solid rgba(243, 244, 247)`,
+                              : `1px solid var(--kanri-gray-100)`,
                           }}
                         ></td>
                       )}
@@ -1335,13 +1305,13 @@ export const SummaryMovementSection = ({
                             backgroundColor: config.background,
                             borderBottom: !isExpanded
                               ? `1px solid ${config.border}`
-                              : `1px solid rgba(243, 244, 247)`,
-                            borderLeft: '1px solid rgba(255,255,255,0.7)',
+                              : `1px solid var(--kanri-gray-100)`,
+                            borderLeft: '1px solid var(--kanri-surface)',
                           }}
                         >
                           {status === 'Pendiente' && (
                             <div className="d-flex gap-2 justify-content-center">
-                              <CTooltip
+                              <AppTooltip
                                 content="Rechazar Todo"
                                 placement="top"
                                 className="font-inter"
@@ -1371,14 +1341,18 @@ export const SummaryMovementSection = ({
                                         size={11}
                                         strokeWidth={3}
                                         className="position-absolute"
-                                        style={{ right: -4, bottom: -3, background: '#fef2f2' }}
+                                        style={{
+                                          right: -4,
+                                          bottom: -3,
+                                          background: 'var(--kanri-danger-soft)',
+                                        }}
                                       />
                                     </span>
                                   )}
                                 </button>
-                              </CTooltip>
+                              </AppTooltip>
 
-                              <CTooltip
+                              <AppTooltip
                                 content="Aprobar Todo"
                                 placement="top"
                                 className="font-inter"
@@ -1408,12 +1382,16 @@ export const SummaryMovementSection = ({
                                         size={11}
                                         strokeWidth={3}
                                         className="position-absolute"
-                                        style={{ right: -4, bottom: -3, background: '#f0fdf4' }}
+                                        style={{
+                                          right: -4,
+                                          bottom: -3,
+                                          background: 'var(--kanri-success-soft)',
+                                        }}
                                       />
                                     </span>
                                   )}
                                 </button>
-                              </CTooltip>
+                              </AppTooltip>
                             </div>
                           )}
                         </td>
@@ -1425,26 +1403,18 @@ export const SummaryMovementSection = ({
                         <tr
                           key={movement_detail.id}
                           style={{
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--kanri-surface)',
                           }}
                         >
                           <td
-                            className="py-2 px-2 text-center align-middle border-bottom-light"
-                            style={{
-                              fontSize: '0.875rem',
-                              borderLeft: `3px solid ${config.color}`,
-                            }}
+                            className="py-2 px-2 text-center align-middle border-bottom-light fs-sm"
+                            style={{ borderLeft: `3px solid ${config.color}` }}
                           >
                             {movement_detail.model?.production_order_detail?.model?.trademark
                               ?.name || '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-start border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
                             {`${
                               movement_detail.model?.production_order_detail?.production_order
                                 ?.technical_sheet?.collection?.settings?.code
@@ -1454,50 +1424,25 @@ export const SummaryMovementSection = ({
                             }`}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.model?.production_order_detail?.destination || '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {`${movement_detail.model?.production_order_detail?.model?.code}-${movement_detail.model?.production_order_detail?.production_order?.cut}`}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.model?.model?.name || '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.user_created?.employee?.person
                               ? `${movement_detail.user_created.employee.person.names ?? ''} ${movement_detail.user_created.employee.person.last_names ?? ''}`
                               : '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.created_at
                               ? (() => {
                                   const date = new Date(movement_detail.created_at)
@@ -1518,37 +1463,20 @@ export const SummaryMovementSection = ({
                                     <div className="d-flex flex-column align-items-center">
                                       <span>{formattedDate}</span>
 
-                                      <span
-                                        className="text-muted"
-                                        style={{
-                                          fontSize: '0.75rem',
-                                        }}
-                                      >
-                                        {formattedTime}
-                                      </span>
+                                      <span className="text-muted fs-xs">{formattedTime}</span>
                                     </div>
                                   )
                                 })()
                               : '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.user_updated?.employee?.person
                               ? `${movement_detail.user_updated.employee.person.names ?? ''} ${movement_detail.user_updated.employee.person.last_names ?? ''}`
                               : '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.updated_at
                               ? (() => {
                                   const date = new Date(movement_detail.updated_at)
@@ -1569,26 +1497,14 @@ export const SummaryMovementSection = ({
                                     <div className="d-flex flex-column align-items-center">
                                       <span>{formattedDate}</span>
 
-                                      <span
-                                        className="text-muted"
-                                        style={{
-                                          fontSize: '0.75rem',
-                                        }}
-                                      >
-                                        {formattedTime}
-                                      </span>
+                                      <span className="text-muted fs-xs">{formattedTime}</span>
                                     </div>
                                   )
                                 })()
                               : '-'}
                           </td>
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.8rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-xs">
                             {movement_detail.observation || '-'}
                           </td>
 
@@ -1603,8 +1519,8 @@ export const SummaryMovementSection = ({
                             return (
                               <td
                                 key={size.id}
-                                className="py-2 px-2 text-center border-end border-light align-middle"
-                                style={{ minWidth: isPending ? 82 : 60, fontSize: '0.875rem' }}
+                                className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
+                                style={{ minWidth: isPending ? 82 : 60 }}
                               >
                                 {isPending ? (
                                   <CFormInput
@@ -1637,12 +1553,11 @@ export const SummaryMovementSection = ({
                                       )
                                     }
                                     disabled={currentOriginal === 0}
-                                    className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                                    className="table-input border-0 shadow-none py-1 font-inter w-100 text-center fs-xs"
                                     style={{
                                       width: 66,
                                       padding: '4px 3px',
-                                      fontSize: '.8rem',
-                                      borderColor: '#CBD5E1',
+                                      borderColor: 'var(--kanri-gray-300)',
                                     }}
                                   />
                                 ) : (
@@ -1654,12 +1569,7 @@ export const SummaryMovementSection = ({
                             )
                           })}
 
-                          <td
-                            className="py-2 px-2 text-center border-end border-light align-middle"
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
-                          >
+                          <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                             {movement_detail.status === 'Pendiente'
                               ? getEditedTotal(movement_detail)
                               : (movement_detail.movement_detail_quantities ?? []).reduce(
@@ -1669,24 +1579,16 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td
-                            className={`table-cell text-center ${getProcessClass(movement_detail.status)}`}
-                            style={{
-                              fontSize: '0.875rem',
-                            }}
+                            className={`fs-sm table-cell text-center ${getProcessClass(movement_detail.status)}`}
                           >
                             {movement_detail.status?.toUpperCase()}
                           </td>
 
                           {hasPendingInput && (
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.status === 'Pendiente' && (
                                 <div className="d-flex gap-2 justify-content-center">
-                                  <CTooltip
+                                  <AppTooltip
                                     content="Rechazar"
                                     placement="top"
                                     className="font-inter"
@@ -1709,9 +1611,9 @@ export const SummaryMovementSection = ({
                                     >
                                       <X size={18} strokeWidth={2.5} />
                                     </button>
-                                  </CTooltip>
+                                  </AppTooltip>
 
-                                  <CTooltip
+                                  <AppTooltip
                                     content="Aprobar"
                                     placement="top"
                                     className="font-inter"
@@ -1734,7 +1636,7 @@ export const SummaryMovementSection = ({
                                     >
                                       <Check size={18} strokeWidth={2.5} />
                                     </button>
-                                  </CTooltip>
+                                  </AppTooltip>
                                 </div>
                               )}
                             </td>
@@ -1749,16 +1651,11 @@ export const SummaryMovementSection = ({
         </div>
       </div>
 
-      <div
-        className="bg-white border rounded-3 overflow-hidden mt-3"
-        style={{
-          borderColor: '#E2E8F0',
-        }}
-      >
+      <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
         <div
-          className="d-flex align-items-center justify-content-between px-3 py-2"
+          className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
           style={{
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid var(--kanri-gray-200)',
             gap: '16px',
           }}
         >
@@ -1769,22 +1666,12 @@ export const SummaryMovementSection = ({
                 justifyContent: 'center',
               }}
             >
-              <TrendingUp
-                size={18}
-                style={{
-                  color: '#C21111',
-                }}
-              />
+              <TrendingUp className="text-kanri-red" size={18} />
             </div>
 
             <span
-              className="fw-semibold font-montserrat"
-              style={{
-                fontSize: '.88rem',
-                color: '#0F172A',
-                lineHeight: '1',
-                whiteSpace: 'nowrap',
-              }}
+              className="fw-semibold font-montserrat text-kanri-strong"
+              style={{ fontSize: '.88rem', lineHeight: '1', whiteSpace: 'nowrap' }}
             >
               MOVIMIENTOS DE SALIDA
             </span>
@@ -1793,18 +1680,10 @@ export const SummaryMovementSection = ({
 
         <div className="table-responsive">
           <table
-            className="table align-middle mb-0"
-            style={{
-              width: '100%',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            }}
+            className="table align-middle mb-0 w-100"
+            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
           >
-            <thead
-              style={{
-                backgroundColor: '#fdfdfd',
-              }}
-            >
+            <thead className="bg-kanri-gray-50">
               <tr className="font-poppins">
                 <th
                   rowSpan={2}
@@ -2004,19 +1883,15 @@ export const SummaryMovementSection = ({
                 <tr>
                   <td
                     colSpan={10 + sizes.length + (hasPendingOutput ? 1 : 0)}
-                    className="text-center align-middle py-4"
-                    style={{
-                      color: '#64748B',
-                      fontSize: '0.875rem',
-                      borderBottom: '1px solid #E2E8F0',
-                    }}
+                    className="text-center align-middle py-4 text-kanri-muted fs-sm"
+                    style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
                   >
                     <div className="d-flex flex-column align-items-center gap-2">
-                      <span style={{ fontWeight: 600, color: '#475569' }}>
+                      <span className="fw-semibold" style={{ color: 'var(--kanri-gray-600)' }}>
                         Aún no hay movimientos de salida
                       </span>
 
-                      <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+                      <span className="fs-xs" style={{ color: 'var(--kanri-gray-400)' }}>
                         Los movimientos de salida registrados aparecerán aquí.
                       </span>
                     </div>
@@ -2036,11 +1911,9 @@ export const SummaryMovementSection = ({
                   return (
                     <React.Fragment key={key}>
                       <tr
+                        className="cursor-pointer"
                         onClick={() => toggleStatus(key)}
-                        style={{
-                          cursor: 'pointer',
-                          backgroundColor: config.background,
-                        }}
+                        style={{ backgroundColor: config.background }}
                       >
                         <td
                           colSpan={10}
@@ -2050,21 +1923,19 @@ export const SummaryMovementSection = ({
                             backgroundColor: config.background,
                             borderBottom: !isExpanded
                               ? `1px solid ${config.border}`
-                              : `1px solid rgba(243, 244, 247)`,
+                              : `1px solid var(--kanri-gray-100)`,
                             borderLeft: `3px solid ${config.color}`,
                           }}
                         >
                           <div className="d-flex align-items-center">
                             <div
-                              className="d-flex align-items-center justify-content-center me-2"
+                              className="d-flex align-items-center justify-content-center me-2 rounded-2 flex-shrink-0"
                               style={{
                                 width: '26px',
                                 height: '26px',
-                                borderRadius: '6px',
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--kanri-surface)',
                                 border: `1px solid ${config.border}`,
                                 color: config.color,
-                                flexShrink: 0,
                               }}
                             >
                               {isExpanded ? (
@@ -2075,15 +1946,13 @@ export const SummaryMovementSection = ({
                             </div>
 
                             <div
-                              className="d-flex align-items-center justify-content-center me-2"
+                              className="d-flex align-items-center justify-content-center me-2 rounded-circle flex-shrink-0"
                               style={{
                                 width: '30px',
                                 height: '30px',
-                                borderRadius: '50%',
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--kanri-surface)',
                                 color: config.color,
                                 border: `1px solid ${config.border}`,
-                                flexShrink: 0,
                               }}
                             >
                               <StatusIcon size={16} strokeWidth={2.2} />
@@ -2091,8 +1960,8 @@ export const SummaryMovementSection = ({
 
                             <div>
                               <div
+                                className="text-kanri-body"
                                 style={{
-                                  color: '#334155',
                                   fontSize: '0.78rem',
                                   fontWeight: 700,
                                   letterSpacing: '0.02em',
@@ -2103,7 +1972,7 @@ export const SummaryMovementSection = ({
 
                               <div
                                 style={{
-                                  color: '#94A3B8',
+                                  color: 'var(--kanri-gray-400)',
                                   fontSize: '0.70rem',
                                   marginTop: '1px',
                                 }}
@@ -2117,15 +1986,14 @@ export const SummaryMovementSection = ({
                         {sizes.map((size) => (
                           <td
                             key={size.id}
-                            className="text-center align-middle"
+                            className="text-center align-middle text-kanri-body"
                             style={{
                               padding: '8px 6px',
                               backgroundColor: config.background,
                               borderBottom: !isExpanded
                                 ? `1px solid ${config.border}`
-                                : `1px solid rgba(243, 244, 247)`,
-                              borderLeft: '1px solid rgba(255,255,255,0.7)',
-                              color: '#334155',
+                                : `1px solid var(--kanri-gray-100)`,
+                              borderLeft: '1px solid var(--kanri-surface)',
                               fontSize: '0.84rem',
                               fontWeight: 700,
                             }}
@@ -2141,9 +2009,9 @@ export const SummaryMovementSection = ({
                             backgroundColor: config.background,
                             borderBottom: !isExpanded
                               ? `1px solid ${config.border}`
-                              : `1px solid rgba(243, 244, 247)`,
-                            borderLeft: '1px solid rgba(255,255,255,0.7)',
-                            color: '#1E293B',
+                              : `1px solid var(--kanri-gray-100)`,
+                            borderLeft: '1px solid var(--kanri-surface)',
+                            color: 'var(--kanri-gray-800)',
                             fontSize: '0.88rem',
                             fontWeight: 700,
                           }}
@@ -2159,7 +2027,7 @@ export const SummaryMovementSection = ({
                               backgroundColor: config.background,
                               borderBottom: !isExpanded
                                 ? `1px solid ${config.border}`
-                                : `1px solid rgba(243, 244, 247)`,
+                                : `1px solid var(--kanri-gray-100)`,
                             }}
                           ></td>
                         )}
@@ -2172,12 +2040,12 @@ export const SummaryMovementSection = ({
                               backgroundColor: config.background,
                               borderBottom: !isExpanded
                                 ? `1px solid ${config.border}`
-                                : `1px solid rgba(243, 244, 247)`,
+                                : `1px solid var(--kanri-gray-100)`,
                             }}
                           >
                             {status === 'Pendiente' && (
                               <div className="d-flex gap-2 justify-content-center">
-                                <CTooltip
+                                <AppTooltip
                                   content="Cancelar Todo"
                                   placement="top"
                                   className="font-inter"
@@ -2207,12 +2075,16 @@ export const SummaryMovementSection = ({
                                           size={10}
                                           strokeWidth={3}
                                           className="position-absolute"
-                                          style={{ right: -4, bottom: -3, background: '#fffbeb' }}
+                                          style={{
+                                            right: -4,
+                                            bottom: -3,
+                                            background: 'var(--kanri-amber-wash)',
+                                          }}
                                         />
                                       </span>
                                     )}
                                   </button>
-                                </CTooltip>
+                                </AppTooltip>
                               </div>
                             )}
                           </td>
@@ -2224,26 +2096,18 @@ export const SummaryMovementSection = ({
                           <tr
                             key={movement_detail.id}
                             style={{
-                              backgroundColor: '#FFFFFF',
+                              backgroundColor: 'var(--kanri-surface)',
                             }}
                           >
                             <td
-                              className="py-2 px-2 text-center align-middle border-bottom-light"
-                              style={{
-                                fontSize: '0.875rem',
-                                borderLeft: `3px solid ${config.color}`,
-                              }}
+                              className="py-2 px-2 text-center align-middle border-bottom-light fs-sm"
+                              style={{ borderLeft: `3px solid ${config.color}` }}
                             >
                               {movement_detail.model?.production_order_detail?.model?.trademark
                                 ?.name || '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-start border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
                               {`${
                                 movement_detail.model?.production_order_detail?.production_order
                                   ?.technical_sheet?.collection?.settings?.code
@@ -2253,50 +2117,25 @@ export const SummaryMovementSection = ({
                               }`}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.model?.production_order_detail?.destination || '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {`${movement_detail.movement?.production_order_detail?.model?.code}-${movement_detail.movement?.production_order_detail?.production_order?.cut}`}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.movement?.model?.name}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.user_created?.employee?.person
                                 ? `${movement_detail.user_created.employee.person.names ?? ''} ${movement_detail.user_created.employee.person.last_names ?? ''}`
                                 : '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.created_at
                                 ? (() => {
                                     const date = new Date(movement_detail.created_at)
@@ -2317,37 +2156,20 @@ export const SummaryMovementSection = ({
                                       <div className="d-flex flex-column align-items-center">
                                         <span>{formattedDate}</span>
 
-                                        <span
-                                          className="text-muted"
-                                          style={{
-                                            fontSize: '0.75rem',
-                                          }}
-                                        >
-                                          {formattedTime}
-                                        </span>
+                                        <span className="text-muted fs-xs">{formattedTime}</span>
                                       </div>
                                     )
                                   })()
                                 : '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.user_updated?.employee?.person
                                 ? `${movement_detail.user_updated.employee.person.names ?? ''} ${movement_detail.user_updated.employee.person.last_names ?? ''}`
                                 : '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.updated_at
                                 ? (() => {
                                     const date = new Date(movement_detail.updated_at)
@@ -2368,36 +2190,21 @@ export const SummaryMovementSection = ({
                                       <div className="d-flex flex-column align-items-center">
                                         <span>{formattedDate}</span>
 
-                                        <span
-                                          className="text-muted"
-                                          style={{
-                                            fontSize: '0.75rem',
-                                          }}
-                                        >
-                                          {formattedTime}
-                                        </span>
+                                        <span className="text-muted fs-xs">{formattedTime}</span>
                                       </div>
                                     )
                                   })()
                                 : '-'}
                             </td>
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.8rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-xs">
                               {movement_detail.observation || '-'}
                             </td>
 
                             {sizes.map((size) => (
                               <td
                                 key={size.id}
-                                className="py-2 px-2 text-center border-end border-light align-middle"
-                                style={{
-                                  fontSize: '0.875rem',
-                                }}
+                                className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
                               >
                                 {movement_detail.movement_detail_quantities?.find(
                                   (item) => item.size_id === size.id,
@@ -2405,12 +2212,7 @@ export const SummaryMovementSection = ({
                               </td>
                             ))}
 
-                            <td
-                              className="py-2 px-2 text-center border-end border-light align-middle"
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
-                            >
+                            <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.movement_detail_quantities?.reduce(
                                 (acc, item) => acc + Number(item.quantity || 0),
                                 0,
@@ -2418,24 +2220,16 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td
-                              className={`table-cell text-center ${getProcessClass(movement_detail.status)}`}
-                              style={{
-                                fontSize: '0.875rem',
-                              }}
+                              className={`fs-sm table-cell text-center ${getProcessClass(movement_detail.status)}`}
                             >
                               {movement_detail.status?.toUpperCase()}
                             </td>
 
                             {hasPendingOutput && (
-                              <td
-                                className="py-2 px-2 text-center border-end border-light align-middle"
-                                style={{
-                                  fontSize: '0.875rem',
-                                }}
-                              >
+                              <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                                 {movement_detail.status === 'Pendiente' && (
                                   <div className="d-flex gap-2 justify-content-center">
-                                    <CTooltip
+                                    <AppTooltip
                                       content="Cancelar"
                                       placement="top"
                                       className="font-inter"
@@ -2455,7 +2249,7 @@ export const SummaryMovementSection = ({
                                       >
                                         <Ban size={18} strokeWidth={2.5} />
                                       </button>
-                                    </CTooltip>
+                                    </AppTooltip>
                                   </div>
                                 )}
                               </td>

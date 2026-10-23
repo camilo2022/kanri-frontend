@@ -6,7 +6,6 @@ import {
   CAccordionHeader,
   CAccordionBody,
   CFormSwitch,
-  CTooltip,
   CPopover,
   CModal,
   CModalHeader,
@@ -14,6 +13,7 @@ import {
   CModalTitle,
   CModalBody,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
 import {
   CheckCircle2,
@@ -422,13 +422,13 @@ export const TechnicalSheetDetail = ({
 
   return (
     <>
-      <div className="mb-4 p-4">
+      <div className="mb-4 px-0 py-3 p-md-4">
         <div className="d-flex align-items-center gap-3">
           <div
             style={{
               flex: 0.02,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
           <h5 className="mb-0 fw-bold font-montserrat">Procesos</h5>
@@ -436,12 +436,12 @@ export const TechnicalSheetDetail = ({
             style={{
               flex: 1,
               height: '2px',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'var(--kanri-gray-200)',
             }}
           />
         </div>
 
-        <p className="text-muted mt-2 mb-3 font-poppins" style={{ fontSize: '13px' }}>
+        <p className="text-muted mt-2 mb-3 font-poppins fs-sm">
           Configure los procesos requeridos para la elaboración de esta ficha técnica.
         </p>
 
@@ -505,7 +505,7 @@ export const TechnicalSheetDetail = ({
                     className="process-accordion-item mb-3"
                   >
                     <CAccordionHeader className="font-inter">
-                      <div className="d-flex align-items-center justify-content-between w-100 pe-3">
+                      <div className="accordion-head-row w-100 pe-3">
                         <span className="process-title">
                           <strong>{process.name}</strong>
                         </span>
@@ -527,16 +527,13 @@ export const TechnicalSheetDetail = ({
                           >
                             {status.icon} {status.label}
                           </span>
-                          <div
-                            className="border-start"
-                            style={{ height: '20px', borderColor: '#e2e8f0' }}
-                          ></div>
+                          <div className="border-start h-px-20 border-kanri"></div>
                           <span
                             className="process-tag"
                             style={{
-                              backgroundColor: '#F1F5F9',
-                              color: '#475569',
-                              border: '1px solid #CBD5E1',
+                              backgroundColor: 'var(--kanri-gray-100)',
+                              color: 'var(--kanri-gray-600)',
+                              border: '1px solid var(--kanri-gray-300)',
                             }}
                             onClick={(e) => {
                               e.stopPropagation()
@@ -554,12 +551,11 @@ export const TechnicalSheetDetail = ({
                         </div>
                       </div>
                     </CAccordionHeader>
-                    <CAccordionBody className="font-inter ps-4 pe-3 pb-3">
+                    <CAccordionBody className="font-inter ps-2 ps-md-4 pe-2 pe-md-3 pb-3">
                       <div
-                        className={`mb-5 shadow-sm border-start border-4 rounded-end ${
+                        className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
                           hasDynamicErrorsProcess ? 'header-switch-container-error-border' : ''
                         }`}
-                        style={{ borderLeftColor: '#C21111', backgroundColor: '#fcfcfc' }}
                       >
                         <div
                           className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
@@ -582,12 +578,8 @@ export const TechnicalSheetDetail = ({
                                 trigger="focus"
                                 title={
                                   <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                    style={{
-                                      color: '#991B1B',
-                                      fontSize: '0.85rem',
-                                      padding: '2px 0',
-                                    }}
+                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                   >
                                     <BadgeAlert size={15} className="text-danger" />
                                     <span>Errores de validación</span>
@@ -595,11 +587,8 @@ export const TechnicalSheetDetail = ({
                                 }
                                 content={
                                   <div
-                                    className="font-inter custom-popover-error"
-                                    style={{
-                                      maxWidth: '280px',
-                                      fontSize: '0.82rem',
-                                    }}
+                                    className="font-inter custom-popover-error fs-sm"
+                                    style={{ maxWidth: '280px' }}
                                   >
                                     {dynamicGeneralErrorProcess ? (
                                       dynamicGeneralErrorProcess.map((err, i) => (
@@ -607,7 +596,7 @@ export const TechnicalSheetDetail = ({
                                           key={i}
                                           className="d-flex align-items-start gap-2 p-1 rounded-2"
                                         >
-                                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                          <span className="ws-pre-line">{err}</span>
                                         </div>
                                       ))
                                     ) : hasDynamicRecordErrorsProcess ? (
@@ -619,12 +608,8 @@ export const TechnicalSheetDetail = ({
                                 }
                               >
                                 <span
-                                  style={{
-                                    cursor: 'pointer',
-                                    color: '#ef4444',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                  }}
+                                  className="d-flex align-items-center cursor-pointer"
+                                  style={{ color: '#ef4444' }}
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     setOpenPopover((prev) => {
@@ -682,12 +667,9 @@ export const TechnicalSheetDetail = ({
                             </div>
                             {technical_sheet && (
                               <>
-                                <div
-                                  className="border-start"
-                                  style={{ height: '20px', borderColor: '#e2e8f0' }}
-                                ></div>
+                                <div className="border-start h-px-20 border-kanri"></div>
                                 {!equalDinamic ? (
-                                  <CTooltip
+                                  <AppTooltip
                                     className="tooltip-technical_sheet font-inter"
                                     content="Existe una versión más reciente de la estructura."
                                     placement="top"
@@ -708,7 +690,7 @@ export const TechnicalSheetDetail = ({
                                         </span>
                                       </CButton>
                                     </span>
-                                  </CTooltip>
+                                  </AppTooltip>
                                 ) : (
                                   <span>
                                     <CButton
@@ -760,10 +742,9 @@ export const TechnicalSheetDetail = ({
                         </div>
                       </div>
                       <div
-                        className={`mb-2 shadow-sm border-start border-4 rounded-end ${
+                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
                           hasStaticErrorsProcess ? 'header-switch-container-error-border' : ''
                         }`}
-                        style={{ borderLeftColor: '#C21111', backgroundColor: '#fcfcfc' }}
                       >
                         <div
                           className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
@@ -786,12 +767,8 @@ export const TechnicalSheetDetail = ({
                                 trigger="focus"
                                 title={
                                   <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                    style={{
-                                      color: '#991B1B',
-                                      fontSize: '0.85rem',
-                                      padding: '2px 0',
-                                    }}
+                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                   >
                                     <BadgeAlert size={15} className="text-danger" />
                                     <span>Errores de validación</span>
@@ -799,8 +776,8 @@ export const TechnicalSheetDetail = ({
                                 }
                                 content={
                                   <div
-                                    className="font-inter custom-popover-error"
-                                    style={{ maxWidth: '260px', fontSize: '0.82rem' }}
+                                    className="font-inter custom-popover-error fs-sm"
+                                    style={{ maxWidth: '260px' }}
                                   >
                                     {staticGeneralErrorProcess ? (
                                       staticGeneralErrorProcess.map((err, i) => (
@@ -808,7 +785,7 @@ export const TechnicalSheetDetail = ({
                                           key={i}
                                           className="d-flex align-items-start gap-2 p-1 rounded-2"
                                         >
-                                          <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                          <span className="ws-pre-line">{err}</span>
                                         </div>
                                       ))
                                     ) : hasStaticRecordErrorsProcess ? (
@@ -820,12 +797,8 @@ export const TechnicalSheetDetail = ({
                                 }
                               >
                                 <span
-                                  style={{
-                                    cursor: 'pointer',
-                                    color: '#ef4444',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                  }}
+                                  className="d-flex align-items-center cursor-pointer"
+                                  style={{ color: '#ef4444' }}
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     setOpenPopover((prev) => {
@@ -876,12 +849,9 @@ export const TechnicalSheetDetail = ({
                             </div>
                             {technical_sheet && (
                               <>
-                                <div
-                                  className="border-start"
-                                  style={{ height: '20px', borderColor: '#e2e8f0' }}
-                                ></div>
+                                <div className="border-start h-px-20 border-kanri"></div>
                                 {!equalStatic ? (
-                                  <CTooltip
+                                  <AppTooltip
                                     className="tooltip-technical_sheet font-inter"
                                     content="Existe una versión más reciente de la estructura."
                                     placement="top"
@@ -902,7 +872,7 @@ export const TechnicalSheetDetail = ({
                                         </span>
                                       </CButton>
                                     </span>
-                                  </CTooltip>
+                                  </AppTooltip>
                                 ) : (
                                   <span>
                                     <CButton
@@ -957,7 +927,7 @@ export const TechnicalSheetDetail = ({
                           style={{
                             flex: 1,
                             height: '2px',
-                            backgroundColor: '#e9ecef',
+                            backgroundColor: 'var(--kanri-gray-200)',
                           }}
                         />
                         <div className="d-flex align-items-center gap-2">
@@ -1037,7 +1007,7 @@ export const TechnicalSheetDetail = ({
                                     className="subprocess-accordion-item"
                                   >
                                     <CAccordionHeader className="font-inter">
-                                      <div className="d-flex align-items-center justify-content-between w-100 pe-3">
+                                      <div className="accordion-head-row w-100 pe-3">
                                         <span className="subprocess-title">{subprocess.name}</span>
                                         <div className="d-flex align-items-center gap-2">
                                           {hasSubprocessErrors(subprocess) && (
@@ -1060,17 +1030,13 @@ export const TechnicalSheetDetail = ({
                                         </div>
                                       </div>
                                     </CAccordionHeader>
-                                    <CAccordionBody className="font-inter ps-4 pe-3 pb-3">
+                                    <CAccordionBody className="font-inter ps-2 ps-md-4 pe-2 pe-md-3 pb-3">
                                       <div
-                                        className={`mb-5 shadow-sm border-start border-4 rounded-end ${
+                                        className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
                                           hasDynamicErrorsSubprocess
                                             ? 'header-switch-container-error-border'
                                             : ''
                                         }`}
-                                        style={{
-                                          borderLeftColor: '#C21111',
-                                          backgroundColor: '#fcfcfc',
-                                        }}
                                       >
                                         <div
                                           className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
@@ -1095,10 +1061,9 @@ export const TechnicalSheetDetail = ({
                                                 trigger="focus"
                                                 title={
                                                   <div
-                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
+                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
                                                     style={{
-                                                      color: '#991B1B',
-                                                      fontSize: '0.85rem',
+                                                      color: 'var(--kanri-danger-dark)',
                                                       padding: '2px 0',
                                                     }}
                                                   >
@@ -1108,11 +1073,8 @@ export const TechnicalSheetDetail = ({
                                                 }
                                                 content={
                                                   <div
-                                                    className="font-inter custom-popover-error"
-                                                    style={{
-                                                      maxWidth: '260px',
-                                                      fontSize: '0.82rem',
-                                                    }}
+                                                    className="font-inter custom-popover-error fs-sm"
+                                                    style={{ maxWidth: '260px' }}
                                                   >
                                                     {dynamicGeneralErrorSubprocess ? (
                                                       dynamicGeneralErrorSubprocess.map(
@@ -1121,9 +1083,7 @@ export const TechnicalSheetDetail = ({
                                                             key={i}
                                                             className="d-flex align-items-start gap-2 p-1 rounded-2"
                                                           >
-                                                            <span
-                                                              style={{ whiteSpace: 'pre-line' }}
-                                                            >
+                                                            <span className="ws-pre-line">
                                                               {err}
                                                             </span>
                                                           </div>
@@ -1139,12 +1099,8 @@ export const TechnicalSheetDetail = ({
                                                 }
                                               >
                                                 <span
-                                                  style={{
-                                                    cursor: 'pointer',
-                                                    color: '#ef4444',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                  }}
+                                                  className="d-flex align-items-center cursor-pointer"
+                                                  style={{ color: '#ef4444' }}
                                                   onClick={(e) => {
                                                     e.stopPropagation()
                                                     setOpenPopover((prev) => {
@@ -1203,12 +1159,9 @@ export const TechnicalSheetDetail = ({
                                             </div>
                                             {technical_sheet && (
                                               <>
-                                                <div
-                                                  className="border-start"
-                                                  style={{ height: '20px', borderColor: '#e2e8f0' }}
-                                                ></div>
+                                                <div className="border-start h-px-20 border-kanri"></div>
                                                 {!equalDinamic ? (
-                                                  <CTooltip
+                                                  <AppTooltip
                                                     className="tooltip-technical_sheet font-inter"
                                                     content="Existe una versión más reciente de la estructura."
                                                     placement="top"
@@ -1234,7 +1187,7 @@ export const TechnicalSheetDetail = ({
                                                         </span>
                                                       </CButton>
                                                     </span>
-                                                  </CTooltip>
+                                                  </AppTooltip>
                                                 ) : (
                                                   <span>
                                                     <CButton
@@ -1285,15 +1238,11 @@ export const TechnicalSheetDetail = ({
                                         </div>
                                       </div>
                                       <div
-                                        className={`mb-2 shadow-sm border-start border-4 rounded-end ${
+                                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
                                           hasStaticErrorsSubprocess
                                             ? 'header-switch-container-error-border'
                                             : ''
                                         }`}
-                                        style={{
-                                          borderLeftColor: '#C21111',
-                                          backgroundColor: '#fcfcfc',
-                                        }}
                                       >
                                         <div
                                           className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
@@ -1318,10 +1267,9 @@ export const TechnicalSheetDetail = ({
                                                 trigger="focus"
                                                 title={
                                                   <div
-                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
+                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
                                                     style={{
-                                                      color: '#991B1B',
-                                                      fontSize: '0.85rem',
+                                                      color: 'var(--kanri-danger-dark)',
                                                       padding: '2px 0',
                                                     }}
                                                   >
@@ -1331,11 +1279,8 @@ export const TechnicalSheetDetail = ({
                                                 }
                                                 content={
                                                   <div
-                                                    className="font-inter custom-popover-error"
-                                                    style={{
-                                                      maxWidth: '260px',
-                                                      fontSize: '0.82rem',
-                                                    }}
+                                                    className="font-inter custom-popover-error fs-sm"
+                                                    style={{ maxWidth: '260px' }}
                                                   >
                                                     {errors?.[
                                                       `technical_sheet_details.${subprocess.id}.settings.static.values`
@@ -1344,9 +1289,7 @@ export const TechnicalSheetDetail = ({
                                                         key={i}
                                                         className="d-flex align-items-start gap-2 p-1 rounded-2"
                                                       >
-                                                        <span style={{ whiteSpace: 'pre-line' }}>
-                                                          {err}
-                                                        </span>
+                                                        <span className="ws-pre-line">{err}</span>
                                                       </div>
                                                     ))}
                                                     {staticGeneralErrorSubprocess ? (
@@ -1355,9 +1298,7 @@ export const TechnicalSheetDetail = ({
                                                           key={i}
                                                           className="d-flex align-items-start gap-2 p-1 rounded-2"
                                                         >
-                                                          <span style={{ whiteSpace: 'pre-line' }}>
-                                                            {err}
-                                                          </span>
+                                                          <span className="ws-pre-line">{err}</span>
                                                         </div>
                                                       ))
                                                     ) : hasStaticRecordErrorsSubprocess ? (
@@ -1370,12 +1311,8 @@ export const TechnicalSheetDetail = ({
                                                 }
                                               >
                                                 <span
-                                                  style={{
-                                                    cursor: 'pointer',
-                                                    color: '#ef4444',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                  }}
+                                                  className="d-flex align-items-center cursor-pointer"
+                                                  style={{ color: '#ef4444' }}
                                                   onClick={(e) => {
                                                     e.stopPropagation()
                                                     setOpenPopover((prev) => {
@@ -1434,12 +1371,9 @@ export const TechnicalSheetDetail = ({
                                             </div>
                                             {technical_sheet && (
                                               <>
-                                                <div
-                                                  className="border-start"
-                                                  style={{ height: '20px', borderColor: '#e2e8f0' }}
-                                                ></div>
+                                                <div className="border-start h-px-20 border-kanri"></div>
                                                 {!equalStaticSubprocess ? (
-                                                  <CTooltip
+                                                  <AppTooltip
                                                     className="tooltip-technical_sheet font-inter"
                                                     content="Existe una versión más reciente de la estructura."
                                                     placement="top"
@@ -1466,7 +1400,7 @@ export const TechnicalSheetDetail = ({
                                                         </span>
                                                       </CButton>
                                                     </span>
-                                                  </CTooltip>
+                                                  </AppTooltip>
                                                 ) : (
                                                   <span>
                                                     <CButton
@@ -1527,7 +1461,7 @@ export const TechnicalSheetDetail = ({
                                           style={{
                                             flex: 1,
                                             height: '2px',
-                                            backgroundColor: '#e9ecef',
+                                            backgroundColor: 'var(--kanri-gray-200)',
                                           }}
                                         />
                                         <div className="d-flex align-items-center gap-2">
@@ -1617,7 +1551,7 @@ export const TechnicalSheetDetail = ({
                                                     className="subprocess-accordion-item"
                                                   >
                                                     <CAccordionHeader className="font-inter">
-                                                      <div className="d-flex align-items-center justify-content-between w-100 pe-3">
+                                                      <div className="accordion-head-row w-100 pe-3">
                                                         <span className="subprocess-title">
                                                           {operation.name}
                                                         </span>
@@ -1650,15 +1584,11 @@ export const TechnicalSheetDetail = ({
 
                                                     <CAccordionBody className="font-inter ps-3 py-2">
                                                       <div
-                                                        className={`mb-2 shadow-sm border-start border-4 rounded-end ${
+                                                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
                                                           hasStaticErrorsOperation
                                                             ? 'header-switch-container-error-border'
                                                             : ''
                                                         }`}
-                                                        style={{
-                                                          borderLeftColor: '#C21111',
-                                                          backgroundColor: '#fcfcfc',
-                                                        }}
                                                       >
                                                         <div
                                                           className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
@@ -1687,10 +1617,10 @@ export const TechnicalSheetDetail = ({
                                                                 trigger="focus"
                                                                 title={
                                                                   <div
-                                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
+                                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
                                                                     style={{
-                                                                      color: '#991B1B',
-                                                                      fontSize: '0.85rem',
+                                                                      color:
+                                                                        'var(--kanri-danger-dark)',
                                                                       padding: '2px 0',
                                                                     }}
                                                                   >
@@ -1705,11 +1635,8 @@ export const TechnicalSheetDetail = ({
                                                                 }
                                                                 content={
                                                                   <div
-                                                                    className="font-inter custom-popover-error"
-                                                                    style={{
-                                                                      maxWidth: '260px',
-                                                                      fontSize: '0.82rem',
-                                                                    }}
+                                                                    className="font-inter custom-popover-error fs-sm"
+                                                                    style={{ maxWidth: '260px' }}
                                                                   >
                                                                     {staticGeneralErrorOperation ? (
                                                                       staticGeneralErrorOperation.map(
@@ -1718,12 +1645,7 @@ export const TechnicalSheetDetail = ({
                                                                             key={i}
                                                                             className="d-flex align-items-start gap-2 p-1 rounded-2"
                                                                           >
-                                                                            <span
-                                                                              style={{
-                                                                                whiteSpace:
-                                                                                  'pre-line',
-                                                                              }}
-                                                                            >
+                                                                            <span className="ws-pre-line">
                                                                               {err}
                                                                             </span>
                                                                           </div>
@@ -1739,12 +1661,8 @@ export const TechnicalSheetDetail = ({
                                                                 }
                                                               >
                                                                 <span
-                                                                  style={{
-                                                                    cursor: 'pointer',
-                                                                    color: '#ef4444',
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                  }}
+                                                                  className="d-flex align-items-center cursor-pointer"
+                                                                  style={{ color: '#ef4444' }}
                                                                   onClick={(e) => {
                                                                     e.stopPropagation()
                                                                     setOpenPopover((prev) => {
@@ -1810,15 +1728,9 @@ export const TechnicalSheetDetail = ({
                                                             </div>
                                                             {technical_sheet && (
                                                               <>
-                                                                <div
-                                                                  className="border-start"
-                                                                  style={{
-                                                                    height: '20px',
-                                                                    borderColor: '#e2e8f0',
-                                                                  }}
-                                                                ></div>
+                                                                <div className="border-start h-px-20 border-kanri"></div>
                                                                 {!equalStatic ? (
-                                                                  <CTooltip
+                                                                  <AppTooltip
                                                                     className="tooltip-technical_sheet font-inter"
                                                                     content="Existe una versión más reciente de la estructura."
                                                                     placement="top"
@@ -1848,7 +1760,7 @@ export const TechnicalSheetDetail = ({
                                                                         </span>
                                                                       </CButton>
                                                                     </span>
-                                                                  </CTooltip>
+                                                                  </AppTooltip>
                                                                 ) : (
                                                                   <span>
                                                                     <CButton
@@ -1956,17 +1868,12 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Cambiar Estado
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Cambiar Estado</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona el nuevo estado del detalle de la ficha técnica:
             </label>
             <Select
@@ -1995,7 +1902,9 @@ export const TechnicalSheetDetail = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2004,7 +1913,7 @@ export const TechnicalSheetDetail = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -2019,8 +1928,7 @@ export const TechnicalSheetDetail = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleChangeStatus(selectedDetail, selectedStatus)}
           >
             <RefreshCw size={14} />
@@ -2038,17 +1946,12 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Cambiar Tipología
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Cambiar Tipología</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Selecciona la nueva tipología del detalle de la ficha técnica:
             </label>
             <Select
@@ -2067,7 +1970,9 @@ export const TechnicalSheetDetail = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2076,7 +1981,7 @@ export const TechnicalSheetDetail = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -2091,8 +1996,7 @@ export const TechnicalSheetDetail = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleChangeTypology(selectedDetail, selectedTypology)}
           >
             <RefreshCw size={14} />
@@ -2109,17 +2013,12 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Agregar Subproceso
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Agregar Subproceso</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Elija el subproceso que desea incorporar a la estructura actual:
             </label>
             <Select
@@ -2149,7 +2048,9 @@ export const TechnicalSheetDetail = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2158,7 +2059,7 @@ export const TechnicalSheetDetail = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -2172,8 +2073,7 @@ export const TechnicalSheetDetail = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleAddSubprocess(selectedSubprocess.data)}
           >
             <Plus size={14} />
@@ -2190,17 +2090,12 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-          <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
-            Agregar Operación
-          </CModalTitle>
+        <CModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Agregar Operación</CModalTitle>
         </CModalHeader>
-        <CModalBody className="p-4">
+        <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
-            <label
-              className="form-label font-inter fw-semibold mb-2"
-              style={{ fontSize: '0.85rem', color: '#334155' }}
-            >
+            <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
               Elija la operación que desea incorporar a la estructura actual:
             </label>
             <Select
@@ -2230,7 +2125,9 @@ export const TechnicalSheetDetail = ({
                   ...provided,
                   minHeight: '40px',
                   borderRadius: '10px',
-                  border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                  border: state.isFocused
+                    ? '1px solid var(--kanri-navy-text)'
+                    : '1px solid var(--kanri-gray-200)',
                   boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                 }),
                 valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2239,7 +2136,7 @@ export const TechnicalSheetDetail = ({
             />
           </div>
         </CModalBody>
-        <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
+        <CModalFooter className="modal-footer-soft">
           <CButton
             color="secondary"
             size="sm"
@@ -2253,8 +2150,7 @@ export const TechnicalSheetDetail = ({
           </CButton>
           <CButton
             size="sm"
-            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#24247f', border: 'none' }}
+            className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleAddOperation(selectedOperation.data)}
           >
             <Plus size={14} />

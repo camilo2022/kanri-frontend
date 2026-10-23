@@ -117,22 +117,21 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Marca</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <div className="row g-4">
           <CCol md={8} lg={6} className="px-5">
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
               <TextInitial size={15} /> Portada del Catálogo
             </CFormLabel>
             <div
-              className="position-relative rounded-3 d-flex align-items-center justify-content-center bg-light overflow-hidden shadow-sm shadow-hover"
+              className="position-relative rounded-3 d-flex align-items-center justify-content-center bg-light overflow-hidden shadow-sm shadow-hover bg-kanri-gray-50"
               style={{
                 height: '400px',
-                backgroundColor: '#f8f9fa',
                 border: isInvalidCover
                   ? '0.5px solid #dc3545'
                   : isValidCover
@@ -157,9 +156,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     <Save size={24} className="text-primary" />
                   </div>
                   <p className="small mb-0 font-montserrat fw-medium">Subir Portada</p>
-                  <small className="text-muted" style={{ fontSize: '10px' }}>
-                    Recomendado: 800x1200px
-                  </small>
+                  <small className="text-muted fs-2xs">Recomendado: 800x1200px</small>
                 </div>
               )}
               <input
@@ -205,11 +202,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               <div>
                 <div className="d-flex align-items-center gap-3 mb-2">
                   <div
-                    className="position-relative rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm overflow-hidden"
+                    className="position-relative rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm overflow-hidden flex-shrink-0"
                     style={{
                       width: '80px',
                       height: '80px',
-                      flexShrink: 0,
                       border: isInvalidLogo
                         ? '0.5px solid #dc3545'
                         : isValidLogo
@@ -257,7 +253,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   <div>
                     <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                       <TextInitial size={15} /> Logo de la Marca
-                      <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                      <span className="required-mark">*</span>
                     </CFormLabel>
                     <small className="text-muted font-inter">
                       Click sobre el círculo para subir
@@ -282,7 +278,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               <div className="w-100">
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Nombre
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -311,7 +307,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               <div className="w-100">
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Descripción
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -340,7 +336,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               <div className="w-100">
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Grupo
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
                   name="group_id"
@@ -380,14 +376,21 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   styles={{
                     control: (base) => ({
                       ...base,
-                      borderColor: isInvalid ? '#dc3545' : isValid ? '#198754' : '#dbdfe6',
+                      backgroundColor: 'var(--kanri-surface)',
+                      borderColor: isInvalid
+                        ? 'var(--kanri-danger)'
+                        : isValid
+                          ? 'var(--kanri-success)'
+                          : 'var(--kanri-gray-200)',
                       boxShadow: 'none',
                       borderRadius: '0.375rem',
                       '&:hover': {
-                        borderColor: '#1857b6',
+                        borderColor: 'var(--kanri-blue)',
                         boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                       },
                     }),
+                    singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
+                    input: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
                     menuPortal: (base) => ({
                       ...base,
                       zIndex: 9999,
@@ -395,6 +398,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     }),
                     menu: (base) => ({
                       ...base,
+                      backgroundColor: 'var(--kanri-surface)',
                       zIndex: 9999,
                       borderRadius: '0.375rem',
                       overflow: 'hidden',
@@ -405,8 +409,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     }),
                     option: (base, state) => ({
                       ...base,
-                      backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                      color: state.isSelected ? '#1b3761' : '#212529',
+                      backgroundColor: state.isFocused
+                        ? 'var(--kanri-gray-100)'
+                        : 'var(--kanri-surface)',
+                      color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                       fontWeight: state.isSelected ? 'bold' : '',
                       borderRadius: '0px',
                     }),
@@ -430,7 +436,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               <div className="w-100">
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <TextInitial size={15} /> Código
-                  <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -459,7 +465,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
             </div>
           </CCol>
         </div>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => onChangeView({ name: 'list', title: 'Listar Marcas' })}

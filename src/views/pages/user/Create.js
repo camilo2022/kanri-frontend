@@ -111,16 +111,16 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Usuario</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={12}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <UserRound size={15} /> Empleado
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             name="employee_id"
@@ -213,7 +213,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Mail size={15} /> Correo Electrónico
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -242,7 +242,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
         <CCol md={4} className="mb-4">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Lock size={15} /> Contraseña
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
@@ -255,7 +255,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
               className="font-montserrat input-custom"
             />
             <CInputGroupText
-              style={{ cursor: 'pointer', borderRadius: '0px 5px 5px 0px' }}
+              className="cursor-pointer rounded-end"
               onClick={() => {
                 if (!formData.password) return
                 setShowPassword(!showPassword)
@@ -267,9 +267,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
               {errors?.password?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -284,7 +282,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
         <CCol md={4} className="mb-4">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Lock size={15} /> Confirmación Contraseña
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
@@ -302,7 +300,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
               className="font-montserrat input-custom"
             />
             <CInputGroupText
-              style={{ cursor: 'pointer', borderRadius: '0px 5px 5px 0px' }}
+              className="cursor-pointer rounded-end"
               onClick={() => {
                 if (!formData.password_confirmation) return
                 setShowPasswordConfir(!showPasswordConfir)
@@ -319,9 +317,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
               ].map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -333,7 +329,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mb-4 mt-6">
+        <div className="d-flex justify-content-between align-items-center gap-2 mb-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

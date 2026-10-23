@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import {
   CFormInput,
-  CTooltip,
   CButton,
   CModal,
   CModalHeader,
@@ -14,6 +13,7 @@ import {
   CFormFeedback,
   CPopover,
 } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import { createPortal } from 'react-dom'
 import {
   X,
@@ -187,11 +187,21 @@ const ProductionOrderRow = ({
   })
 
   const priorityOptions = [
-    { value: 1, label: 'Muy baja', color: '#16A34A', background: '#DCFCE7' },
-    { value: 2, label: 'Baja', color: '#65A30D', background: '#ECFCCB' },
-    { value: 3, label: 'Media', color: '#CA8A04', background: '#FEF9C3' },
-    { value: 4, label: 'Alta', color: '#EA580C', background: '#FFEDD5' },
-    { value: 5, label: 'Muy alta', color: '#DC2626', background: '#FEE2E2' },
+    {
+      value: 1,
+      label: 'Muy baja',
+      color: 'var(--kanri-success)',
+      background: 'var(--kanri-success-soft)',
+    },
+    { value: 2, label: 'Baja', color: '#65A30D', background: 'var(--kanri-success-soft)' },
+    { value: 3, label: 'Media', color: '#CA8A04', background: 'var(--kanri-warning-soft)' },
+    { value: 4, label: 'Alta', color: '#EA580C', background: 'var(--kanri-warning-soft)' },
+    {
+      value: 5,
+      label: 'Muy alta',
+      color: 'var(--kanri-danger)',
+      background: 'var(--kanri-danger-soft)',
+    },
   ]
 
   const currentPriority = Number(formData.priority) || 0
@@ -522,43 +532,43 @@ const ProductionOrderRow = ({
   const destinationStyles = {
     NACIONAL: {
       border: '#3B82F6',
-      background: 'rgba(239, 246, 255, 0.9)',
+      background: 'var(--kanri-blue-wash)',
     },
 
     MEDELLIN: {
       border: '#10B981',
-      background: 'rgba(236, 253, 245, 0.9)',
+      background: 'var(--kanri-green-wash)',
     },
 
     STARA: {
       border: '#F59E0B',
-      background: 'rgba(255, 251, 235, 0.9)',
+      background: 'var(--kanri-amber-wash)',
     },
   }
 
   const CUT_COLORS = [
     {
-      background: '#F1F5F9',
-      color: '#475569',
-      border: '#CBD5E1',
+      background: 'var(--kanri-gray-100)',
+      color: 'var(--kanri-gray-600)',
+      border: 'var(--kanri-gray-300)',
     },
     {
-      background: '#EFF6FF',
-      color: '#1D4ED8',
-      border: '#BFDBFE',
+      background: 'var(--kanri-info-soft)',
+      color: 'var(--kanri-blue)',
+      border: 'var(--kanri-gray-300)',
     },
     {
-      background: '#F0FDFA',
+      background: 'var(--kanri-success-soft)',
       color: '#0F766E',
       border: '#99F6E4',
     },
     {
-      background: '#FFF7ED',
+      background: 'var(--kanri-warning-soft)',
       color: '#C2410C',
       border: '#FED7AA',
     },
     {
-      background: '#FDF4FF',
+      background: 'var(--kanri-info-soft)',
       color: '#A21CAF',
       border: '#F5D0FE',
     },
@@ -1110,36 +1120,27 @@ const ProductionOrderRow = ({
                   <div className="d-flex justify-content-center align-items-center h-100">
                     {technical_sheet?.photo_d?.path ? (
                       <div
+                        className="overflow-hidden rounded-12"
                         style={{
                           width: '110px',
                           height: '125px',
-                          overflow: 'hidden',
-                          borderRadius: '12px',
-                          border: '1px solid #dee2e6',
-                          background: '#fff',
+                          border: '1px solid var(--kanri-gray-200)',
+                          background: 'var(--kanri-surface)',
                           padding: '3px',
                         }}
                       >
                         <img
+                          className="w-100 h-100 object-fit-contain cursor-pointer"
                           src={technical_sheet.photo_d.path}
                           alt="Foto delantera"
                           onClick={() => setShowFullscreen(technical_sheet.photo_d.path)}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'contain',
-                            cursor: 'pointer',
-                            borderRadius: '9px',
-                          }}
+                          style={{ borderRadius: '9px' }}
                         />
                       </div>
                     ) : (
                       <span
-                        className="font-inter"
-                        style={{
-                          color: '#94A3B8',
-                          fontSize: '14px',
-                        }}
+                        className="font-inter fs-base"
+                        style={{ color: 'var(--kanri-gray-400)' }}
                       >
                         N/A
                       </span>
@@ -1151,36 +1152,27 @@ const ProductionOrderRow = ({
                   <div className="d-flex justify-content-center align-items-center h-100">
                     {technical_sheet?.photo_t?.path ? (
                       <div
+                        className="overflow-hidden rounded-12"
                         style={{
                           width: '110px',
                           height: '125px',
-                          overflow: 'hidden',
-                          borderRadius: '12px',
-                          border: '1px solid #dee2e6',
-                          background: '#fff',
+                          border: '1px solid var(--kanri-gray-200)',
+                          background: 'var(--kanri-surface)',
                           padding: '3px',
                         }}
                       >
                         <img
+                          className="w-100 h-100 object-fit-contain cursor-pointer"
                           src={technical_sheet.photo_t.path}
                           alt="Foto delantera"
                           onClick={() => setShowFullscreen(technical_sheet.photo_t.path)}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'contain',
-                            cursor: 'pointer',
-                            borderRadius: '9px',
-                          }}
+                          style={{ borderRadius: '9px' }}
                         />
                       </div>
                     ) : (
                       <span
-                        className="font-inter"
-                        style={{
-                          color: '#94A3B8',
-                          fontSize: '14px',
-                        }}
+                        className="font-inter fs-base"
+                        style={{ color: 'var(--kanri-gray-400)' }}
                       >
                         N/A
                       </span>
@@ -1230,7 +1222,8 @@ const ProductionOrderRow = ({
                     {errors?.['fabric_id']?.length > 0 && (
                       <div style={{ position: 'relative' }}>
                         <span
-                          style={{ cursor: 'pointer', color: '#ef4444' }}
+                          className="cursor-pointer"
+                          style={{ color: '#ef4444' }}
                           onClick={() =>
                             setOpenPopover(openPopover === 'fabric_id' ? null : 'fabric_id')
                           }
@@ -1243,12 +1236,8 @@ const ProductionOrderRow = ({
                           onHide={() => setOpenPopover(null)}
                           title={
                             <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                              style={{
-                                color: '#991B1B',
-                                fontSize: '0.85rem',
-                                padding: '2px 0',
-                              }}
+                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                             >
                               <BadgeAlert size={15} className="text-danger" />
                               <span>Errores de validación</span>
@@ -1256,18 +1245,15 @@ const ProductionOrderRow = ({
                           }
                           content={
                             <div
-                              className="font-inter custom-popover-error"
-                              style={{
-                                maxWidth: '260px',
-                                fontSize: '0.82rem',
-                              }}
+                              className="font-inter custom-popover-error fs-sm"
+                              style={{ maxWidth: '260px' }}
                             >
                               {errors?.['fabric_id'].map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
                                 >
-                                  <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                  <span className="ws-pre-line">{err}</span>
                                 </div>
                               ))}
                             </div>
@@ -1336,7 +1322,8 @@ const ProductionOrderRow = ({
                     {errors?.['color_id']?.length > 0 && (
                       <div style={{ position: 'relative' }}>
                         <span
-                          style={{ cursor: 'pointer', color: '#ef4444' }}
+                          className="cursor-pointer"
+                          style={{ color: '#ef4444' }}
                           onClick={() =>
                             setOpenPopover(openPopover === 'color_id' ? null : 'color_id')
                           }
@@ -1349,12 +1336,8 @@ const ProductionOrderRow = ({
                           onHide={() => setOpenPopover(null)}
                           title={
                             <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                              style={{
-                                color: '#991B1B',
-                                fontSize: '0.85rem',
-                                padding: '2px 0',
-                              }}
+                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                             >
                               <BadgeAlert size={15} className="text-danger" />
                               <span>Errores de validación</span>
@@ -1362,18 +1345,15 @@ const ProductionOrderRow = ({
                           }
                           content={
                             <div
-                              className="font-inter custom-popover-error"
-                              style={{
-                                maxWidth: '260px',
-                                fontSize: '0.82rem',
-                              }}
+                              className="font-inter custom-popover-error fs-sm"
+                              style={{ maxWidth: '260px' }}
                             >
                               {errors?.['color_id'].map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
                                 >
-                                  <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                  <span className="ws-pre-line">{err}</span>
                                 </div>
                               ))}
                             </div>
@@ -1395,7 +1375,7 @@ const ProductionOrderRow = ({
                 >
                   <div className="d-flex align-items-center justify-content-center h-100">
                     <span
-                      className="font-inter"
+                      className="font-inter rounded-3 fw-semibold"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -1403,11 +1383,9 @@ const ProductionOrderRow = ({
                         minWidth: '32px',
                         height: '35px',
                         padding: '2px 10px',
-                        borderRadius: '8px',
                         backgroundColor: cutStyle.background,
                         color: cutStyle.color,
                         border: `1px solid ${cutStyle.border}`,
-                        fontWeight: 600,
                         fontSize: '25px',
                       }}
                     >
@@ -1416,7 +1394,8 @@ const ProductionOrderRow = ({
                     {errors?.['cut']?.length > 0 && (
                       <div style={{ position: 'relative' }}>
                         <span
-                          style={{ cursor: 'pointer', color: '#ef4444' }}
+                          className="cursor-pointer"
+                          style={{ color: '#ef4444' }}
                           onClick={() => setOpenPopover(openPopover === 'cut' ? null : 'cut')}
                         >
                           <BadgeAlert size={16} />
@@ -1427,12 +1406,8 @@ const ProductionOrderRow = ({
                           onHide={() => setOpenPopover(null)}
                           title={
                             <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                              style={{
-                                color: '#991B1B',
-                                fontSize: '0.85rem',
-                                padding: '2px 0',
-                              }}
+                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                             >
                               <BadgeAlert size={15} className="text-danger" />
                               <span>Errores de validación</span>
@@ -1440,18 +1415,15 @@ const ProductionOrderRow = ({
                           }
                           content={
                             <div
-                              className="font-inter custom-popover-error"
-                              style={{
-                                maxWidth: '260px',
-                                fontSize: '0.82rem',
-                              }}
+                              className="font-inter custom-popover-error fs-sm"
+                              style={{ maxWidth: '260px' }}
                             >
                               {errors?.['cut'].map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
                                 >
-                                  <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                  <span className="ws-pre-line">{err}</span>
                                 </div>
                               ))}
                             </div>
@@ -1472,14 +1444,7 @@ const ProductionOrderRow = ({
                   className={`table-cell ${errors?.['production_place'] ? 'table-cell-error' : ''}`}
                 >
                   <div className="d-flex align-items-center justify-content-center h-100 w-100">
-                    <span
-                      className="font-inter fw-semibold text-center px-2"
-                      style={{
-                        fontSize: '14px',
-                        color: '#334155',
-                        cursor: 'pointer',
-                      }}
-                    >
+                    <span className="font-inter fw-semibold text-center px-2 fs-base text-kanri-body cursor-pointer">
                       {formData?.production_place === 'BLESS'
                         ? 'BLESS'
                         : formData?.production_place === 'SATELITE'
@@ -1489,7 +1454,8 @@ const ProductionOrderRow = ({
                     {errors?.['production_place']?.length > 0 && (
                       <div style={{ position: 'relative' }}>
                         <span
-                          style={{ cursor: 'pointer', color: '#ef4444' }}
+                          className="cursor-pointer"
+                          style={{ color: '#ef4444' }}
                           onClick={() =>
                             setOpenPopover(
                               openPopover === 'production_place' ? null : 'production_place',
@@ -1505,12 +1471,8 @@ const ProductionOrderRow = ({
                           onHide={() => setOpenPopover(null)}
                           title={
                             <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                              style={{
-                                color: '#991B1B',
-                                fontSize: '0.85rem',
-                                padding: '2px 0',
-                              }}
+                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                             >
                               <BadgeAlert size={15} className="text-danger" />
                               <span>Errores de validación</span>
@@ -1518,18 +1480,15 @@ const ProductionOrderRow = ({
                           }
                           content={
                             <div
-                              className="font-inter custom-popover-error"
-                              style={{
-                                maxWidth: '260px',
-                                fontSize: '0.82rem',
-                              }}
+                              className="font-inter custom-popover-error fs-sm"
+                              style={{ maxWidth: '260px' }}
                             >
                               {errors?.['production_place'].map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
                                 >
-                                  <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                  <span className="ws-pre-line">{err}</span>
                                 </div>
                               ))}
                             </div>
@@ -1635,10 +1594,8 @@ const ProductionOrderRow = ({
                 {showCurveError && (
                   <div style={{ position: 'relative' }}>
                     <span
-                      style={{
-                        cursor: 'pointer',
-                        color: '#ef4444',
-                      }}
+                      className="cursor-pointer"
+                      style={{ color: '#ef4444' }}
                       onClick={() =>
                         setOpenPopover(
                           openPopover === `curve-${destination}` ? null : `curve-${destination}`,
@@ -1654,12 +1611,8 @@ const ProductionOrderRow = ({
                       onHide={() => setOpenPopover(null)}
                       title={
                         <div
-                          className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                          style={{
-                            color: '#991B1B',
-                            fontSize: '0.85rem',
-                            padding: '2px 0',
-                          }}
+                          className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                          style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                         >
                           <BadgeAlert size={15} className="text-danger" />
                           <span>Errores de validación</span>
@@ -1667,18 +1620,15 @@ const ProductionOrderRow = ({
                       }
                       content={
                         <div
-                          className="font-inter custom-popover-error"
-                          style={{
-                            maxWidth: '260px',
-                            fontSize: '0.82rem',
-                          }}
+                          className="font-inter custom-popover-error fs-sm"
+                          style={{ maxWidth: '260px' }}
                         >
                           {[
                             ...(errors?.['curve'] || []),
                             ...(errors?.[`curve.${destination}`] || []),
                           ].map((err, i) => (
                             <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
-                              <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                              <span className="ws-pre-line">{err}</span>
                             </div>
                           ))}
                         </div>
@@ -1798,22 +1748,15 @@ const ProductionOrderRow = ({
                     >
                       <div className="d-flex flex-column align-items-center justify-content-center h-100 gap-1">
                         <div
-                          className="d-flex justify-content-center align-items-center w-100"
+                          className="d-flex justify-content-center align-items-center w-100 text-kanri-muted bg-kanri-gray-50 lh-sm"
                           style={{
-                            color: '#64748B',
-                            backgroundColor: '#F8FAFC',
-                            border: '1px solid #CBD5E1',
+                            border: '1px solid var(--kanri-gray-300)',
                             padding: '12px 12px',
-                            lineHeight: '1.2',
                           }}
                         >
                           <span
-                            className="font-inter text-center"
-                            style={{
-                              fontSize: '12px',
-                              lineHeight: '1.2',
-                              minWidth: '126px',
-                            }}
+                            className="font-inter text-center fs-xs lh-sm"
+                            style={{ minWidth: '126px' }}
                           >
                             {detail?.typology?.[0]?.name ?? '-'}
                           </span>
@@ -1828,22 +1771,15 @@ const ProductionOrderRow = ({
                         >
                           {!isProcessEnabled(process) ? (
                             <span
-                              className="font-inter text-center px-2"
-                              style={{
-                                fontSize: '11px',
-                                color: '#64748B',
-                                lineHeight: '1',
-                              }}
+                              className="font-inter text-center px-2 fs-xs text-kanri-muted"
+                              style={{ lineHeight: '1' }}
                             >
                               -
                             </span>
                           ) : detail?.status === 'Pendiente' ? (
                             <span
-                              className="font-inter text-center"
-                              style={{
-                                fontSize: '13px',
-                                padding: '1px',
-                              }}
+                              className="font-inter text-center fs-sm"
+                              style={{ padding: '1px' }}
                               title="El proceso aún no ha sido aprobado por Gerencia"
                             >
                               PENDIENTE
@@ -1853,14 +1789,8 @@ const ProductionOrderRow = ({
                               type="date"
                               value={programation[process.id]?.date}
                               onChange={(e) => handleDateChange(process.id, e.target.value)}
-                              className="font-inter text-center border-0 shadow-none"
-                              style={{
-                                background: 'transparent',
-                                outline: 'none',
-                                cursor: 'pointer',
-                                fontSize: '14px',
-                                color: '#334155',
-                              }}
+                              className="font-inter text-center border-0 shadow-none cursor-pointer fs-base text-kanri-body"
+                              style={{ background: 'transparent', outline: 'none' }}
                               disabled={!formData.production_place || is_reference_reasigned}
                             />
                           )}
@@ -1869,7 +1799,8 @@ const ProductionOrderRow = ({
                             ?.length > 0 && (
                             <div style={{ position: 'relative' }}>
                               <span
-                                style={{ cursor: 'pointer', color: '#ef4444' }}
+                                className="cursor-pointer"
+                                style={{ color: '#ef4444' }}
                                 onClick={() =>
                                   setOpenPopover(
                                     openPopover === `date_${process.id}`
@@ -1886,12 +1817,8 @@ const ProductionOrderRow = ({
                                 onHide={() => setOpenPopover(null)}
                                 title={
                                   <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold"
-                                    style={{
-                                      color: '#991B1B',
-                                      fontSize: '0.85rem',
-                                      padding: '2px 0',
-                                    }}
+                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                   >
                                     <BadgeAlert size={15} className="text-danger" />
                                     <span>Errores de validación</span>
@@ -1899,11 +1826,8 @@ const ProductionOrderRow = ({
                                 }
                                 content={
                                   <div
-                                    className="font-inter custom-popover-error"
-                                    style={{
-                                      maxWidth: '260px',
-                                      fontSize: '0.82rem',
-                                    }}
+                                    className="font-inter custom-popover-error fs-sm"
+                                    style={{ maxWidth: '260px' }}
                                   >
                                     {errors?.[
                                       `production_order_details.${process.id}.settings.date`
@@ -1912,7 +1836,7 @@ const ProductionOrderRow = ({
                                         key={i}
                                         className="d-flex align-items-start gap-2 p-1 rounded-2"
                                       >
-                                        <span style={{ whiteSpace: 'pre-line' }}>{err}</span>
+                                        <span className="ws-pre-line">{err}</span>
                                       </div>
                                     ))}
                                   </div>
@@ -1963,10 +1887,11 @@ const ProductionOrderRow = ({
                           ? unifiedColor
                           : isActive
                             ? `${unifiedColor}77`
-                            : '#CBD5E1'
+                            : 'var(--kanri-gray-300)'
 
                         return (
                           <button
+                            className="d-flex align-items-center border-0"
                             key={level.value}
                             type="button"
                             onClick={() => handleChange('priority', level.value)}
@@ -1974,12 +1899,9 @@ const ProductionOrderRow = ({
                             title={`Prioridad ${level.value}`}
                             aria-label={`Asignar prioridad ${level.value} de 5`}
                             style={{
-                              border: 'none',
                               background: 'transparent',
                               padding: '2px',
                               cursor: is_reference_reasigned ? 'not-allowed' : 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
                               justifyContent: 'center',
                               filter: isExactCurrent
                                 ? `drop-shadow(0 0 5px ${unifiedColor}88)`
@@ -2026,12 +1948,12 @@ const ProductionOrderRow = ({
 
                               {isExactCurrent && (
                                 <span
+                                  className="fs-xs"
                                   style={{
                                     position: 'absolute',
                                     top: '55%',
                                     left: '50%',
                                     transform: 'translate(-50%, -52%)',
-                                    fontSize: '11px',
                                     fontWeight: 700,
                                     color: '#FFFFFF',
                                     pointerEvents: 'none',
@@ -2048,15 +1970,13 @@ const ProductionOrderRow = ({
                     </div>
 
                     <span
-                      className="font-inter"
+                      className="font-inter fs-xs fw-semibold"
                       style={{
-                        fontSize: '11px',
-                        fontWeight: 600,
                         color:
                           currentPriority > 0
                             ? priorityOptions.find((o) => o.value === currentPriority)?.color ||
-                              '#475569'
-                            : '#94A3B8',
+                              'var(--kanri-gray-600)'
+                            : 'var(--kanri-gray-400)',
                       }}
                     >
                       {currentPriority > 0
@@ -2068,7 +1988,7 @@ const ProductionOrderRow = ({
 
                 <td rowSpan={4} className="table-cell text-center align-middle">
                   <div className="d-flex align-items-center justify-content-center gap-2">
-                    <CTooltip content="Cambiar lugar de producción" placement="top">
+                    <AppTooltip content="Cambiar lugar de producción" placement="top">
                       <button
                         type="button"
                         className="action-btn edit-btn"
@@ -2084,14 +2004,14 @@ const ProductionOrderRow = ({
                             style={{
                               bottom: -1,
                               right: -4,
-                              background: '#eff6ff',
+                              background: 'var(--kanri-info-soft)',
                             }}
                           />
                         </div>
                       </button>
-                    </CTooltip>
+                    </AppTooltip>
 
-                    <CTooltip content="Definir de Prioridad" placement="top">
+                    <AppTooltip content="Definir de Prioridad" placement="top">
                       <button
                         type="button"
                         className="action-btn restore-btn"
@@ -2101,12 +2021,12 @@ const ProductionOrderRow = ({
                           <OctagonAlert size={16} />
                         </div>
                       </button>
-                    </CTooltip>
+                    </AppTooltip>
 
                     {!has_references_reasigned &&
                       (hasReassignment[production_order.id] ? (
                         <>
-                          <CTooltip content="Editar Reasignación" placement="top">
+                          <AppTooltip content="Editar Reasignación" placement="top">
                             <button
                               className="td-button-reasigned-edit"
                               onClick={() => {
@@ -2115,17 +2035,17 @@ const ProductionOrderRow = ({
                             >
                               <Edit size={16} />
                             </button>
-                          </CTooltip>
+                          </AppTooltip>
 
-                          <CTooltip content="Eliminar Reasignación" placement="top">
+                          <AppTooltip content="Eliminar Reasignación" placement="top">
                             <button className="td-button-delete" onClick={handleDeleteReassignment}>
                               <CircleX size={16} />
                             </button>
-                          </CTooltip>
+                          </AppTooltip>
                         </>
                       ) : (
                         <>
-                          <CTooltip content="Reasignar" placement="top">
+                          <AppTooltip content="Reasignar" placement="top">
                             <button
                               className="td-button-reasigned"
                               onClick={() => setOpenModalReasigned(true)}
@@ -2133,17 +2053,17 @@ const ProductionOrderRow = ({
                             >
                               <ArrowRightLeft size={16} />
                             </button>
-                          </CTooltip>
+                          </AppTooltip>
 
                           {String(production_order.id).startsWith('new') && (
-                            <CTooltip content="Eliminar" placement="top">
+                            <AppTooltip content="Eliminar" placement="top">
                               <button
                                 className="td-button-delete"
                                 onClick={() => onDeleteOrder?.(production_order.id)}
                               >
                                 <Trash2 size={16} />
                               </button>
-                            </CTooltip>
+                            </AppTooltip>
                           )}
                         </>
                       ))}
@@ -2157,12 +2077,10 @@ const ProductionOrderRow = ({
       <tr className="production-order-total">
         <td
           colSpan={2}
-          className="table-cell text-center align-middle fw-medium font-inter"
+          className="table-cell text-center align-middle fw-medium font-inter bg-kanri-gray-50 fs-sm"
           style={{
-            background: '#F8FAFC',
-            borderBottom: '2px solid #CBD5E1',
-            borderLeft: '4px solid #CBD5E1',
-            fontSize: '0.82rem',
+            borderBottom: '2px solid var(--kanri-gray-300)',
+            borderLeft: '4px solid var(--kanri-gray-300)',
           }}
         >
           TOTAL
@@ -2171,23 +2089,18 @@ const ProductionOrderRow = ({
         {sizes.map((size) => (
           <td
             key={size.id}
-            className="table-cell text-center align-middle fw-medium font-inter"
-            style={{
-              background: '#F8FAFC',
-              borderBottom: '2px solid #CBD5E1',
-              fontSize: '0.82rem',
-            }}
+            className="table-cell text-center align-middle fw-medium font-inter bg-kanri-gray-50 fs-sm"
+            style={{ borderBottom: '2px solid var(--kanri-gray-300)' }}
           >
             {getSizeTotal(size.id)}
           </td>
         ))}
 
         <td
-          className="table-cell text-center align-middle fw-semibold font-inter"
+          className="table-cell text-center align-middle fw-semibold font-inter fs-sm"
           style={{
-            background: '#F1F5F9',
-            borderBottom: '2px solid #CBD5E1',
-            fontSize: '0.82rem',
+            background: 'var(--kanri-gray-100)',
+            borderBottom: '2px solid var(--kanri-gray-300)',
           }}
         >
           {getCurveTotal()}
@@ -2247,28 +2160,15 @@ const ProductionOrderRow = ({
             alignment="center"
             className="font-montserrat"
           >
-            <CModalHeader
-              style={{
-                borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
-              }}
-            >
-              <CModalTitle
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                }}
-              >
-                Crear Producto
-              </CModalTitle>
+            <CModalHeader className="modal-header-soft">
+              <CModalTitle className="modal-title-soft">Crear Producto</CModalTitle>
             </CModalHeader>
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Referencia
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -2290,9 +2190,7 @@ const ProductionOrderRow = ({
                     {errors_create?.['code']?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -2306,7 +2204,7 @@ const ProductionOrderRow = ({
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Marca
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -2343,7 +2241,7 @@ const ProductionOrderRow = ({
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Grupo
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -2367,9 +2265,7 @@ const ProductionOrderRow = ({
                     {errors_create?.['trademark_id']?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -2383,7 +2279,7 @@ const ProductionOrderRow = ({
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Categoria
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -2420,7 +2316,7 @@ const ProductionOrderRow = ({
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Subcategoría
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -2471,11 +2367,7 @@ const ProductionOrderRow = ({
               </CButton>
               <CButton
                 size="sm"
-                className="text-white d-flex align-items-center gap-2"
-                style={{
-                  backgroundColor: '#24247F',
-                  border: 'none',
-                }}
+                className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
                 onClick={() => {
                   handleSubmit()
                 }}
@@ -2498,28 +2390,15 @@ const ProductionOrderRow = ({
             alignment="center"
             className="font-montserrat"
           >
-            <CModalHeader
-              style={{
-                borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
-              }}
-            >
-              <CModalTitle
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                }}
-              >
-                Cambiar lugar de producción
-              </CModalTitle>
+            <CModalHeader className="modal-header-soft">
+              <CModalTitle className="modal-title-soft">Cambiar lugar de producción</CModalTitle>
             </CModalHeader>
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <TextInitial size={15} /> Lugar de Producción
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
                     options={[
@@ -2557,7 +2436,9 @@ const ProductionOrderRow = ({
                         ...provided,
                         minHeight: '40px',
                         borderRadius: '10px',
-                        border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                        border: state.isFocused
+                          ? '1px solid var(--kanri-navy-text)'
+                          : '1px solid var(--kanri-gray-200)',
                         boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                       }),
                       valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2569,9 +2450,7 @@ const ProductionOrderRow = ({
                     {errors_create?.['code']?.map((error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -2586,7 +2465,7 @@ const ProductionOrderRow = ({
                   <CCol md={12}>
                     <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                       <TextInitial size={15} /> Satelite
-                      <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                      <span className="required-mark">*</span>
                     </CFormLabel>
                     <Select
                       options={Object.values(suppliers)}
@@ -2604,7 +2483,9 @@ const ProductionOrderRow = ({
                           ...provided,
                           minHeight: '40px',
                           borderRadius: '10px',
-                          border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+                          border: state.isFocused
+                            ? '1px solid var(--kanri-navy-text)'
+                            : '1px solid var(--kanri-gray-200)',
                           boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
                         }),
                         valueContainer: (provided) => ({ ...provided, padding: '0 12px' }),
@@ -2616,9 +2497,7 @@ const ProductionOrderRow = ({
                       {errors_create?.['code']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -2644,11 +2523,7 @@ const ProductionOrderRow = ({
               </CButton>
               <CButton
                 size="sm"
-                className="text-white d-flex align-items-center gap-2"
-                style={{
-                  backgroundColor: '#24247F',
-                  border: 'none',
-                }}
+                className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
                 onClick={() => {
                   handleSaveChangePlace()
                 }}
@@ -2664,14 +2539,13 @@ const ProductionOrderRow = ({
       {showFullscreen &&
         createPortal(
           <div
+            className="d-flex align-items-center"
             onClick={() => setShowFullscreen(null)}
             style={{
               position: 'fixed',
               inset: 0,
               background: 'rgba(0, 0, 0, 0.9)',
               zIndex: 99999999,
-              display: 'flex',
-              alignItems: 'center',
               justifyContent: 'center',
               padding: '40px',
             }}
@@ -2683,23 +2557,19 @@ const ProductionOrderRow = ({
                 position: 'absolute',
                 top: '20px',
                 right: '20px',
-                border: 'none',
                 background: 'rgba(255, 255, 255, 0.15)',
                 color: '#fff',
                 width: '42px',
                 height: '42px',
-                borderRadius: '50%',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
                 justifyContent: 'center',
               }}
-              className="style-btn-action-image"
+              className="style-btn-action-image d-flex align-items-center border-0 rounded-circle cursor-pointer"
             >
               <X size={20} />
             </button>
 
             <img
+              className="object-fit-contain rounded-12"
               src={showFullscreen}
               alt="Vista ampliada"
               onClick={(e) => e.stopPropagation()}
@@ -2708,9 +2578,7 @@ const ProductionOrderRow = ({
                 maxHeight: '90vh',
                 width: 'auto',
                 height: 'auto',
-                objectFit: 'contain',
-                borderRadius: '12px',
-                background: '#fff',
+                background: 'var(--kanri-surface)',
                 padding: '4px',
               }}
             />

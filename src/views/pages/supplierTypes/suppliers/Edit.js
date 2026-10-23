@@ -231,16 +231,16 @@ const Edit = ({
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Proveedor</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -269,7 +269,7 @@ const Edit = ({
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -298,7 +298,7 @@ const Edit = ({
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Código
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -326,20 +326,8 @@ const Edit = ({
         </CCol>
         {supplier_type.settings.has_person && (
           <CCol md={12} className="mb-2 mt-4">
-            <div
-              className="position-relative p-3 border rounded-3"
-              style={{ borderColor: '#e2e8f0' }}
-            >
-              <div
-                className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                style={{
-                  top: '-10px',
-                  left: '15px',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: '#0934a8',
-                }}
-              >
+            <div className="position-relative p-3 border rounded-3 border-kanri">
+              <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                 <User size={15} strokeWidth={2.5} />
                 DATOS PERSONALES
               </div>
@@ -347,7 +335,7 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <UserRound size={15} /> Nombres
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -376,7 +364,7 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <UserRound size={15} /> Apellidos
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -409,11 +397,11 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <UserRound size={15} /> Tipo de Persona
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="person_type_id"
                       value={formData.person?.person_type_id}
                       onChange={(e) => {
@@ -438,15 +426,12 @@ const Edit = ({
                         formData.person?.person_type_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['person.document_type_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -461,11 +446,11 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <IdCard size={15} /> T. de Documento
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="document_type_id"
                       value={formData.person?.document_type_id}
                       onChange={(e) => handleChange(e, 'person')}
@@ -487,15 +472,12 @@ const Edit = ({
                         formData.person?.document_type_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['person.document_type_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -510,7 +492,7 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <IdCard size={15} /> N° de Documento
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -541,7 +523,7 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <MapPinHouse size={15} /> Dirección
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -572,7 +554,7 @@ const Edit = ({
                 <CCol md={3} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <Phone size={15} /> Telefono
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -601,7 +583,7 @@ const Edit = ({
                 <CCol md={3} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <UserRound size={15} /> F. de Nacimiento
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="date"
@@ -622,9 +604,7 @@ const Edit = ({
                     {errors?.['person.birth_date']?.map((error, index) => (
                       <div key={index} className="invalid-feedback d-flex align-items-start gap-1">
                         <BadgeAlert size={13} className="flex-shrink-0" />
-                        <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                          {error}
-                        </small>
+                        <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
@@ -638,11 +618,11 @@ const Edit = ({
                 <CCol md={3} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <Droplets size={15} /> Tipo de Sangre
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="blood_type_id"
                       value={formData.person?.blood_type_id}
                       onChange={(e) => handleChange(e, 'person')}
@@ -664,15 +644,12 @@ const Edit = ({
                         formData.person?.blood_type_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['person.blood_type_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -687,11 +664,11 @@ const Edit = ({
                 <CCol md={3} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <VenusAndMars size={15} /> Género
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="gender_id"
                       value={formData.person?.gender_id}
                       onChange={(e) => handleChange(e, 'person')}
@@ -713,15 +690,12 @@ const Edit = ({
                         formData.person?.gender_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['person.gender_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -739,20 +713,8 @@ const Edit = ({
         )}
         {supplier_type.settings.has_account_bank && (
           <CCol md={12}>
-            <div
-              className="position-relative p-3 border rounded-3"
-              style={{ borderColor: '#e2e8f0' }}
-            >
-              <div
-                className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                style={{
-                  top: '-10px',
-                  left: '15px',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.5px',
-                  color: '#0934a8',
-                }}
-              >
+            <div className="position-relative p-3 border rounded-3 border-kanri">
+              <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                 <Landmark size={15} strokeWidth={2.5} />
                 DATOS BANCARIOS
               </div>
@@ -760,11 +722,11 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <WalletCards size={15} /> Banco
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="bank_id"
                       value={formData.account_bank?.bank_id}
                       onChange={(e) => handleChange(e, 'account_bank')}
@@ -786,15 +748,12 @@ const Edit = ({
                         formData.account_bank?.bank_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['account_bank.bank_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -809,11 +768,11 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <Banknote size={15} /> Tipo de Cuenta
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup>
                     <CFormSelect
-                      className="font-montserrat input-custom"
+                      className="font-montserrat input-custom rounded"
                       name="account_type_id"
                       value={formData.account_bank?.account_type_id}
                       onChange={(e) => handleChange(e, 'account_bank')}
@@ -835,15 +794,12 @@ const Edit = ({
                         formData.account_bank?.account_type_id !== '' &&
                         validated
                       }
-                      style={{ borderRadius: '5px 5px 5px 5px' }}
                     />
                     <CFormFeedback invalid>
                       {errors?.['account_bank.account_type_id']?.map((error, index) => (
                         <div key={index} className="d-flex align-items-center gap-1">
                           <BadgeAlert size={13} />
-                          <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                            {error}
-                          </small>
+                          <small className="font-inter ws-pre-line">{error}</small>
                         </div>
                       ))}
                     </CFormFeedback>
@@ -858,7 +814,7 @@ const Edit = ({
                 <CCol md={4} sm={6}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <Banknote size={15} /> N° de Cuenta
-                    <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -892,15 +848,9 @@ const Edit = ({
                   <div>
                     <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                       <Upload size={15} /> Certificado Bancario
-                      <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+                      <span className="required-mark">*</span>
                     </CFormLabel>
-                    <div
-                      className="border rounded-3 p-3"
-                      style={{
-                        borderColor: '#e2e8f0',
-                        backgroundColor: '#f8fafc',
-                      }}
-                    >
+                    <div className="border rounded-3 p-3 border-kanri bg-kanri-gray-50">
                       {formData.account_bank?.bank_certificate && (
                         <div className="d-flex align-items-center justify-content-between border rounded p-3 mb-3 bg-white">
                           <div className="d-flex align-items-center gap-2">

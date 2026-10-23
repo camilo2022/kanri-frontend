@@ -69,9 +69,9 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
-        <div className="d-flex align-items-center justify-content-between">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
-            <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
             <span className="fw-bold fs-5 font-montserrat">Gestionar Procesos</span>
           </div>
           <CButton
@@ -85,7 +85,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation p-4">
+            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={8}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <UserRound size={15} /> Información
@@ -113,9 +113,9 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
             </CForm>
           </CCol>
           <CCol md={12}>
-            <div className="mb-4 mt-3 px-4">
+            <div className="mb-4 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <ShieldCog size={18} style={{ color: '#C21111' }} /> Procesos
+                <ShieldCog className="text-kanri-red" size={18} /> Procesos
               </h6>
               {!Array.isArray(processes) ? (
                 <div className="text-center">
@@ -138,7 +138,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
               ) : processes.length === 0 ? (
                 <div className="text-center">
                   <div className="d-flex flex-column align-items-center justify-content-center">
-                    <img src={no_data} className="img-fluid" style={{ maxHeight: '120px' }} />
+                    <img src={no_data} className="img-fluid empty-state-img" />
                     <br />
                     No hay datos para mostrar
                   </div>
@@ -177,11 +177,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                   return (
                     <CCard key={process.id} className="mb-3 border-0 shadow-sm overflow-hidden">
                       <div
-                        className="p-3 d-flex align-items-center justify-content-between"
-                        style={{
-                          cursor: 'pointer',
-                          backgroundColor: isOpen ? '#f8f9fa' : 'white',
-                        }}
+                        className={`p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
                         onClick={() => toggleProcess(process.id)}
                       >
                         <div className="d-flex align-items-center gap-3 flex-grow-1">
@@ -213,17 +209,13 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                           <CTable hover responsive align="middle" className="small border mb-0">
                             <thead className="table-light font-poppins">
                               <tr>
-                                <th style={{ width: '35%' }}>Nombre</th>
-                                <th style={{ width: '50%' }}>Descripción</th>
-                                <th style={{ width: '15%' }} className="text-center">
+                                <th className="w-35">Nombre</th>
+                                <th className="w-50">Descripción</th>
+                                <th className="text-center w-15">
                                   <div className="d-flex align-items-center justify-content-center gap-2">
                                     <CFormSwitch
                                       id={`operation-${process.id}`}
-                                      className="m-0"
-                                      style={{
-                                        cursor: 'pointer',
-                                        transform: 'scale(1.1)',
-                                      }}
+                                      className="m-0 cursor-pointer scale-110"
                                       disabled={!canAssign}
                                       checked={isProcessComplete}
                                       onChange={() => {
@@ -239,14 +231,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                       }}
                                     />
 
-                                    <span
-                                      aria-hidden="true"
-                                      style={{
-                                        width: '24px',
-                                        height: '24px',
-                                        flexShrink: 0,
-                                      }}
-                                    />
+                                    <span className="size-24 flex-shrink-0" aria-hidden="true" />
                                   </div>
                                 </th>
                               </tr>
@@ -272,10 +257,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                 return (
                                   <React.Fragment key={subprocess.id}>
                                     <tr
-                                      style={{
-                                        cursor: 'pointer',
-                                        backgroundColor: isSubprocessOpen ? '#f8f9fa' : undefined,
-                                      }}
+                                      className={`cursor-pointer ${isSubprocessOpen ? 'bg-kanri-gray-50' : ''}`}
                                       onClick={() => toggleSubprocess(subprocess.id)}
                                     >
                                       <td>
@@ -295,8 +277,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                         >
                                           <CFormSwitch
                                             id={`check-subprocess-${subprocess.id}`}
-                                            className="m-0"
-                                            style={{ cursor: 'pointer', transform: 'scale(1.1)' }}
+                                            className="m-0 cursor-pointer scale-110"
                                             disabled={!canAssign}
                                             checked={isSubprocessComplete}
                                             onChange={() => {
@@ -314,14 +295,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
 
                                           <button
                                             type="button"
-                                            className="btn btn-link p-0 border-0 d-flex align-items-center justify-content-center"
-                                            style={{
-                                              color: '#6c757d',
-                                              width: '24px',
-                                              height: '24px',
-                                              flexShrink: 0,
-                                              textDecoration: 'none',
-                                            }}
+                                            className="btn btn-link p-0 border-0 d-flex align-items-center justify-content-center size-24 text-kanri-muted flex-shrink-0 text-decoration-none"
                                             aria-label={
                                               isSubprocessOpen
                                                 ? 'Ocultar operaciones'
@@ -349,8 +323,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                           return (
                                             <tr
                                               key={operation.id}
-                                              className="font-inter"
-                                              style={{ backgroundColor: '#fcfcfc' }}
+                                              className="font-inter bg-kanri-gray-50"
                                             >
                                               <td>
                                                 <span className="fw-semibold text-primary">
@@ -366,11 +339,7 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                                 <div className="d-flex align-items-center justify-content-center gap-2">
                                                   <CFormSwitch
                                                     id={`operation-${operation.id}`}
-                                                    className="m-0"
-                                                    style={{
-                                                      cursor: 'pointer',
-                                                      transform: 'scale(1.1)',
-                                                    }}
+                                                    className="m-0 cursor-pointer scale-110"
                                                     disabled={!canAssign}
                                                     checked={isOperationAssigned}
                                                     onChange={() => {
@@ -387,12 +356,8 @@ const ManagementProcesses = ({ user, onChangeView, errors, processes = [], assig
                                                   />
 
                                                   <span
+                                                    className="size-24 flex-shrink-0"
                                                     aria-hidden="true"
-                                                    style={{
-                                                      width: '24px',
-                                                      height: '24px',
-                                                      flexShrink: 0,
-                                                    }}
                                                   />
                                                 </div>
                                               </td>

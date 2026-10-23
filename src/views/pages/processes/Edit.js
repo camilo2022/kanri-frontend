@@ -74,14 +74,8 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               subprocesses: formData.settings.subprocesses,
               in_technical_sheet: formData.settings.in_technical_sheet,
               in_production_order: formData.settings.in_production_order,
-
               ...(formData.settings.in_production_order && {
                 paragraph: formData.settings.paragraph,
-              }),
-
-              in_productivity: formData.settings.in_productivity,
-
-              ...(formData.settings.in_productivity && {
                 productivity_measurement: formData.settings.productivity_measurement,
               }),
             },
@@ -131,16 +125,16 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
   }
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
-        <IoMdArrowDropright style={{ color: '#C21111' }} size={35} />
+        <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Proceso</span>
       </div>
-      <CForm className="row g-3 needs-validation p-4" onSubmit={handleSubmit}>
+      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -169,7 +163,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Descripción
-            <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             type="text"
@@ -199,13 +193,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="in_technical_sheet"
               label={
@@ -250,13 +238,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Workflow size={15} /> ¿Tiene Subprocesos?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="subprocesses"
               label={
@@ -299,13 +281,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
           </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
               name="in_production_order"
               label={
@@ -364,16 +340,13 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               valid={
                 !errors?.['settings.paragraph'] && formData.settings?.paragraph !== '' && validated
               }
-              style={{ borderRadius: '5px 5px 5px 5px' }}
-              className="font-montserrat input-custom"
+              className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
               {errors?.['settings.paragraph']?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -384,49 +357,6 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               </div>
             </CFormFeedback>
           </CInputGroup>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <FileCheckCorner size={15} /> ¿Pertenece a la productividad?
-          </CFormLabel>
-          <div
-            className="px-2 border rounded-3 d-flex align-items-center bg-white"
-            style={{
-              minHeight: '40px',
-              borderColor: '#dbdfea',
-            }}
-          >
-            <CFormCheck
-              name="in_productivity"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si el proceso pertenece a la productividad
-                </span>
-              }
-              checked={formData?.settings?.in_productivity}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  settings: {
-                    ...prev.settings,
-                    in_productivity: e.target.checked,
-                  },
-                }))
-              }}
-              invalid={!!errors['settings.in_productivity']}
-              valid={
-                !errors['settings.in_productivity'] &&
-                formData?.settings?.in_productivity !== '' &&
-                validated
-              }
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
-            </div>
-          </CFormFeedback>
         </CCol>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
@@ -445,7 +375,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
                   },
                 }))
               }}
-              disabled={!formData.settings?.in_productivity}
+              disabled={!formData.settings?.in_production_order}
               options={[
                 { label: 'Seleccione una opción', value: '' },
                 { label: 'LOTE', value: 'lots' },
@@ -457,16 +387,13 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
                 formData.settings?.productivity_measurement !== '' &&
                 validated
               }
-              style={{ borderRadius: '5px 5px 5px 5px' }}
-              className="font-montserrat input-custom"
+              className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
               {errors?.['settings.productivity_measurement']?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
-                  <small className="font-inter" style={{ whiteSpace: 'pre-line' }}>
-                    {error}
-                  </small>
+                  <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
@@ -478,7 +405,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <CCol md={12}>
+        <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListTree size={15} /> Siguientes Procesos
           </CFormLabel>
@@ -501,17 +428,20 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             styles={{
               control: (base, state) => ({
                 ...base,
+                backgroundColor: 'var(--kanri-surface)',
                 borderColor: !!errors?.after_processes
-                  ? '#dc3545'
+                  ? 'var(--kanri-danger)'
                   : !errors?.after_processes && formData.after_processes?.length > 0 && validated
-                    ? '#198754'
-                    : '#dbdfe6',
+                    ? 'var(--kanri-success)'
+                    : 'var(--kanri-gray-200)',
                 boxShadow: 'none',
                 '&:hover': {
-                  borderColor: '#1857b6',
+                  borderColor: 'var(--kanri-blue)',
                   boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
                 },
               }),
+              singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
+              input: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
               menuPortal: (base) => ({
                 ...base,
                 zIndex: 9999,
@@ -519,6 +449,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               }),
               menu: (base) => ({
                 ...base,
+                backgroundColor: 'var(--kanri-surface)',
                 zIndex: 9999,
                 borderRadius: '0.375rem',
                 overflow: 'hidden',
@@ -529,8 +460,8 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               }),
               option: (base, state) => ({
                 ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
+                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
                 fontWeight: state.isSelected ? 'bold' : '',
                 borderRadius: '0px',
               }),
@@ -555,7 +486,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <div className="d-flex justify-content-between align-items-center mt-5">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {

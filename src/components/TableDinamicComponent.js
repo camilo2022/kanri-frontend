@@ -199,32 +199,25 @@ const TableDinamicComponent = ({
 
   return (
     <div className="bg-white rounded-3 border shadow-sm overflow-hidden mb-3">
-      <div className="p-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+      <div className="p-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div className="d-flex align-items-center gap-3 flex-grow-1">
           <div className="bg-white p-2 rounded shadow-sm">
-            <Database size={18} style={{ color: '#C21111' }} />
+            <Database className="text-kanri-red" size={18} />
           </div>
           <div className="d-flex flex-column w-100">
-            <span
-              className="text-muted small fw-bold font-montserrat uppercase"
-              style={{ fontSize: '10px', letterSpacing: '0.5px' }}
-            >
+            <span className="text-muted small fw-bold font-montserrat uppercase fs-2xs tracking-wide">
               Nombre de la Tabla
             </span>
             <div className="d-flex align-items-center gap-2">
               <div className="position-relative flex-grow-1" style={{ maxWidth: '300px' }}>
                 <CFormInput
                   size="sm"
-                  className={`fw-bold font-poppins shadow-none transition-all ${
+                  className={`text-kanri-red fw-bold font-poppins shadow-none transition-all ${
                     edit
                       ? 'custom-input-editing p-2'
                       : 'border-0 p-0 bg-transparent custom-input-readonly'
                   }`}
-                  style={{
-                    fontSize: '17px',
-                    color: '#C21111',
-                    minWidth: '200px',
-                  }}
+                  style={{ fontSize: '17px', minWidth: '200px' }}
                   value={edit ? structure?.header || '' : data?.header || ''}
                   disabled={!edit}
                   onChange={(e) =>
@@ -256,13 +249,12 @@ const TableDinamicComponent = ({
             </div>
           </div>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           {edit ? (
             <>
               <CButton
-                color="success"
                 size="sm"
-                className="d-flex align-items-center gap-2 font-inter btn-primary-revolve"
+                className="d-flex align-items-center gap-2 font-inter btn-save-structure"
                 onClick={async () => {
                   const success = await handleSubmitEdit('dinamic', structure)
                   setTimeout(() => {
@@ -346,7 +338,7 @@ const TableDinamicComponent = ({
       <div className="table-responsive">
         {data?.body?.length > 0 || structure.body?.length > 0 ? (
           <CTable align="middle" className="mb-0 border-0">
-            <CTableHead style={{ backgroundColor: '#fdfdfd' }}>
+            <CTableHead className="bg-kanri-gray-50">
               <CTableRow>
                 {edit ? (
                   <>
@@ -371,12 +363,7 @@ const TableDinamicComponent = ({
                         </div>
                         <div className="d-flex flex-column gap-2 animate-fade-in">
                           <div className="d-flex flex-column">
-                            <label
-                              className="text-muted"
-                              style={{ fontSize: '9px', fontWeight: 'bold' }}
-                            >
-                              NOMBRE VISIBLE
-                            </label>
+                            <label className="text-muted fs-2xs fw-bold">NOMBRE VISIBLE</label>
                             <CFormInput
                               size="sm"
                               className="font-montserrat fw-semibold custom-input"
@@ -418,16 +405,10 @@ const TableDinamicComponent = ({
                             </CFormFeedback>
                           </div>
                           <div className="d-flex flex-column">
-                            <label
-                              className="text-muted"
-                              style={{ fontSize: '9px', fontWeight: 'bold' }}
-                            >
-                              NOMBRE VALOR
-                            </label>
+                            <label className="text-muted fs-2xs fw-bold">NOMBRE VALOR</label>
                             <CFormInput
                               size="sm"
-                              className="font-inter text-primary custom-input"
-                              style={{ fontSize: '12px' }}
+                              className="font-inter text-primary custom-input fs-xs"
                               value={field.field}
                               onChange={(e) => {
                                 const newSchema = [...structure.body]
@@ -475,8 +456,8 @@ const TableDinamicComponent = ({
                         <div className="d-flex align-items-center justify-content-between gap-3 w-100">
                           <div className="d-flex align-items-center gap-1">
                             <span
-                              className="text-dark fw-bold font-montserrat"
-                              style={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                              className="text-dark fw-bold font-montserrat fs-base"
+                              style={{ whiteSpace: 'nowrap' }}
                             >
                               {field.label}
                             </span>
@@ -503,31 +484,16 @@ const TableDinamicComponent = ({
                   >
                     {edit ? (
                       <>
-                        <div
-                          className="position-relative p-3 pt-4 border rounded-3 mb-3 mt-3"
-                          style={{ borderColor: '#e2e8f0' }}
-                        >
-                          <div
-                            className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat"
-                            style={{
-                              top: '-10px',
-                              left: '15px',
-                              fontSize: '0.75rem',
-                              letterSpacing: '0.5px',
-                              color: '#0934a8',
-                            }}
-                          >
+                        <div className="position-relative p-3 pt-4 border rounded-3 mb-3 mt-3 border-kanri">
+                          <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                             <Ruler size={15} strokeWidth={2.5} />
                             PARAMETROS
                           </div>
                           <div className="d-flex flex-column gap-1 animate-fade-in">
-                            <label className="text-muted fw-bold" style={{ fontSize: '9px' }}>
-                              TIPO DE DATO
-                            </label>
+                            <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
                             <CFormSelect
                               size="sm"
-                              className="font-inter shadow-sm custom-input"
-                              style={{ fontSize: '12px' }}
+                              className="font-inter shadow-sm custom-input fs-xs"
                               value={field.type}
                               invalid={
                                 !!errors?.errors?.[`settings.schema.dinamic.body.${index}.type`] &&
@@ -605,19 +571,17 @@ const TableDinamicComponent = ({
                       <>
                         <div
                           className="d-flex align-items-center gap-2 bg-light p-2 rounded-2 mb-3"
-                          style={{ border: '1px dashed #dee2e6' }}
+                          style={{ border: '1px dashed var(--kanri-gray-300)' }}
                         >
                           <Info size={12} className="text-secondary" />
-                          <span className="font-inter small italic" style={{ fontSize: '12px' }}>
+                          <span className="font-inter small italic fs-xs">
                             Tipo: <strong>{field.type}</strong>
                           </span>
                         </div>
-                        <span className="font-inter small italic" style={{ fontSize: '12px' }}>
-                          VISTA PREVIA
-                        </span>
+                        <span className="font-inter small italic fs-xs">VISTA PREVIA</span>
                         <div
                           className="d-flex align-items-center gap-2 bg-light p-2 rounded-2 mb-3 w-100"
-                          style={{ minWidth: '100%', border: '1px dashed #dee2e6' }}
+                          style={{ minWidth: '100%', border: '1px dashed var(--kanri-gray-300)' }}
                         >
                           {field.type !== 'select' && field.type !== 'selectdinamic' ? (
                             field.type === 'textarea' ? (
@@ -662,8 +626,8 @@ const TableDinamicComponent = ({
                               }
                               isSearchable
                               filterOption={customFilterOption}
-                              className="font-inter"
-                              style={{ fontSize: '11px', with: '100%' }}
+                              className="font-inter fs-xs"
+                              style={{ with: '100%' }}
                               placeholder="Seleccione una opción"
                               menuPortalTarget={document.body}
                               menuPosition="fixed"
@@ -679,7 +643,9 @@ const TableDinamicComponent = ({
                                   minHeight: '32px',
                                   height: '32px',
                                   borderRadius: '0.375rem',
-                                  borderColor: state.isFocused ? '#86b7fe' : '#ced4da',
+                                  borderColor: state.isFocused
+                                    ? '#86b7fe'
+                                    : 'var(--kanri-gray-300)',
                                   boxShadow: state.isFocused
                                     ? '0 0 0 0.15rem rgba(13, 110, 253, 0.15)'
                                     : 'none',
@@ -688,7 +654,7 @@ const TableDinamicComponent = ({
                                   },
                                   fontSize: '11px',
                                   fontFamily: 'Inter, sans-serif',
-                                  backgroundColor: '#fff',
+                                  backgroundColor: 'var(--kanri-surface)',
                                   overflow: 'hidden',
                                 }),
 
@@ -713,7 +679,7 @@ const TableDinamicComponent = ({
 
                                 placeholder: (base) => ({
                                   ...base,
-                                  color: '#6c757d',
+                                  color: 'var(--kanri-gray-500)',
                                   fontSize: '11px',
                                   whiteSpace: 'nowrap',
                                   overflow: 'hidden',
@@ -722,7 +688,7 @@ const TableDinamicComponent = ({
 
                                 singleValue: (base) => ({
                                   ...base,
-                                  color: '#212529',
+                                  color: 'var(--kanri-gray-900)',
                                   fontSize: '11px',
                                   whiteSpace: 'nowrap',
                                   overflow: 'hidden',
@@ -736,6 +702,7 @@ const TableDinamicComponent = ({
 
                                 menu: (base) => ({
                                   ...base,
+                                  backgroundColor: 'var(--kanri-surface)',
                                   borderRadius: '0.375rem',
                                   overflow: 'hidden',
                                   fontFamily: 'Inter, sans-serif',
@@ -744,8 +711,10 @@ const TableDinamicComponent = ({
 
                                 option: (base, state) => ({
                                   ...base,
-                                  backgroundColor: state.isFocused ? '#f8f9fa' : '#fff',
-                                  color: '#212529',
+                                  backgroundColor: state.isFocused
+                                    ? 'var(--kanri-gray-100)'
+                                    : 'var(--kanri-surface)',
+                                  color: 'var(--kanri-gray-900)',
                                   cursor: 'pointer',
                                   fontSize: '12px',
                                 }),

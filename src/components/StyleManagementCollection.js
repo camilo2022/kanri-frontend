@@ -1,80 +1,81 @@
 export const thStyle = {
-  backgroundColor: '#F8FAFC',
-  color: '#334155',
+  backgroundColor: 'var(--kanri-gray-50)',
+  color: 'var(--kanri-gray-700)',
   fontSize: '.78rem',
   fontWeight: 700,
   padding: '14px 12px',
-  borderBottom: '1px solid #E2E8F0',
-  borderRight: '1px solid #E2E8F0',
+  borderBottom: '1px solid var(--kanri-gray-200)',
+  borderRight: '1px solid var(--kanri-gray-200)',
   verticalAlign: 'middle',
 }
 
 export const thStyleSpc = {
-  backgroundColor: '#F8FAFC',
-  color: '#334155',
+  backgroundColor: 'var(--kanri-gray-50)',
+  color: 'var(--kanri-gray-700)',
   fontSize: '.78rem',
   fontWeight: 700,
   padding: '14px 12px',
-  borderBottom: '1px solid #E2E8F0',
+  borderBottom: '1px solid var(--kanri-gray-200)',
   verticalAlign: 'middle',
 }
 
 export const thStyleSpcf = {
-  backgroundColor: '#F8FAFC',
-  color: '#334155',
+  backgroundColor: 'var(--kanri-gray-50)',
+  color: 'var(--kanri-gray-700)',
   fontSize: '.78rem',
   fontWeight: 700,
   padding: '14px 12px',
-  borderRight: '1px solid #E2E8F0',
+  borderRight: '1px solid var(--kanri-gray-200)',
   verticalAlign: 'middle',
 }
 
 export const thStyleSpecific = {
-  backgroundColor: '#F8FAFC',
-  color: '#334155',
+  backgroundColor: 'var(--kanri-gray-50)',
+  color: 'var(--kanri-gray-700)',
   fontSize: '.78rem',
   fontWeight: 700,
   padding: '14px 12px',
-  borderTop: '1px solid #E2E8F0',
-  borderRight: '1px solid #E2E8F0',
+  borderTop: '1px solid var(--kanri-gray-200)',
+  borderRight: '1px solid var(--kanri-gray-200)',
   verticalAlign: 'middle',
 }
 
 export const thStyleGroup = {
-  backgroundColor: '#F8FAFC',
-  color: '#334155',
+  backgroundColor: 'var(--kanri-gray-50)',
+  color: 'var(--kanri-gray-700)',
   fontSize: '.78rem',
   fontWeight: 700,
   padding: '5px 8px',
-  borderBottom: '1px solid #E2E8F0',
-  borderRight: '1px solid #E2E8F0',
+  borderBottom: '1px solid var(--kanri-gray-200)',
+  borderRight: '1px solid var(--kanri-gray-200)',
   verticalAlign: 'middle',
 }
 
 export const tdStyle = {
   padding: '12px',
   fontSize: '.82rem',
-  color: 'black',
-  borderBottom: '1px solid #F1F5F9',
-  borderRight: '1px solid #F1F5F9',
+  color: 'var(--kanri-gray-900)',
+  borderBottom: '1px solid var(--kanri-gray-100)',
+  borderRight: '1px solid var(--kanri-gray-100)',
   verticalAlign: 'middle',
 }
 
 export const tableSelectStyles = {
   control: (provided, state) => ({
     ...provided,
+    color: 'var(--kanri-gray-900)',
     minHeight: '32px',
     height: '32px',
     width: '137px',
     backgroundColor: 'transparent',
-    border: state.isFocused ? '1px solid #CBD5E1' : '1px solid transparent',
+    border: state.isFocused ? '1px solid var(--kanri-gray-300)' : '1px solid transparent',
     boxShadow: 'none',
     borderRadius: '6px',
     transition: 'all .18s ease',
     cursor: 'pointer',
     '&:hover': {
-      backgroundColor: '#F8FAFC',
-      border: '1px solid #E2E8F0',
+      backgroundColor: 'var(--kanri-gray-50)',
+      border: '1px solid var(--kanri-gray-200)',
     },
   }),
   valueContainer: (provided) => ({
@@ -87,20 +88,20 @@ export const tableSelectStyles = {
     margin: 0,
     padding: 0,
     fontSize: '.82rem',
-    color: '#334155',
+    color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
   }),
   singleValue: (provided) => ({
     ...provided,
     fontSize: '.82rem',
     fontWeight: 500,
-    color: '#334155',
+    color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
   }),
   placeholder: (provided) => ({
     ...provided,
     fontSize: '.82rem',
-    color: '#94A3B8',
+    color: 'var(--kanri-gray-400)',
   }),
   indicatorsContainer: (provided) => ({
     ...provided,
@@ -111,16 +112,17 @@ export const tableSelectStyles = {
   dropdownIndicator: (provided) => ({
     ...provided,
     padding: '0 6px',
-    color: '#64748B',
+    color: 'var(--kanri-gray-500)',
   }),
   indicatorSeparator: () => ({
     display: 'none',
   }),
   menu: (provided) => ({
     ...provided,
+    backgroundColor: 'var(--kanri-surface)',
     borderRadius: '10px',
     overflow: 'hidden',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--kanri-gray-200)',
     boxShadow: '0 10px 25px rgba(15,23,42,.08)',
     zIndex: 20,
   }),
@@ -130,8 +132,12 @@ export const tableSelectStyles = {
   }),
   option: (provided, state) => ({
     ...provided,
-    backgroundColor: state.isSelected ? '#EEF2FF' : state.isFocused ? '#F8FAFC' : '#fff',
-    color: state.isSelected ? '#24247f' : '#334155',
+    backgroundColor: state.isSelected
+      ? 'var(--kanri-info-soft)'
+      : state.isFocused
+        ? 'var(--kanri-gray-50)'
+        : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-700)',
     fontSize: '.82rem',
     fontWeight: state.isSelected ? 600 : 500,
     borderRadius: '8px',
@@ -142,18 +148,19 @@ export const tableSelectStyles = {
 export const tableSelectStylesCorrect = {
   control: (provided, state) => ({
     ...provided,
+    color: 'var(--kanri-gray-900)',
     minHeight: '32px',
     height: '32px',
     with: '80px',
     backgroundColor: 'transparent',
-    border: state.isFocused ? '1px solid #CBD5E1' : '1px solid transparent',
+    border: state.isFocused ? '1px solid var(--kanri-gray-300)' : '1px solid transparent',
     boxShadow: 'none',
     borderRadius: '6px',
     transition: 'all .18s ease',
     cursor: 'pointer',
     '&:hover': {
-      backgroundColor: '#F8FAFC',
-      border: '1px solid #E2E8F0',
+      backgroundColor: 'var(--kanri-gray-50)',
+      border: '1px solid var(--kanri-gray-200)',
     },
   }),
   valueContainer: (provided) => ({
@@ -166,20 +173,20 @@ export const tableSelectStylesCorrect = {
     margin: 0,
     padding: 0,
     fontSize: '.82rem',
-    color: '#334155',
+    color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
   }),
   singleValue: (provided) => ({
     ...provided,
     fontSize: '.82rem',
     fontWeight: 500,
-    color: '#334155',
+    color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
   }),
   placeholder: (provided) => ({
     ...provided,
     fontSize: '.82rem',
-    color: '#94A3B8',
+    color: 'var(--kanri-gray-400)',
   }),
   indicatorsContainer: () => ({
     display: 'none',
@@ -189,9 +196,10 @@ export const tableSelectStylesCorrect = {
   }),
   menu: (provided) => ({
     ...provided,
+    backgroundColor: 'var(--kanri-surface)',
     borderRadius: '10px',
     overflow: 'hidden',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--kanri-gray-200)',
     boxShadow: '0 10px 25px rgba(15,23,42,.08)',
     zIndex: 20,
   }),
@@ -201,8 +209,12 @@ export const tableSelectStylesCorrect = {
   }),
   option: (provided, state) => ({
     ...provided,
-    backgroundColor: state.isSelected ? '#EEF2FF' : state.isFocused ? '#F8FAFC' : '#fff',
-    color: state.isSelected ? '#24247f' : '#334155',
+    backgroundColor: state.isSelected
+      ? 'var(--kanri-info-soft)'
+      : state.isFocused
+        ? 'var(--kanri-gray-50)'
+        : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-700)',
     fontSize: '.82rem',
     fontWeight: state.isSelected ? 600 : 500,
     borderRadius: '8px',
@@ -213,15 +225,18 @@ export const tableSelectStylesCorrect = {
 export const selectStyles = {
   control: (provided, state) => ({
     ...provided,
+    color: 'var(--kanri-gray-900)',
     minHeight: '38px',
     height: '38px',
     borderRadius: '10px',
-    background: '#fff',
-    border: state.isFocused ? '1px solid #24247f' : '1px solid #E2E8F0',
+    background: 'var(--kanri-surface)',
+    border: state.isFocused
+      ? '1px solid var(--kanri-navy-text)'
+      : '1px solid var(--kanri-gray-200)',
     boxShadow: state.isFocused ? '0 0 0 3px rgba(36, 36, 127, 0.12)' : 'none',
     transition: 'all 0.2s ease',
     '&:hover': {
-      borderColor: '#24247f',
+      borderColor: 'var(--kanri-navy-text)',
     },
   }),
   valueContainer: (provided) => ({
@@ -233,6 +248,7 @@ export const selectStyles = {
   }),
   input: (provided) => ({
     ...provided,
+    color: 'var(--kanri-gray-900)',
     margin: '0px',
     fontFamily: 'Montserrat, sans-serif',
   }),
@@ -242,10 +258,10 @@ export const selectStyles = {
   }),
   dropdownIndicator: (provided, state) => ({
     ...provided,
-    color: state.isFocused ? '#24247f' : '#94A3B8',
+    color: state.isFocused ? 'var(--kanri-navy-text)' : 'var(--kanri-gray-400)',
     padding: '0 8px',
     '&:hover': {
-      color: '#24247f',
+      color: 'var(--kanri-navy-text)',
     },
   }),
   indicatorSeparator: () => ({
@@ -253,7 +269,7 @@ export const selectStyles = {
   }),
   placeholder: (provided) => ({
     ...provided,
-    color: '#94A3B8',
+    color: 'var(--kanri-gray-400)',
     fontSize: '0.9rem',
     fontWeight: '500',
     fontFamily: 'Montserrat, sans-serif',
@@ -262,7 +278,7 @@ export const selectStyles = {
     ...provided,
     fontSize: '0.92rem',
     fontWeight: '600',
-    color: '#0F172A',
+    color: 'var(--kanri-gray-900)',
     fontFamily: 'Montserrat, sans-serif',
   }),
   menu: (provided) => ({
@@ -270,9 +286,9 @@ export const selectStyles = {
     borderRadius: '12px',
     overflow: 'hidden',
     marginTop: '8px',
-    border: '1px solid #F1F5F9',
+    border: '1px solid var(--kanri-gray-100)',
     boxShadow: '0 12px 30px rgba(15, 23, 42, 0.08)',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--kanri-surface)',
   }),
   menuList: (provided) => ({
     ...provided,
@@ -280,8 +296,12 @@ export const selectStyles = {
   }),
   option: (provided, state) => ({
     ...provided,
-    background: state.isSelected ? '#24247f' : state.isFocused ? '#F0F4FF' : 'transparent',
-    color: state.isSelected ? '#fff' : '#475569',
+    background: state.isSelected
+      ? 'var(--kanri-navy)'
+      : state.isFocused
+        ? 'var(--kanri-info-soft)'
+        : 'transparent',
+    color: state.isSelected ? '#fff' : 'var(--kanri-gray-600)',
     padding: '10px 14px',
     fontSize: '0.9rem',
     fontWeight: state.isSelected ? '600' : '500',
@@ -290,41 +310,41 @@ export const selectStyles = {
     fontFamily: 'Montserrat, sans-serif',
     transition: 'all 0.15s ease',
     '&:active': {
-      background: '#24247f',
+      background: 'var(--kanri-navy)',
     },
   }),
 }
 
 export const statusStyles = {
   Pendiente: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: 'var(--kanri-warning-soft)',
     borderLeft: '3px solid #D97706',
   },
   'En revision': {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: 'var(--kanri-info-soft)',
     borderLeft: '3px solid #2563EB',
   },
   Aprobado: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: 'var(--kanri-success-soft)',
     borderLeft: '3px solid #16A34A',
   },
   Cancelado: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: 'var(--kanri-danger-soft)',
     borderLeft: '3px solid #DC2626',
   },
 }
 
 export const processStatusStyles = {
   Pendiente: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: 'var(--kanri-warning-soft)',
     borderLeft: '3px solid #D97706',
   },
   'En revision': {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: 'var(--kanri-info-soft)',
     borderLeft: '3px solid #2563EB',
   },
   Aprobado: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: 'var(--kanri-success-soft)',
     borderLeft: '3px solid #16A34A',
   },
 }
@@ -389,11 +409,20 @@ export const getStatusClass = (status) => {
 export const getSelectStyles = ({ isInvalid = false, isValid = false } = {}) => ({
   control: (base) => ({
     ...base,
-    borderColor: isInvalid ? '#dc3545' : isValid ? '#198754' : '#dbdfe6',
+    backgroundColor: 'var(--kanri-surface)',
+    borderColor: isInvalid
+      ? 'var(--kanri-danger)'
+      : isValid
+        ? 'var(--kanri-success)'
+        : 'var(--kanri-gray-200)',
     boxShadow: 'none',
     borderRadius: '0.375rem',
     '&:hover': {
-      borderColor: isInvalid ? '#dc3545' : isValid ? '#198754' : '#1857b6',
+      borderColor: isInvalid
+        ? 'var(--kanri-danger)'
+        : isValid
+          ? 'var(--kanri-success)'
+          : 'var(--kanri-blue)',
       boxShadow: isInvalid
         ? '0 0 0 0.2rem rgba(253, 21, 13, 0.25)'
         : isValid
@@ -401,7 +430,7 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false } = {}) => 
           : '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
     },
     cursor: 'pointer',
-    color: '#212529',
+    color: 'var(--kanri-gray-900)',
   }),
 
   menuPortal: (base) => ({
@@ -412,6 +441,7 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false } = {}) => 
 
   menu: (base) => ({
     ...base,
+    backgroundColor: 'var(--kanri-surface)',
     zIndex: 9999,
     borderRadius: '0.375rem',
     overflow: 'hidden',
@@ -424,8 +454,8 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false } = {}) => 
 
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-    color: state.isSelected ? '#1b3761' : '#212529',
+    backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
     fontWeight: state.isSelected ? 'bold' : 'normal',
     borderRadius: 0,
   }),
@@ -445,13 +475,13 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
     border: 'none',
     borderRadius: '0.375rem',
     cursor: 'pointer',
-    color: '#212529',
+    color: 'var(--kanri-gray-900)',
     borderColor: state.isFocused
       ? isInvalid
-        ? '#dc3545'
+        ? 'var(--kanri-danger)'
         : isValid
-          ? '#198754'
-          : '#1857b6'
+          ? 'var(--kanri-success)'
+          : 'var(--kanri-blue)'
       : 'transparent',
     boxShadow: state.isFocused
       ? isInvalid
@@ -466,7 +496,7 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
         ? '0 0 0 0.2rem rgba(253, 21, 13, 0.25)'
         : isValid
           ? '0 0 0 0.2rem rgba(25, 135, 84, 0.25)'
-          : '#f8fafc'
+          : 'var(--kanri-gray-50)'
       : 'none',
   }),
 
@@ -479,6 +509,7 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
 
   menu: (base) => ({
     ...base,
+    backgroundColor: 'var(--kanri-surface)',
     zIndex: 9999,
     borderRadius: '0.375rem',
     overflow: 'hidden',
@@ -491,15 +522,15 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
 
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-    color: state.isSelected ? '#1b3761' : '#212529',
+    backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
     fontWeight: state.isSelected ? 'bold' : 'normal',
     borderRadius: 0,
   }),
 
   singleValue: (base, state) => ({
     ...base,
-    color: '#212529',
+    color: 'var(--kanri-gray-900)',
   }),
 })
 
@@ -520,13 +551,13 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
     alignItems: 'center',
     borderRadius: '0.375rem',
     cursor: 'pointer',
-    color: '#212529',
+    color: 'var(--kanri-gray-900)',
     borderColor: state.isFocused
       ? isInvalid
-        ? '#dc3545'
+        ? 'var(--kanri-danger)'
         : isValid
-          ? '#198754'
-          : '#1857b6'
+          ? 'var(--kanri-success)'
+          : 'var(--kanri-blue)'
       : 'transparent',
     boxShadow: state.isFocused
       ? isInvalid
@@ -541,7 +572,7 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
         ? '0 0 0 0.2rem rgba(253, 21, 13, 0.25)'
         : isValid
           ? '0 0 0 0.2rem rgba(25, 135, 84, 0.25)'
-          : '#f8fafc'
+          : 'var(--kanri-gray-50)'
       : 'none',
   }),
 
@@ -554,6 +585,7 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
 
   menu: (base) => ({
     ...base,
+    backgroundColor: 'var(--kanri-surface)',
     zIndex: 9999,
     borderRadius: '0.375rem',
     overflow: 'hidden',
@@ -566,8 +598,8 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
 
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-    color: state.isSelected ? '#1b3761' : '#212529',
+    backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
     fontWeight: state.isSelected ? 'bold' : 'normal',
     borderRadius: 0,
   }),
@@ -575,7 +607,7 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
   singleValue: (base, state) => ({
     ...base,
     margin: 0,
-    color: '#212529',
+    color: 'var(--kanri-gray-900)',
   }),
 
   valueContainer: (base) => ({
@@ -585,6 +617,7 @@ export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false }
 
   input: (base) => ({
     ...base,
+    color: 'var(--kanri-gray-900)',
     margin: 0,
     padding: 0,
   }),
@@ -607,10 +640,10 @@ export const getSelectStylesInsertSpec = ({ isInvalid = false, isValid = false }
     color: 'rgba(37, 42.92, 54.02, 0.681)',
     borderColor: state.isFocused
       ? isInvalid
-        ? '#dc3545'
+        ? 'var(--kanri-danger)'
         : isValid
-          ? '#198754'
-          : '#1857b6'
+          ? 'var(--kanri-success)'
+          : 'var(--kanri-blue)'
       : 'transparent',
     boxShadow: state.isFocused
       ? isInvalid
@@ -625,7 +658,7 @@ export const getSelectStylesInsertSpec = ({ isInvalid = false, isValid = false }
         ? '0 0 0 0.2rem rgba(253, 21, 13, 0.25)'
         : isValid
           ? '0 0 0 0.2rem rgba(25, 135, 84, 0.25)'
-          : '#f8fafc'
+          : 'var(--kanri-gray-50)'
       : 'none',
   }),
 
@@ -638,6 +671,7 @@ export const getSelectStylesInsertSpec = ({ isInvalid = false, isValid = false }
 
   menu: (base) => ({
     ...base,
+    backgroundColor: 'var(--kanri-surface)',
     zIndex: 9999,
     borderRadius: '0.375rem',
     overflow: 'hidden',
@@ -650,8 +684,8 @@ export const getSelectStylesInsertSpec = ({ isInvalid = false, isValid = false }
 
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-    color: state.isSelected ? '#1b3761' : '#212529',
+    backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+    color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
     fontWeight: state.isSelected ? 'bold' : 'normal',
     borderRadius: 0,
   }),
