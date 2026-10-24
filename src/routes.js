@@ -62,7 +62,7 @@ const ProductionSchedules = React.lazy(() => import('./views/pages/ProductionSch
 const Reports = React.lazy(() => import('./views/pages/Reports'))
 const Typologies = React.lazy(() => import('./views/pages/Typologies'))
 const Movements = React.lazy(() => import('./views/pages/Movements'))
-const Efficiency = React.lazy(() => import('./views/pages/Efficiency'))
+const Productivity = React.lazy(() => import('./views/pages/Productivity'))
 const StopTypes = React.lazy(() => import('./views/pages/StopTypes'))
 const Rules = React.lazy(() => import('./views/pages/Rules'))
 /**
@@ -96,7 +96,6 @@ const routes = [
   { path: '/colors', name: 'Colores', element: Colors },
   { path: '/compensation_funds', name: 'Cajas de Compensación', element: CompensationFunds },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
-  { path: '/efficiency', name: 'Eficiencia', element: Efficiency },
   { path: '/employees', name: 'Empleados', element: Employees },
   { path: '/file_types', name: 'Tipos de Archivos', element: FileTypes },
   { path: '/garment_types', name: 'Tipos de Prenda', element: GarmentTypes },
@@ -122,6 +121,7 @@ const routes = [
   { path: '/pieces', name: 'Piezas', element: Pieces },
   { path: '/processes', name: 'Procesos', element: Processes },
   { path: '/production_schedule', name: 'Cronograma de Producción', element: ProductionSchedules },
+  { path: '/productivity', name: 'Productividad', element: Productivity },
   { path: '/products', name: 'Productos', element: Products },
   { path: '/profile', name: 'Perfil', element: Profile },
   { path: '/reports', name: 'Reportes', element: Reports },

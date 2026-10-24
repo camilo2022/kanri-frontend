@@ -110,6 +110,16 @@ const Processes = () => {
     }
   }
 
+  const qr = async (id) => {
+    try {
+      const response = await ProcessesService.qr(id)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
   const setting = async (id, data) => {
     try {
       const response = await ProcessesService.setting(id, data)
@@ -170,6 +180,7 @@ const Processes = () => {
             onChangeView={changeView}
             deleteProcess={deleteProcess}
             restore={restore}
+            qr={qr}
             errors={errors}
           />
         )

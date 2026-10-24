@@ -40,6 +40,7 @@
     "dotenv": "^17.3.1",
     "formik": "^2.4.9",
     "fuse.js": "^7.1.0",
+    "html5-qrcode": "2.3.8",
     "lodash.isequal": "^4.5.0",
     "lucide-react": "^1.56.0",
     "nodemon": "^3.1.14",

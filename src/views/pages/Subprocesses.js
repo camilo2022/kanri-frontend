@@ -105,6 +105,16 @@ const Subprocesses = ({ process }) => {
     }
   }
 
+  const qr = async (id) => {
+    try {
+      const response = await SubprocessesService.qr(id)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
+
   const setting = async (id, data) => {
     try {
       const response = await SubprocessesService.setting(id, data)
@@ -168,6 +178,7 @@ const Subprocesses = ({ process }) => {
             onChangeView={changeView}
             deleteSubprocess={deleteSubprocess}
             restore={restore}
+            qr={qr}
             errors={errors}
             process={process}
           />

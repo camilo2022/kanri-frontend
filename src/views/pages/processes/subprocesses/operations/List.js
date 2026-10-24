@@ -11,6 +11,7 @@ import {
   CButton,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import ModalQrWorkstation from '@/components/ModalQrWorkstation'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -28,6 +29,7 @@ import {
   ArrowLeftCircle,
   Settings,
   FolderCog,
+  QrCode,
 } from 'lucide-react'
 import no_data from '../../../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
@@ -41,10 +43,26 @@ export const List = ({
   onChangeView,
   deleteOperation,
   restore,
+  qr,
   errors,
   subprocess,
 }) => {
   const user_active = useSelector((state) => state.user)
+  const [qrModal, setQrModal] = useState({ visible: false, loading: false, data: null })
+
+  const handleGenerateQr = async (id) => {
+    setQrModal({ visible: true, loading: true, data: null })
+    try {
+      const response = await qr(id)
+      setQrModal({ visible: true, loading: false, data: response.data })
+    } catch (error) {
+      setQrModal({ visible: false, loading: false, data: null })
+      Toast.fire({
+        icon: 'error',
+        title: error?.errors?.id?.[0] || error?.message || 'No se pudo generar el código QR',
+      })
+    }
+  }
   const [params, setParams] = useState({
     search: '',
     per_page: 10,
@@ -243,6 +261,15 @@ export const List = ({
               }
             >
               <FolderCog size={18} strokeWidth={1.5} />
+            </button>
+          </AppTooltip>
+          <AppTooltip content="Generar QR" placement="top">
+            <button
+              className="action-btn qr-btn"
+              disabled={!!operation.deleted_at}
+              onClick={() => handleGenerateQr(operation.id)}
+            >
+              <QrCode size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
         </div>
@@ -477,6 +504,12 @@ export const List = ({
           </CCol>
         </CRow>
       </CCard>
+      <ModalQrWorkstation
+        visible={qrModal.visible}
+        loading={qrModal.loading}
+        data={qrModal.data}
+        onClose={() => setQrModal({ visible: false, loading: false, data: null })}
+      />
     </>
   )
 }

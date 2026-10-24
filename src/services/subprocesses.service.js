@@ -102,6 +102,19 @@ const setting = async (id, data) => {
   }
 }
 
+const qr = async (id) => {
+  try {
+    const response = await api.get(`/workflow/processes/subprocesses/qr/${id}`, getConfig())
+    return response.data
+  } catch (error) {
+    console.log(error)
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const SubprocessesService = {
   all,
   store,
@@ -110,6 +123,7 @@ const SubprocessesService = {
   destroy,
   restore,
   setting,
+  qr,
 }
 
 export default SubprocessesService

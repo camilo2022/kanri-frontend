@@ -100,6 +100,16 @@ const Operations = ({ subprocess }) => {
       throw error
     }
   }
+
+  const qr = async (id) => {
+    try {
+      const response = await OperationsService.qr(id)
+      return response
+    } catch (error) {
+      setErrors(error.error)
+      throw error
+    }
+  }
   const setting = async (id, data) => {
     try {
       const response = await OperationsService.setting(id, data)
@@ -161,6 +171,7 @@ const Operations = ({ subprocess }) => {
             onChangeView={changeView}
             deleteOperation={deleteOperation}
             restore={restore}
+            qr={qr}
             errors={errors}
             subprocess={subprocess}
           />

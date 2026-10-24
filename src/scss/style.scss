@@ -461,12 +461,15 @@ body {
   background-color: #ffe3c4;
 }
 
-.btn-teal {
+// Gris: btn-teal y el botón "Generar QR" de las listas de procesos, subprocesos y operaciones
+.btn-teal,
+.qr-btn {
   background-color: #b1b7be78;
   color: #242525;
 }
 
-.btn-teal:hover:not(:disabled) {
+.btn-teal:hover:not(:disabled),
+.qr-btn:hover:not(:disabled) {
   background-color: #b1b7be;
 }
 
@@ -4262,6 +4265,756 @@ input[type='number']::-webkit-inner-spin-button {
   height: 150px;
 }
 
+// ----------------------------------------------------------------------------
+// Registrar trabajo en un puesto (views/pages/productivity/workLogs/Register.js)
+// ----------------------------------------------------------------------------
+.ws-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--kanri-navy) 0%, #3b3bb3 100%);
+
+  @media (min-width: 768px) {
+    padding: 1rem 1.5rem;
+  }
+}
+
+.ws-hero-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.ws-hero-label {
+  font-size: var(--kanri-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.75;
+}
+
+.ws-hero-path {
+  font-size: var(--kanri-fs-sm);
+  opacity: 0.85;
+}
+
+.ws-hero-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+
+  @media (min-width: 768px) {
+    font-size: 1.5rem;
+  }
+}
+
+.ws-shift {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ws-shift-date {
+  opacity: 0.85;
+}
+
+.ws-goal {
+  align-items: center;
+  min-width: 130px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ws-goal-value {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+// Recuadro del turno: insignia, día grande, horas grandes y barra de avance animada
+// Recuadros de la derecha de la franja (turno, horario, meta): en celular, turno y meta lado a lado y el
+// horario debajo a todo el ancho; desde sm, los tres en una fila compacta
+.ws-hero-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+
+  // Celular grande: turno y meta lado a lado, horario debajo a todo el ancho
+  @media (min-width: 520px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  // Tablet y computador angosto: una fila que ocupa todo el ancho, repartida en partes iguales
+  @media (min-width: 768px) {
+    display: flex;
+
+    > .ws-shift {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  // Desde xl la franja pone el proceso y los recuadros en la misma fila: cada recuadro toma su ancho natural
+  @media (min-width: 1200px) {
+    > .ws-shift {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+.ws-shift-card {
+  gap: 0.2rem;
+  animation: ws-fade-up 0.5s ease-out both;
+}
+
+.ws-hours-card {
+  grid-column: 1 / -1;
+
+  // Solo cuando turno y meta van lado a lado, el horario baja al final a todo el ancho
+  @media (min-width: 520px) and (max-width: 767.98px) {
+    order: 3;
+  }
+
+  @media (min-width: 768px) {
+    min-width: 200px !important;
+  }
+}
+
+.ws-shift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.18);
+  font-size: var(--kanri-fs-xs);
+  font-weight: 700;
+  color: #bbf7d0;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+.ws-shift-day {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ws-shift-hours {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ws-shift-arrow {
+  opacity: 0.7;
+}
+
+.ws-shift-progress {
+  position: relative;
+  overflow: hidden;
+  height: 6px;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+
+  > span {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    transition: width 0.6s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      animation: ws-progress-shine 2.2s linear infinite;
+    }
+  }
+}
+
+@keyframes ws-progress-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ws-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ws-shift-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: ws-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ws-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+}
+
+
+
+.ws-scan-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--kanri-gray-300);
+  border-radius: 14px;
+  background: var(--kanri-gray-50);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--kanri-navy-text);
+    background: var(--kanri-info-soft);
+  }
+}
+
+.ws-scan-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: var(--kanri-info-soft);
+  color: var(--kanri-navy-text);
+}
+
+// Lector de QR (components/QrScanner.js): video, recuadro con línea animada, consejos y linterna
+.qr-scanner {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.qr-scanner-view {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+
+  video {
+    display: block;
+    width: 100% !important;
+  }
+}
+
+.qr-scanner-overlay {
+  position: absolute;
+  inset: 7.5%;
+  pointer-events: none;
+  border-radius: 12px;
+  // Esquinas marcadas del recuadro
+  background:
+    linear-gradient(#fff, #fff) top left / 28px 4px no-repeat,
+    linear-gradient(#fff, #fff) top left / 4px 28px no-repeat,
+    linear-gradient(#fff, #fff) top right / 28px 4px no-repeat,
+    linear-gradient(#fff, #fff) top right / 4px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 28px 4px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 4px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 28px 4px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 4px 28px no-repeat;
+}
+
+.qr-scanner-line {
+  position: absolute;
+  right: 6%;
+  left: 6%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f97316, transparent);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.8);
+  animation: qr-scan-line 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes qr-scan-line {
+  from {
+    top: 6%;
+  }
+  to {
+    top: 92%;
+  }
+}
+
+.qr-scanner-torch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+
+  &.is-on {
+    background: #facc15;
+    color: #1f2937;
+  }
+}
+
+.qr-scanner-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  max-width: 90%;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  font-family: 'Inter', sans-serif;
+  font-size: var(--kanri-fs-xs);
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &.is-error {
+    background: rgba(220, 38, 38, 0.9);
+  }
+}
+
+.ws-data-label {
+  display: block;
+  font-size: var(--kanri-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--kanri-gray-500);
+}
+
+
+.ws-reference-code {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--kanri-navy-text);
+}
+
+
+
+// Regla estándar: tiempo y personas en grande, en un solo bloque dividido por una línea
+.ws-rule-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.ws-rule-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.1rem 0.75rem;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 12px;
+  background: var(--kanri-gray-50);
+  text-align: center;
+}
+
+.ws-rule-stat-value {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--kanri-navy-text);
+
+  small {
+    margin-left: 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--kanri-gray-500);
+  }
+}
+
+// Por qué se eligió la regla
+.ws-rule-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--kanri-green-line);
+  border-radius: 12px;
+  background: var(--kanri-success-soft);
+}
+
+.ws-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--kanri-amber-line);
+  border-radius: 12px;
+  background: var(--kanri-warning-soft);
+  color: var(--kanri-warning-dark);
+}
+
+.ws-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.ws-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--kanri-gray-100);
+  color: var(--kanri-gray-500);
+}
+
+// Iniciar trabajo: naranja llamativo (distinto del azul de la franja y del verde de Volver), con brillo que lo
+// recorre y pulso; al pasar el mouse "late" y el ícono de play avanza, invitando a tocarlo
+.ws-start-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 56px;
+  padding: 0 2rem 0 1.25rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    animation: ws-shine 3s ease-in-out infinite;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+    box-shadow:
+      0 10px 26px rgba(234, 88, 12, 0.55),
+      0 0 0 4px rgba(249, 115, 22, 0.25);
+    animation: ws-start-heartbeat 1s ease-in-out infinite;
+
+    &::after {
+      animation-duration: 1.1s;
+    }
+
+    .ws-start-icon {
+      animation: ws-start-nudge 0.6s ease-in-out infinite alternate;
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+    animation: none;
+  }
+
+  &:disabled {
+    background: var(--kanri-gray-300);
+    box-shadow: none;
+
+    &::after,
+    .ws-start-icon {
+      animation: none;
+    }
+  }
+}
+
+.ws-start-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  animation: ws-start-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ws-start-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.05);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes ws-start-nudge {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes ws-shine {
+  0% {
+    left: -60%;
+  }
+  60%,
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes ws-start-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, 0);
+  }
+}
+
+// Registrar parada: misma altura que Finalizar para que se toque fácil en la tablet
+.ws-stop-btn {
+  min-height: 56px;
+  padding: 0 1.5rem;
+  border-radius: 14px;
+}
+
+// Trabajo en curso: inicio y cronómetro
+.ws-work-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-result-value {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--kanri-navy-text);
+}
+
+.ws-work-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+
+  @media (min-width: 576px) {
+    font-size: 2rem;
+  }
+}
+
+// Parada en curso: aviso rojo con su cronómetro y el botón para terminarla
+.ws-stop-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--kanri-red-line);
+  border-radius: 12px;
+  background: var(--kanri-danger-soft);
+  color: var(--kanri-danger-dark);
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.ws-stop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--kanri-danger);
+  color: #fff;
+  animation: ws-pulse 1.8s ease-in-out infinite;
+}
+
+.ws-stop-clock {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+// Modal de paradas: una opción grande por parada
+.ws-stop-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+
+  @media (min-width: 576px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ws-stop-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 12px;
+  background: var(--kanri-gray-50);
+  color: var(--kanri-gray-800);
+  font-weight: 600;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    border-color: var(--kanri-red-line);
+    background: var(--kanri-danger-soft);
+    color: var(--kanri-danger-dark);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+// Modal de finalizar: input de unidades con la curva debajo
+.ws-finish-cell {
+  min-width: 72px;
+
+  .form-control {
+    margin-bottom: 0.15rem;
+  }
+}
+
+// Trabajo terminado: eficiencia grande y el resumen al lado
+.ws-result {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(180px, 1fr) 3fr;
+  }
+}
+
+.ws-result-efficiency {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1.1rem 0.75rem;
+  border: 1px solid var(--kanri-green-line);
+  border-radius: 12px;
+  background: var(--kanri-success-soft);
+  text-align: center;
+}
+
+.ws-result-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// Franja azul que titula una sección de la página (Productividad: «TURNOS», «REGISTROS DE TRABAJO»), de punta a
+// punta, de altura normal y con el título centrado
+.section-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--kanri-navy);
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+// QR del puesto de trabajo en su modal (components/ModalQrWorkstation.js)
+.qr-workstation-img {
+  display: block;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+}
+
 // Agregadas al migrar Caracterización (2026-10-23)
 .size-32 {
   width: 32px;
@@ -4515,11 +5268,13 @@ input[type='number']::-webkit-inner-spin-button {
     background-color: rgba(2, 132, 199, 0.3);
   }
 
-  .btn-teal {
+  .btn-teal,
+  .qr-btn {
     background-color: rgba(148, 163, 184, 0.2);
     color: var(--kanri-gray-800);
   }
-  .btn-teal:hover:not(:disabled) {
+  .btn-teal:hover:not(:disabled),
+  .qr-btn:hover:not(:disabled) {
     background-color: rgba(148, 163, 184, 0.32);
   }
 }
