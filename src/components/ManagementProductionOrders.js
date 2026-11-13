@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from 'react'
+import React from 'react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
-import { useDispatch } from 'react-redux'
 import ManagementProductionTechnicalSheetRow from '@/components/ManagementProductionTechnicalSheetRow'
+
+const EMPTY_OBJECT = Object.freeze({})
 
 const ManagementProductionOrders = ({
   technical_sheets,
@@ -22,7 +23,7 @@ const ManagementProductionOrders = ({
   errors_create,
   createProduct,
   getCurveActualized,
-  validated,
+  getProductionChanges,
   errors,
   opt_status,
   builders,
@@ -32,17 +33,9 @@ const ManagementProductionOrders = ({
   priority_checks,
   priority_levels,
   priority_rules,
+  unworked_dates,
+  worked_processes,
 }) => {
-  const [editingOrderId, setEditingOrderId] = useState(null)
-
-  const handleEditOrder = useCallback((orderId) => {
-    setEditingOrderId(orderId)
-  }, [])
-
-  const handleCancelEdit = useCallback(() => {
-    setEditingOrderId(null)
-  }, [])
-
   return (
     <>
       <table
@@ -243,11 +236,10 @@ const ManagementProductionOrders = ({
             <ManagementProductionTechnicalSheetRow
               key={technical_sheet.id}
               technical_sheet={technical_sheet}
-              production_changes={production_changes[technical_sheet.id] ?? {}}
-              production_reassignments={production_reassignments[technical_sheet.id] ?? {}}
-              editingOrderId={editingOrderId}
-              onEditOrder={handleEditOrder}
-              onCancelEdit={handleCancelEdit}
+              production_changes={production_changes[technical_sheet.id] ?? EMPTY_OBJECT}
+              production_reassignments={
+                production_reassignments[technical_sheet.id] ?? EMPTY_OBJECT
+              }
               sizes={sizes}
               fabrics={fabrics}
               suppliers={suppliers}
@@ -263,17 +255,18 @@ const ManagementProductionOrders = ({
               getCurveActualized={getCurveActualized}
               onDeleteReassignment={onDeleteReassignment}
               productionOriginReassignments={productionOriginReassignments}
-              validated={validated}
               errors={errors}
               opt_status={opt_status}
               builders={builders}
               processes={processes}
               hasReassignment={hasReassignment}
               setHasReassignment={setHasReassignment}
-              production_changes_all={production_changes}
+              getProductionChanges={getProductionChanges}
               priority_checks={priority_checks}
               priority_levels={priority_levels}
               priority_rules={priority_rules}
+              unworked_dates={unworked_dates}
+              worked_processes={worked_processes}
             />
           ))}
         </tbody>

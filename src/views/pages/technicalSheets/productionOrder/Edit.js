@@ -1,6 +1,4 @@
-import api from '../../../../API/api'
-import { getConfig } from '../../../../axiosConfig'
-import { useState, useRef, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import {
   CCard,
@@ -21,27 +19,21 @@ import {
   CTableBody,
   CTableDataCell,
   CFormInput,
-  CTooltip,
   CPagination,
   CPaginationItem,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
   ArrowLeftCircle,
   Save,
-  Trash2,
-  Plus,
-  Clipboard,
   ChevronDown,
   ChevronUp,
   FileText,
   ChevronsLeft,
   ChevronLeft,
-  Pencil,
-  RotateCcw,
-  CirclePlus,
   ChevronsRight,
   ChevronRight,
   Ruler,
@@ -55,11 +47,9 @@ import TableRolls from '@/components/TableRolls'
 import TableCurveSpecifications from '@/components/TableCurveSpecifications'
 import TableCurveGroupings from '@/components/TableCurveGroupings'
 import TableLengthCurveGroup from '@/components/TableLengthCurveGroup'
-import TechnicalSheetDetailAux from '@/components/TechnicalSheetDetailAux'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import no_data from '../../../../assets/images/no-data.png'
-import { reference } from '@popperjs/core'
 
 export const Edit = ({
   production_order,
@@ -76,21 +66,16 @@ export const Edit = ({
   fetchProducts,
   product,
   sizes,
-  fabric,
-  findFabric,
-  color,
-  findColor,
   onChangeView,
-  create,
   errors,
   trademarks,
   createProduct,
   product_stara,
   errors_create,
   edit,
-  piecesCutA,
   suppliers,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const getAlphabetConsecutive = (index) => {
     let consecutive = ''
     while (index >= 0) {
@@ -125,7 +110,6 @@ export const Edit = ({
   const [searchInputRolls, setSearchInputRolls] = useState('')
   const [selectedRolls, setSelectedRolls] = useState({})
   const [data, setData] = useState(null)
-  const [reasigned, setReasigned] = useState(false)
   const [hasReassignment, setHasReassignment] = useState(false)
   const [selectedReference, setSelectedReference] = useState('')
   const [dataNew, setDataNew] = useState(null)
@@ -512,34 +496,15 @@ export const Edit = ({
     return () => clearTimeout(handler)
   }, [searchInputRolls])
 
-  const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
-    const getSingleValue = (singlePath) => {
-      if (!singlePath) return undefined
-
-      return singlePath
-        .replace(/\[(\w+)\]/g, '.$1')
-        .replace(/^\./, '')
-        .split('.')
-        .reduce((acc, key) => {
-          if (acc === null || acc === undefined) {
-            return undefined
-          }
-
-          return acc[key]
-        }, data)
-    }
-
-    if (Array.isArray(path)) {
-      const values = path
-        .map((p) => getSingleValue(p))
-        .filter((value) => value !== undefined && value !== null && value !== '')
-      return values.length ? values.join(separator) : defaultValue
-    }
-
-    return getSingleValue(path) ?? defaultValue
-  }
-
-  if (!supply_type || !sizes || !product || !production_order) {
+  if (
+    !supply_type ||
+    !sizes ||
+    !product ||
+    !production_order ||
+    !pieces ||
+    !suppliers ||
+    !fabrics
+  ) {
     return (
       <LoadingForm
         title="Cargando información"
@@ -673,14 +638,19 @@ export const Edit = ({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            onChangeView({
-              name: 'list_production_orders',
-              title: 'Listar Ordenes de Producción',
-            })
-          }, 2510)
+          onChangeView({
+            name: 'list_production_orders',
+            title: 'Listar Ordenes de Producción',
+          })
         } catch (error) {
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title:
+              error?.message === 'Error de validación.'
+                ? 'Error al guardar: revisa los campos y tablas marcados en rojo.'
+                : error?.message || 'Error al guardar la orden de producción.',
+          })
         }
       } else {
         Toast.fire({
@@ -717,6 +687,13 @@ export const Edit = ({
     return value
   }
 
+  const groupingErrors = Object.entries(errors ?? {}).filter(
+    ([key]) =>
+      key.startsWith('production_order_details.App\\Models\\Supply') ||
+      key.startsWith('production_order_details.fabric') ||
+      /^production_order_details\.\d+\.rows/.test(key),
+  )
+
   return (
     <CCard className="mb-3 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -740,8 +717,9 @@ export const Edit = ({
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
             onClick={() => handleSubmit()}
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </div>
@@ -755,8 +733,6 @@ export const Edit = ({
         validated={validated}
         formData={formData}
         setFormData={setFormData}
-        findFabric={findFabric}
-        findColor={findColor}
         setRollsAux={setRollsAux}
         trazosFile={trazosFile}
         setTrazosFile={setTrazosFile}
@@ -766,7 +742,6 @@ export const Edit = ({
         pieces={pieces}
         piecesAux={piecesAux}
         setPiecesAux={setPiecesAux}
-        modalPaste={modalPaste}
         setModalPaste={setModalPaste}
         errors={
           !!errors
@@ -807,7 +782,6 @@ export const Edit = ({
         sizes={sizes}
         data={data}
         setData={setData}
-        errors={errors}
         trademarks={trademarks}
         createProduct={createProduct}
         product_stara={product_stara}
@@ -822,7 +796,6 @@ export const Edit = ({
             : null
         }
         errors_create={errors_create}
-        setReasigned={setReasigned}
         selectedReference={selectedReference}
         setSelectedReference={setSelectedReference}
         production_order={production_order}
@@ -853,31 +826,30 @@ export const Edit = ({
                        }`
               : null
         }
-        errors={
-          errors
-            ? Object.entries(errors)
-                .filter(([key]) => key.startsWith('production_order_details.App\\Models\\Supply'))
-                .flatMap(([, value]) => value)
-            : null
-        }
+        errors={groupingErrors.flatMap(([, value]) => value)}
+        rowErrors={groupingErrors
+          .map(([key]) => key.match(/rows\.(\d+)/)?.[1])
+          .filter((index) => index !== undefined)
+          .map(Number)}
       />
       <CRow className="g-3 mt-3">
         <CCol md={8}>
           <TableLengthCurveGroup
-            sizes={sizes}
             rows={rows}
             aux={aux}
             setAux={setAux}
             errors={
               !!errors
                 ? Object.entries(errors)
-                    .filter(([key]) => key.startsWith('settings'))
+                    .filter(([key]) => key.startsWith('settings.'))
                     .reduce((acc, [key, value]) => {
-                      acc[key.split('.')[1]] = { [key.split('.')[2]]: value }
+                      const [, index, field] = key.split('.')
+                      acc[index] = { ...acc[index], [field]: value }
                       return acc
                     }, {})
                 : null
             }
+            generalErrors={errors?.settings ?? []}
             larges={larges}
           />
         </CCol>

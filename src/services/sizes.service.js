@@ -40,6 +40,18 @@ const update = async (id, data) => {
   }
 }
 
+const setting = async (id, data) => {
+  try {
+    const response = await api.put(`/sizes/setting/${id}`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const find = async (id) => {
   try {
     const response = await api.get(`/sizes/find/${id}`, getConfig())
@@ -81,6 +93,7 @@ const SizesService = {
   all,
   store,
   update,
+  setting,
   find,
   destroy,
   restore,

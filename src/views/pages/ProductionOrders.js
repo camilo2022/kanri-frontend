@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import AuditService from '../../services/audits.service'
 import TechnicalSheetsService from '../../services/technical_sheets.service'
 import ProductionOrdersService from '../../services/production_orders.service'
 import SuppliesService from '../../services/supplies.service'
 import PiecesService from '../../services/pieces.service'
 import SupplyTypesService from '../../services/supply_types.service'
 import ProductsService from '../../services/products.service'
-import ColorsService from '../../services/colors.service'
 import Products from './Products'
 import TrademarksService from '../../services/trademarks.service'
 import SupplierTypesService from '../../services/supplier_types.service'
@@ -14,6 +14,10 @@ import SuppliersService from '../../services/suppliers.service'
 import List from './technicalSheets/productionOrder/List'
 import Create from './technicalSheets/productionOrder/Create'
 import Edit from './technicalSheets/productionOrder/Edit'
+import AuditTimeline from '@/components/AuditTimeline'
+import Productivity from './products/Productivity'
+import ProductivityDetailsService from '../../services/productivity_details.service'
+import { openPdf } from '../../utils/openPdf'
 
 const ProductionOrders = ({ technical_sheet_id, action }) => {
   const dispatch = useDispatch()
@@ -31,24 +35,22 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
   const [product, setProduct] = useState(null)
   const [productStara, setProductStara] = useState(null)
   const [sizes, setSizes] = useState(null)
-  const [fabric, setFabric] = useState(null)
-  const [color, setColor] = useState(null)
   const [trademarks, setTrademarks] = useState({})
-  const [categories, setCategories] = useState({})
-  const [subcategories, setSubcategories] = useState({})
   const [errors, setErrors] = useState({})
   const [errorsCreate, setErrorsCreate] = useState({})
   const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState(null)
   const [loadingRolls, setLoadingRolls] = useState(false)
   const [piecesCutA, setPiecesCutA] = useState(null)
   const [strokesCutA, setStrokesCutA] = useState(null)
   const [supplierTypes, setSupplierTypes] = useState(null)
   const [suppliers, setSuppliers] = useState(null)
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [productivityDetails, setProductivityDetails] = useState([])
 
   useEffect(() => {
     if (!technical_sheet_id) return
     setProductionOrder(null)
+    setTimeline({ audits: [], pagination: null })
     setLoading(true)
     setLoadingRolls(true)
     findTechnicalSheet({ id: technical_sheet_id })
@@ -70,6 +72,11 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
     if (!supplierTypes) return
     fetchSuppliers()
   }, [supplierTypes])
+
+  useEffect(() => {
+    if (view.name !== 'edit' || !supplyTypes || fabrics) return
+    fetchFabrics()
+  }, [view, supplyTypes])
 
   const changeView = (newView) => {
     setErrors({})
@@ -261,30 +268,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
     }
   }
 
-  const findFabric = async (id) => {
-    try {
-      const response = await SuppliesService.find(id)
-      setFabric(response.data.supply)
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const findColor = async (id) => {
-    try {
-      const response = await ColorsService.find(id)
-      setColor(response.data.color)
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const create = async (data) => {
     try {
       const response = await ProductionOrdersService.store(data)
@@ -333,19 +316,86 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
   }
 
   const pdf_production_order = (production_order_uuid) => {
-    const url = ProductionOrdersService.pdf(production_order_uuid)
-
-    window.open(url, '_blank')
+    openPdf(() => ProductionOrdersService.pdf(production_order_uuid)).catch(setErrors)
   }
 
   const pdf_technical_sheet = (production_order_uuid) => {
-    const url = TechnicalSheetsService.pdf(production_order_uuid)
+    openPdf(() => TechnicalSheetsService.pdf(production_order_uuid)).catch(setErrors)
+  }
 
-    window.open(url, '_blank')
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/technical_sheets/production_orders',
+        view.production_order.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchProductivityDetails = async (technical_sheet_id) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await ProductivityDetailsService.technicalSheet(technical_sheet_id)
+      setProductivityDetails(
+        (response.data?.productivity_details ?? []).filter(
+          (detail) => detail.production_order_id === view.production_order.id,
+        ),
+      )
+    } catch (error) {
+      setProductivityDetails([])
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() =>
+              changeView({ name: 'list_production_orders', title: 'Listar Órdenes de Producción' })
+            }
+          />
+        )
+
+      case 'productivity':
+        return (
+          <Productivity
+            title={[view.production_order.technical_sheet?.product?.code, view.production_order.cut]
+              .filter(Boolean)
+              .join('-')}
+            technicalSheetId={view.production_order.technical_sheet_id}
+            details={productivityDetails}
+            loading={loading}
+            errors={errors}
+            fetchDetails={fetchProductivityDetails}
+            onBack={() =>
+              changeView({ name: 'list_production_orders', title: 'Listar Órdenes de Producción' })
+            }
+          />
+        )
+
       case 'create':
         return (
           <Create
@@ -362,10 +412,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             fetchProducts={fetchProducts}
             product={product}
             sizes={sizes}
-            fabric={fabric}
-            findFabric={findFabric}
-            color={color}
-            findColor={findColor}
             create={create}
             trademarks={trademarks}
             createProduct={createProduct}
@@ -373,7 +419,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             onChangeView={changeView}
             errors={errors}
             errors_create={errorsCreate}
-            edit={edit}
             piecesCutA={piecesCutA}
             strokesCutA={strokesCutA}
             suppliers={suppliers}
@@ -397,19 +442,13 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             fetchProducts={fetchProducts}
             product={product}
             sizes={sizes}
-            fabric={fabric}
-            findFabric={findFabric}
-            color={color}
-            findColor={findColor}
             onChangeView={changeView}
-            create={create}
             trademarks={trademarks}
             createProduct={createProduct}
             errors={errors}
             errors_create={errorsCreate}
             product_stara={productStara}
             edit={edit}
-            piecesCutA={piecesCutA}
             suppliers={suppliers}
           />
         )
@@ -423,7 +462,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             fetchProductionOrders={fetchProductionOrders}
             onChangeView={changeView}
             errors={errors}
-            status={status}
             pdf_production_order={pdf_production_order}
             pdf_technical_sheet={pdf_technical_sheet}
           />
@@ -443,8 +481,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             fetchProductionOrders={fetchProductionOrders}
             onChangeView={changeView}
             errors={errors}
-            status={status}
-            generatePDF={generatePDF}
           />
         )
     }

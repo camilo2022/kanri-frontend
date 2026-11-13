@@ -14,28 +14,22 @@
  * @module App
  */
 
-import React, { Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Route, Routes, Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import PrivateRoute from './PrivateRoute'
 import AuthService from './services/auth.service'
 import { useDispatch } from 'react-redux'
 import { CSpinner, useColorModes } from '@coreui/react'
 import './scss/style.scss'
-import { useNavigate } from 'react-router-dom'
-import setupInterceptors from './API/interceptors'
-
-// We use those styles to show code examples, you should remove them in your application.
-import './scss/examples.scss'
+import { homePath } from './utils/homePath'
+import { getToken } from './utils/token'
 
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 // Pages
 const Login = React.lazy(() => import('./views/pages/Login'))
-const Register = React.lazy(() => import('./views/pages/register/Register'))
-
-const Dashboard = React.lazy(() => import('./views/pages/Dashboard'))
 
 /**
  * Main Application Component
@@ -62,10 +56,10 @@ const Dashboard = React.lazy(() => import('./views/pages/Dashboard'))
 const App = () => {
   const { isColorModeSet, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
   const storedTheme = useSelector((state) => state.theme)
-  const token = localStorage.getItem('token')
+  const token = getToken()
   const [valid, setValid] = useState(null)
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const user = useSelector((state) => state.user)
 
   useEffect(() => {
     const checkToken = async () => {
@@ -95,10 +89,6 @@ const App = () => {
     setColorMode(storedTheme)
   }, [])
 
-  useEffect(() => {
-    setupInterceptors(navigate)
-  }, [])
-
   if (valid === null) {
     return (
       <div className="min-vh-100 d-flex justify-content-center align-items-center">
@@ -109,8 +99,7 @@ const App = () => {
 
   return (
     <Routes>
-      <Route path="/" element={token && valid ? <Navigate to="/dashboard" /> : <Login />} />
-      <Route exact path="/register" name="Register Page" element={<Register />} />
+      <Route path="/" element={token && valid ? <Navigate to={homePath(user)} /> : <Login />} />
       <Route
         path="/*"
         element={

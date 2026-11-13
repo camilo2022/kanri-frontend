@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import AuditService from '../../services/audits.service'
 import ProductsService from '../../services/products.service'
 import ProcessesService from '../../services/processes.service'
 import TrademarksService from '../../services/trademarks.service'
@@ -8,8 +9,10 @@ import SubcategoriesService from '../../services/subcategories.service'
 import List from './products/List'
 import Create from './products/Create'
 import Edit from './products/Edit'
+import AuditTimeline from '@/components/AuditTimeline'
 import TechnicalSheets from './TechnicalSheets'
 import TechnicalSheetsService from '../../services/technical_sheets.service'
+import { openPdf } from '../../utils/openPdf'
 import Transformation from './Transformation'
 
 const Products = () => {
@@ -25,12 +28,20 @@ const Products = () => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState(null)
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
     setProduct('')
+    setTimeline({ audits: [], pagination: null })
+    if (view.name === 'create' || view.name === 'edit') {
+      setSubcategories(null)
+    }
     if (view.name === 'edit' && view.product?.id) {
-      findProduct(view.product.id)
+      findProduct(view.product.id).then((response) => {
+        const category_id = response.data.product.subcategory?.category?.[0]?.id
+        if (category_id) fetchSubcategories(category_id)
+      })
     }
     if (view.name === 'technical_sheet' && view.product?.id) {
       findProduct(view.product.id)
@@ -168,6 +179,40 @@ const Products = () => {
     }
   }
 
+  const updateTechnicalSheet = async (id, data) => {
+    try {
+      const response = await TechnicalSheetsService.update(id, data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error)
+      throw error
+    }
+  }
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        view.technical_sheet ? '/technical_sheets' : '/products',
+        view.technical_sheet?.id ?? view.product.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const findProduct = async (id) => {
     try {
       const response = await ProductsService.find(id)
@@ -190,6 +235,17 @@ const Products = () => {
 
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Productos' })}
+          />
+        )
+
       case 'create':
         return (
           <Create
@@ -241,6 +297,10 @@ const Products = () => {
             onChangeView={changeView}
             errors={errors}
             status={status}
+            updateTechnicalSheet={updateTechnicalSheet}
+            openProcessPdf={(uuid) =>
+              openPdf(() => TechnicalSheetsService.process_pdf(uuid)).catch(setErrors)
+            }
           />
         )
     }

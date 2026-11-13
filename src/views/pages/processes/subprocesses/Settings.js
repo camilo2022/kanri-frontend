@@ -1,5 +1,3 @@
-import api from '../../../../API/api'
-import { getConfig } from '../../../../axiosConfig'
 import { useState, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -17,20 +15,15 @@ import LoadingForm from '@/components/LoadingForm'
 import TableDinamicComponent from '@/components/TableDinamicComponent'
 import TableStaticComponent from '@/components/TableStaticComponent'
 
-const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
+const Settings = ({ fetchCatalog, subprocess, onChangeView, errors, setting, models }) => {
   const [catalogsData, setCatalogsData] = useState({})
   const [validated, setValidated] = useState({})
 
   const getCatalog = async (key, params = {}) => {
     try {
-      const response = await api.get(`${models[key].url}`, {
-        ...getConfig(),
-        params,
-      })
-
-      return response.data
+      return await fetchCatalog(models[key].url, params)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -138,13 +131,7 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
   }
 
   if (!subprocess) {
-    return (
-      <LoadingForm
-        title="Cargando información"
-        subprocesstitle="Un momento mientras se carga la información..."
-        height="400px"
-      />
-    )
+    return <LoadingForm title="Cargando información" height="400px" />
   }
 
   return (
@@ -229,7 +216,6 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
                 <div className="p-3">
                   <TableDinamicComponent
                     data={subprocess?.settings?.schema?.dinamic}
-                    ind={'dinamic'}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
                     validated={validated['dinamic']}
@@ -248,7 +234,6 @@ const Settings = ({ subprocess, onChangeView, errors, setting, models }) => {
                 <div className="p-3">
                   <TableStaticComponent
                     data={subprocess?.settings?.schema?.static}
-                    ind={'static'}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
                     validated={validated['static']}

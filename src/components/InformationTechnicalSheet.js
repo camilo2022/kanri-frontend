@@ -1,17 +1,8 @@
 import { useState } from 'react'
-import {
-  CFormInput,
-  CRow,
-  CCol,
-  CFormLabel,
-  CFormTextarea,
-  CFormCheck,
-  CButton,
-} from '@coreui/react'
+import { CFormInput, CRow, CCol, CFormLabel, CFormTextarea, CFormCheck } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
 import {
-  Sheet,
   ImagePlus,
   BadgeCheck,
   BadgeAlert,
@@ -24,6 +15,7 @@ import {
 import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import LoadingImage from '@/components/LoadingImage'
 
 const EditableField = ({
   label,
@@ -375,7 +367,7 @@ const InformationTechnicalSheet = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoDPreview.preview || photoDPreview.path}
                         alt="Foto Delantera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
@@ -486,7 +478,7 @@ const InformationTechnicalSheet = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoTPreview.preview || photoTPreview.path}
                         alt="Foto Trasera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
@@ -549,6 +541,7 @@ const InformationTechnicalSheet = ({
                     ref={(el) => (inputRefs.current.code = el)}
                     type="text"
                     name="code"
+                    maxLength={11}
                     value={formData?.code}
                     onChange={(e) => handleChange('code', e.target.value)}
                     invalid={!!errors?.code}
@@ -1427,7 +1420,7 @@ const InformationTechnicalSheet = ({
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"

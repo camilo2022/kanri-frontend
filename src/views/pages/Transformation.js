@@ -18,18 +18,19 @@ import YokeTypesService from '../../services/yoke_types.service'
 import WaistbandTypesService from '../../services/waistband_types.service'
 import SupplyTypesService from '../../services/supply_types.service'
 import EmployeesService from '../../services/employees.service'
-import TechnicalSheetDetailService from '../../services/technical_sheet_detail.service'
 import ProductionOrdersService from '../../services/production_orders.service'
 import Edit from './technicalSheets/Edit'
 import Products from './Products'
 import Create from './technicalSheets/productionOrder/transformations/Create'
 import TransformationsService from '../../services/transformations.service'
+import CatalogsService from '../../services/catalogs.service'
 
 const Transformation = ({ product_id, action, production_order_id }) => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: action })
 
   const [product, setProduct] = useState(null)
+  const [products, setProducts] = useState(null)
   const [technicalSheet, setTechnicalSheet] = useState(null)
   const [productionOrder, setProductionOrder] = useState(null)
 
@@ -37,10 +38,7 @@ const Transformation = ({ product_id, action, production_order_id }) => {
   const [statusCollection, setStatusCollection] = useState(null)
   const [statusTechnical, setStatusTechnical] = useState(null)
   const [processes, setProcesses] = useState(null)
-  const [sizes, setSizes] = useState(null)
-  const [productStara, setProductStara] = useState(null)
   const [trademarks, setTrademarks] = useState(null)
-  const [errorsCreate, setErrorsCreate] = useState({})
   const [categories, setCategories] = useState(null)
   const [subcategories, setSubcategories] = useState(null)
   const [collections, setCollections] = useState(null)
@@ -55,12 +53,10 @@ const Transformation = ({ product_id, action, production_order_id }) => {
   const [employees, setEmployees] = useState(null)
   const [supplyTypes, setSupplyTypes] = useState(null)
   const [supplies, setSupplies] = useState(null)
-  const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
 
   useEffect(() => {
     if (!product_id) return
-    setLoading(true)
     findProduct(product_id)
     fetchProcesses({ in_technical_sheet: true })
     if (view.name === 'create') {
@@ -94,6 +90,16 @@ const Transformation = ({ product_id, action, production_order_id }) => {
       return response
     } catch (error) {
       setErrors(error.errors)
+      throw error
+    }
+  }
+
+  const fetchProducts = async () => {
+    try {
+      const response = await ProductsService.all()
+      setProducts(response.data.products)
+    } catch (error) {
+      setErrors(error.error)
       throw error
     }
   }
@@ -132,7 +138,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
             }, {})
           : {},
       })
-      setSizes(response.data.technical_sheet.product.trademark.sizes)
       setModels(response.data.model_types)
       setStatusCollection(response.data.status_technical_sheet_detail)
       setStatusTechnical(
@@ -143,7 +148,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
             }))
           : [],
       )
-      setProductStara(response.data.technical_sheet.products || null)
       return response
     } catch (error) {
       console.log(error)
@@ -178,8 +182,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -200,8 +202,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -222,8 +222,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -244,8 +242,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -266,8 +262,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -288,8 +282,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -310,8 +302,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -332,8 +322,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -354,8 +342,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -376,8 +362,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -413,8 +397,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -440,17 +422,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.errors)
       console.error('Error obteniendo tipos de insumo:', error)
-    }
-  }
-
-  const createTechnicalSheet = async (data) => {
-    try {
-      const response = await TechnicalSheetsService.store(data)
-      setErrors({})
-      return response
-    } catch (error) {
-      setErrors(error.errors)
-      throw error
     }
   }
 
@@ -504,38 +475,12 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     }
   }
 
-  const saveTechnicalSheetDetails = async (data) => {
-    try {
-      const response = await TechnicalSheetDetailService.save(data)
-      setErrors({})
-      return response
-    } catch (error) {
-      setErrors(error.errors)
-      throw error
-    }
-  }
-
   const fetchTrademarks = async (params) => {
     try {
       const response = await TrademarksService.all(params)
       setTrademarks(response.data.trademarks)
     } catch (error) {
       setErrors(error.error)
-      throw error
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const createProduct = async (data) => {
-    try {
-      const response = await ProductsService.store(data)
-      setProductStara(response.data.product)
-      setErrorsCreate({})
-      return response
-    } catch (error) {
-      console.log(error)
-      setErrorsCreate(error.errors)
       throw error
     }
   }
@@ -557,8 +502,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -579,28 +522,17 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
-  const edit = async (id, data) => {
-    try {
-      const response = await ProductionOrdersService.update(id, data)
-      setErrors({})
-      return response
-    } catch (error) {
-      setErrors(error.errors)
-      throw error
-    }
-  }
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
 
   const renderView = () => {
     switch (view.name) {
       case 'create':
         return (
           <Create
-            product={product}
+            fetchCatalog={fetchCatalog}
             technical_sheet={technicalSheet}
             production_order={productionOrder}
             create={create}
@@ -630,25 +562,22 @@ const Transformation = ({ product_id, action, production_order_id }) => {
             onChangeView={changeView}
             errors={errors}
             models={models}
-            save={saveTechnicalSheetDetails}
             statusCollection={statusCollection}
             statusTechnical={statusTechnical}
-            sizes={sizes}
-            product_stara={productStara}
             trademarks={trademarks}
-            createProduct={createProduct}
-            errors_create={errorsCreate}
             categories={categories}
             fetchCategories={fetchCategories}
             subcategories={subcategories}
             fetchSubcategories={fetchSubcategories}
-            edit={edit}
+            products={products}
+            fetchProducts={fetchProducts}
           />
         )
 
       case 'edit_technical_sheet':
         return (
           <Edit
+            fetchCatalog={fetchCatalog}
             product={product}
             technical_sheet={technicalSheet}
             fetchCollections={fetchCollections}
@@ -678,7 +607,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
             edit={editTechnicalSheet}
             errors={errors}
             models={models}
-            save={saveTechnicalSheetDetails}
             statusCollection={statusCollection}
             statusTechnical={statusTechnical}
           />

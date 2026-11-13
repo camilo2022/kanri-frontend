@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import CellError from '@/components/CellError'
+import { inheritStatus, isAutomatic, subprocessDetail } from '@/utils/technicalSheetStatus'
 import {
   CButton,
   CAccordion,
@@ -24,6 +26,7 @@ import {
   BadgeAlert,
   AlertTriangle,
   Plus,
+  X,
   RefreshCw,
   ClipboardType,
 } from 'lucide-react'
@@ -35,6 +38,22 @@ import isEqual from 'lodash.isequal'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { tableSelectStyles } from '@/components/StyleManagementCollection'
+
+const hasDynamicTable = (structure) => (structure?.body?.length ?? 0) > 0
+
+const hasStaticTable = (structure) =>
+  (structure?.body?.length ?? 0) > 0 || Object.keys(structure?.header || {}).length > 0
+
+const SheetAccordionHeader = ({ empty, children }) =>
+  empty ? (
+    <div className="accordion-header font-inter">
+      <button type="button" className="accordion-button collapsed accordion-button-empty" disabled>
+        {children}
+      </button>
+    </div>
+  ) : (
+    <CAccordionHeader className="font-inter">{children}</CAccordionHeader>
+  )
 
 export const TechnicalSheetDetail = ({
   technical_sheet = null,
@@ -54,6 +73,9 @@ export const TechnicalSheetDetail = ({
   loadCatalog,
   process_edit = null,
   typologies,
+  removedDetails = [],
+  onRemoveDetail,
+  removable = true,
 }) => {
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
@@ -111,27 +133,58 @@ export const TechnicalSheetDetail = ({
     }
   }, [editingField])
 
+  const itemErrors = (id) => [
+    ...(errors?.[`technical_sheet_details.${id}`] ?? []),
+    ...removedDetails.flatMap((item, index) =>
+      item.parent_id === Number(id) ? (errors?.[`removed_details.${index}`] ?? []) : [],
+    ),
+  ]
+
+  const removeDetail = (model, modelType, parentId) => {
+    Swal.fire({
+      title: 'Retirar de la ficha',
+      html: `<div style="font-size:14px">Estás a punto de retirar <strong>${model.name}</strong> de la ficha técnica.<br/><br/><strong>¿Deseas continuar?</strong></div>`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Sí, retirar',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (!result.isConfirmed) return
+      setDetails((prev) => {
+        const next = { ...prev }
+        delete next[model.id]
+        Object.values(model.operations ?? {}).forEach((operation) => delete next[operation.id])
+        return next
+      })
+      onRemoveDetail?.({
+        model_type: modelType,
+        model_id: Number(model.id),
+        parent_id: Number(parentId),
+      })
+    })
+  }
+
+  const removeButton = (model, modelType, parentId) => (
+    <span
+      role="button"
+      tabIndex={0}
+      className="d-inline-flex text-danger"
+      title={`Retirar ${model.name} de la ficha`}
+      onClick={(e) => {
+        e.stopPropagation()
+        removeDetail(model, modelType, parentId)
+      }}
+    >
+      <X size={16} />
+    </span>
+  )
+
   const handleAddSubprocess = (subprocess) => {
     setDetails((prev) => ({
       ...prev,
-      [subprocess.id]: {
-        model_id: Number(subprocess.id),
-        model_type: 'App\\Models\\Subprocess',
-        technical_sheet_id: technical_sheet?.id,
-        settings: {
-          dinamic: {
-            ...subprocess?.settings?.schema?.dinamic,
-            insert_values: false,
-            values: [],
-          },
-          static: {
-            ...subprocess?.settings?.schema?.static,
-            insert_values: false,
-            values: {},
-          },
-        },
-        status: 'Pendiente',
-      },
+      [subprocess.id]: subprocessDetail(subprocess, 'Pendiente', technical_sheet?.id),
     }))
     Toast.fire({
       icon: 'success',
@@ -147,7 +200,7 @@ export const TechnicalSheetDetail = ({
       ...prev,
       [operation.id]: {
         model_id: Number(operation.id),
-        model_type: 'App\\Models\\Operations',
+        model_type: 'App\\Models\\Operation',
         technical_sheet_id: technical_sheet?.id,
         settings: {
           static: {
@@ -333,13 +386,7 @@ export const TechnicalSheetDetail = ({
 
   const handleChangeStatus = async (id, status) => {
     try {
-      setDetails((prev) => ({
-        ...prev,
-        [id]: {
-          ...prev[id],
-          status: status,
-        },
-      }))
+      setDetails((prev) => inheritStatus(prev, id, status, processes))
 
       setChangeStatus(false)
       setSelectedDetail(null)
@@ -460,6 +507,18 @@ export const TechnicalSheetDetail = ({
 
                 const typology = details?.[process.id]?.typology?.[0]
 
+                const hasSubprocessCatalog = Object.keys(process.subprocesses || {}).length > 0
+                const isEmptyProcess =
+                  !hasDynamicTable(
+                    details?.[process.id]?.settings?.dinamic ||
+                      processes[process.id]?.settings?.schema?.dinamic,
+                  ) &&
+                  !hasStaticTable(
+                    details?.[process.id]?.settings?.static ||
+                      processes[process.id]?.settings?.schema?.static,
+                  ) &&
+                  !hasSubprocessCatalog
+
                 const equalDinamic = isEqual(
                   {
                     header: process?.settings?.schema?.dinamic?.header,
@@ -502,14 +561,21 @@ export const TechnicalSheetDetail = ({
                   <CAccordionItem
                     key={process.id}
                     itemKey={`process-${process.id}`}
-                    className="process-accordion-item mb-3"
+                    className={`process-accordion-item mb-3 ${itemErrors(process.id).length ? 'sheet-item-error' : ''}`}
                   >
-                    <CAccordionHeader className="font-inter">
+                    <SheetAccordionHeader empty={isEmptyProcess}>
                       <div className="accordion-head-row w-100 pe-3">
                         <span className="process-title">
                           <strong>{process.name}</strong>
                         </span>
                         <div className="d-flex align-items-center gap-2">
+                          {itemErrors(process.id).length > 0 && (
+                            <CellError
+                              inline
+                              title="No se puede guardar"
+                              messages={itemErrors(process.id)}
+                            />
+                          )}
                           {hasProcessErrors(process) && (
                             <span className="process-tag tag-error animate-pulse-subtle">
                               <AlertTriangle size={14} className="me-1" /> Errores
@@ -550,135 +616,162 @@ export const TechnicalSheetDetail = ({
                           </span>
                         </div>
                       </div>
-                    </CAccordionHeader>
+                    </SheetAccordionHeader>
                     <CAccordionBody className="font-inter ps-2 ps-md-4 pe-2 pe-md-3 pb-3">
-                      <div
-                        className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
-                          hasDynamicErrorsProcess ? 'header-switch-container-error-border' : ''
-                        }`}
-                      >
+                      {hasDynamicTable(
+                        details?.[process.id]?.settings?.dinamic ||
+                          processes[process.id]?.settings?.schema?.dinamic,
+                      ) && (
                         <div
-                          className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
-                            hasDynamicErrorsProcess ? 'header-switch-container-error' : ''
+                          className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
+                            hasDynamicErrorsProcess ? 'header-switch-container-error-border' : ''
                           }`}
                         >
-                          <div className="d-flex align-items-center gap-2">
-                            <Layers size={18} className="text-muted" />
-                            <span className="fw-semibold font-poppins text-dark">
-                              Tabla Dinámica
-                            </span>
-                            {hasDynamicErrorsProcess && (
-                              <CPopover
-                                visible={
-                                  openPopover?.process === process.id &&
-                                  openPopover?.type === 'dynamic'
-                                }
-                                placement="top"
-                                onHide={() => setOpenPopover(null)}
-                                trigger="focus"
-                                title={
-                                  <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
-                                  >
-                                    <BadgeAlert size={15} className="text-danger" />
-                                    <span>Errores de validación</span>
-                                  </div>
-                                }
-                                content={
-                                  <div
-                                    className="font-inter custom-popover-error fs-sm"
-                                    style={{ maxWidth: '280px' }}
-                                  >
-                                    {dynamicGeneralErrorProcess ? (
-                                      dynamicGeneralErrorProcess.map((err, i) => (
-                                        <div
-                                          key={i}
-                                          className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                        >
-                                          <span className="ws-pre-line">{err}</span>
-                                        </div>
-                                      ))
-                                    ) : hasDynamicRecordErrorsProcess ? (
-                                      <div className="p-1">
-                                        Hay errores de validación en los registros de la tabla.
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                }
-                              >
-                                <span
-                                  className="d-flex align-items-center cursor-pointer"
-                                  style={{ color: '#ef4444' }}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setOpenPopover((prev) => {
-                                      if (
-                                        prev?.process === process.id &&
-                                        prev?.type === 'dynamic'
-                                      ) {
-                                        return null
-                                      }
-
-                                      return {
-                                        process: process.id,
-                                        type: 'dynamic',
-                                      }
-                                    })
-                                  }}
-                                >
-                                  <BadgeAlert size={16} />
-                                </span>
-                              </CPopover>
-                            )}
-                          </div>
-                          <div className="d-flex align-items-center gap-3">
+                          <div
+                            className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
+                              hasDynamicErrorsProcess ? 'header-switch-container-error' : ''
+                            }`}
+                          >
                             <div className="d-flex align-items-center gap-2">
-                              <span className="text-muted small font-inter">
-                                ¿Esta tabla va a recibir información?
+                              <Layers size={18} className="text-muted" />
+                              <span className="fw-semibold font-poppins text-dark">
+                                Tabla Dinámica
                               </span>
-                              <CFormSwitch
-                                id={`switch-ingreso-datos-${process.id}`}
-                                className="custom-corporate-switch"
-                                checked={
-                                  details?.[process?.id]?.settings?.dinamic?.insert_values || false
-                                }
-                                onChange={(e) =>
-                                  setDetails((prev) => ({
-                                    ...prev,
-                                    [process.id]: {
-                                      ...prev[process.id],
-                                      settings: {
-                                        ...prev[process.id].settings,
-                                        dinamic: {
-                                          ...prev[process.id].settings.dinamic,
-                                          insert_values: e.target.checked,
+                              {hasDynamicErrorsProcess && (
+                                <CPopover
+                                  visible={
+                                    openPopover?.process === process.id &&
+                                    openPopover?.type === 'dynamic'
+                                  }
+                                  placement="top"
+                                  onHide={() => setOpenPopover(null)}
+                                  trigger="focus"
+                                  title={
+                                    <div
+                                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                      style={{
+                                        color: 'var(--kanri-danger-dark)',
+                                        padding: '2px 0',
+                                      }}
+                                    >
+                                      <BadgeAlert size={15} className="text-danger" />
+                                      <span>Errores de validación</span>
+                                    </div>
+                                  }
+                                  content={
+                                    <div
+                                      className="font-inter custom-popover-error fs-sm"
+                                      style={{ maxWidth: '280px' }}
+                                    >
+                                      {dynamicGeneralErrorProcess ? (
+                                        dynamicGeneralErrorProcess.map((err, i) => (
+                                          <div
+                                            key={i}
+                                            className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                          >
+                                            <span className="ws-pre-line">{err}</span>
+                                          </div>
+                                        ))
+                                      ) : hasDynamicRecordErrorsProcess ? (
+                                        <div className="p-1">
+                                          Hay errores de validación en los registros de la tabla.
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  }
+                                >
+                                  <span
+                                    className="d-flex align-items-center cursor-pointer"
+                                    style={{ color: '#ef4444' }}
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setOpenPopover((prev) => {
+                                        if (
+                                          prev?.process === process.id &&
+                                          prev?.type === 'dynamic'
+                                        ) {
+                                          return null
+                                        }
+
+                                        return {
+                                          process: process.id,
+                                          type: 'dynamic',
+                                        }
+                                      })
+                                    }}
+                                  >
+                                    <BadgeAlert size={16} />
+                                  </span>
+                                </CPopover>
+                              )}
+                            </div>
+                            <div className="d-flex align-items-center gap-3">
+                              <div className="d-flex align-items-center gap-2">
+                                <span className="text-muted small font-inter">
+                                  ¿Esta tabla va a recibir información?
+                                </span>
+                                <CFormSwitch
+                                  id={`switch-ingreso-datos-${process.id}`}
+                                  className="custom-corporate-switch"
+                                  checked={
+                                    details?.[process?.id]?.settings?.dinamic?.insert_values ||
+                                    false
+                                  }
+                                  onChange={(e) =>
+                                    setDetails((prev) => ({
+                                      ...prev,
+                                      [process.id]: {
+                                        ...prev[process.id],
+                                        settings: {
+                                          ...prev[process.id].settings,
+                                          dinamic: {
+                                            ...prev[process.id].settings.dinamic,
+                                            insert_values: e.target.checked,
+                                          },
                                         },
                                       },
-                                    },
-                                  }))
-                                }
-                                disabled={
-                                  (!details?.[process?.id]?.settings?.dinamic?.body?.length &&
-                                    !details?.[process?.id]?.settings?.dinamic?.header?.length) ||
-                                  details?.[process.id]?.status === 'Pendiente'
-                                }
-                              />
-                            </div>
-                            {technical_sheet && (
-                              <>
-                                <div className="border-start h-px-20 border-kanri"></div>
-                                {!equalDinamic ? (
-                                  <AppTooltip
-                                    className="tooltip-technical_sheet font-inter"
-                                    content="Existe una versión más reciente de la estructura."
-                                    placement="top"
-                                  >
+                                    }))
+                                  }
+                                  disabled={
+                                    (!details?.[process?.id]?.settings?.dinamic?.body?.length &&
+                                      !details?.[process?.id]?.settings?.dinamic?.header?.length) ||
+                                    details?.[process.id]?.status === 'Pendiente'
+                                  }
+                                />
+                              </div>
+                              {technical_sheet && (
+                                <>
+                                  <div className="border-start h-px-20 border-kanri"></div>
+                                  {!equalDinamic ? (
+                                    <AppTooltip
+                                      className="tooltip-technical_sheet font-inter"
+                                      content="Existe una versión más reciente de la estructura."
+                                      placement="top"
+                                    >
+                                      <span>
+                                        <CButton
+                                          type="button"
+                                          className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                          onClick={() =>
+                                            handleChangeStructure(process.id, 'dinamic')
+                                          }
+                                          disabled={
+                                            equalDinamic ||
+                                            details?.[process.id]?.status === 'Pendiente'
+                                          }
+                                        >
+                                          <RefreshCcw size={15} className="icon-load" />
+                                          <span className="small fw-semibold">
+                                            Actualizar estructura
+                                          </span>
+                                        </CButton>
+                                      </span>
+                                    </AppTooltip>
+                                  ) : (
                                     <span>
                                       <CButton
                                         type="button"
                                         className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                        onClick={() => handleChangeStructure(process.id, 'dinamic')}
                                         disabled={
                                           equalDinamic ||
                                           details?.[process.id]?.status === 'Pendiente'
@@ -690,177 +783,186 @@ export const TechnicalSheetDetail = ({
                                         </span>
                                       </CButton>
                                     </span>
-                                  </AppTooltip>
-                                ) : (
-                                  <span>
-                                    <CButton
-                                      type="button"
-                                      className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                      onClick={() =>
-                                        console.log('Actualizando estructura de:', process.id)
-                                      }
-                                      disabled={
-                                        equalDinamic ||
-                                        details?.[process.id]?.status === 'Pendiente'
-                                      }
-                                    >
-                                      <RefreshCcw size={15} className="icon-load" />
-                                      <span className="small fw-semibold">
-                                        Actualizar estructura
-                                      </span>
-                                    </CButton>
-                                  </span>
-                                )}
-                              </>
-                            )}
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          <div className="p-3">
+                            <TableDinamicTechnicalSheet
+                              process_id={process.id}
+                              structure={
+                                details?.[process.id]?.settings?.dinamic ||
+                                processes[process.id]?.settings?.schema?.dinamic
+                              }
+                              values={dinamicValues[process.id]}
+                              catalogsData={catalogsData}
+                              models={models}
+                              dataGet={dataGet}
+                              status={details?.[process?.id]?.settings?.dinamic?.insert_values}
+                              setDinamicValues={setDinamicValues}
+                              errors={Object.fromEntries(
+                                Object.entries(errors || {}).filter(([key]) =>
+                                  key.startsWith(
+                                    `technical_sheet_details.${process?.id}.settings.dinamic`,
+                                  ),
+                                ),
+                              )}
+                              validated={validated}
+                              loadCatalog={loadCatalog}
+                            />
                           </div>
                         </div>
-                        <div className="p-3">
-                          <TableDinamicTechnicalSheet
-                            process_id={process.id}
-                            structure={
-                              details?.[process.id]?.settings?.dinamic ||
-                              processes[process.id]?.settings?.schema?.dinamic
-                            }
-                            values={dinamicValues[process.id]}
-                            catalogsData={catalogsData}
-                            models={models}
-                            dataGet={dataGet}
-                            status={details?.[process?.id]?.settings?.dinamic?.insert_values}
-                            setDinamicValues={setDinamicValues}
-                            errors={Object.fromEntries(
-                              Object.entries(errors || {}).filter(([key]) =>
-                                key.startsWith(
-                                  `technical_sheet_details.${process?.id}.settings.dinamic`,
-                                ),
-                              ),
-                            )}
-                            validated={validated}
-                            setDetails={setDetails}
-                            loadCatalog={loadCatalog}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
-                          hasStaticErrorsProcess ? 'header-switch-container-error-border' : ''
-                        }`}
-                      >
+                      )}
+                      {hasStaticTable(
+                        details?.[process.id]?.settings?.static ||
+                          processes[process.id]?.settings?.schema?.static,
+                      ) && (
                         <div
-                          className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
-                            hasStaticErrorsProcess ? 'header-switch-container-error' : ''
+                          className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
+                            hasStaticErrorsProcess ? 'header-switch-container-error-border' : ''
                           }`}
                         >
-                          <div className="d-flex align-items-center gap-2">
-                            <Layers size={18} className="text-muted" />
-                            <span className="fw-semibold font-poppins text-dark">
-                              Tabla Estatica
-                            </span>
-                            {hasStaticErrorsProcess && (
-                              <CPopover
-                                visible={
-                                  openPopover?.process === process.id &&
-                                  openPopover?.type === 'static'
-                                }
-                                placement="top"
-                                onHide={() => setOpenPopover(null)}
-                                trigger="focus"
-                                title={
-                                  <div
-                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
-                                  >
-                                    <BadgeAlert size={15} className="text-danger" />
-                                    <span>Errores de validación</span>
-                                  </div>
-                                }
-                                content={
-                                  <div
-                                    className="font-inter custom-popover-error fs-sm"
-                                    style={{ maxWidth: '260px' }}
-                                  >
-                                    {staticGeneralErrorProcess ? (
-                                      staticGeneralErrorProcess.map((err, i) => (
-                                        <div
-                                          key={i}
-                                          className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                        >
-                                          <span className="ws-pre-line">{err}</span>
-                                        </div>
-                                      ))
-                                    ) : hasStaticRecordErrorsProcess ? (
-                                      <div className="p-1">
-                                        Hay errores de validación en los registros de la tabla.
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                }
-                              >
-                                <span
-                                  className="d-flex align-items-center cursor-pointer"
-                                  style={{ color: '#ef4444' }}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setOpenPopover((prev) => {
-                                      if (prev?.process === process.id && prev?.type === 'static') {
-                                        return null
-                                      }
-                                      return { process: process.id, type: 'static' }
-                                    })
-                                  }}
-                                >
-                                  <BadgeAlert size={16} />
-                                </span>
-                              </CPopover>
-                            )}
-                          </div>
-                          <div className="d-flex align-items-center gap-3">
+                          <div
+                            className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
+                              hasStaticErrorsProcess ? 'header-switch-container-error' : ''
+                            }`}
+                          >
                             <div className="d-flex align-items-center gap-2">
-                              <span className="text-muted small font-inter">
-                                ¿Esta tabla va a recibir información?
+                              <Layers size={18} className="text-muted" />
+                              <span className="fw-semibold font-poppins text-dark">
+                                Tabla Estatica
                               </span>
-                              <CFormSwitch
-                                id={`switch-ingreso-datos-${process.id}`}
-                                className="custom-corporate-switch"
-                                checked={
-                                  details?.[process?.id]?.settings?.static?.insert_values || false
-                                }
-                                onChange={(e) =>
-                                  setDetails((prev) => ({
-                                    ...prev,
-                                    [process.id]: {
-                                      ...prev[process.id],
-                                      settings: {
-                                        ...prev[process.id].settings,
-                                        static: {
-                                          ...prev[process.id].settings.static,
-                                          insert_values: e.target.checked,
+                              {hasStaticErrorsProcess && (
+                                <CPopover
+                                  visible={
+                                    openPopover?.process === process.id &&
+                                    openPopover?.type === 'static'
+                                  }
+                                  placement="top"
+                                  onHide={() => setOpenPopover(null)}
+                                  trigger="focus"
+                                  title={
+                                    <div
+                                      className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                      style={{
+                                        color: 'var(--kanri-danger-dark)',
+                                        padding: '2px 0',
+                                      }}
+                                    >
+                                      <BadgeAlert size={15} className="text-danger" />
+                                      <span>Errores de validación</span>
+                                    </div>
+                                  }
+                                  content={
+                                    <div
+                                      className="font-inter custom-popover-error fs-sm"
+                                      style={{ maxWidth: '260px' }}
+                                    >
+                                      {staticGeneralErrorProcess ? (
+                                        staticGeneralErrorProcess.map((err, i) => (
+                                          <div
+                                            key={i}
+                                            className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                          >
+                                            <span className="ws-pre-line">{err}</span>
+                                          </div>
+                                        ))
+                                      ) : hasStaticRecordErrorsProcess ? (
+                                        <div className="p-1">
+                                          Hay errores de validación en los registros de la tabla.
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  }
+                                >
+                                  <span
+                                    className="d-flex align-items-center cursor-pointer"
+                                    style={{ color: '#ef4444' }}
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setOpenPopover((prev) => {
+                                        if (
+                                          prev?.process === process.id &&
+                                          prev?.type === 'static'
+                                        ) {
+                                          return null
+                                        }
+                                        return { process: process.id, type: 'static' }
+                                      })
+                                    }}
+                                  >
+                                    <BadgeAlert size={16} />
+                                  </span>
+                                </CPopover>
+                              )}
+                            </div>
+                            <div className="d-flex align-items-center gap-3">
+                              <div className="d-flex align-items-center gap-2">
+                                <span className="text-muted small font-inter">
+                                  ¿Esta tabla va a recibir información?
+                                </span>
+                                <CFormSwitch
+                                  id={`switch-ingreso-datos-${process.id}`}
+                                  className="custom-corporate-switch"
+                                  checked={
+                                    details?.[process?.id]?.settings?.static?.insert_values || false
+                                  }
+                                  onChange={(e) =>
+                                    setDetails((prev) => ({
+                                      ...prev,
+                                      [process.id]: {
+                                        ...prev[process.id],
+                                        settings: {
+                                          ...prev[process.id].settings,
+                                          static: {
+                                            ...prev[process.id].settings.static,
+                                            insert_values: e.target.checked,
+                                          },
                                         },
                                       },
-                                    },
-                                  }))
-                                }
-                                disabled={
-                                  (!details?.[process?.id]?.settings?.static?.body?.length &&
-                                    !details?.[process?.id]?.settings?.static?.header?.length) ||
-                                  details?.[process.id]?.status === 'Pendiente'
-                                }
-                              />
-                            </div>
-                            {technical_sheet && (
-                              <>
-                                <div className="border-start h-px-20 border-kanri"></div>
-                                {!equalStatic ? (
-                                  <AppTooltip
-                                    className="tooltip-technical_sheet font-inter"
-                                    content="Existe una versión más reciente de la estructura."
-                                    placement="top"
-                                  >
+                                    }))
+                                  }
+                                  disabled={
+                                    (!details?.[process?.id]?.settings?.static?.body?.length &&
+                                      !details?.[process?.id]?.settings?.static?.header?.length) ||
+                                    details?.[process.id]?.status === 'Pendiente'
+                                  }
+                                />
+                              </div>
+                              {technical_sheet && (
+                                <>
+                                  <div className="border-start h-px-20 border-kanri"></div>
+                                  {!equalStatic ? (
+                                    <AppTooltip
+                                      className="tooltip-technical_sheet font-inter"
+                                      content="Existe una versión más reciente de la estructura."
+                                      placement="top"
+                                    >
+                                      <span>
+                                        <CButton
+                                          type="button"
+                                          className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                          onClick={() =>
+                                            handleChangeStructure(process.id, 'static')
+                                          }
+                                          disabled={
+                                            equalStatic ||
+                                            details?.[process.id]?.status === 'Pendiente'
+                                          }
+                                        >
+                                          <RefreshCcw size={15} className="icon-load" />
+                                          <span className="small fw-semibold">
+                                            Actualizar estructura
+                                          </span>
+                                        </CButton>
+                                      </span>
+                                    </AppTooltip>
+                                  ) : (
                                     <span>
                                       <CButton
                                         type="button"
                                         className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                        onClick={() => handleChangeStructure(process.id, 'static')}
                                         disabled={
                                           equalStatic ||
                                           details?.[process.id]?.status === 'Pendiente'
@@ -872,986 +974,1091 @@ export const TechnicalSheetDetail = ({
                                         </span>
                                       </CButton>
                                     </span>
-                                  </AppTooltip>
-                                ) : (
-                                  <span>
-                                    <CButton
-                                      type="button"
-                                      className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                      onClick={() =>
-                                        console.log('Actualizando estructura de:', process.id)
-                                      }
-                                      disabled={
-                                        equalStatic || details?.[process.id]?.status === 'Pendiente'
-                                      }
-                                    >
-                                      <RefreshCcw size={15} className="icon-load" />
-                                      <span className="small fw-semibold">
-                                        Actualizar estructura
-                                      </span>
-                                    </CButton>
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </div>
-                        <div className="p-3">
-                          <TableStaticTechnicalSheet
-                            process_id={process.id}
-                            structure={
-                              details?.[process.id]?.settings?.static ||
-                              processes[process.id]?.settings?.schema?.static
-                            }
-                            values={staticValues[process.id]}
-                            catalogsData={catalogsData}
-                            models={models}
-                            dataGet={dataGet}
-                            status={details?.[process?.id]?.settings?.static?.insert_values}
-                            setStaticValues={setStaticValues}
-                            errors={Object.fromEntries(
-                              Object.entries(errors || {}).filter(([key]) =>
-                                key.startsWith(
-                                  `technical_sheet_details.${process?.id}.settings.static`,
-                                ),
-                              ),
-                            )}
-                            validated={validated}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="d-flex align-items-center gap-3 p-3">
-                        <h5 className="mb-0 fw-bold font-montserrat">Subprocesos</h5>
-                        <div
-                          style={{
-                            flex: 1,
-                            height: '2px',
-                            backgroundColor: 'var(--kanri-gray-200)',
-                          }}
-                        />
-                        <div className="d-flex align-items-center gap-2">
-                          <CButton
-                            color="primary"
-                            size="sm"
-                            className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                            onClick={() => {
-                              setSubprocesses(process.subprocesses || {})
-                              setAddSubprocess(true)
-                            }}
-                            disabled={details?.[process.id]?.status === 'Pendiente'}
-                          >
-                            <Plus size={16} /> Agregar Subproceso
-                          </CButton>
-                        </div>
-                      </div>
-                      <div className="subprocess-wrapper">
-                        {Object.values(process.subprocesses || {}).filter((subprocess) =>
-                          Object.keys(details).includes(String(subprocess.id)),
-                        ).length > 0 ? (
-                          <CAccordion alwaysOpen flush>
-                            {Object.values(process.subprocesses || {})
-                              .filter((subprocess) =>
-                                Object.keys(details).includes(String(subprocess.id)),
-                              )
-                              .map((subprocess) => {
-                                const equalDinamicSubprocess = isEqual(
-                                  {
-                                    header: subprocess?.settings?.schema?.dinamic?.header,
-                                    body: subprocess?.settings?.schema?.dinamic?.body,
-                                  },
-                                  {
-                                    header: details?.[subprocess.id]?.settings?.dinamic?.header,
-                                    body: details?.[subprocess.id]?.settings?.dinamic?.body,
-                                  },
-                                )
-
-                                const equalStaticSubprocess = isEqual(
-                                  {
-                                    header: subprocess?.settings?.schema?.static?.header,
-                                    body: subprocess?.settings?.schema?.static?.body,
-                                  },
-                                  {
-                                    header: details?.[subprocess.id]?.settings?.static?.header,
-                                    body: details?.[subprocess.id]?.settings?.static?.body,
-                                  },
-                                )
-
-                                const subStatus =
-                                  STATUS_CONFIG[details?.[subprocess.id]?.status] ||
-                                  STATUS_CONFIG['Pendiente']
-
-                                const dynamicErrorPrefixSubprocess = `technical_sheet_details.${subprocess.id}.settings.dinamic.values`
-                                const dynamicGeneralErrorSubprocess =
-                                  errors?.[dynamicErrorPrefixSubprocess]
-                                const hasDynamicRecordErrorsSubprocess = Object.keys(
-                                  errors || {},
-                                ).some((key) => key.startsWith(`${dynamicErrorPrefixSubprocess}.`))
-                                const hasDynamicErrorsSubprocess =
-                                  !!dynamicGeneralErrorSubprocess ||
-                                  hasDynamicRecordErrorsSubprocess
-
-                                const staticErrorPrefixSubprocess = `technical_sheet_details.${subprocess.id}.settings.static.values`
-                                const staticGeneralErrorSubprocess =
-                                  errors?.[staticErrorPrefixSubprocess]
-                                const hasStaticRecordErrorsSubprocess = Object.keys(
-                                  errors || {},
-                                ).some((key) => key.startsWith(`${staticErrorPrefixSubprocess}.`))
-                                const hasStaticErrorsSubprocess =
-                                  !!staticGeneralErrorSubprocess || hasStaticRecordErrorsSubprocess
-
-                                return (
-                                  <CAccordionItem
-                                    key={subprocess.id}
-                                    itemKey={`subprocess-${subprocess.id}`}
-                                    className="subprocess-accordion-item"
-                                  >
-                                    <CAccordionHeader className="font-inter">
-                                      <div className="accordion-head-row w-100 pe-3">
-                                        <span className="subprocess-title">{subprocess.name}</span>
-                                        <div className="d-flex align-items-center gap-2">
-                                          {hasSubprocessErrors(subprocess) && (
-                                            <span className="process-tag tag-error animate-pulse-subtle">
-                                              <AlertTriangle size={14} className="me-1" /> Errores
-                                            </span>
-                                          )}
-                                          <span
-                                            className={`process-tag tag-sm ${subStatus.className}`}
-                                            onClick={(e) => {
-                                              e.stopPropagation()
-
-                                              setChangeStatus(true)
-                                              setSelectedStatus(status.label)
-                                              setSelectedDetail(subprocess.id)
-                                            }}
-                                          >
-                                            {subStatus.icon} {subStatus.label}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </CAccordionHeader>
-                                    <CAccordionBody className="font-inter ps-2 ps-md-4 pe-2 pe-md-3 pb-3">
-                                      <div
-                                        className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
-                                          hasDynamicErrorsSubprocess
-                                            ? 'header-switch-container-error-border'
-                                            : ''
-                                        }`}
-                                      >
-                                        <div
-                                          className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
-                                            hasDynamicErrorsSubprocess
-                                              ? 'header-switch-container-error'
-                                              : ''
-                                          }`}
-                                        >
-                                          <div className="d-flex align-items-center gap-2">
-                                            <Layers size={18} className="text-muted" />
-                                            <span className="fw-semibold font-poppins text-dark">
-                                              Tabla Dinámica
-                                            </span>
-                                            {hasDynamicErrorsSubprocess && (
-                                              <CPopover
-                                                visible={
-                                                  openPopover?.process === subprocess.id &&
-                                                  openPopover?.type === 'dynamic'
-                                                }
-                                                placement="top"
-                                                onHide={() => setOpenPopover(null)}
-                                                trigger="focus"
-                                                title={
-                                                  <div
-                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                                                    style={{
-                                                      color: 'var(--kanri-danger-dark)',
-                                                      padding: '2px 0',
-                                                    }}
-                                                  >
-                                                    <BadgeAlert size={15} className="text-danger" />
-                                                    <span>Errores de validación</span>
-                                                  </div>
-                                                }
-                                                content={
-                                                  <div
-                                                    className="font-inter custom-popover-error fs-sm"
-                                                    style={{ maxWidth: '260px' }}
-                                                  >
-                                                    {dynamicGeneralErrorSubprocess ? (
-                                                      dynamicGeneralErrorSubprocess.map(
-                                                        (err, i) => (
-                                                          <div
-                                                            key={i}
-                                                            className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                                          >
-                                                            <span className="ws-pre-line">
-                                                              {err}
-                                                            </span>
-                                                          </div>
-                                                        ),
-                                                      )
-                                                    ) : hasDynamicRecordErrorsSubprocess ? (
-                                                      <div className="p-1">
-                                                        Hay errores de validación en los registros
-                                                        de la tabla.
-                                                      </div>
-                                                    ) : null}
-                                                  </div>
-                                                }
-                                              >
-                                                <span
-                                                  className="d-flex align-items-center cursor-pointer"
-                                                  style={{ color: '#ef4444' }}
-                                                  onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    setOpenPopover((prev) => {
-                                                      if (
-                                                        prev?.process === subprocess.id &&
-                                                        prev?.type === 'dynamic'
-                                                      ) {
-                                                        return null
-                                                      }
-                                                      return {
-                                                        process: subprocess.id,
-                                                        type: 'dynamic',
-                                                      }
-                                                    })
-                                                  }}
-                                                >
-                                                  <BadgeAlert size={16} />
-                                                </span>
-                                              </CPopover>
-                                            )}
-                                          </div>
-                                          <div className="d-flex align-items-center gap-3">
-                                            <div className="d-flex align-items-center gap-2">
-                                              <span className="text-muted small font-inter">
-                                                ¿Esta tabla va a recibir información?
-                                              </span>
-                                              <CFormSwitch
-                                                id={`switch-ingreso-datos-${subprocess.id}`}
-                                                className="custom-corporate-switch"
-                                                checked={
-                                                  details?.[subprocess?.id]?.settings?.dinamic
-                                                    ?.insert_values || false
-                                                }
-                                                onChange={(e) =>
-                                                  setDetails((prev) => ({
-                                                    ...prev,
-                                                    [subprocess.id]: {
-                                                      ...prev[subprocess.id],
-                                                      settings: {
-                                                        ...prev[subprocess.id].settings,
-                                                        dinamic: {
-                                                          ...prev[subprocess.id].settings.dinamic,
-                                                          insert_values: e.target.checked,
-                                                        },
-                                                      },
-                                                    },
-                                                  }))
-                                                }
-                                                disabled={
-                                                  !details?.[subprocess?.id]?.settings?.dinamic
-                                                    ?.body?.length &&
-                                                  !details?.[subprocess?.id]?.settings?.dinamic
-                                                    ?.header?.length
-                                                }
-                                              />
-                                            </div>
-                                            {technical_sheet && (
-                                              <>
-                                                <div className="border-start h-px-20 border-kanri"></div>
-                                                {!equalDinamic ? (
-                                                  <AppTooltip
-                                                    className="tooltip-technical_sheet font-inter"
-                                                    content="Existe una versión más reciente de la estructura."
-                                                    placement="top"
-                                                  >
-                                                    <span>
-                                                      <CButton
-                                                        type="button"
-                                                        className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                        onClick={() =>
-                                                          handleChangeStructure(
-                                                            subprocess.id,
-                                                            'dinamic',
-                                                          )
-                                                        }
-                                                        disabled={equalDinamic}
-                                                      >
-                                                        <RefreshCcw
-                                                          size={15}
-                                                          className="icon-load"
-                                                        />
-                                                        <span className="small fw-semibold">
-                                                          Actualizar estructura
-                                                        </span>
-                                                      </CButton>
-                                                    </span>
-                                                  </AppTooltip>
-                                                ) : (
-                                                  <span>
-                                                    <CButton
-                                                      type="button"
-                                                      className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                      onClick={() => {}}
-                                                      disabled={equalDinamic}
-                                                    >
-                                                      <RefreshCcw size={15} className="icon-load" />
-                                                      <span className="small fw-semibold">
-                                                        Actualizar estructura
-                                                      </span>
-                                                    </CButton>
-                                                  </span>
-                                                )}
-                                              </>
-                                            )}
-                                          </div>
-                                        </div>
-                                        <div className="p-3">
-                                          <TableDinamicTechnicalSheet
-                                            process_id={subprocess.id}
-                                            structure={
-                                              details?.[subprocess.id]?.settings?.dinamic ||
-                                              processes[process.id]?.subprocesses[subprocess.id]
-                                                ?.settings?.schema?.dinamic
-                                            }
-                                            values={dinamicValues[subprocess.id]}
-                                            catalogsData={catalogsData}
-                                            models={models}
-                                            dataGet={dataGet}
-                                            status={
-                                              details?.[subprocess?.id]?.settings?.dinamic
-                                                ?.insert_values
-                                            }
-                                            setDinamicValues={setDinamicValues}
-                                            errors={Object.fromEntries(
-                                              Object.entries(errors || {}).filter(([key]) =>
-                                                key.startsWith(
-                                                  `technical_sheet_details.${subprocess?.id}.settings.dinamic`,
-                                                ),
-                                              ),
-                                            )}
-                                            validated={validated}
-                                            setDetails={setDetails}
-                                            loadCatalog={loadCatalog}
-                                          />
-                                        </div>
-                                      </div>
-                                      <div
-                                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
-                                          hasStaticErrorsSubprocess
-                                            ? 'header-switch-container-error-border'
-                                            : ''
-                                        }`}
-                                      >
-                                        <div
-                                          className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
-                                            hasStaticErrorsSubprocess
-                                              ? 'header-switch-container-error'
-                                              : ''
-                                          }`}
-                                        >
-                                          <div className="d-flex align-items-center gap-2">
-                                            <Layers size={18} className="text-muted" />
-                                            <span className="fw-semibold font-poppins text-dark">
-                                              Tabla Estatica
-                                            </span>
-                                            {hasStaticErrorsSubprocess && (
-                                              <CPopover
-                                                visible={
-                                                  openPopover?.process === subprocess.id &&
-                                                  openPopover?.type === 'static'
-                                                }
-                                                placement="top"
-                                                onHide={() => setOpenPopover(null)}
-                                                trigger="focus"
-                                                title={
-                                                  <div
-                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                                                    style={{
-                                                      color: 'var(--kanri-danger-dark)',
-                                                      padding: '2px 0',
-                                                    }}
-                                                  >
-                                                    <BadgeAlert size={15} className="text-danger" />
-                                                    <span>Errores de validación</span>
-                                                  </div>
-                                                }
-                                                content={
-                                                  <div
-                                                    className="font-inter custom-popover-error fs-sm"
-                                                    style={{ maxWidth: '260px' }}
-                                                  >
-                                                    {errors?.[
-                                                      `technical_sheet_details.${subprocess.id}.settings.static.values`
-                                                    ].map((err, i) => (
-                                                      <div
-                                                        key={i}
-                                                        className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                                      >
-                                                        <span className="ws-pre-line">{err}</span>
-                                                      </div>
-                                                    ))}
-                                                    {staticGeneralErrorSubprocess ? (
-                                                      staticGeneralErrorSubprocess.map((err, i) => (
-                                                        <div
-                                                          key={i}
-                                                          className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                                        >
-                                                          <span className="ws-pre-line">{err}</span>
-                                                        </div>
-                                                      ))
-                                                    ) : hasStaticRecordErrorsSubprocess ? (
-                                                      <div className="p-1">
-                                                        Hay errores de validación en los registros
-                                                        de la tabla.
-                                                      </div>
-                                                    ) : null}
-                                                  </div>
-                                                }
-                                              >
-                                                <span
-                                                  className="d-flex align-items-center cursor-pointer"
-                                                  style={{ color: '#ef4444' }}
-                                                  onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    setOpenPopover((prev) => {
-                                                      if (
-                                                        prev?.process === subprocess.id &&
-                                                        prev?.type === 'static'
-                                                      ) {
-                                                        return null
-                                                      }
-                                                      return {
-                                                        process: subprocess.id,
-                                                        type: 'static',
-                                                      }
-                                                    })
-                                                  }}
-                                                >
-                                                  <BadgeAlert size={16} />
-                                                </span>
-                                              </CPopover>
-                                            )}
-                                          </div>
-                                          <div className="d-flex align-items-center gap-3">
-                                            <div className="d-flex align-items-center gap-2">
-                                              <span className="text-muted small font-inter">
-                                                ¿Esta tabla va a recibir información?
-                                              </span>
-                                              <CFormSwitch
-                                                id={`switch-ingreso-datos-${subprocess.id}`}
-                                                className="custom-corporate-switch"
-                                                checked={
-                                                  details?.[subprocess?.id]?.settings?.static
-                                                    ?.insert_values || false
-                                                }
-                                                onChange={(e) =>
-                                                  setDetails((prev) => ({
-                                                    ...prev,
-                                                    [subprocess.id]: {
-                                                      ...prev[subprocess.id],
-                                                      settings: {
-                                                        ...prev[subprocess.id].settings,
-                                                        static: {
-                                                          ...prev[subprocess.id].settings.static,
-                                                          insert_values: e.target.checked,
-                                                        },
-                                                      },
-                                                    },
-                                                  }))
-                                                }
-                                                disabled={
-                                                  !details?.[subprocess?.id]?.settings?.static?.body
-                                                    ?.length &&
-                                                  !details?.[subprocess?.id]?.settings?.static
-                                                    ?.header?.length
-                                                }
-                                              />
-                                            </div>
-                                            {technical_sheet && (
-                                              <>
-                                                <div className="border-start h-px-20 border-kanri"></div>
-                                                {!equalStaticSubprocess ? (
-                                                  <AppTooltip
-                                                    className="tooltip-technical_sheet font-inter"
-                                                    content="Existe una versión más reciente de la estructura."
-                                                    placement="top"
-                                                  >
-                                                    <span>
-                                                      <CButton
-                                                        type="button"
-                                                        className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                        onClick={() =>
-                                                          handleChangeStructureSubprocess(
-                                                            process.id,
-                                                            subprocess.id,
-                                                            'static',
-                                                          )
-                                                        }
-                                                        disabled={equalStaticSubprocess}
-                                                      >
-                                                        <RefreshCcw
-                                                          size={15}
-                                                          className="icon-load"
-                                                        />
-                                                        <span className="small fw-semibold">
-                                                          Actualizar estructura
-                                                        </span>
-                                                      </CButton>
-                                                    </span>
-                                                  </AppTooltip>
-                                                ) : (
-                                                  <span>
-                                                    <CButton
-                                                      type="button"
-                                                      className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                      onClick={() =>
-                                                        console.log(
-                                                          'Actualizando estructura de:',
-                                                          subprocess.id,
-                                                        )
-                                                      }
-                                                      disabled={equalStaticSubprocess}
-                                                    >
-                                                      <RefreshCcw size={15} className="icon-load" />
-                                                      <span className="small fw-semibold">
-                                                        Actualizar estructura
-                                                      </span>
-                                                    </CButton>
-                                                  </span>
-                                                )}
-                                              </>
-                                            )}
-                                          </div>
-                                        </div>
-                                        <div className="p-3">
-                                          <TableStaticTechnicalSheet
-                                            process_id={subprocess.id}
-                                            structure={
-                                              details?.[subprocess.id]?.settings?.static ||
-                                              processes[process.id]?.subprocesses[subprocess.id]
-                                                ?.settings?.schema?.static
-                                            }
-                                            values={staticValues[subprocess.id]}
-                                            catalogsData={catalogsData}
-                                            models={models}
-                                            dataGet={dataGet}
-                                            status={
-                                              details?.[subprocess?.id]?.settings?.static
-                                                ?.insert_values
-                                            }
-                                            setStaticValues={setStaticValues}
-                                            errors={Object.fromEntries(
-                                              Object.entries(errors || {}).filter(([key]) =>
-                                                key.startsWith(
-                                                  `technical_sheet_details.${subprocess?.id}.settings.static`,
-                                                ),
-                                              ),
-                                            )}
-                                            validated={validated}
-                                          />
-                                        </div>
-                                      </div>
-                                      <div className="d-flex align-items-center gap-3 p-3">
-                                        <h5 className="mb-0 fw-bold font-montserrat">
-                                          Operaciones
-                                        </h5>
-                                        <div
-                                          style={{
-                                            flex: 1,
-                                            height: '2px',
-                                            backgroundColor: 'var(--kanri-gray-200)',
-                                          }}
-                                        />
-                                        <div className="d-flex align-items-center gap-2">
-                                          <CButton
-                                            color="primary"
-                                            size="sm"
-                                            className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                                            onClick={() => {
-                                              setOperations(subprocess.operations || {})
-                                              setAddOperation(true)
-                                            }}
-                                          >
-                                            <Plus size={16} /> Agregar Operaciones
-                                          </CButton>
-                                        </div>
-                                      </div>
-                                      <div className="subprocess-wrapper">
-                                        {Object.values(subprocess.operations || {}).filter(
-                                          (operation) =>
-                                            Object.keys(details).includes(String(operation.id)),
-                                        ).length > 0 ? (
-                                          <CAccordion alwaysOpen flush>
-                                            {Object.values(subprocess.operations || {})
-                                              .filter((operation) =>
-                                                Object.keys(details).includes(String(operation.id)),
-                                              )
-                                              .map((operation) => {
-                                                const equalDinamicOperation = isEqual(
-                                                  {
-                                                    header:
-                                                      operation?.settings?.schema?.dinamic?.header,
-                                                    body: operation?.settings?.schema?.dinamic
-                                                      ?.body,
-                                                  },
-                                                  {
-                                                    header:
-                                                      details?.[operation.id]?.settings?.dinamic
-                                                        ?.header,
-                                                    body: details?.[operation.id]?.settings?.dinamic
-                                                      ?.body,
-                                                  },
-                                                )
-
-                                                const equalStaticOperation = isEqual(
-                                                  {
-                                                    header:
-                                                      operation?.settings?.schema?.static?.header,
-                                                    body: operation?.settings?.schema?.static?.body,
-                                                  },
-                                                  {
-                                                    header:
-                                                      details?.[operation.id]?.settings?.static
-                                                        ?.header,
-                                                    body: details?.[operation.id]?.settings?.static
-                                                      ?.body,
-                                                  },
-                                                )
-
-                                                const subStatus =
-                                                  STATUS_CONFIG[details?.[operation.id]?.status] ||
-                                                  STATUS_CONFIG['Pendiente']
-
-                                                const has_errors_operations = Object.keys(
-                                                  errors || {},
-                                                ).some((key) =>
-                                                  key.startsWith(
-                                                    `technical_sheet_details.${operation.id}`,
-                                                  ),
-                                                )
-
-                                                const staticErrorPrefixOperation = `technical_sheet_details.${operation.id}.settings.static.values`
-                                                const staticGeneralErrorOperation =
-                                                  errors?.[staticErrorPrefixOperation]
-                                                const hasStaticRecordErrorsOperation = Object.keys(
-                                                  errors || {},
-                                                ).some((key) =>
-                                                  key.startsWith(`${staticErrorPrefixOperation}.`),
-                                                )
-                                                const hasStaticErrorsOperation =
-                                                  !!staticGeneralErrorOperation ||
-                                                  hasStaticRecordErrorsOperation
-
-                                                return (
-                                                  <CAccordionItem
-                                                    key={operation.id}
-                                                    itemKey={`subprocess-${operation.id}`}
-                                                    className="subprocess-accordion-item"
-                                                  >
-                                                    <CAccordionHeader className="font-inter">
-                                                      <div className="accordion-head-row w-100 pe-3">
-                                                        <span className="subprocess-title">
-                                                          {operation.name}
-                                                        </span>
-                                                        <div className="d-flex align-items-center gap-2">
-                                                          {has_errors_operations && (
-                                                            <span className="process-tag tag-error animate-pulse-subtle">
-                                                              <AlertTriangle
-                                                                size={14}
-                                                                className="me-1"
-                                                              />
-                                                              Errores
-                                                            </span>
-                                                          )}
-                                                          <span
-                                                            className={`process-tag tag-sm ${subStatus.className}`}
-                                                            onClick={(e) => {
-                                                              e.stopPropagation()
-
-                                                              setChangeStatus(true)
-                                                              setSelectedStatus(status.label)
-                                                              setSelectedDetail(operation.id)
-                                                            }}
-                                                          >
-                                                            {subStatus.icon}
-                                                            {subStatus.label}
-                                                          </span>
-                                                        </div>
-                                                      </div>
-                                                    </CAccordionHeader>
-
-                                                    <CAccordionBody className="font-inter ps-3 py-2">
-                                                      <div
-                                                        className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
-                                                          hasStaticErrorsOperation
-                                                            ? 'header-switch-container-error-border'
-                                                            : ''
-                                                        }`}
-                                                      >
-                                                        <div
-                                                          className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
-                                                            hasStaticErrorsOperation
-                                                              ? 'header-switch-container-error'
-                                                              : ''
-                                                          }`}
-                                                        >
-                                                          <div className="d-flex align-items-center gap-2">
-                                                            <Layers
-                                                              size={18}
-                                                              className="text-muted"
-                                                            />
-                                                            <span className="fw-semibold font-poppins text-dark">
-                                                              Tabla Estatica
-                                                            </span>
-                                                            {hasStaticErrorsOperation && (
-                                                              <CPopover
-                                                                visible={
-                                                                  openPopover?.process ===
-                                                                    operation.id &&
-                                                                  openPopover?.type === 'static'
-                                                                }
-                                                                placement="top"
-                                                                onHide={() => setOpenPopover(null)}
-                                                                trigger="focus"
-                                                                title={
-                                                                  <div
-                                                                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                                                                    style={{
-                                                                      color:
-                                                                        'var(--kanri-danger-dark)',
-                                                                      padding: '2px 0',
-                                                                    }}
-                                                                  >
-                                                                    <BadgeAlert
-                                                                      size={15}
-                                                                      className="text-danger"
-                                                                    />
-                                                                    <span>
-                                                                      Errores de validación
-                                                                    </span>
-                                                                  </div>
-                                                                }
-                                                                content={
-                                                                  <div
-                                                                    className="font-inter custom-popover-error fs-sm"
-                                                                    style={{ maxWidth: '260px' }}
-                                                                  >
-                                                                    {staticGeneralErrorOperation ? (
-                                                                      staticGeneralErrorOperation.map(
-                                                                        (err, i) => (
-                                                                          <div
-                                                                            key={i}
-                                                                            className="d-flex align-items-start gap-2 p-1 rounded-2"
-                                                                          >
-                                                                            <span className="ws-pre-line">
-                                                                              {err}
-                                                                            </span>
-                                                                          </div>
-                                                                        ),
-                                                                      )
-                                                                    ) : hasStaticRecordErrorsOperation ? (
-                                                                      <div className="p-1">
-                                                                        Hay errores de validación en
-                                                                        los registros de la tabla.
-                                                                      </div>
-                                                                    ) : null}
-                                                                  </div>
-                                                                }
-                                                              >
-                                                                <span
-                                                                  className="d-flex align-items-center cursor-pointer"
-                                                                  style={{ color: '#ef4444' }}
-                                                                  onClick={(e) => {
-                                                                    e.stopPropagation()
-                                                                    setOpenPopover((prev) => {
-                                                                      if (
-                                                                        prev?.process ===
-                                                                          operation.id &&
-                                                                        prev?.type === 'static'
-                                                                      ) {
-                                                                        return null
-                                                                      }
-                                                                      return {
-                                                                        process: operation.id,
-                                                                        type: 'static',
-                                                                      }
-                                                                    })
-                                                                  }}
-                                                                >
-                                                                  <BadgeAlert size={16} />
-                                                                </span>
-                                                              </CPopover>
-                                                            )}
-                                                          </div>
-                                                          <div className="d-flex align-items-center gap-3">
-                                                            <div className="d-flex align-items-center gap-2">
-                                                              <span className="text-muted small font-inter">
-                                                                ¿Esta tabla va a recibir
-                                                                información?
-                                                              </span>
-                                                              <CFormSwitch
-                                                                id={`switch-ingreso-datos-${operation.id}`}
-                                                                className="custom-corporate-switch"
-                                                                checked={
-                                                                  details?.[operation?.id]?.settings
-                                                                    ?.static?.insert_values || false
-                                                                }
-                                                                onChange={(e) =>
-                                                                  setDetails((prev) => ({
-                                                                    ...prev,
-                                                                    [operation.id]: {
-                                                                      ...prev[operation.id],
-                                                                      settings: {
-                                                                        ...prev[operation.id]
-                                                                          .settings,
-                                                                        static: {
-                                                                          ...prev[operation.id]
-                                                                            .settings.static,
-                                                                          insert_values:
-                                                                            e.target.checked,
-                                                                        },
-                                                                      },
-                                                                    },
-                                                                  }))
-                                                                }
-                                                                disabled={
-                                                                  !details?.[operation?.id]
-                                                                    ?.settings?.static?.body
-                                                                    ?.length &&
-                                                                  !details?.[operation?.id]
-                                                                    ?.settings?.static?.header
-                                                                    ?.length
-                                                                }
-                                                              />
-                                                            </div>
-                                                            {technical_sheet && (
-                                                              <>
-                                                                <div className="border-start h-px-20 border-kanri"></div>
-                                                                {!equalStatic ? (
-                                                                  <AppTooltip
-                                                                    className="tooltip-technical_sheet font-inter"
-                                                                    content="Existe una versión más reciente de la estructura."
-                                                                    placement="top"
-                                                                  >
-                                                                    <span>
-                                                                      <CButton
-                                                                        type="button"
-                                                                        className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                                        onClick={() =>
-                                                                          handleChangeStructureOperation(
-                                                                            process.id,
-                                                                            subprocess.id,
-                                                                            operation.id,
-                                                                            'static',
-                                                                          )
-                                                                        }
-                                                                        disabled={
-                                                                          equalStaticOperation
-                                                                        }
-                                                                      >
-                                                                        <RefreshCcw
-                                                                          size={15}
-                                                                          className="icon-load"
-                                                                        />
-                                                                        <span className="small fw-semibold">
-                                                                          Actualizar estructura
-                                                                        </span>
-                                                                      </CButton>
-                                                                    </span>
-                                                                  </AppTooltip>
-                                                                ) : (
-                                                                  <span>
-                                                                    <CButton
-                                                                      type="button"
-                                                                      className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                                      onClick={() =>
-                                                                        console.log(
-                                                                          'Actualizando estructura de:',
-                                                                          process.id,
-                                                                        )
-                                                                      }
-                                                                      disabled={
-                                                                        equalStaticOperation
-                                                                      }
-                                                                    >
-                                                                      <RefreshCcw
-                                                                        size={15}
-                                                                        className="icon-load"
-                                                                      />
-                                                                      <span className="small fw-semibold">
-                                                                        Actualizar estructura
-                                                                      </span>
-                                                                    </CButton>
-                                                                  </span>
-                                                                )}
-                                                              </>
-                                                            )}
-                                                          </div>
-                                                        </div>
-                                                        <div className="p-3">
-                                                          <TableStaticTechnicalSheet
-                                                            process_id={operation.id}
-                                                            structure={
-                                                              details?.[operation.id]?.settings
-                                                                ?.static ||
-                                                              processes[process.id]?.subprocesses[
-                                                                subprocess.id
-                                                              ]?.operations[operation.id]?.settings
-                                                                ?.schema?.static
-                                                            }
-                                                            values={staticValues[operation.id]}
-                                                            catalogsData={catalogsData}
-                                                            models={models}
-                                                            dataGet={dataGet}
-                                                            status={
-                                                              details?.[operation?.id]?.settings
-                                                                ?.static?.insert_values
-                                                            }
-                                                            setStaticValues={setStaticValues}
-                                                            errors={Object.fromEntries(
-                                                              Object.entries(errors || {}).filter(
-                                                                ([key]) =>
-                                                                  key.startsWith(
-                                                                    `technical_sheet_details.${operation?.id}.settings.static`,
-                                                                  ),
-                                                              ),
-                                                            )}
-                                                            validated={validated}
-                                                          />
-                                                        </div>
-                                                      </div>
-                                                    </CAccordionBody>
-                                                  </CAccordionItem>
-                                                )
-                                              })}
-                                          </CAccordion>
-                                        ) : (
-                                          <div className="card border-0 shadow-sm">
-                                            <div className="card-body text-center py-3">
-                                              <h6 className="text-muted mb-0">
-                                                Este subproceso aún no tiene operaciones asociadas.
-                                              </h6>
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </CAccordionBody>
-                                  </CAccordionItem>
-                                )
-                              })}
-                          </CAccordion>
-                        ) : (
-                          <div className="card border-0 shadow-sm">
-                            <div className="card-body text-center py-3">
-                              <h6 className="text-muted mb-0">
-                                Este proceso aún no tiene subprocesos asociados.
-                              </h6>
+                                  )}
+                                </>
+                              )}
                             </div>
                           </div>
-                        )}
-                      </div>
+                          <div className="p-3">
+                            <TableStaticTechnicalSheet
+                              process_id={process.id}
+                              structure={
+                                details?.[process.id]?.settings?.static ||
+                                processes[process.id]?.settings?.schema?.static
+                              }
+                              values={staticValues[process.id]}
+                              catalogsData={catalogsData}
+                              models={models}
+                              dataGet={dataGet}
+                              status={details?.[process?.id]?.settings?.static?.insert_values}
+                              setStaticValues={setStaticValues}
+                              errors={Object.fromEntries(
+                                Object.entries(errors || {}).filter(([key]) =>
+                                  key.startsWith(
+                                    `technical_sheet_details.${process?.id}.settings.static`,
+                                  ),
+                                ),
+                              )}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {hasSubprocessCatalog && (
+                        <>
+                          <div className="d-flex align-items-center gap-3 p-3">
+                            <h5 className="mb-0 fw-bold font-montserrat">Subprocesos</h5>
+                            <div
+                              style={{
+                                flex: 1,
+                                height: '2px',
+                                backgroundColor: 'var(--kanri-gray-200)',
+                              }}
+                            />
+                            <div className="d-flex align-items-center gap-2">
+                              <CButton
+                                color="primary"
+                                size="sm"
+                                className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                                onClick={() => {
+                                  setSubprocesses(process.subprocesses || {})
+                                  setAddSubprocess(true)
+                                }}
+                                disabled={details?.[process.id]?.status === 'Pendiente'}
+                              >
+                                <Plus size={16} /> Agregar Subproceso
+                              </CButton>
+                            </div>
+                          </div>
+                          <div className="subprocess-wrapper">
+                            {Object.values(process.subprocesses || {}).filter((subprocess) =>
+                              Object.keys(details).includes(String(subprocess.id)),
+                            ).length > 0 ? (
+                              <CAccordion alwaysOpen flush>
+                                {Object.values(process.subprocesses || {})
+                                  .filter((subprocess) =>
+                                    Object.keys(details).includes(String(subprocess.id)),
+                                  )
+                                  .map((subprocess) => {
+                                    const equalStaticSubprocess = isEqual(
+                                      {
+                                        header: subprocess?.settings?.schema?.static?.header,
+                                        body: subprocess?.settings?.schema?.static?.body,
+                                      },
+                                      {
+                                        header: details?.[subprocess.id]?.settings?.static?.header,
+                                        body: details?.[subprocess.id]?.settings?.static?.body,
+                                      },
+                                    )
+
+                                    const subStatus =
+                                      STATUS_CONFIG[details?.[subprocess.id]?.status] ||
+                                      STATUS_CONFIG['Pendiente']
+
+                                    const hasOperationCatalog =
+                                      Object.keys(subprocess.operations || {}).length > 0
+                                    const isEmptySubprocess =
+                                      !hasDynamicTable(
+                                        details?.[subprocess.id]?.settings?.dinamic ||
+                                          processes[process.id]?.subprocesses[subprocess.id]
+                                            ?.settings?.schema?.dinamic,
+                                      ) &&
+                                      !hasStaticTable(
+                                        details?.[subprocess.id]?.settings?.static ||
+                                          processes[process.id]?.subprocesses[subprocess.id]
+                                            ?.settings?.schema?.static,
+                                      ) &&
+                                      !hasOperationCatalog
+
+                                    const dynamicErrorPrefixSubprocess = `technical_sheet_details.${subprocess.id}.settings.dinamic.values`
+                                    const dynamicGeneralErrorSubprocess =
+                                      errors?.[dynamicErrorPrefixSubprocess]
+                                    const hasDynamicRecordErrorsSubprocess = Object.keys(
+                                      errors || {},
+                                    ).some((key) =>
+                                      key.startsWith(`${dynamicErrorPrefixSubprocess}.`),
+                                    )
+                                    const hasDynamicErrorsSubprocess =
+                                      !!dynamicGeneralErrorSubprocess ||
+                                      hasDynamicRecordErrorsSubprocess
+
+                                    const staticErrorPrefixSubprocess = `technical_sheet_details.${subprocess.id}.settings.static.values`
+                                    const staticGeneralErrorSubprocess =
+                                      errors?.[staticErrorPrefixSubprocess]
+                                    const hasStaticRecordErrorsSubprocess = Object.keys(
+                                      errors || {},
+                                    ).some((key) =>
+                                      key.startsWith(`${staticErrorPrefixSubprocess}.`),
+                                    )
+                                    const hasStaticErrorsSubprocess =
+                                      !!staticGeneralErrorSubprocess ||
+                                      hasStaticRecordErrorsSubprocess
+
+                                    return (
+                                      <CAccordionItem
+                                        key={subprocess.id}
+                                        itemKey={`subprocess-${subprocess.id}`}
+                                        className={`subprocess-accordion-item ${itemErrors(subprocess.id).length ? 'sheet-item-error' : ''}`}
+                                      >
+                                        <SheetAccordionHeader empty={isEmptySubprocess}>
+                                          <div className="accordion-head-row w-100 pe-3">
+                                            <span className="subprocess-title">
+                                              {subprocess.name}
+                                            </span>
+                                            <div className="d-flex align-items-center gap-2">
+                                              {itemErrors(subprocess.id).length > 0 && (
+                                                <CellError
+                                                  inline
+                                                  title="No se puede guardar"
+                                                  messages={itemErrors(subprocess.id)}
+                                                />
+                                              )}
+                                              {isAutomatic(subprocess) && (
+                                                <span className="process-tag tag-sm">
+                                                  Automático
+                                                </span>
+                                              )}
+                                              {hasSubprocessErrors(subprocess) && (
+                                                <span className="process-tag tag-error animate-pulse-subtle">
+                                                  <AlertTriangle size={14} className="me-1" />{' '}
+                                                  Errores
+                                                </span>
+                                              )}
+                                              <span
+                                                className={`process-tag tag-sm ${subStatus.className}`}
+                                                onClick={(e) => {
+                                                  e.stopPropagation()
+
+                                                  setChangeStatus(true)
+                                                  setSelectedStatus(subStatus.label)
+                                                  setSelectedDetail(subprocess.id)
+                                                }}
+                                              >
+                                                {subStatus.icon} {subStatus.label}
+                                              </span>
+                                              {removable &&
+                                                !isAutomatic(subprocess) &&
+                                                removeButton(
+                                                  subprocess,
+                                                  'App\\Models\\Subprocess',
+                                                  process.id,
+                                                )}
+                                            </div>
+                                          </div>
+                                        </SheetAccordionHeader>
+                                        <CAccordionBody className="font-inter ps-2 ps-md-4 pe-2 pe-md-3 pb-3">
+                                          {hasDynamicTable(
+                                            details?.[subprocess.id]?.settings?.dinamic ||
+                                              processes[process.id]?.subprocesses[subprocess.id]
+                                                ?.settings?.schema?.dinamic,
+                                          ) && (
+                                            <div
+                                              className={`bg-kanri-gray-50 mb-5 shadow-sm border-start border-4 rounded-end ${
+                                                hasDynamicErrorsSubprocess
+                                                  ? 'header-switch-container-error-border'
+                                                  : ''
+                                              }`}
+                                            >
+                                              <div
+                                                className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
+                                                  hasDynamicErrorsSubprocess
+                                                    ? 'header-switch-container-error'
+                                                    : ''
+                                                }`}
+                                              >
+                                                <div className="d-flex align-items-center gap-2">
+                                                  <Layers size={18} className="text-muted" />
+                                                  <span className="fw-semibold font-poppins text-dark">
+                                                    Tabla Dinámica
+                                                  </span>
+                                                  {hasDynamicErrorsSubprocess && (
+                                                    <CPopover
+                                                      visible={
+                                                        openPopover?.process === subprocess.id &&
+                                                        openPopover?.type === 'dynamic'
+                                                      }
+                                                      placement="top"
+                                                      onHide={() => setOpenPopover(null)}
+                                                      trigger="focus"
+                                                      title={
+                                                        <div
+                                                          className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                                          style={{
+                                                            color: 'var(--kanri-danger-dark)',
+                                                            padding: '2px 0',
+                                                          }}
+                                                        >
+                                                          <BadgeAlert
+                                                            size={15}
+                                                            className="text-danger"
+                                                          />
+                                                          <span>Errores de validación</span>
+                                                        </div>
+                                                      }
+                                                      content={
+                                                        <div
+                                                          className="font-inter custom-popover-error fs-sm"
+                                                          style={{ maxWidth: '260px' }}
+                                                        >
+                                                          {dynamicGeneralErrorSubprocess ? (
+                                                            dynamicGeneralErrorSubprocess.map(
+                                                              (err, i) => (
+                                                                <div
+                                                                  key={i}
+                                                                  className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                                                >
+                                                                  <span className="ws-pre-line">
+                                                                    {err}
+                                                                  </span>
+                                                                </div>
+                                                              ),
+                                                            )
+                                                          ) : hasDynamicRecordErrorsSubprocess ? (
+                                                            <div className="p-1">
+                                                              Hay errores de validación en los
+                                                              registros de la tabla.
+                                                            </div>
+                                                          ) : null}
+                                                        </div>
+                                                      }
+                                                    >
+                                                      <span
+                                                        className="d-flex align-items-center cursor-pointer"
+                                                        style={{ color: '#ef4444' }}
+                                                        onClick={(e) => {
+                                                          e.stopPropagation()
+                                                          setOpenPopover((prev) => {
+                                                            if (
+                                                              prev?.process === subprocess.id &&
+                                                              prev?.type === 'dynamic'
+                                                            ) {
+                                                              return null
+                                                            }
+                                                            return {
+                                                              process: subprocess.id,
+                                                              type: 'dynamic',
+                                                            }
+                                                          })
+                                                        }}
+                                                      >
+                                                        <BadgeAlert size={16} />
+                                                      </span>
+                                                    </CPopover>
+                                                  )}
+                                                </div>
+                                                <div className="d-flex align-items-center gap-3">
+                                                  <div className="d-flex align-items-center gap-2">
+                                                    <span className="text-muted small font-inter">
+                                                      ¿Esta tabla va a recibir información?
+                                                    </span>
+                                                    <CFormSwitch
+                                                      id={`switch-ingreso-datos-${subprocess.id}`}
+                                                      className="custom-corporate-switch"
+                                                      checked={
+                                                        details?.[subprocess?.id]?.settings?.dinamic
+                                                          ?.insert_values || false
+                                                      }
+                                                      onChange={(e) =>
+                                                        setDetails((prev) => ({
+                                                          ...prev,
+                                                          [subprocess.id]: {
+                                                            ...prev[subprocess.id],
+                                                            settings: {
+                                                              ...prev[subprocess.id].settings,
+                                                              dinamic: {
+                                                                ...prev[subprocess.id].settings
+                                                                  .dinamic,
+                                                                insert_values: e.target.checked,
+                                                              },
+                                                            },
+                                                          },
+                                                        }))
+                                                      }
+                                                      disabled={
+                                                        !details?.[subprocess?.id]?.settings
+                                                          ?.dinamic?.body?.length &&
+                                                        !details?.[subprocess?.id]?.settings
+                                                          ?.dinamic?.header?.length
+                                                      }
+                                                    />
+                                                  </div>
+                                                  {technical_sheet && (
+                                                    <>
+                                                      <div className="border-start h-px-20 border-kanri"></div>
+                                                      {!equalDinamic ? (
+                                                        <AppTooltip
+                                                          className="tooltip-technical_sheet font-inter"
+                                                          content="Existe una versión más reciente de la estructura."
+                                                          placement="top"
+                                                        >
+                                                          <span>
+                                                            <CButton
+                                                              type="button"
+                                                              className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                              onClick={() =>
+                                                                handleChangeStructure(
+                                                                  subprocess.id,
+                                                                  'dinamic',
+                                                                )
+                                                              }
+                                                              disabled={equalDinamic}
+                                                            >
+                                                              <RefreshCcw
+                                                                size={15}
+                                                                className="icon-load"
+                                                              />
+                                                              <span className="small fw-semibold">
+                                                                Actualizar estructura
+                                                              </span>
+                                                            </CButton>
+                                                          </span>
+                                                        </AppTooltip>
+                                                      ) : (
+                                                        <span>
+                                                          <CButton
+                                                            type="button"
+                                                            className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                            onClick={() => {}}
+                                                            disabled={equalDinamic}
+                                                          >
+                                                            <RefreshCcw
+                                                              size={15}
+                                                              className="icon-load"
+                                                            />
+                                                            <span className="small fw-semibold">
+                                                              Actualizar estructura
+                                                            </span>
+                                                          </CButton>
+                                                        </span>
+                                                      )}
+                                                    </>
+                                                  )}
+                                                </div>
+                                              </div>
+                                              <div className="p-3">
+                                                <TableDinamicTechnicalSheet
+                                                  process_id={subprocess.id}
+                                                  structure={
+                                                    details?.[subprocess.id]?.settings?.dinamic ||
+                                                    processes[process.id]?.subprocesses[
+                                                      subprocess.id
+                                                    ]?.settings?.schema?.dinamic
+                                                  }
+                                                  values={dinamicValues[subprocess.id]}
+                                                  catalogsData={catalogsData}
+                                                  models={models}
+                                                  dataGet={dataGet}
+                                                  status={
+                                                    details?.[subprocess?.id]?.settings?.dinamic
+                                                      ?.insert_values
+                                                  }
+                                                  setDinamicValues={setDinamicValues}
+                                                  errors={Object.fromEntries(
+                                                    Object.entries(errors || {}).filter(([key]) =>
+                                                      key.startsWith(
+                                                        `technical_sheet_details.${subprocess?.id}.settings.dinamic`,
+                                                      ),
+                                                    ),
+                                                  )}
+                                                  validated={validated}
+                                                  loadCatalog={loadCatalog}
+                                                />
+                                              </div>
+                                            </div>
+                                          )}
+                                          {hasStaticTable(
+                                            details?.[subprocess.id]?.settings?.static ||
+                                              processes[process.id]?.subprocesses[subprocess.id]
+                                                ?.settings?.schema?.static,
+                                          ) && (
+                                            <div
+                                              className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
+                                                hasStaticErrorsSubprocess
+                                                  ? 'header-switch-container-error-border'
+                                                  : ''
+                                              }`}
+                                            >
+                                              <div
+                                                className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
+                                                  hasStaticErrorsSubprocess
+                                                    ? 'header-switch-container-error'
+                                                    : ''
+                                                }`}
+                                              >
+                                                <div className="d-flex align-items-center gap-2">
+                                                  <Layers size={18} className="text-muted" />
+                                                  <span className="fw-semibold font-poppins text-dark">
+                                                    Tabla Estatica
+                                                  </span>
+                                                  {hasStaticErrorsSubprocess && (
+                                                    <CPopover
+                                                      visible={
+                                                        openPopover?.process === subprocess.id &&
+                                                        openPopover?.type === 'static'
+                                                      }
+                                                      placement="top"
+                                                      onHide={() => setOpenPopover(null)}
+                                                      trigger="focus"
+                                                      title={
+                                                        <div
+                                                          className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                                          style={{
+                                                            color: 'var(--kanri-danger-dark)',
+                                                            padding: '2px 0',
+                                                          }}
+                                                        >
+                                                          <BadgeAlert
+                                                            size={15}
+                                                            className="text-danger"
+                                                          />
+                                                          <span>Errores de validación</span>
+                                                        </div>
+                                                      }
+                                                      content={
+                                                        <div
+                                                          className="font-inter custom-popover-error fs-sm"
+                                                          style={{ maxWidth: '260px' }}
+                                                        >
+                                                          {errors?.[
+                                                            `technical_sheet_details.${subprocess.id}.settings.static.values`
+                                                          ].map((err, i) => (
+                                                            <div
+                                                              key={i}
+                                                              className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                                            >
+                                                              <span className="ws-pre-line">
+                                                                {err}
+                                                              </span>
+                                                            </div>
+                                                          ))}
+                                                          {staticGeneralErrorSubprocess ? (
+                                                            staticGeneralErrorSubprocess.map(
+                                                              (err, i) => (
+                                                                <div
+                                                                  key={i}
+                                                                  className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                                                >
+                                                                  <span className="ws-pre-line">
+                                                                    {err}
+                                                                  </span>
+                                                                </div>
+                                                              ),
+                                                            )
+                                                          ) : hasStaticRecordErrorsSubprocess ? (
+                                                            <div className="p-1">
+                                                              Hay errores de validación en los
+                                                              registros de la tabla.
+                                                            </div>
+                                                          ) : null}
+                                                        </div>
+                                                      }
+                                                    >
+                                                      <span
+                                                        className="d-flex align-items-center cursor-pointer"
+                                                        style={{ color: '#ef4444' }}
+                                                        onClick={(e) => {
+                                                          e.stopPropagation()
+                                                          setOpenPopover((prev) => {
+                                                            if (
+                                                              prev?.process === subprocess.id &&
+                                                              prev?.type === 'static'
+                                                            ) {
+                                                              return null
+                                                            }
+                                                            return {
+                                                              process: subprocess.id,
+                                                              type: 'static',
+                                                            }
+                                                          })
+                                                        }}
+                                                      >
+                                                        <BadgeAlert size={16} />
+                                                      </span>
+                                                    </CPopover>
+                                                  )}
+                                                </div>
+                                                <div className="d-flex align-items-center gap-3">
+                                                  <div className="d-flex align-items-center gap-2">
+                                                    <span className="text-muted small font-inter">
+                                                      ¿Esta tabla va a recibir información?
+                                                    </span>
+                                                    <CFormSwitch
+                                                      id={`switch-ingreso-datos-${subprocess.id}`}
+                                                      className="custom-corporate-switch"
+                                                      checked={
+                                                        details?.[subprocess?.id]?.settings?.static
+                                                          ?.insert_values || false
+                                                      }
+                                                      onChange={(e) =>
+                                                        setDetails((prev) => ({
+                                                          ...prev,
+                                                          [subprocess.id]: {
+                                                            ...prev[subprocess.id],
+                                                            settings: {
+                                                              ...prev[subprocess.id].settings,
+                                                              static: {
+                                                                ...prev[subprocess.id].settings
+                                                                  .static,
+                                                                insert_values: e.target.checked,
+                                                              },
+                                                            },
+                                                          },
+                                                        }))
+                                                      }
+                                                      disabled={
+                                                        !details?.[subprocess?.id]?.settings?.static
+                                                          ?.body?.length &&
+                                                        !details?.[subprocess?.id]?.settings?.static
+                                                          ?.header?.length
+                                                      }
+                                                    />
+                                                  </div>
+                                                  {technical_sheet && (
+                                                    <>
+                                                      <div className="border-start h-px-20 border-kanri"></div>
+                                                      {!equalStaticSubprocess ? (
+                                                        <AppTooltip
+                                                          className="tooltip-technical_sheet font-inter"
+                                                          content="Existe una versión más reciente de la estructura."
+                                                          placement="top"
+                                                        >
+                                                          <span>
+                                                            <CButton
+                                                              type="button"
+                                                              className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                              onClick={() =>
+                                                                handleChangeStructureSubprocess(
+                                                                  process.id,
+                                                                  subprocess.id,
+                                                                  'static',
+                                                                )
+                                                              }
+                                                              disabled={equalStaticSubprocess}
+                                                            >
+                                                              <RefreshCcw
+                                                                size={15}
+                                                                className="icon-load"
+                                                              />
+                                                              <span className="small fw-semibold">
+                                                                Actualizar estructura
+                                                              </span>
+                                                            </CButton>
+                                                          </span>
+                                                        </AppTooltip>
+                                                      ) : (
+                                                        <span>
+                                                          <CButton
+                                                            type="button"
+                                                            className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                            disabled={equalStaticSubprocess}
+                                                          >
+                                                            <RefreshCcw
+                                                              size={15}
+                                                              className="icon-load"
+                                                            />
+                                                            <span className="small fw-semibold">
+                                                              Actualizar estructura
+                                                            </span>
+                                                          </CButton>
+                                                        </span>
+                                                      )}
+                                                    </>
+                                                  )}
+                                                </div>
+                                              </div>
+                                              <div className="p-3">
+                                                <TableStaticTechnicalSheet
+                                                  process_id={subprocess.id}
+                                                  structure={
+                                                    details?.[subprocess.id]?.settings?.static ||
+                                                    processes[process.id]?.subprocesses[
+                                                      subprocess.id
+                                                    ]?.settings?.schema?.static
+                                                  }
+                                                  values={staticValues[subprocess.id]}
+                                                  catalogsData={catalogsData}
+                                                  models={models}
+                                                  dataGet={dataGet}
+                                                  status={
+                                                    details?.[subprocess?.id]?.settings?.static
+                                                      ?.insert_values
+                                                  }
+                                                  setStaticValues={setStaticValues}
+                                                  errors={Object.fromEntries(
+                                                    Object.entries(errors || {}).filter(([key]) =>
+                                                      key.startsWith(
+                                                        `technical_sheet_details.${subprocess?.id}.settings.static`,
+                                                      ),
+                                                    ),
+                                                  )}
+                                                />
+                                              </div>
+                                            </div>
+                                          )}
+                                          {hasOperationCatalog && (
+                                            <>
+                                              <div className="d-flex align-items-center gap-3 p-3">
+                                                <h5 className="mb-0 fw-bold font-montserrat">
+                                                  Operaciones
+                                                </h5>
+                                                <div
+                                                  style={{
+                                                    flex: 1,
+                                                    height: '2px',
+                                                    backgroundColor: 'var(--kanri-gray-200)',
+                                                  }}
+                                                />
+                                                <div className="d-flex align-items-center gap-2">
+                                                  <CButton
+                                                    color="primary"
+                                                    size="sm"
+                                                    className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                                                    onClick={() => {
+                                                      setOperations(subprocess.operations || {})
+                                                      setAddOperation(true)
+                                                    }}
+                                                  >
+                                                    <Plus size={16} /> Agregar Operaciones
+                                                  </CButton>
+                                                </div>
+                                              </div>
+                                              <div className="subprocess-wrapper">
+                                                {Object.values(subprocess.operations || {}).filter(
+                                                  (operation) =>
+                                                    Object.keys(details).includes(
+                                                      String(operation.id),
+                                                    ),
+                                                ).length > 0 ? (
+                                                  <CAccordion alwaysOpen flush>
+                                                    {Object.values(subprocess.operations || {})
+                                                      .filter((operation) =>
+                                                        Object.keys(details).includes(
+                                                          String(operation.id),
+                                                        ),
+                                                      )
+                                                      .map((operation) => {
+                                                        const equalStaticOperation = isEqual(
+                                                          {
+                                                            header:
+                                                              operation?.settings?.schema?.static
+                                                                ?.header,
+                                                            body: operation?.settings?.schema
+                                                              ?.static?.body,
+                                                          },
+                                                          {
+                                                            header:
+                                                              details?.[operation.id]?.settings
+                                                                ?.static?.header,
+                                                            body: details?.[operation.id]?.settings
+                                                              ?.static?.body,
+                                                          },
+                                                        )
+
+                                                        const subStatus =
+                                                          STATUS_CONFIG[
+                                                            details?.[operation.id]?.status
+                                                          ] || STATUS_CONFIG['Pendiente']
+
+                                                        const has_errors_operations = Object.keys(
+                                                          errors || {},
+                                                        ).some((key) =>
+                                                          key.startsWith(
+                                                            `technical_sheet_details.${operation.id}`,
+                                                          ),
+                                                        )
+
+                                                        const staticErrorPrefixOperation = `technical_sheet_details.${operation.id}.settings.static.values`
+                                                        const staticGeneralErrorOperation =
+                                                          errors?.[staticErrorPrefixOperation]
+                                                        const hasStaticRecordErrorsOperation =
+                                                          Object.keys(errors || {}).some((key) =>
+                                                            key.startsWith(
+                                                              `${staticErrorPrefixOperation}.`,
+                                                            ),
+                                                          )
+                                                        const hasStaticErrorsOperation =
+                                                          !!staticGeneralErrorOperation ||
+                                                          hasStaticRecordErrorsOperation
+
+                                                        const isEmptyOperation = !hasStaticTable(
+                                                          details?.[operation.id]?.settings
+                                                            ?.static ||
+                                                            processes[process.id]?.subprocesses[
+                                                              subprocess.id
+                                                            ]?.operations[operation.id]?.settings
+                                                              ?.schema?.static,
+                                                        )
+
+                                                        return (
+                                                          <CAccordionItem
+                                                            key={operation.id}
+                                                            itemKey={`subprocess-${operation.id}`}
+                                                            className={`subprocess-accordion-item ${itemErrors(operation.id).length ? 'sheet-item-error' : ''}`}
+                                                          >
+                                                            <SheetAccordionHeader
+                                                              empty={isEmptyOperation}
+                                                            >
+                                                              <div className="accordion-head-row w-100 pe-3">
+                                                                <span className="subprocess-title">
+                                                                  {operation.name}
+                                                                </span>
+                                                                <div className="d-flex align-items-center gap-2">
+                                                                  {itemErrors(operation.id).length >
+                                                                    0 && (
+                                                                    <CellError
+                                                                      inline
+                                                                      title="No se puede guardar"
+                                                                      messages={itemErrors(
+                                                                        operation.id,
+                                                                      )}
+                                                                    />
+                                                                  )}
+                                                                  {has_errors_operations && (
+                                                                    <span className="process-tag tag-error animate-pulse-subtle">
+                                                                      <AlertTriangle
+                                                                        size={14}
+                                                                        className="me-1"
+                                                                      />
+                                                                      Errores
+                                                                    </span>
+                                                                  )}
+                                                                  <span
+                                                                    className={`process-tag tag-sm ${subStatus.className}`}
+                                                                    onClick={(e) => {
+                                                                      e.stopPropagation()
+
+                                                                      setChangeStatus(true)
+                                                                      setSelectedStatus(
+                                                                        subStatus.label,
+                                                                      )
+                                                                      setSelectedDetail(
+                                                                        operation.id,
+                                                                      )
+                                                                    }}
+                                                                  >
+                                                                    {subStatus.icon}
+                                                                    {subStatus.label}
+                                                                  </span>
+                                                                  {removable &&
+                                                                    removeButton(
+                                                                      operation,
+                                                                      'App\\Models\\Operation',
+                                                                      subprocess.id,
+                                                                    )}
+                                                                </div>
+                                                              </div>
+                                                            </SheetAccordionHeader>
+
+                                                            <CAccordionBody className="font-inter ps-3 py-2">
+                                                              {hasStaticTable(
+                                                                details?.[operation.id]?.settings
+                                                                  ?.static ||
+                                                                  processes[process.id]
+                                                                    ?.subprocesses[subprocess.id]
+                                                                    ?.operations[operation.id]
+                                                                    ?.settings?.schema?.static,
+                                                              ) && (
+                                                                <div
+                                                                  className={`bg-kanri-gray-50 mb-2 shadow-sm border-start border-4 rounded-end ${
+                                                                    hasStaticErrorsOperation
+                                                                      ? 'header-switch-container-error-border'
+                                                                      : ''
+                                                                  }`}
+                                                                >
+                                                                  <div
+                                                                    className={`p-3 d-flex align-items-center justify-content-between border-bottom bg-white rounded-top header-switch-container ${
+                                                                      hasStaticErrorsOperation
+                                                                        ? 'header-switch-container-error'
+                                                                        : ''
+                                                                    }`}
+                                                                  >
+                                                                    <div className="d-flex align-items-center gap-2">
+                                                                      <Layers
+                                                                        size={18}
+                                                                        className="text-muted"
+                                                                      />
+                                                                      <span className="fw-semibold font-poppins text-dark">
+                                                                        Tabla Estatica
+                                                                      </span>
+                                                                      {hasStaticErrorsOperation && (
+                                                                        <CPopover
+                                                                          visible={
+                                                                            openPopover?.process ===
+                                                                              operation.id &&
+                                                                            openPopover?.type ===
+                                                                              'static'
+                                                                          }
+                                                                          placement="top"
+                                                                          onHide={() =>
+                                                                            setOpenPopover(null)
+                                                                          }
+                                                                          trigger="focus"
+                                                                          title={
+                                                                            <div
+                                                                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                                                              style={{
+                                                                                color:
+                                                                                  'var(--kanri-danger-dark)',
+                                                                                padding: '2px 0',
+                                                                              }}
+                                                                            >
+                                                                              <BadgeAlert
+                                                                                size={15}
+                                                                                className="text-danger"
+                                                                              />
+                                                                              <span>
+                                                                                Errores de
+                                                                                validación
+                                                                              </span>
+                                                                            </div>
+                                                                          }
+                                                                          content={
+                                                                            <div
+                                                                              className="font-inter custom-popover-error fs-sm"
+                                                                              style={{
+                                                                                maxWidth: '260px',
+                                                                              }}
+                                                                            >
+                                                                              {staticGeneralErrorOperation ? (
+                                                                                staticGeneralErrorOperation.map(
+                                                                                  (err, i) => (
+                                                                                    <div
+                                                                                      key={i}
+                                                                                      className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                                                                    >
+                                                                                      <span className="ws-pre-line">
+                                                                                        {err}
+                                                                                      </span>
+                                                                                    </div>
+                                                                                  ),
+                                                                                )
+                                                                              ) : hasStaticRecordErrorsOperation ? (
+                                                                                <div className="p-1">
+                                                                                  Hay errores de
+                                                                                  validación en los
+                                                                                  registros de la
+                                                                                  tabla.
+                                                                                </div>
+                                                                              ) : null}
+                                                                            </div>
+                                                                          }
+                                                                        >
+                                                                          <span
+                                                                            className="d-flex align-items-center cursor-pointer"
+                                                                            style={{
+                                                                              color: '#ef4444',
+                                                                            }}
+                                                                            onClick={(e) => {
+                                                                              e.stopPropagation()
+                                                                              setOpenPopover(
+                                                                                (prev) => {
+                                                                                  if (
+                                                                                    prev?.process ===
+                                                                                      operation.id &&
+                                                                                    prev?.type ===
+                                                                                      'static'
+                                                                                  ) {
+                                                                                    return null
+                                                                                  }
+                                                                                  return {
+                                                                                    process:
+                                                                                      operation.id,
+                                                                                    type: 'static',
+                                                                                  }
+                                                                                },
+                                                                              )
+                                                                            }}
+                                                                          >
+                                                                            <BadgeAlert size={16} />
+                                                                          </span>
+                                                                        </CPopover>
+                                                                      )}
+                                                                    </div>
+                                                                    <div className="d-flex align-items-center gap-3">
+                                                                      <div className="d-flex align-items-center gap-2">
+                                                                        <span className="text-muted small font-inter">
+                                                                          ¿Esta tabla va a recibir
+                                                                          información?
+                                                                        </span>
+                                                                        <CFormSwitch
+                                                                          id={`switch-ingreso-datos-${operation.id}`}
+                                                                          className="custom-corporate-switch"
+                                                                          checked={
+                                                                            details?.[operation?.id]
+                                                                              ?.settings?.static
+                                                                              ?.insert_values ||
+                                                                            false
+                                                                          }
+                                                                          onChange={(e) =>
+                                                                            setDetails((prev) => ({
+                                                                              ...prev,
+                                                                              [operation.id]: {
+                                                                                ...prev[
+                                                                                  operation.id
+                                                                                ],
+                                                                                settings: {
+                                                                                  ...prev[
+                                                                                    operation.id
+                                                                                  ].settings,
+                                                                                  static: {
+                                                                                    ...prev[
+                                                                                      operation.id
+                                                                                    ].settings
+                                                                                      .static,
+                                                                                    insert_values:
+                                                                                      e.target
+                                                                                        .checked,
+                                                                                  },
+                                                                                },
+                                                                              },
+                                                                            }))
+                                                                          }
+                                                                          disabled={
+                                                                            !details?.[
+                                                                              operation?.id
+                                                                            ]?.settings?.static
+                                                                              ?.body?.length &&
+                                                                            !details?.[
+                                                                              operation?.id
+                                                                            ]?.settings?.static
+                                                                              ?.header?.length
+                                                                          }
+                                                                        />
+                                                                      </div>
+                                                                      {technical_sheet && (
+                                                                        <>
+                                                                          <div className="border-start h-px-20 border-kanri"></div>
+                                                                          {!equalStatic ? (
+                                                                            <AppTooltip
+                                                                              className="tooltip-technical_sheet font-inter"
+                                                                              content="Existe una versión más reciente de la estructura."
+                                                                              placement="top"
+                                                                            >
+                                                                              <span>
+                                                                                <CButton
+                                                                                  type="button"
+                                                                                  className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                                                  onClick={() =>
+                                                                                    handleChangeStructureOperation(
+                                                                                      process.id,
+                                                                                      subprocess.id,
+                                                                                      operation.id,
+                                                                                      'static',
+                                                                                    )
+                                                                                  }
+                                                                                  disabled={
+                                                                                    equalStaticOperation
+                                                                                  }
+                                                                                >
+                                                                                  <RefreshCcw
+                                                                                    size={15}
+                                                                                    className="icon-load"
+                                                                                  />
+                                                                                  <span className="small fw-semibold">
+                                                                                    Actualizar
+                                                                                    estructura
+                                                                                  </span>
+                                                                                </CButton>
+                                                                              </span>
+                                                                            </AppTooltip>
+                                                                          ) : (
+                                                                            <span>
+                                                                              <CButton
+                                                                                type="button"
+                                                                                className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                                                disabled={
+                                                                                  equalStaticOperation
+                                                                                }
+                                                                              >
+                                                                                <RefreshCcw
+                                                                                  size={15}
+                                                                                  className="icon-load"
+                                                                                />
+                                                                                <span className="small fw-semibold">
+                                                                                  Actualizar
+                                                                                  estructura
+                                                                                </span>
+                                                                              </CButton>
+                                                                            </span>
+                                                                          )}
+                                                                        </>
+                                                                      )}
+                                                                    </div>
+                                                                  </div>
+                                                                  <div className="p-3">
+                                                                    <TableStaticTechnicalSheet
+                                                                      process_id={operation.id}
+                                                                      structure={
+                                                                        details?.[operation.id]
+                                                                          ?.settings?.static ||
+                                                                        processes[process.id]
+                                                                          ?.subprocesses[
+                                                                          subprocess.id
+                                                                        ]?.operations[operation.id]
+                                                                          ?.settings?.schema?.static
+                                                                      }
+                                                                      values={
+                                                                        staticValues[operation.id]
+                                                                      }
+                                                                      catalogsData={catalogsData}
+                                                                      models={models}
+                                                                      dataGet={dataGet}
+                                                                      status={
+                                                                        details?.[operation?.id]
+                                                                          ?.settings?.static
+                                                                          ?.insert_values
+                                                                      }
+                                                                      setStaticValues={
+                                                                        setStaticValues
+                                                                      }
+                                                                      errors={Object.fromEntries(
+                                                                        Object.entries(
+                                                                          errors || {},
+                                                                        ).filter(([key]) =>
+                                                                          key.startsWith(
+                                                                            `technical_sheet_details.${operation?.id}.settings.static`,
+                                                                          ),
+                                                                        ),
+                                                                      )}
+                                                                    />
+                                                                  </div>
+                                                                </div>
+                                                              )}
+                                                            </CAccordionBody>
+                                                          </CAccordionItem>
+                                                        )
+                                                      })}
+                                                  </CAccordion>
+                                                ) : (
+                                                  <div className="card border-0 shadow-sm">
+                                                    <div className="card-body text-center py-3">
+                                                      <h6 className="text-muted mb-0">
+                                                        Este subproceso aún no tiene operaciones
+                                                        asociadas.
+                                                      </h6>
+                                                    </div>
+                                                  </div>
+                                                )}
+                                              </div>
+                                            </>
+                                          )}
+                                        </CAccordionBody>
+                                      </CAccordionItem>
+                                    )
+                                  })}
+                              </CAccordion>
+                            ) : (
+                              <div className="card border-0 shadow-sm">
+                                <div className="card-body text-center py-3">
+                                  <h6 className="text-muted mb-0">
+                                    Este proceso aún no tiene subprocesos asociados.
+                                  </h6>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      )}
                     </CAccordionBody>
                   </CAccordionItem>
                 )
@@ -1955,7 +2162,7 @@ export const TechnicalSheetDetail = ({
               Selecciona la nueva tipología del detalle de la ficha técnica:
             </label>
             <Select
-              options={typologies.filter((item) => item.processes.includes(selectedDetail))}
+              options={typologies?.filter((item) => item.processes.includes(selectedDetail))}
               value={
                 Array.isArray(typologies)
                   ? typologies.find((item) => item.value === selectedTypology) || null
@@ -2023,14 +2230,14 @@ export const TechnicalSheetDetail = ({
             </label>
             <Select
               options={Object.values(subprocesses)
-                .filter((subprocess) => !details[subprocess.id])
+                .filter((subprocess) => !details[subprocess.id] && !isAutomatic(subprocess))
                 .map((subprocess) => ({
                   value: subprocess.id,
                   label: subprocess.name,
                   data: subprocess,
                 }))}
               value={Object.values(subprocesses)
-                .filter((subprocess) => !details[subprocess.id])
+                .filter((subprocess) => !details[subprocess.id] && !isAutomatic(subprocess))
                 .map((subprocess) => ({
                   value: subprocess.id,
                   label: subprocess.name,

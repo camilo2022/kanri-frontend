@@ -1,5 +1,3 @@
-import api from '../../../API/api'
-import { getConfig } from '../../../axiosConfig'
 import { useState, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -25,27 +23,63 @@ import {
   CButton,
   CRow,
   CFormFeedback,
-  CFormSelect,
   CFormCheck,
 } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
+import {
+  DndContext,
+  DragOverlay,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import FieldRules from '@/components/FieldRules'
 
-const Settings = ({
-  supply_type,
-  onChangeView,
-  errors,
-  setting,
-  models,
-  fetchSupplyTypes,
-  supply_types,
-  supplier_types,
-}) => {
+const SortableField = ({ id, disabled, children }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled,
+  })
+
+  return children({
+    setNodeRef,
+    style: {
+      transform: CSS.Transform.toString(transform),
+      transition: transition ?? 'box-shadow 0.2s ease-in-out',
+      opacity: isDragging ? 0.4 : 1,
+    },
+    handle: { ...attributes, ...listeners },
+  })
+}
+
+const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, models }) => {
   const [catalogsData, setCatalogsData] = useState({})
+  const [paramsReady, setParamsReady] = useState(false)
   const [validated, setValidated] = useState(false)
   const [editingIndex, setEditingIndex] = useState(null)
   const [structure, setStructure] = useState([])
+  const [sortedForm, setSortedForm] = useState(null)
+  const [activeId, setActiveId] = useState(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+  )
+
+  const getParamConfig = (field) => {
+    const param =
+      field?.param || Object.values(models).find((item) => item.model === field?.model)?.param
+    return param ? Object.values(models).find((item) => item.model === param) : null
+  }
 
   const handleAddField = () => {
     const currentForm = structure?.length ? structure : supply_type?.settings?.form || []
@@ -63,12 +97,6 @@ const Settings = ({
       },
     ])
     setEditingIndex(currentForm.length)
-  }
-
-  const handleEditField = (index) => {
-    const deepCopy = supply_type.settings.form.map((field) => ({ ...field }))
-    setStructure(deepCopy)
-    setEditingIndex(index)
   }
 
   const handleRemoveField = async (index) => {
@@ -125,14 +153,9 @@ const Settings = ({
   const getCatalog = async (key, params = {}) => {
     try {
       const url = Object.entries(models).find(([_, value]) => value.model === key)?.[1]?.url
-      const response = await api.get(url, {
-        ...getConfig(),
-        params,
-      })
-
-      return response.data
+      return await fetchCatalog(url, params)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -149,16 +172,20 @@ const Settings = ({
   }
 
   useEffect(() => {
-    const loadStructureCatalogs = async () => {
-      const paramsToLoad = new Set(structure.map((field) => field?.param).filter(Boolean))
+    if (!supply_type) return
 
-      for (const param of paramsToLoad) {
-        await loadCatalog(param)
-      }
+    const loadStructureCatalogs = async () => {
+      const fields = structure.length ? structure : supply_type?.settings?.form || []
+      const paramsToLoad = new Set(
+        fields.map((field) => getParamConfig(field)?.model).filter(Boolean),
+      )
+
+      await Promise.allSettled([...paramsToLoad].map((param) => loadCatalog(param)))
+      setParamsReady(true)
     }
 
     loadStructureCatalogs()
-  }, [structure, models])
+  }, [structure, models, supply_type])
 
   const handleSubmitEdit = async (data, message = true) => {
     if (message) {
@@ -212,7 +239,21 @@ const Settings = ({
     }
   }
 
-  if (!supply_type) {
+  const handleDragEnd = ({ active, over }) => {
+    setActiveId(null)
+    if (!over || active.id === over.id) return
+
+    const form = sortedForm || supply_type.settings.form
+    setSortedForm(
+      arrayMove(
+        form,
+        form.findIndex((field) => field.id === active.id),
+        form.findIndex((field) => field.id === over.id),
+      ),
+    )
+  }
+
+  if (!supply_type || !paramsReady) {
     return (
       <LoadingForm
         title="Cargando información"
@@ -220,34 +261,6 @@ const Settings = ({
         height="400px"
       />
     )
-  }
-
-  const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
-    const getSingleValue = (singlePath) => {
-      if (!singlePath) return undefined
-
-      return singlePath
-        .replace(/\[(\w+)\]/g, '.$1')
-        .replace(/^\./, '')
-        .split('.')
-        .reduce((acc, key) => {
-          if (acc === null || acc === undefined) {
-            return undefined
-          }
-
-          return acc[key]
-        }, data)
-    }
-
-    if (Array.isArray(path)) {
-      const values = path
-        .map((p) => getSingleValue(p))
-        .filter((value) => value !== undefined && value !== null && value !== '')
-
-      return values.length ? values.join(separator) : defaultValue
-    }
-
-    return getSingleValue(path) ?? defaultValue
   }
 
   const fieldTypes = [
@@ -358,6 +371,24 @@ const Settings = ({
     setStructure(newSchema)
   }
 
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  const fieldTypeOptions = fieldTypes.map((group) => ({
+    label: group.name,
+    options: group.options,
+  }))
+
+  const fieldTypeValues = fieldTypes.flatMap((group) => group.options)
+
+  const cardinalityOptions = [
+    { value: 'single', label: 'Un solo valor' },
+    { value: 'multiple', label: 'Varios valores' },
+  ]
+
   return (
     <div className="animate-fade-in">
       <CCard className="mb-4 p-3 shadow-sm border-0">
@@ -424,18 +455,23 @@ const Settings = ({
                     size="sm"
                     className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
                     onClick={handleAddField}
-                    disabled={editingIndex != null}
+                    disabled={editingIndex != null || !!sortedForm}
                   >
                     <Plus size={16} />
                     Añadir Campo
                   </CButton>
 
-                  {editingIndex !== null && (
+                  {(editingIndex !== null || !!sortedForm) && (
                     <div className="d-flex align-items-center gap-2">
                       <CButton
                         size="sm"
                         className="d-flex align-items-center gap-2 font-inter btn-save-structure"
                         onClick={async () => {
+                          if (sortedForm) {
+                            const success = await handleSubmitEdit(sortedForm)
+                            if (success) setSortedForm(null)
+                            return
+                          }
                           const success = await handleSubmitEdit(structure)
                           setTimeout(() => {
                             if (success) {
@@ -455,6 +491,7 @@ const Settings = ({
                         onClick={() => {
                           setEditingIndex(null)
                           setStructure([])
+                          setSortedForm(null)
                           setValidated(false)
                         }}
                       >
@@ -465,356 +502,538 @@ const Settings = ({
                 </div>
                 {(() => {
                   const fields =
-                    editingIndex != null ? structure : supply_type?.settings?.form || []
+                    editingIndex != null
+                      ? structure
+                      : sortedForm || supply_type?.settings?.form || []
 
                   return fields?.length > 0 ? (
-                    <>
-                      {fields.map((field, index) => (
-                        <div
-                          key={field.id}
-                          className="preview-cell bg-white border rounded-3 shadow-sm hover-shadow-md transition-all animate-fade-in mb-3 position-relative"
-                          style={{ borderLeft: '5px solid #0934a8' }}
-                        >
-                          {editingIndex === null && (
-                            <div
-                              className="edit-overlay d-flex gap-1 position-absolute"
-                              style={{
-                                top: '5px',
-                                right: '5px',
-                                zIndex: 9999,
-                              }}
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragStart={({ active }) => setActiveId(active.id)}
+                      onDragEnd={handleDragEnd}
+                      onDragCancel={() => setActiveId(null)}
+                    >
+                      <SortableContext
+                        items={fields.map((field) => field.id)}
+                        strategy={rectSortingStrategy}
+                      >
+                        <div className="row g-3">
+                          {fields.map((field, index) => (
+                            <SortableField
+                              key={field.id}
+                              id={field.id}
+                              disabled={editingIndex !== null}
                             >
-                              <button
-                                type="button"
-                                className="btn text-primary btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
-                                onClick={() => {
-                                  const deepCopy = supply_type.settings.form.map((field) => ({
-                                    ...field,
-                                  }))
-                                  setStructure(deepCopy)
-                                  setEditingIndex(index)
-                                }}
-                              >
-                                <Edit3 size={12} />
-                              </button>
+                              {({ setNodeRef, style, handle }) => (
+                                <div ref={setNodeRef} className="col-12 col-xl-6" style={style}>
+                                  <div
+                                    className="preview-cell bg-white border rounded-3 shadow-sm hover-shadow-md h-100 position-relative"
+                                    style={{ borderLeft: '5px solid #0934a8' }}
+                                  >
+                                    {editingIndex === null && !sortedForm && (
+                                      <div
+                                        className="edit-overlay d-flex gap-1 position-absolute"
+                                        style={{
+                                          top: '5px',
+                                          right: '5px',
+                                          zIndex: 9999,
+                                        }}
+                                      >
+                                        <button
+                                          type="button"
+                                          className="btn text-primary btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
+                                          onClick={() => {
+                                            const deepCopy = supply_type.settings.form.map(
+                                              (field) => ({
+                                                ...field,
+                                              }),
+                                            )
+                                            setStructure(deepCopy)
+                                            setEditingIndex(index)
+                                          }}
+                                        >
+                                          <Edit3 size={12} />
+                                        </button>
 
-                              <button
-                                type="button"
-                                className="btn text-danger btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
-                                onClick={() => handleRemoveField(index)}
-                              >
-                                <Trash2 size={12} />
-                              </button>
-                            </div>
-                          )}
-                          <div
-                            className="p-3 border-kanri"
-                            style={{
-                              opacity: editingIndex !== index ? 0.6 : 1,
-                              pointerEvents: editingIndex !== index ? 'none' : 'auto',
-                              filter: editingIndex !== index ? 'grayscale(0.5)' : 'none',
-                              backgroundColor:
-                                editingIndex !== index ? 'var(--kanri-gray-50)' : 'transparent',
-                            }}
-                          >
-                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                              <div className="d-flex align-items-center gap-2">
-                                <div className="text-muted cursor-grab">
-                                  <GripVertical size={20} />
+                                        <button
+                                          type="button"
+                                          className="btn text-danger btn-sm shadow-sm d-flex align-items-center justify-content-center border floating-action-btn size-32"
+                                          onClick={() => handleRemoveField(index)}
+                                        >
+                                          <Trash2 size={12} />
+                                        </button>
+                                      </div>
+                                    )}
+                                    <div
+                                      className="p-3 border-kanri h-100"
+                                      style={{
+                                        opacity: editingIndex !== index ? 0.6 : 1,
+                                        pointerEvents: editingIndex !== index ? 'none' : 'auto',
+                                        filter: editingIndex !== index ? 'grayscale(0.5)' : 'none',
+                                        backgroundColor:
+                                          editingIndex !== index
+                                            ? 'var(--kanri-gray-50)'
+                                            : 'transparent',
+                                      }}
+                                    >
+                                      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                        <div className="d-flex align-items-center gap-2">
+                                          <div
+                                            {...handle}
+                                            className={`text-muted ${editingIndex === null ? 'cursor-grab' : ''}`}
+                                            style={{
+                                              pointerEvents: 'auto',
+                                              touchAction: 'none',
+                                              cursor: editingIndex === null ? 'grab' : 'default',
+                                            }}
+                                          >
+                                            <GripVertical size={20} />
+                                          </div>
+                                          <span className="badge bg-light text-primary border fw-bold font-poppins">
+                                            Campo #{index + 1}
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="row g-3">
+                                        <div className="col-12">
+                                          <div className="row g-3">
+                                            <div className="col-md-6">
+                                              <label className="text-muted fw-bold fs-2xs">
+                                                NOMBRE VISIBLE
+                                              </label>
+                                              <CFormInput
+                                                size="sm"
+                                                className="font-montserrat fw-semibold custom-input"
+                                                value={field.label}
+                                                onChange={(e) =>
+                                                  handleChangeField(
+                                                    index,
+                                                    'label',
+                                                    e.target.value.toUpperCase(),
+                                                  )
+                                                }
+                                                invalid={
+                                                  !!errors?.errors?.[
+                                                    `settings.form.${index}.label`
+                                                  ] && validated
+                                                }
+                                                valid={
+                                                  !errors?.errors?.[
+                                                    `settings.form.${index}.label`
+                                                  ] &&
+                                                  field?.label !== '' &&
+                                                  editingIndex === index &&
+                                                  validated
+                                                }
+                                              />
+                                              <CFormFeedback invalid>
+                                                {errors?.errors?.[
+                                                  `settings.form.${index}.label`
+                                                ]?.map((error, i) => (
+                                                  <div
+                                                    key={i}
+                                                    className="d-flex align-items-center gap-1"
+                                                  >
+                                                    <BadgeAlert size={13} />
+                                                    <small className="font-inter fw-lighter">
+                                                      {error}
+                                                    </small>
+                                                  </div>
+                                                ))}
+                                              </CFormFeedback>
+                                              <CFormFeedback valid>
+                                                <div className="d-flex align-items-center gap-1">
+                                                  <BadgeCheck size={13} />
+                                                  <small className="font-inter fw-lighter">
+                                                    Dato Válido
+                                                  </small>
+                                                </div>
+                                              </CFormFeedback>
+                                            </div>
+                                            <div className="col-md-6">
+                                              <label className="text-muted fw-bold fs-2xs">
+                                                NOMBRE VALOR
+                                              </label>
+                                              <CFormInput
+                                                size="sm"
+                                                className="font-inter text-primary custom-input fs-xs"
+                                                value={field.field}
+                                                onChange={(e) =>
+                                                  handleChangeField(
+                                                    index,
+                                                    'field',
+                                                    e.target.value.toLowerCase(),
+                                                  )
+                                                }
+                                                invalid={
+                                                  !!errors?.errors?.[
+                                                    `settings.form.${index}.field`
+                                                  ] && validated
+                                                }
+                                                valid={
+                                                  !errors?.errors?.[
+                                                    `settings.form.${index}.field`
+                                                  ] &&
+                                                  field?.label !== '' &&
+                                                  editingIndex === index &&
+                                                  validated
+                                                }
+                                              />
+                                              <CFormFeedback invalid>
+                                                {errors?.errors?.[
+                                                  `settings.form.${index}.field`
+                                                ]?.map((error, i) => (
+                                                  <div
+                                                    key={i}
+                                                    className="d-flex align-items-center gap-1"
+                                                  >
+                                                    <BadgeAlert size={13} />
+                                                    <small className="font-inter fw-lighter">
+                                                      {error}
+                                                    </small>
+                                                  </div>
+                                                ))}
+                                              </CFormFeedback>
+                                              <CFormFeedback valid>
+                                                <div className="d-flex align-items-center gap-1">
+                                                  <BadgeCheck size={13} />
+                                                  <small className="font-inter fw-lighter">
+                                                    Dato Válido
+                                                  </small>
+                                                </div>
+                                              </CFormFeedback>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div className="col-12 border-top pt-3">
+                                          <label className="text-muted fw-bold fs-2xs">
+                                            TIPO DE DATO
+                                          </label>
+                                          <Select
+                                            value={
+                                              fieldTypeValues.find(
+                                                (opt) => String(opt.value) === String(field.type),
+                                              ) ?? null
+                                            }
+                                            onChange={(selected) => {
+                                              const newType = selected.value
+                                              const newSchema = structure.map((item, i) =>
+                                                i === index
+                                                  ? {
+                                                      id: item.id,
+                                                      label: item.label,
+                                                      field: item.field,
+                                                      type: newType,
+                                                      rules: selected.rule ? [selected.rule] : [],
+                                                    }
+                                                  : item,
+                                              )
+                                              setStructure(newSchema)
+                                            }}
+                                            options={fieldTypeOptions}
+                                            isSearchable
+                                            filterOption={customFilterOption}
+                                            className="w-100 font-montserrat fs-xs"
+                                            placeholder="Seleccione un tipo de dato"
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={getSelectStyles({
+                                              isInvalid:
+                                                !!errors?.errors?.[`settings.form.${index}.type`] &&
+                                                validated,
+                                              isValid:
+                                                !errors?.errors?.[`settings.form.${index}.type`] &&
+                                                field?.label !== '' &&
+                                                editingIndex === index &&
+                                                validated,
+                                            })}
+                                          />
+                                          <CFormFeedback
+                                            invalid
+                                            className={
+                                              !!errors?.errors?.[`settings.form.${index}.type`] &&
+                                              validated
+                                                ? 'd-block'
+                                                : 'd-none'
+                                            }
+                                          >
+                                            {errors?.errors?.[`settings.form.${index}.type`]?.map(
+                                              (error, i) => (
+                                                <div
+                                                  key={i}
+                                                  className="d-flex align-items-center gap-1"
+                                                >
+                                                  <BadgeAlert size={13} />
+                                                  <small className="font-inter fw-lighter">
+                                                    {error}
+                                                  </small>
+                                                </div>
+                                              ),
+                                            )}
+                                          </CFormFeedback>
+                                          <CFormFeedback
+                                            valid
+                                            className={
+                                              !errors?.errors?.[`settings.form.${index}.type`] &&
+                                              field?.label !== '' &&
+                                              editingIndex === index &&
+                                              validated
+                                                ? 'd-block'
+                                                : 'd-none'
+                                            }
+                                          >
+                                            <div className="d-flex align-items-center gap-1">
+                                              <BadgeCheck size={13} />
+                                              <small className="font-inter fw-lighter">
+                                                Dato Válido
+                                              </small>
+                                            </div>
+                                          </CFormFeedback>
+                                          <CRow className="g-2">
+                                            <CCol
+                                              md={
+                                                getParamConfig(field)
+                                                  ? 4
+                                                  : field?.type === 'selectdinamic'
+                                                    ? 8
+                                                    : 12
+                                              }
+                                            >
+                                              <FieldRules
+                                                type={field.type}
+                                                element={field}
+                                                field={field.rules}
+                                                index={index}
+                                                editingIndex={editingIndex}
+                                                ind={'dinamic'}
+                                                updateField={updateField}
+                                                updateRules={updateRules}
+                                                errors={errors?.errors}
+                                                validated={validated}
+                                                models={models}
+                                                basePath={`settings.form.${index}`}
+                                                clave={'supply'}
+                                                itemRequired={false}
+                                                inline
+                                              />
+                                            </CCol>
+                                            {getParamConfig(field) && (
+                                              <CCol md={4}>
+                                                <div className="d-flex flex-column gap-2 mt-3">
+                                                  <label className="text-muted fw-bold fs-2xs">
+                                                    {getParamConfig(field).label.toUpperCase()}
+                                                  </label>
+                                                  <Select
+                                                    value={
+                                                      (
+                                                        catalogsData[
+                                                          getParamConfig(field).model
+                                                        ]?.map((item) => ({
+                                                          value: item.id,
+                                                          label: item.name,
+                                                        })) || []
+                                                      ).find(
+                                                        (opt) =>
+                                                          String(opt.value) ===
+                                                          String(
+                                                            field[getParamConfig(field).field] ||
+                                                              '',
+                                                          ),
+                                                      ) ?? null
+                                                    }
+                                                    onChange={(selected) => {
+                                                      updateField(
+                                                        index,
+                                                        getParamConfig(field).field,
+                                                        String(selected.value),
+                                                        true,
+                                                      )
+                                                    }}
+                                                    options={
+                                                      catalogsData[
+                                                        getParamConfig(field).model
+                                                      ]?.map((item) => ({
+                                                        value: item.id,
+                                                        label: item.name,
+                                                      })) || []
+                                                    }
+                                                    isSearchable
+                                                    filterOption={customFilterOption}
+                                                    className="w-100 font-montserrat fs-xs"
+                                                    placeholder="Seleccione una opción"
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
+                                                    styles={getSelectStyles({
+                                                      isInvalid:
+                                                        !!errors?.errors?.[
+                                                          `settings.form.${index}.${getParamConfig(field).field}`
+                                                        ] && validated,
+                                                      isValid:
+                                                        !errors?.errors?.[
+                                                          `settings.form.${index}.${getParamConfig(field).field}`
+                                                        ] &&
+                                                        !!field[getParamConfig(field).field] &&
+                                                        editingIndex === index &&
+                                                        validated,
+                                                    })}
+                                                  />
+                                                  <CFormFeedback
+                                                    invalid
+                                                    className={
+                                                      !!errors?.errors?.[
+                                                        `settings.form.${index}.${getParamConfig(field).field}`
+                                                      ] && validated
+                                                        ? 'd-block'
+                                                        : 'd-none'
+                                                    }
+                                                    style={{ marginTop: '-0.35rem' }}
+                                                  >
+                                                    {errors?.errors?.[
+                                                      `settings.form.${index}.${getParamConfig(field).field}`
+                                                    ]?.map((error, i) => (
+                                                      <div
+                                                        key={i}
+                                                        className="d-flex align-items-center gap-1"
+                                                      >
+                                                        <BadgeAlert size={13} />
+                                                        <small className="font-inter fw-lighter">
+                                                          {error}
+                                                        </small>
+                                                      </div>
+                                                    ))}
+                                                  </CFormFeedback>
+                                                  <CFormFeedback
+                                                    valid
+                                                    className={
+                                                      !errors?.errors?.[
+                                                        `settings.form.${index}.${getParamConfig(field).field}`
+                                                      ] &&
+                                                      !!field[getParamConfig(field).field] &&
+                                                      editingIndex === index &&
+                                                      validated
+                                                        ? 'd-block'
+                                                        : 'd-none'
+                                                    }
+                                                    style={{ marginTop: '-0.35rem' }}
+                                                  >
+                                                    <div className="d-flex align-items-center gap-1">
+                                                      <BadgeCheck size={13} />
+                                                      <small className="font-inter fw-lighter">
+                                                        Dato Válido
+                                                      </small>
+                                                    </div>
+                                                  </CFormFeedback>
+                                                </div>
+                                              </CCol>
+                                            )}
+                                            <CCol
+                                              md={4}
+                                              className={
+                                                field?.type === 'selectdinamic' ? '' : 'd-none'
+                                              }
+                                            >
+                                              {field?.type === 'selectdinamic' && (
+                                                <div className="d-flex flex-column gap-2 mt-3">
+                                                  <label className="text-muted fw-bold fs-2xs">
+                                                    CANTIDAD DE VALORES
+                                                  </label>
+                                                  <Select
+                                                    value={
+                                                      cardinalityOptions.find(
+                                                        (opt) =>
+                                                          String(opt.value) ===
+                                                          String(field.cardinality || ''),
+                                                      ) ?? null
+                                                    }
+                                                    onChange={(selected) => {
+                                                      updateField(
+                                                        index,
+                                                        'cardinality',
+                                                        selected.value,
+                                                      )
+
+                                                      /*ind !== 'static'
+                                                    ? updateField(index, 'options', newOptions.join(','))
+                                                    : updateFieldStatic('options', newOptions.join(','))*/
+                                                    }}
+                                                    options={cardinalityOptions}
+                                                    isSearchable
+                                                    filterOption={customFilterOption}
+                                                    className="w-100 font-montserrat fs-xs"
+                                                    placeholder="Seleccione una opción"
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
+                                                    styles={getSelectStyles()}
+                                                  />
+                                                </div>
+                                              )}
+                                            </CCol>
+                                          </CRow>
+                                          <div
+                                            className={`d-flex align-items-center justify-content-between mt-3 p-2 rounded mb-2 ${
+                                              validated && editingIndex === index
+                                                ? 'border border-success bg-success bg-opacity-10'
+                                                : 'bg-white border'
+                                            }`}
+                                          >
+                                            <span className="small font-inter fw-medium text-secondary fs-xs">
+                                              ¿Es obligatorio?
+                                            </span>
+                                            <CFormCheck
+                                              checked={field.rules.includes('required')}
+                                              valid={validated && editingIndex === index}
+                                              onChange={(e) => {
+                                                const isChecked = e.target.checked
+                                                const cleanedRules = (field.rules || []).filter(
+                                                  (rule) =>
+                                                    rule !== 'required' && rule !== 'nullable',
+                                                )
+                                                const newRules = [
+                                                  ...cleanedRules,
+                                                  ...(isChecked ? ['required'] : ['nullable']),
+                                                ]
+                                                updateRules(index, newRules)
+                                              }}
+                                            />
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
                                 </div>
+                              )}
+                            </SortableField>
+                          ))}
+                        </div>
+                      </SortableContext>
+                      <DragOverlay>
+                        {activeId !== null &&
+                          (() => {
+                            const index = fields.findIndex((field) => field.id === activeId)
+                            const field = fields[index]
+                            return (
+                              <div
+                                className="bg-white border rounded-3 shadow p-3 d-flex align-items-center gap-3"
+                                style={{ borderLeft: '5px solid #0934a8', cursor: 'grabbing' }}
+                              >
+                                <GripVertical size={20} className="text-muted" />
                                 <span className="badge bg-light text-primary border fw-bold font-poppins">
                                   Campo #{index + 1}
                                 </span>
-                              </div>
-                            </div>
-                            <div className="row g-4">
-                              <div className="col-md-5">
-                                <div className="row g-3">
-                                  <div className="col-md-12">
-                                    <label className="text-muted fw-bold fs-2xs">
-                                      NOMBRE VISIBLE
-                                    </label>
-                                    <CFormInput
-                                      size="sm"
-                                      className="font-montserrat fw-semibold custom-input"
-                                      value={field.label}
-                                      onChange={(e) =>
-                                        handleChangeField(
-                                          index,
-                                          'label',
-                                          e.target.value.toUpperCase(),
-                                        )
-                                      }
-                                      invalid={
-                                        !!errors?.errors?.[`settings.form.${index}.label`] &&
-                                        validated
-                                      }
-                                      valid={
-                                        !errors?.errors?.[`settings.form.${index}.label`] &&
-                                        field?.label !== '' &&
-                                        editingIndex === index &&
-                                        validated
-                                      }
-                                    />
-                                    <CFormFeedback invalid>
-                                      {errors?.errors?.[`settings.form.${index}.label`]?.map(
-                                        (error, i) => (
-                                          <div key={i} className="d-flex align-items-center gap-1">
-                                            <BadgeAlert size={13} />
-                                            <small className="font-inter fw-lighter">{error}</small>
-                                          </div>
-                                        ),
-                                      )}
-                                    </CFormFeedback>
-                                    <CFormFeedback valid>
-                                      <div className="d-flex align-items-center gap-1">
-                                        <BadgeCheck size={13} />
-                                        <small className="font-inter fw-lighter">Dato Válido</small>
-                                      </div>
-                                    </CFormFeedback>
-                                  </div>
-                                  <div className="col-md-12">
-                                    <label className="text-muted fw-bold fs-2xs">
-                                      NOMBRE VALOR
-                                    </label>
-                                    <CFormInput
-                                      size="sm"
-                                      className="font-inter text-primary custom-input fs-xs"
-                                      value={field.field}
-                                      onChange={(e) =>
-                                        handleChangeField(
-                                          index,
-                                          'field',
-                                          e.target.value.toLowerCase(),
-                                        )
-                                      }
-                                      invalid={
-                                        !!errors?.errors?.[`settings.form.${index}.field`] &&
-                                        validated
-                                      }
-                                      valid={
-                                        !errors?.errors?.[`settings.form.${index}.field`] &&
-                                        field?.label !== '' &&
-                                        editingIndex === index &&
-                                        validated
-                                      }
-                                    />
-                                    <CFormFeedback invalid>
-                                      {errors?.errors?.[`settings.form.${index}.field`]?.map(
-                                        (error, i) => (
-                                          <div key={i} className="d-flex align-items-center gap-1">
-                                            <BadgeAlert size={13} />
-                                            <small className="font-inter fw-lighter">{error}</small>
-                                          </div>
-                                        ),
-                                      )}
-                                    </CFormFeedback>
-                                    <CFormFeedback valid>
-                                      <div className="d-flex align-items-center gap-1">
-                                        <BadgeCheck size={13} />
-                                        <small className="font-inter fw-lighter">Dato Válido</small>
-                                      </div>
-                                    </CFormFeedback>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col-md-7 border-start ps-4">
-                                <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
-                                <CFormSelect
-                                  size="sm"
-                                  className="font-inter shadow-sm custom-input fs-xs"
-                                  value={field.type}
-                                  onChange={(e) => {
-                                    const selected = fieldTypes
+                                <span className="font-montserrat fw-semibold">{field?.label}</span>
+                                <span className="text-muted fs-xs font-inter ms-auto">
+                                  {
+                                    fieldTypes
                                       .flatMap((group) => group.options)
-                                      .find((option) => option.value === e.target.value)
-                                    const newType = e.target.value
-                                    const newSchema = structure.map((item, i) =>
-                                      i === index
-                                        ? {
-                                            id: item.id,
-                                            label: item.label,
-                                            field: item.field,
-                                            type: newType,
-                                            rules: selected.rule ? [selected.rule] : [],
-                                          }
-                                        : item,
-                                    )
-                                    setStructure(newSchema)
-                                  }}
-                                  invalid={
-                                    !!errors?.errors?.[`settings.form.${index}.type`] && validated
+                                      .find((option) => option.value === field?.type)?.label
                                   }
-                                  valid={
-                                    !errors?.errors?.[`settings.form.${index}.type`] &&
-                                    field?.label !== '' &&
-                                    editingIndex === index &&
-                                    validated
-                                  }
-                                >
-                                  {Array.isArray(fieldTypes) ? (
-                                    <>
-                                      <option value="">Seleccione un tipo de dato</option>
-
-                                      {fieldTypes.map((option) => (
-                                        <optgroup key={option.name} label={option.name}>
-                                          {option.options?.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                              {opt.label}
-                                            </option>
-                                          ))}
-                                        </optgroup>
-                                      ))}
-                                    </>
-                                  ) : (
-                                    <option disabled>Cargando tipos...</option>
-                                  )}
-                                </CFormSelect>
-                                <CFormFeedback invalid>
-                                  {errors?.errors?.[`settings.form.${index}.type`]?.map(
-                                    (error, i) => (
-                                      <div key={i} className="d-flex align-items-center gap-1">
-                                        <BadgeAlert size={13} />
-                                        <small className="font-inter fw-lighter">{error}</small>
-                                      </div>
-                                    ),
-                                  )}
-                                </CFormFeedback>
-                                <CFormFeedback valid>
-                                  <div className="d-flex align-items-center gap-1">
-                                    <BadgeCheck size={13} />
-                                    <small className="font-inter fw-lighter">Dato Válido</small>
-                                  </div>
-                                </CFormFeedback>
-                                <CRow className="g-2">
-                                  <CCol
-                                    md={field?.param ? 4 : field?.type === 'selectdinamic' ? 8 : 12}
-                                  >
-                                    <FieldRules
-                                      type={field.type}
-                                      element={field}
-                                      field={field.rules}
-                                      index={index}
-                                      editingIndex={editingIndex}
-                                      ind={'dinamic'}
-                                      updateField={updateField}
-                                      updateRules={updateRules}
-                                      errors={errors?.errors}
-                                      validated={validated}
-                                      models={models}
-                                      basePath={`settings.form.${index}`}
-                                      clave={'supply'}
-                                      setStructureAux={setStructure}
-                                      itemRequired={false}
-                                    />
-                                  </CCol>
-                                  {field?.param && (
-                                    <CCol md={4}>
-                                      <div className="d-flex flex-column gap-2 mt-3">
-                                        <label className="text-muted fw-bold fs-2xs">
-                                          {Object.values(models)
-                                            .find((item) => item.model === field?.param)
-                                            ?.label?.toUpperCase()}{' '}
-                                          ASOCIADO
-                                        </label>
-                                        <CFormSelect
-                                          size="sm"
-                                          className="font-inter shadow-sm custom-input fs-xs"
-                                          value={
-                                            field[
-                                              Object.values(models).find(
-                                                (item) => item.model === field?.param,
-                                              )?.field
-                                            ] || ''
-                                          }
-                                          onChange={(e) => {
-                                            updateField(
-                                              index,
-                                              Object.values(models).find(
-                                                (item) => item.model === field?.param,
-                                              )?.field,
-                                              e.target.value,
-                                              true,
-                                            )
-                                          }}
-                                        >
-                                          <option value="">Seleccione una opción</option>
-                                          {catalogsData[field.param] &&
-                                            catalogsData[field.param].map((item) => (
-                                              <option value={item.id}>{item.name}</option>
-                                            ))}
-                                        </CFormSelect>
-                                      </div>
-                                    </CCol>
-                                  )}
-                                  <CCol md={4}>
-                                    {field?.type === 'selectdinamic' && (
-                                      <div className="d-flex flex-column gap-2 mt-3">
-                                        <label className="text-muted fw-bold fs-2xs">
-                                          CANTIDAD DE VALORES
-                                        </label>
-                                        <CFormSelect
-                                          size="sm"
-                                          className="font-inter shadow-sm custom-input fs-xs"
-                                          value={field.cardinality || ''}
-                                          onChange={(e) => {
-                                            updateField(index, 'cardinality', e.target.value)
-
-                                            /*ind !== 'static'
-                                                    ? updateField(index, 'options', newOptions.join(','))
-                                                    : updateFieldStatic('options', newOptions.join(','))*/
-                                          }}
-                                        >
-                                          <option value="">Seleccione una opción</option>
-                                          <option value="single">Un solo valor</option>
-                                          <option value="multiple">Varios valores</option>
-
-                                          {/*Object.entries(
-                                        Object.values(models).find(
-                                          (model) => model.field === element.depend,
-                                        )?.columns || {},
-                                      ).map(([key, value]) => (
-                                        <option key={key} value={key}>
-                                          {value}
-                                        </option>
-                                      ))*/}
-                                        </CFormSelect>
-                                      </div>
-                                    )}
-                                  </CCol>
-                                </CRow>
-                                <div
-                                  className={`d-flex align-items-center justify-content-between mt-3 p-2 rounded mb-2 ${
-                                    validated && editingIndex === index
-                                      ? 'border border-success bg-success bg-opacity-10'
-                                      : 'bg-white border'
-                                  }`}
-                                >
-                                  <span className="small font-inter fw-medium text-secondary fs-xs">
-                                    ¿Es obligatorio?
-                                  </span>
-                                  <CFormCheck
-                                    checked={field.rules.includes('required')}
-                                    valid={validated && editingIndex === index}
-                                    onChange={(e) => {
-                                      const isChecked = e.target.checked
-                                      const cleanedRules = (field.rules || []).filter(
-                                        (rule) => rule !== 'required' && rule !== 'nullable',
-                                      )
-                                      const newRules = [
-                                        ...cleanedRules,
-                                        ...(isChecked ? ['required'] : ['nullable']),
-                                      ]
-                                      updateRules(index, newRules)
-                                    }}
-                                  />
-                                </div>
+                                </span>
                               </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </>
+                            )
+                          })()}
+                      </DragOverlay>
+                    </DndContext>
                   ) : (
                     <div className="p-5 text-center bg-light rounded-bottom">
                       <div className="mb-3">

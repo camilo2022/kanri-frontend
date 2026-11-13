@@ -1,23 +1,11 @@
-import {
-  CFormInput,
-  CButton,
-  CTable,
-  CTableHead,
-  CTableRow,
-  CTableHeaderCell,
-  CTableBody,
-  CTableDataCell,
-  CFormTextarea,
-  CFormCheck,
-  CPopover,
-} from '@coreui/react'
+import { CFormInput, CButton, CFormTextarea, CFormCheck, CPopover } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { BadgeAlert, Database, Info, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
-import { getSelectStylesInsert } from '@/components/StyleManagementCollection'
+import { getSelectStylesInsert, thStyle } from '@/components/StyleManagementCollection'
 
 const TableDinamicTechnicalSheet = ({
   process_id,
@@ -152,7 +140,7 @@ const TableDinamicTechnicalSheet = ({
   }, [])
 
   return (
-    <>
+    <div className="bg-white border rounded-3 overflow-hidden border-kanri">
       {structure?.header && (
         <div className="p-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center gap-3 flex-grow-1">
@@ -201,48 +189,35 @@ const TableDinamicTechnicalSheet = ({
       )}
       <div className="table-responsive">
         {structure?.body?.length > 0 ? (
-          <CTable align="middle" className="mb-0 border-0">
-            <CTableHead className="bg-kanri-gray-50">
-              <CTableRow>
-                {structure?.body?.map((field, index) => (
-                  <CTableHeaderCell
+          <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+            <thead>
+              <tr className="font-poppins">
+                {structure?.body?.map((field) => (
+                  <th
                     key={field.id}
-                    className="py-3 px-4 border-end border-light position-relative group-hover"
-                    style={{ minWidth: '350px' }}
+                    className="text-center align-middle text-uppercase text-nowrap"
+                    style={{ ...thStyle, minWidth: '350px' }}
                   >
-                    <div className="d-flex align-items-center justify-content-between gap-3 w-100">
-                      <div className="d-flex align-items-center gap-1">
-                        <span
-                          className="text-dark fw-bold font-montserrat fs-base"
-                          style={{ whiteSpace: 'nowrap' }}
-                        >
-                          {field.label}
-                        </span>
-                        {field.rules.includes('required') && (
-                          <span className="text-danger fw-bold" title="Requerido">
-                            *
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </CTableHeaderCell>
+                    {field.label}
+                    {field.rules.includes('required') && (
+                      <span className="text-danger fw-bold ms-1" title="Requerido">
+                        *
+                      </span>
+                    )}
+                  </th>
                 ))}
-                <CTableHeaderCell className="py-3 px-4 border-end border-light position-relative group-hover">
-                  <div className="d-flex align-items-center justify-content-between gap-3 w-100">
-                    <span
-                      className="text-dark fw-bold font-montserrat fs-base"
-                      style={{ whiteSpace: 'nowrap' }}
-                    >
-                      {'ACCIONES'}
-                    </span>
-                  </div>
-                </CTableHeaderCell>
-              </CTableRow>
-            </CTableHead>
-            <CTableBody>
+                <th
+                  className="text-center align-middle text-uppercase"
+                  style={{ ...thStyle, width: '100px' }}
+                >
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody>
               {!!values && Object.values(values).length > 0 ? (
                 Object.entries(values).map(([index, value]) => (
-                  <CTableRow key={index}>
+                  <tr key={index}>
                     {structure?.body?.map((field, aux) => {
                       const modelParam = Object.values(models).find(
                         (model) => model.model === field.param,
@@ -315,9 +290,9 @@ const TableDinamicTechnicalSheet = ({
                         ]
 
                       return (
-                        <CTableDataCell
+                        <td
                           key={aux}
-                          className={`py-2 px-4 text-muted border-end border-light align-middle ${validated && error_data_cell ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                          className={`table-cell ${validated && error_data_cell ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
                           style={{ minWidth: '350px' }}
                         >
                           <div className="d-flex align-items-center gap-2">
@@ -474,11 +449,11 @@ const TableDinamicTechnicalSheet = ({
                               </CPopover>
                             )}
                           </div>
-                        </CTableDataCell>
+                        </td>
                       )
                     })}
-                    <CTableDataCell
-                      className={`py-2 px-4 border-light align-middle ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
+                    <td
+                      className={`table-cell ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
                       style={{ width: '100px' }}
                     >
                       <div className="d-flex justify-content-center align-items-center h-100">
@@ -491,22 +466,18 @@ const TableDinamicTechnicalSheet = ({
                           </button>
                         </AppTooltip>
                       </div>
-                    </CTableDataCell>
-                  </CTableRow>
+                    </td>
+                  </tr>
                 ))
               ) : (
-                <CTableRow>
-                  <CTableDataCell
-                    colSpan={999}
-                    className="text-center"
-                    style={{ minWidth: '350px' }}
-                  >
+                <tr>
+                  <td colSpan={structure.body.length + 1} className="text-muted p-4">
                     Sin registros
-                  </CTableDataCell>
-                </CTableRow>
+                  </td>
+                </tr>
               )}
-            </CTableBody>
-          </CTable>
+            </tbody>
+          </table>
         ) : (
           <div className="p-5 text-center bg-light rounded-bottom">
             <div className="mb-3">
@@ -516,7 +487,7 @@ const TableDinamicTechnicalSheet = ({
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }
 

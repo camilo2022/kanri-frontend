@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
 import CollectionManagement from './collectionManagement/CollectionManagement'
 import CollectionsService from '../../services/collections.service'
 import ProcessesService from '../../services/processes.service'
@@ -14,9 +13,6 @@ import CollectionManagementService from '../../services/collection_management.se
 import TypologiesService from '../../services/typologies.service'
 
 const ManagementCollections = () => {
-  const dispatch = useDispatch()
-  const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState({})
   const [collections, setCollections] = useState(null)
   const [processes, setProcesses] = useState(null)
   const [supplyTypes, setSupplyTypes] = useState(null)
@@ -28,18 +24,6 @@ const ManagementCollections = () => {
   const [auxCategories, setAuxCategories] = useState(null)
   const [auxSubcategories, setAuxSubcategories] = useState(null)
   const [typologies, setTypologies] = useState()
-
-  useEffect(() => {
-    fetchCollections()
-    fetchProcesses({ in_technical_sheet: true })
-    fetchSupplyTypes({ in_technical_sheet: true })
-    fetchGarmentTypes()
-    fetchWashTones()
-    fetchBootTypes()
-    fetchTrademarks()
-    fetchCategories()
-    fetchTypologies()
-  }, [])
 
   const fetchCollections = async (params) => {
     try {
@@ -53,10 +37,7 @@ const ManagementCollections = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -65,7 +46,6 @@ const ManagementCollections = () => {
       const response = await ProcessesService.all(params)
       setProcesses(response.data.processes)
     } catch (error) {
-      setErrors(error.error)
       throw error
     }
   }
@@ -88,7 +68,6 @@ const ManagementCollections = () => {
       )
       return
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo tipos de insumo:', error)
     }
   }
@@ -106,7 +85,6 @@ const ManagementCollections = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo tipos de prenda:', error)
     }
   }
@@ -124,7 +102,6 @@ const ManagementCollections = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo tonos de lavado:', error)
     }
   }
@@ -142,7 +119,6 @@ const ManagementCollections = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo tipos de botas:', error)
     }
   }
@@ -152,7 +128,6 @@ const ManagementCollections = () => {
       const response = await TrademarksService.all(params)
       setAuxTrademark(response.data.trademarks)
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo marcas:', error)
     }
   }
@@ -162,7 +137,6 @@ const ManagementCollections = () => {
       const response = await CategoriesService.all(params)
       setAuxCategories(response.data.categories)
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo categorías:', error)
     }
   }
@@ -172,7 +146,6 @@ const ManagementCollections = () => {
       const response = await SubcategoriesService.all(category_id, params)
       setAuxSubcategories(response.data.subcategories)
     } catch (error) {
-      setErrors(error.errors)
       console.error('Error obteniendo categorías:', error)
     }
   }
@@ -195,10 +168,21 @@ const ManagementCollections = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.errors)
       throw error
     }
   }
+
+  useEffect(() => {
+    fetchCollections()
+    fetchProcesses({ in_technical_sheet: true })
+    fetchSupplyTypes({ in_technical_sheet: true })
+    fetchGarmentTypes()
+    fetchWashTones()
+    fetchBootTypes()
+    fetchTrademarks()
+    fetchCategories()
+    fetchTypologies()
+  }, [])
 
   return (
     <div>
@@ -223,7 +207,6 @@ const ManagementCollections = () => {
         fetchCategories={fetchCategories}
         auxSubcategories={auxSubcategories}
         save={save}
-        errors={errors}
         typologies={typologies}
       />
     </div>

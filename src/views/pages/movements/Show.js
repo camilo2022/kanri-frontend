@@ -1,11 +1,12 @@
-import { CCard, CTooltip, CButton } from '@coreui/react'
+import { CCard, CButton } from '@coreui/react'
 import { useEffect } from 'react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { Info, TrendingDown, TrendingUp, Check, X, ArrowLeftCircle } from 'lucide-react'
+import { Info, ArrowLeftCircle } from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import UnitTransferSection from '@/components/UnitTransferSection'
 import SummaryMovementSection from '@/components/SummaryMovementSection'
+import MovementProductivity from '@/components/MovementProductivity'
 
 export const Show = ({
   movement,
@@ -19,7 +20,7 @@ export const Show = ({
   status_details,
   fethProductionOrderDetails,
   opt_details,
-  errors,
+  productivity,
 }) => {
   if (!movement || !sizes || !status_details) {
     return (
@@ -89,8 +90,6 @@ export const Show = ({
         return total + Number(quantity) - are_input + are_output
       }, 0)
 
-    console.log(totalInput, totalOutput)
-
     acc[size.id] = totalInput - totalOutput
 
     return acc
@@ -101,7 +100,6 @@ export const Show = ({
     0,
   )
 
-  console.log(opt_details)
   return (
     <>
       <CCard className="mb-4 py-4 px-5 shadow-sm border-0 animate-fade-in gap-3">
@@ -432,15 +430,10 @@ export const Show = ({
           <SummaryMovementSection
             movement={movement}
             sizes={sizes}
-            curve_original={curve}
-            after_processes={movement.model.after_processes || []}
-            process={movement.model}
-            save={save}
             approve={approve}
             decline={decline}
             cancel={cancel}
             status_details={status_details}
-            errors={errors}
           />
         </div>
 
@@ -505,9 +498,12 @@ export const Show = ({
               process={movement.model}
               save={save}
               opt_details={opt_details}
+              transferable={movement.transferable}
             />
           )}
         </div>
+
+        <MovementProductivity movement={movement} load={productivity} />
       </CCard>
     </>
   )

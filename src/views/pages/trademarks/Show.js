@@ -5,11 +5,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import no_data from '../../../assets/images/no-data.png'
 import {
   Settings,
-  Save,
   Trash2,
-  X,
-  Terminal,
-  MessageSquare,
   ArrowLeftCircle,
   TextInitial,
   CirclePlus,
@@ -20,8 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  BadgeCheck,
-  BadgeAlert,
   PencilRuler,
 } from 'lucide-react'
 import {
@@ -31,17 +25,17 @@ import {
   CFormInput,
   CCard,
   CButton,
-  CTable,
   CRow,
   CFormSelect,
   CPagination,
   CPaginationItem,
-  CFormFeedback,
   CFormSwitch,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import { thStyle } from '@/components/StyleManagementCollection'
+import ModalValidationRule from '@/components/ModalValidationRule'
 
 const Show = ({
   trademark,
@@ -54,8 +48,8 @@ const Show = ({
   assign,
   remove,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const user_active = useSelector((state) => state.user)
-  const [validated, setValidated] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [aux, setAux] = useState({})
   const [edit, setEdit] = useState(false)
@@ -95,7 +89,7 @@ const Show = ({
         try {
           const validations = trademark.settings?.validations || []
           let count = 1
-          const ids = new Set(validations.map((v) => v.id))
+          const ids = new Set(validations.map((v) => Number(v.id)))
           while (ids.has(count)) count++
           const data = {
             ...rule,
@@ -110,26 +104,20 @@ const Show = ({
             },
           }
           const response = await setting(trademark.id, updatedTrademark)
-          setValidated(true)
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setRule({
-              id: '',
-              regex: '',
-              message: '',
-              created_at: '',
-              updated_at: '',
-              deleted_at: '',
-            })
-            setShowForm(false)
-            setValidated(false)
-          }, 2510)
-        } catch (error) {
-          setValidated(true)
-        }
+          setRule({
+            id: '',
+            regex: '',
+            message: '',
+            created_at: '',
+            updated_at: '',
+            deleted_at: '',
+          })
+          setShowForm(false)
+        } catch (error) {}
       } else {
         Toast.fire({
           icon: 'error',
@@ -172,27 +160,22 @@ const Show = ({
             },
           }
           const response = await setting(trademark.id, updatedTrademark)
-          setValidated(true)
           trademark.settings.validations.find((v) => v.id === rule.id).regex = rule.regex
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setRule({
-              id: '',
-              regex: '',
-              message: '',
-              created_at: '',
-              updated_at: '',
-              deleted_at: '',
-            })
-            setEdit(false)
-            setShowForm(false)
-          }, 2510)
-        } catch (error) {
-          setValidated(true)
-        }
+          setRule({
+            id: '',
+            regex: '',
+            message: '',
+            created_at: '',
+            updated_at: '',
+            deleted_at: '',
+          })
+          setEdit(false)
+          setShowForm(false)
+        } catch (error) {}
       } else {
         Toast.fire({
           icon: 'error',
@@ -232,9 +215,7 @@ const Show = ({
             icon: 'success',
             title: response.message,
           })
-        } catch (error) {
-          setValidated(true)
-        }
+        } catch (error) {}
       } else {
         Toast.fire({
           icon: 'error',
@@ -274,9 +255,7 @@ const Show = ({
             icon: 'success',
             title: response.message,
           })
-        } catch (error) {
-          setValidated(true)
-        }
+        } catch (error) {}
       } else {
         Toast.fire({
           icon: 'error',
@@ -291,28 +270,28 @@ const Show = ({
       ...setting,
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <AppTooltip content="Editar" placement="top">
-            <button
-              className="action-btn edit-btn"
-              disabled={!!setting.deleted_at}
-              onClick={() => {
-                setValidated(false)
-                setAux({})
-                setEdit(true)
-                setRule({
-                  id: setting.id,
-                  regex: setting.regex,
-                  message: setting.message,
-                  created_at: setting.created_at,
-                  updated_at: setting.updated_at,
-                  deleted_at: setting.deleted_at,
-                })
-                setShowForm(true)
-              }}
-            >
-              <Pencil size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          {!setting.deleted_at && (
+            <AppTooltip content="Editar" placement="top">
+              <button
+                className="action-btn edit-btn"
+                onClick={() => {
+                  setAux({})
+                  setEdit(true)
+                  setRule({
+                    id: setting.id,
+                    regex: setting.regex,
+                    message: setting.message,
+                    created_at: setting.created_at,
+                    updated_at: setting.updated_at,
+                    deleted_at: setting.deleted_at,
+                  })
+                  setShowForm(true)
+                }}
+              >
+                <Pencil size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
           {!setting.deleted_at || setting.deleted_at === null ? (
             <AppTooltip content="Desactivar" placement="top">
               <button className="action-btn delete-btn" onClick={() => handleSubmitDelete(setting)}>
@@ -389,6 +368,21 @@ const Show = ({
 
   return (
     <div className="animate-fade-in">
+      <ModalValidationRule
+        visible={showForm}
+        rule={rule}
+        errors={aux?.errors}
+        saving={saving}
+        onClose={() => {
+          setShowForm(false)
+          setAux({})
+        }}
+        onSubmit={({ regex, message }) => {
+          const next = { ...rule, regex, message }
+          setRule(next)
+          return edit ? handleSubmitEdit(next) : handleSubmit(next)
+        }}
+      />
       <CCard className="mb-4 p-3 shadow-sm border-0">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
@@ -439,74 +433,99 @@ const Show = ({
                 <PencilRuler className="text-kanri-red" size={18} />
                 Tallas Asociadas
               </h6>
-              <div>
-                <CTable hover responsive align="middle" className="small border">
-                  <thead className="table-light font-poppins">
-                    <tr>
-                      <th className="w-30">Nombre</th>
-                      <th className="w-50">Descripción</th>
-                      <th className="w-20">Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody className="font-inter">
-                    {loadingSizes ? (
-                      <tr>
-                        <td colSpan={3} className="py-5 border-0">
-                          <div className="d-flex flex-column align-items-center justify-content-center">
-                            <div className="data-loader-container mb-3">
-                              <div className="radar-circle"></div>
-                              <div className="radar-scanner"></div>
-                              <FileText size={30} className="text-primary radar-icon" />
-                            </div>
-                            <div className="loader-text-wrapper">
-                              <span className="loader-text">Cargando Datos...</span>
-                            </div>
-                            <div className="loader-dots">
-                              <span></span>
-                              <span></span>
-                              <span></span>
-                            </div>
-                          </div>
-                        </td>
+              <div className="bg-white border rounded-3 overflow-hidden border-kanri">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+                    <thead>
+                      <tr className="font-poppins">
+                        <th
+                          className="text-center align-middle text-uppercase w-30"
+                          style={thStyle}
+                        >
+                          Nombre
+                        </th>
+                        <th
+                          className="text-center align-middle text-uppercase w-50"
+                          style={thStyle}
+                        >
+                          Descripción
+                        </th>
+                        <th
+                          className="text-center align-middle text-uppercase w-20"
+                          style={thStyle}
+                        >
+                          Asociada
+                        </th>
                       </tr>
-                    ) : Array.isArray(sizes?.sizes) && sizes?.sizes.length > 0 ? (
-                      sizes?.sizes.map((size) => (
-                        <tr key={size.id} className="font-inter">
-                          <td className="text-primary">{size.name}</td>
-                          <td className="text-muted">{size.description}</td>
-                          <td className="text-center">
-                            <CFormSwitch
-                              disabled={
-                                !user_active?.permissions.some(
-                                  (p) => p.name === 'trademarks.size.assign',
-                                ) ||
-                                !user_active?.permissions.some(
-                                  (p) => p.name === 'trademarks.size.remove',
-                                )
-                              }
-                              id={`size-${size.id}`}
-                              size="lg"
-                              checked={trademark?.sizes?.some((p) => p.id === size.id)}
-                              onChange={async () => {
-                                trademark?.sizes?.some((p) => p.id === size.id)
-                                  ? remove(trademark.id, size.id)
-                                  : assign(trademark.id, size.id)
-                              }}
-                            />
+                    </thead>
+                    <tbody>
+                      {loadingSizes ? (
+                        <tr>
+                          <td colSpan={3} className="py-5 border-0">
+                            <div className="d-flex flex-column align-items-center justify-content-center">
+                              <div className="data-loader-container mb-3">
+                                <div className="radar-circle"></div>
+                                <div className="radar-scanner"></div>
+                                <FileText size={30} className="text-primary radar-icon" />
+                              </div>
+                              <div className="loader-text-wrapper">
+                                <span className="loader-text">Cargando Datos...</span>
+                              </div>
+                              <div className="loader-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                              </div>
+                            </div>
                           </td>
                         </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={3} className="text-muted p-4 text-center">
-                          <img src={no_data} className="img-fluid empty-state-img" />
-                          <br />
-                          No hay datos para mostrar
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </CTable>
+                      ) : Array.isArray(sizes?.sizes) && sizes?.sizes.length > 0 ? (
+                        sizes?.sizes.map((size, index) => (
+                          <tr
+                            key={size.id}
+                            className="list-row-fade"
+                            style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                          >
+                            <td className="table-cell text-center fw-semibold">{size.name}</td>
+                            <td className="table-cell text-center text-muted">
+                              {size.description}
+                            </td>
+                            <td className="table-cell text-center">
+                              <div className="d-flex justify-content-center">
+                                <CFormSwitch
+                                  disabled={
+                                    !user_active?.permissions.some(
+                                      (p) => p.name === 'trademarks.size.assign',
+                                    ) ||
+                                    !user_active?.permissions.some(
+                                      (p) => p.name === 'trademarks.size.remove',
+                                    )
+                                  }
+                                  id={`size-${size.id}`}
+                                  size="lg"
+                                  checked={trademark?.sizes?.some((p) => p.id === size.id)}
+                                  onChange={async () => {
+                                    trademark?.sizes?.some((p) => p.id === size.id)
+                                      ? remove(trademark.id, size.id)
+                                      : assign(trademark.id, size.id)
+                                  }}
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={3} className="text-muted p-4 text-center">
+                            <img src={no_data} className="img-fluid empty-state-img" />
+                            <br />
+                            No hay datos para mostrar
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </CCol>
@@ -523,264 +542,150 @@ const Show = ({
                   </span>
                   Configuración de Validaciones
                 </h6>
-                {!showForm && (
-                  <CButton
-                    variant="outline"
-                    className="me-2 font-poppins btn-primary-dark btn-sm rounded-2"
-                    onClick={() => {
-                      setShowForm(true)
-                      setValidated(false)
-                      setRule({
-                        id: '',
-                        regex: '',
-                        message: '',
-                        created_at: '',
-                        updated_at: '',
-                        deleted_at: '',
-                      })
-                    }}
-                  >
-                    <CirclePlus size={16} /> Agregar Validación
-                  </CButton>
-                )}
+                <CButton
+                  variant="outline"
+                  className="me-2 font-poppins btn-primary-dark btn-sm rounded-2"
+                  onClick={() => {
+                    setEdit(false)
+                    setAux({})
+                    setRule({
+                      id: '',
+                      regex: '',
+                      message: '',
+                      created_at: '',
+                      updated_at: '',
+                      deleted_at: '',
+                    })
+                    setShowForm(true)
+                  }}
+                >
+                  <CirclePlus size={16} /> Agregar Validación
+                </CButton>
               </div>
-              {showForm && (
-                <div className="position-relative p-3 border rounded-3 mb-5 mt-3 animate-fade-in">
-                  <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent z-1">
-                    DATOS REGLA DE VALIDACIÓN
-                  </div>
-                  <CButton
-                    size="sm"
-                    color="light"
-                    onClick={() => {
-                      setShowForm(false)
-                      setValidated(false)
-                      setAux({})
-                    }}
-                    className="position-absolute d-flex align-items-center justify-content-center p-1 size-24 rounded-circle border border-kanri bg-kanri-surface"
-                    style={{ top: '-12px', right: '10px' }}
-                  >
-                    <X size={14} color="#64748b" />
-                  </CButton>
-                  <CCol md={12} className="row g-3 justify-content-center">
-                    <CCol md={4} sm={12}>
-                      <CFormLabel className="d-flex gap-2 small font-inter align-items-center">
-                        <Terminal size={15} /> Expresión Regular (Regex)
-                      </CFormLabel>
-                      <CFormInput
-                        type="text"
-                        name="name"
-                        size="sm"
-                        placeholder="Ej: ^[a-zA-Z]+$"
-                        value={rule.regex}
-                        onChange={(e) => setRule({ ...rule, regex: e.target.value })}
-                        invalid={Object.keys(aux.errors || {}).some((key) =>
-                          key.endsWith('.regex'),
-                        )}
-                        valid={
-                          !Object.keys(aux.errors || {}).some((key) => key.endsWith('.regex')) &&
-                          rule.regex !== '' &&
-                          validated
-                        }
-                        className="font-montserrat custom-input"
-                      />
-                      <CFormFeedback invalid>
-                        {Object.entries(aux?.errors || {})
-                          .filter(([key]) => key.endsWith('.regex'))
-                          .map(([key, values]) =>
-                            values.map((error, i) => (
-                              <div className="d-flex align-items-center gap-1">
-                                <BadgeAlert size={13} />
-                                <small key={key + i} className="font-inter">
-                                  {error}
-                                </small>
-                              </div>
-                            )),
-                          )}
-                      </CFormFeedback>
-                      <CFormFeedback valid>
-                        <div className="d-flex align-items-center gap-1">
-                          <BadgeCheck size={13} />
-                          <small className="font-inter">Dato Válido</small>
-                        </div>
-                      </CFormFeedback>
-                    </CCol>
-                    <CCol md={6} sm={12}>
-                      <CFormLabel className="d-flex gap-2 small font-inter align-items-center">
-                        <MessageSquare size={14} /> Mensaje de Error
-                      </CFormLabel>
-                      <CFormInput
-                        type="text"
-                        name="name"
-                        size="sm"
-                        placeholder="Ej: Formato inválido"
-                        value={rule.message}
-                        onChange={(e) => setRule({ ...rule, message: e.target.value })}
-                        invalid={Object.keys(aux.errors || {}).some((key) =>
-                          key.endsWith('.message'),
-                        )}
-                        valid={
-                          !Object.keys(aux.errors || {}).some((key) => key.endsWith('.message')) &&
-                          rule.message !== '' &&
-                          validated
-                        }
-                        className="font-montserrat custom-input"
-                      />
-                      <CFormFeedback invalid>
-                        {Object.entries(aux?.errors || {})
-                          .filter(([key]) => key.endsWith('.message'))
-                          .map(([key, values]) =>
-                            values.map((error, i) => (
-                              <div className="d-flex align-items-center gap-1">
-                                <BadgeAlert size={13} />
-                                <small key={key + i} className="font-inter">
-                                  {error}
-                                </small>
-                              </div>
-                            )),
-                          )}
-                      </CFormFeedback>
-                      <CFormFeedback valid>
-                        <div className="d-flex align-items-center gap-1">
-                          <BadgeCheck size={13} />
-                          <small className="font-inter">Dato Válido</small>
-                        </div>
-                      </CFormFeedback>
-                    </CCol>
-                    <CCol
-                      md={1}
-                      sm={6}
-                      className="d-flex align-items-end"
-                      style={{ marginTop: '0px', height: '75px' }}
-                    >
-                      <CButton
-                        className="d-flex btn-sm align-items-center gap-2 font-poppins  btn-primary-add"
-                        type="submit"
-                        onClick={() => (edit ? handleSubmitEdit(rule) : handleSubmit(rule))}
-                      >
-                        <Save size={16} /> Guardar
-                      </CButton>
-                    </CCol>
-                  </CCol>
-                </div>
-              )}
-              <CTable hover responsive align="middle" className="text-center font-inter">
-                <thead>
-                  <tr>
-                    {columns.map((col) => (
-                      <th key={col.key}>{col.label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="5" className="py-5 border-0">
-                        <div className="d-flex flex-column align-items-center justify-content-center">
-                          <div className="data-loader-container mb-3">
-                            <div className="radar-circle"></div>
-                            <div className="radar-scanner"></div>
-                            <FileText size={30} className="text-primary radar-icon" />
-                          </div>
-                          <div className="loader-text-wrapper">
-                            <span className="loader-text">Cargando Datos...</span>
-                          </div>
-                          <div className="loader-dots">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ) : formattedData?.length > 0 ? (
-                    formattedData.map((item, index) => (
-                      <tr key={index}>
+              <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-3">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+                    <thead>
+                      <tr className="font-poppins">
                         {columns.map((col) => (
-                          <td key={col.key}>{item[col.key]}</td>
+                          <th
+                            key={col.key}
+                            className="text-center align-middle text-uppercase"
+                            style={thStyle}
+                          >
+                            {col.label}
+                          </th>
                         ))}
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={columns.length} className="text-muted p-4">
-                        <img src={no_data} className="img-fluid empty-state-img" />
-                        <br />
-                        No hay datos para mostrar
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </CTable>
-              <CRow className="align-items-center">
-                <CCol xs={12} md={4}>
-                  <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
-                    Ver
-                    <CFormSelect
-                      className="per-page-select"
-                      size="sm"
-                      value={perPage}
-                      onChange={(e) => setPerPage(e.target.value)}
-                    >
-                      <option value="5">5</option>
-                      <option value="10">10</option>
-                      <option value="15">15</option>
-                    </CFormSelect>
-                    registros por página
-                  </div>
-                </CCol>
-
-                <CCol
-                  xs={12}
-                  md={8}
-                  className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
-                >
-                  <CPagination size="sm" aria-label="Navegación de páginas">
-                    <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
-                      <ChevronsLeft size={14} />
-                    </CPaginationItem>
+                    </thead>
+                    <tbody>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={columns.length} className="py-5 border-0">
+                            <div className="d-flex flex-column align-items-center justify-content-center">
+                              <div className="data-loader-container mb-3">
+                                <div className="radar-circle"></div>
+                                <div className="radar-scanner"></div>
+                                <FileText size={30} className="text-primary radar-icon" />
+                              </div>
+                              <div className="loader-text-wrapper">
+                                <span className="loader-text">Cargando Datos...</span>
+                              </div>
+                              <div className="loader-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : formattedData?.length > 0 ? (
+                        formattedData.map((item, index) => (
+                          <tr
+                            key={item.id}
+                            className="list-row-fade"
+                            style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                          >
+                            {columns.map((col) => (
+                              <td key={col.key} className="table-cell text-center">
+                                {item[col.key]}
+                              </td>
+                            ))}
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={columns.length} className="text-muted p-4">
+                            <img src={no_data} className="img-fluid empty-state-img" />
+                            <br />
+                            No hay datos para mostrar
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="list-footer font-poppins">
+                <div className="d-flex align-items-center gap-2 text-muted small">
+                  Ver
+                  <CFormSelect
+                    className="per-page-select"
+                    size="sm"
+                    value={perPage}
+                    onChange={(e) => setPerPage(e.target.value)}
+                  >
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                  </CFormSelect>
+                  registros por página
+                </div>
+                <CPagination size="sm" aria-label="Navegación de páginas">
+                  <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
+                    <ChevronsLeft size={14} />
+                  </CPaginationItem>
+                  <CPaginationItem
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setPage(currentPage - 1)
+                      setCurrent(currentPage - 1)
+                    }}
+                  >
+                    <ChevronLeft size={14} />
+                  </CPaginationItem>
+                  {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+                  {pages.map((p) => (
                     <CPaginationItem
-                      disabled={currentPage === 1}
+                      className="cursor-pointer"
+                      key={p}
+                      active={p === currentPage}
                       onClick={() => {
-                        setPage(currentPage - 1)
-                        setCurrent(currentPage - 1)
+                        setPage(p)
+                        setCurrent(p)
                       }}
                     >
-                      <ChevronLeft size={14} />
+                      {p}
                     </CPaginationItem>
-                    {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-                    {pages.map((p) => (
-                      <CPaginationItem
-                        className="cursor-pointer"
-                        key={p}
-                        active={p === currentPage}
-                        onClick={() => {
-                          setPage(p)
-                          setCurrent(p)
-                        }}
-                      >
-                        {p}
-                      </CPaginationItem>
-                    ))}
-                    {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-                    <CPaginationItem
-                      disabled={currentPage === totalPages}
-                      onClick={() => {
-                        setPage(currentPage + 1)
-                        setCurrent(currentPage + 1)
-                      }}
-                    >
-                      <ChevronRight size={14} />
-                    </CPaginationItem>
-                    <CPaginationItem
-                      disabled={currentPage === totalPages}
-                      onClick={() => setPage(totalPages)}
-                    >
-                      <ChevronsRight size={14} />
-                    </CPaginationItem>
-                  </CPagination>
-                </CCol>
-              </CRow>
+                  ))}
+                  {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+                  <CPaginationItem
+                    disabled={currentPage === totalPages}
+                    onClick={() => {
+                      setPage(currentPage + 1)
+                      setCurrent(currentPage + 1)
+                    }}
+                  >
+                    <ChevronRight size={14} />
+                  </CPaginationItem>
+                  <CPaginationItem
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage(totalPages)}
+                  >
+                    <ChevronsRight size={14} />
+                  </CPaginationItem>
+                </CPagination>
+              </div>
             </div>
           </CCol>
         </CRow>

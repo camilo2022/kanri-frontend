@@ -28,6 +28,8 @@ const initialState = {
   modifiedFields: {},
   structure: {},
   total_orders: null,
+  kiosk: false,
+  saving: false,
 }
 
 /**

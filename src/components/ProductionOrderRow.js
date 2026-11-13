@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
+import useModalPresence from '@/hooks/useModalPresence'
+import CellError from '@/components/CellError'
 import {
   CFormInput,
   CButton,
@@ -12,6 +14,7 @@ import {
   CFormLabel,
   CFormFeedback,
   CPopover,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { createPortal } from 'react-dom'
@@ -40,6 +43,8 @@ import ModalAddReassignmentCurveProgramation from './ModalAddReassignmentCurvePr
 import ModalDefinePriority from './ModalDefinePriority'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { useSelector } from 'react-redux'
+import LoadingImage from '@/components/LoadingImage'
 
 const selectStylesWithPortal = {
   ...tableSelectStyles,
@@ -50,11 +55,9 @@ const selectStylesWithPortal = {
 }
 
 const ProductionOrderRow = ({
-  key,
   technical_sheet,
   details,
   production_order,
-  rowSpan,
   technicalSheetRowSpan,
   showTechnicalSheetData,
   sizes,
@@ -70,8 +73,8 @@ const ProductionOrderRow = ({
   errors_create,
   createProduct,
   production_changes,
-  production_changes_all,
-  production_changes_technical_sheet,
+  getProductionChanges,
+  product_stara_change,
   production_reassignments,
   getCurveActualized,
   is_reference_reasigned,
@@ -84,22 +87,35 @@ const ProductionOrderRow = ({
   priority_checks,
   priority_levels,
   priority_rules,
+  unworked_dates,
+  worked_processes,
   builders,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const curveDestinations = ['NACIONAL', 'MEDELLIN', 'STARA']
   const errorIconRef = useRef(null)
   const errorPopoverRef = useRef(null)
-  const [openPopover, setOpenPopover] = useState({})
+  const [openPopover, setOpenPopover] = useState(null)
+
+  useEffect(() => {
+    const closeOutside = (event) => {
+      if (!event.target.closest('.popover, span.cursor-pointer')) setOpenPopover(null)
+    }
+    document.addEventListener('click', closeOutside)
+    return () => document.removeEventListener('click', closeOutside)
+  }, [])
   const [showFullscreen, setShowFullscreen] = useState(false)
   const [focusedInput, setFocusedInput] = useState(null)
   const [validatedAdd, setValidatedAdd] = useState(null)
   const [openModalReasigned, setOpenModalReasigned] = useState(false)
   const [openModalChangePlace, setOpenModalChangePlace] = useState(false)
   const [openModalPriority, setOpenModalPriority] = useState(false)
-  const [dataModal, setDataModal] = useState(null)
   const [selectedReferences, setSelectedReferences] = useState([])
   const [modalAddProductStara, setModalAddProductStara] = useState(false)
-  const [builderTotals, setBuilderTotals] = useState({})
+  const showModalReasigned = useModalPresence(openModalReasigned)
+  const showModalChangePlace = useModalPresence(openModalChangePlace)
+  const showModalPriority = useModalPresence(openModalPriority)
+  const showModalAddProductStara = useModalPresence(modalAddProductStara)
   const [formData, setFormData] = useState({
     fabric_id: production_changes.fabric_id ?? production_order.fabric?.model_id ?? null,
     color_id: production_changes.color_id ?? production_order.color?.[0]?.id ?? null,
@@ -109,24 +125,29 @@ const ProductionOrderRow = ({
     status: production_changes.status ?? production_order.status ?? null,
     priority: production_changes.priority ?? production_order.priority ?? 0,
   })
-  const [formDataStara, setFormDataStara] = useState({
+  const initialFormDataStara = () => ({
+    code: '',
     reference_relation: true,
+    trademark_id: trademarks?.find((trademark) => trademark.name === 'STARA DENIM')?.id ?? null,
     subcategory_id: technical_sheet.product.subcategory_id,
+    category_id: technical_sheet.product.subcategory?.category?.[0]?.id,
     technical_sheet_id: technical_sheet.id,
   })
+  const [formDataStara, setFormDataStara] = useState(initialFormDataStara)
   const [changePlaceData, setChangePlaceData] = useState({
     production_place: formData?.production_place || '',
     supplier_id: formData?.supplier_id || null,
   })
 
-  const isInvalidTrademarkStara = !!errors_create?.trademark_id
+  const createErrors = validatedAdd ? errors_create : null
+  const isInvalidTrademarkStara = !!createErrors?.trademark_id
   const isValidTrademarkStara =
-    !errors_create?.trademark_id && formData.trademark_id !== '' && validatedAdd
+    !createErrors?.trademark_id && formData.trademark_id !== '' && validatedAdd
   const isInvalidCategoryStara = validatedAdd
   const isValidCategoryStara = validatedAdd
-  const isInvalidSubcategoryStara = !!errors_create?.subcategory_id
+  const isInvalidSubcategoryStara = !!createErrors?.subcategory_id
   const isValidSubcategoryStara =
-    !errors_create?.subcategory_id && formData.subcategory_id !== '' && validatedAdd
+    !createErrors?.subcategory_id && formData.subcategory_id !== '' && validatedAdd
 
   const [curve, setCurve] = useState(() => {
     if (production_changes?.curve) {
@@ -157,6 +178,16 @@ const ProductionOrderRow = ({
       }
     })
   })
+  const [changesCurve, setChangesCurve] = useState(production_changes?.curve)
+  const [editingTotal, setEditingTotal] = useState(null)
+  const pendingCurve = useRef(false)
+
+  if (production_changes?.curve !== changesCurve) {
+    setChangesCurve(production_changes?.curve)
+    if (production_changes?.curve) {
+      setCurve(production_changes.curve)
+    }
+  }
 
   const [programation, setProgramation] = useState(() => {
     if (production_changes?.programation) {
@@ -232,51 +263,32 @@ const ProductionOrderRow = ({
     }
   }, [])
 
-  useEffect(() => {
-    if (production_changes?.curve) {
-      setCurve(production_changes.curve)
-    }
-  }, [production_changes?.curve])
-
-  useEffect(() => {
-    if (!formDataStara.code) {
-      setFormDataStara((prev) => {
-        return { ...prev, trademark_id: null }
-      })
-      return
+  const getStaraCodeErrors = (code) => {
+    if (!code) {
+      return []
     }
 
-    const trademark = findTrademarkByCode(formDataStara.code)
+    const trademark = trademarks?.find((item) => item.id === formDataStara.trademark_id)
 
-    if (trademark) {
-      setFormDataStara((prev) => ({
-        ...prev,
-        trademark_id: trademark.id,
-      }))
+    if (!trademark) {
+      return ['No se encontró la marca STARA.']
     }
-  }, [formDataStara.code, trademarks])
 
-  const findTrademarkByCode = (reference) => {
-    if (!reference || !trademarks) return null
+    const validations = trademark.settings?.validations ?? []
+    const isValid = validations.some((validation) =>
+      new RegExp(validation.regex.slice(1, validation.regex.lastIndexOf('/'))).test(code),
+    )
 
-    reference = reference.toUpperCase()
-
-    const matches = trademarks.filter((trademark) => {
-      const validations = trademark.settings?.validations ?? []
-
-      return validations.some((validation) => {
-        const match = validation.regex.match(/\/\^([A-Z0-9]+)\[0-9/)
-
-        if (!match) return false
-
-        const prefix = match[1]
-
-        return prefix.startsWith(reference) || reference.startsWith(prefix)
-      })
-    })
-
-    return matches.length === 1 ? matches[0] : null
+    return isValid
+      ? []
+      : [
+          `No cumple con ninguna de las validaciones:\n• ${validations
+            .map((validation) => validation.message)
+            .join('\n• ')}`,
+        ]
   }
+
+  const staraCodeErrors = validatedAdd ? getStaraCodeErrors(formDataStara.code) : []
 
   const handleChangeReference = (destination, referenceId, referenceLabel) => {
     setCurve((prev) => {
@@ -296,28 +308,49 @@ const ProductionOrderRow = ({
     })
   }
 
+  const withQuantity = (rows, destination, sizeId, value) =>
+    rows.map((row) =>
+      row.destination === destination
+        ? {
+            ...row,
+            quantities: row.quantities.map((item) =>
+              item.size_id === sizeId
+                ? {
+                    ...item,
+                    quantity: value,
+                  }
+                : item,
+            ),
+          }
+        : row,
+    )
+
   const handleQuantityChange = (destination, sizeId, value) => {
-    setCurve((prev) => {
-      const updatedCurve = prev.map((row) =>
-        row.destination === destination
-          ? {
-              ...row,
-              quantities: row.quantities.map((item) =>
-                item.size_id === sizeId
-                  ? {
-                      ...item,
-                      quantity: value,
-                    }
-                  : item,
-              ),
-            }
-          : row,
-      )
+    const updatedCurve = withQuantity(curve, destination, sizeId, value)
 
+    setCurve(updatedCurve)
+
+    if (production_changes?.curve) {
+      pendingCurve.current = true
+      return
+    }
+
+    onOrderChange?.(technical_sheet.id, production_order, 'curve', updatedCurve)
+  }
+
+  const handleQuantityBlur = (destination, sizeId, quantity) => {
+    let updatedCurve = curve
+
+    if (quantity === '' || quantity === null) {
+      updatedCurve = withQuantity(curve, destination, sizeId, 0)
+      setCurve(updatedCurve)
+      pendingCurve.current = true
+    }
+
+    if (pendingCurve.current) {
+      pendingCurve.current = false
       onOrderChange?.(technical_sheet.id, production_order, 'curve', updatedCurve)
-
-      return updatedCurve
-    })
+    }
   }
 
   const handleDateChange = (process_id, date) => {
@@ -520,7 +553,6 @@ const ProductionOrderRow = ({
     })
 
     setOpenModalReasigned(false)
-    setDataModal(null)
     setSelectedReferences([])
 
     Toast.fire({
@@ -588,21 +620,12 @@ const ProductionOrderRow = ({
     return curve.find((item) => item.destination === destination)
   }
 
-  useEffect(() => {
-    setBuilderTotals((prev) => {
-      const updated = { ...prev }
-
-      curveDestinations.forEach((destination) => {
-        if (updated[destination] === undefined) {
-          updated[destination] = getDestinationTotal(destination)
-        }
-      })
-
-      return updated
-    })
-  }, [production_order.id])
-
   const handleSubmit = async () => {
+    if (getStaraCodeErrors(formDataStara.code).length > 0) {
+      setValidatedAdd(true)
+      return
+    }
+
     Swal.fire({
       title: 'Crear Producto',
       html: `<div style="font-size:14px">
@@ -623,15 +646,13 @@ const ProductionOrderRow = ({
             code: response.data.product.code,
             id: response.data.product.id,
           })
-          setValidatedAdd(true)
+          setModalAddProductStara(false)
+          setFormDataStara(initialFormDataStara())
+          setValidatedAdd(null)
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormDataStara({})
-            setModalAddProductStara(false)
-          }, 2510)
         } catch (error) {
           setValidatedAdd(true)
         }
@@ -729,58 +750,61 @@ const ProductionOrderRow = ({
       return
     }
 
+    const reference = currentRow.reference_id ? null : getDefaultReference(destination)
+
+    if (!currentRow.reference_id && !reference) {
+      return
+    }
+
     const updatedQuantities = currentRow.quantities.map((item) => {
       const percentage = Number(builder_percentages[item.size_id]?.percentage ?? 0)
 
       return {
         ...item,
-        quantity: Math.round((numericTotal * percentage) / 100),
+        quantity: Math.ceil(Number(((numericTotal * percentage) / 100).toFixed(6))),
       }
     })
-
-    const calculatedTotal = updatedQuantities.reduce(
-      (sum, item) => sum + Number(item.quantity || 0),
-      0,
-    )
 
     const updatedCurve = curve.map((row) =>
       row.destination === destination
         ? {
             ...row,
+            ...(reference ? { reference_id: reference.id, reference_code: reference.code } : {}),
             quantities: updatedQuantities,
           }
         : row,
     )
-
-    setBuilderTotals((prev) => ({
-      ...prev,
-      [destination]: calculatedTotal,
-    }))
 
     setCurve(updatedCurve)
 
     onOrderChange?.(technical_sheet.id, production_order, 'curve', updatedCurve)
   }
 
-  const handleBuilderTotalChange = (destination, value) => {
-    if (/^\d*$/.test(value)) {
-      setBuilderTotals((prev) => ({
-        ...prev,
-        [destination]: value,
-      }))
+  const getDefaultReference = (destination) => {
+    if (destination !== 'STARA') {
+      return technical_sheet.product ?? null
     }
+
+    if (technical_sheet.products?.length) {
+      return technical_sheet.products.length === 1 ? technical_sheet.products[0] : null
+    }
+
+    return product_stara_change ?? null
   }
 
-  const handleBuilderTotalKeyDown = (event, destination) => {
-    if (event.key !== 'Enter') {
+  const handleBuilderTotalBlur = (destination) => {
+    if (editingTotal?.destination !== destination) {
       return
     }
 
-    event.preventDefault()
+    if (
+      editingTotal.value !== '' &&
+      Number(editingTotal.value) !== getDestinationTotal(destination)
+    ) {
+      executeBuilder(destination, editingTotal.value)
+    }
 
-    const total = builderTotals[destination]
-
-    executeBuilder(destination, total)
+    setEditingTotal(null)
   }
 
   const handleSaveChangePlace = () => {
@@ -820,12 +844,48 @@ const ProductionOrderRow = ({
     return processIds
   }
 
+  const unworkedOf = (process) =>
+    unworked_dates?.find(
+      (item) =>
+        item.production_order_id === production_order.id &&
+        item.process_id === process.id &&
+        item.date === programation[process.id]?.date,
+    )
+
+  const unworkedDateOf = (process) =>
+    unworkedOf(process)?.status === 'unworked' ? unworkedOf(process).date : null
+
+  const partialOf = (process) =>
+    unworkedOf(process)?.status === 'partial' ? unworkedOf(process) : null
+
+  const dateLocked = (process) =>
+    !!production_order.production_order_details?.find(
+      (detail) => detail.model_type === 'App\\Models\\Process' && detail.model_id === process.id,
+    )?.settings?.date &&
+    !!worked_processes?.some(
+      (item) => item.production_order_id === production_order.id && item.process_id === process.id,
+    )
+
+  const unworkedMessage = (date) => {
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    const day = new Date(`${date}T00:00:00`).toLocaleDateString('es-CO', {
+      day: 'numeric',
+      month: 'long',
+    })
+    return `Esta referencia tenías que trabajarla ${
+      date === yesterday.toLocaleDateString('en-CA') ? `ayer (${day})` : `el ${day}`
+    }, no la trabajaste; por lo tanto debes reprogramarla.`
+  }
+
   const isProcessEnabled = (process) => {
     if (!formData?.production_place) {
       return false
     }
 
-    const satelliteProcess = processes.find((item) => item?.settings?.paragraph === 'production')
+    const satelliteProcess = processes.find(
+      (item) => item?.settings?.paragraph === 'production_place',
+    )
 
     if (!satelliteProcess) {
       return false
@@ -886,7 +946,7 @@ const ProductionOrderRow = ({
   }
 
   const getProductionProcess = () => {
-    return processes.find((item) => item?.settings?.paragraph === 'production')
+    return processes.find((item) => item?.settings?.paragraph === 'production_place')
   }
 
   const getBlessExclusiveProcessIds = () => {
@@ -1005,7 +1065,7 @@ const ProductionOrderRow = ({
   }
 
   const getProcessStatus = (process, detail) => {
-    if (process?.settings?.paragraph === 'production') {
+    if (process?.settings?.paragraph === 'production_place') {
       if (formData?.production_place === 'SATELITE') {
         return getSatelliteStatus(details)
       }
@@ -1040,11 +1100,11 @@ const ProductionOrderRow = ({
                       value: product.id,
                       label: product.code,
                     }))
-                  : production_changes_technical_sheet?.product_stara
+                  : product_stara_change
                     ? [
                         {
-                          value: production_changes_technical_sheet.product_stara.id,
-                          label: production_changes_technical_sheet.product_stara.code,
+                          value: product_stara_change.id,
+                          label: product_stara_change.code,
                         },
                       ]
                     : []
@@ -1062,7 +1122,7 @@ const ProductionOrderRow = ({
         const showAddProductButton =
           destination === 'STARA' &&
           technical_sheet?.products?.length === 0 &&
-          !production_changes_technical_sheet?.product_stara
+          !product_stara_change
 
         const hasCurveError =
           errors?.['curve']?.length > 0 || errors?.[`curve.${destination}`]?.length > 0
@@ -1072,7 +1132,12 @@ const ProductionOrderRow = ({
         return (
           <tr
             key={`${production_order.id}-${destination}`}
-            className={index === curveDestinations.length - 1 ? 'production-order-end' : ''}
+            className={[
+              index === curveDestinations.length - 1 ? 'production-order-end' : '',
+              showTechnicalSheetData && index === 0 ? '' : 'production-order-continued',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {showTechnicalSheetData && index === 0 && (
               <>
@@ -1129,7 +1194,7 @@ const ProductionOrderRow = ({
                           padding: '3px',
                         }}
                       >
-                        <img
+                        <LoadingImage
                           className="w-100 h-100 object-fit-contain cursor-pointer"
                           src={technical_sheet.photo_d.path}
                           alt="Foto delantera"
@@ -1161,7 +1226,7 @@ const ProductionOrderRow = ({
                           padding: '3px',
                         }}
                       >
-                        <img
+                        <LoadingImage
                           className="w-100 h-100 object-fit-contain cursor-pointer"
                           src={technical_sheet.photo_t.path}
                           alt="Foto delantera"
@@ -1548,8 +1613,7 @@ const ProductionOrderRow = ({
                     isDisabled={is_reference_reasigned}
                     styles={getSelectStylesInsertUniq()}
                   />
-                ) : technical_sheet?.products?.length > 0 ||
-                  !!production_changes_technical_sheet?.product_stara ? (
+                ) : technical_sheet?.products?.length > 0 || !!product_stara_change ? (
                   <Select
                     value={
                       options.find((option) => option.value === curveRow?.reference_id) ?? null
@@ -1583,6 +1647,8 @@ const ProductionOrderRow = ({
                     }}
                     disabled={is_reference_reasigned}
                     onClick={() => {
+                      setFormDataStara(initialFormDataStara())
+                      setValidatedAdd(null)
                       setModalAddProductStara(true)
                     }}
                   >
@@ -1681,15 +1747,16 @@ const ProductionOrderRow = ({
                       })
                     }}
                     onBlur={() => {
-                      if (quantity === '' || quantity === null) {
-                        handleQuantityChange(destination, size.id, 0)
-                      }
-
+                      handleQuantityBlur(destination, size.id, quantity)
                       setFocusedInput(null)
                     }}
                     onKeyDown={(e) => {
                       if (['e', 'E', '+', '-', '.', ','].includes(e.key)) {
                         e.preventDefault()
+                      }
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        e.currentTarget.blur()
                       }
                     }}
                     onChange={(e) => {
@@ -1716,19 +1783,41 @@ const ProductionOrderRow = ({
                   type="number"
                   min={0}
                   step={1}
-                  disabled={!curveRow?.reference_id}
+                  disabled={
+                    is_reference_reasigned ||
+                    (!curveRow?.reference_id && !getDefaultReference(destination))
+                  }
                   value={
-                    getDestinationTotal(destination) > 0
-                      ? getDestinationTotal(destination)
-                      : (builderTotals[destination] ?? '')
+                    editingTotal?.destination === destination
+                      ? editingTotal.value
+                      : getDestinationTotal(destination)
                   }
                   className="table-input border-0 shadow-none py-2px font-inter w-100 text-center fw-semibold"
                   style={{
                     background: 'transparent',
                     outline: 'none',
                   }}
-                  onChange={(e) => handleBuilderTotalChange(destination, e.target.value)}
-                  onKeyDown={(e) => handleBuilderTotalKeyDown(e, destination)}
+                  onFocus={() =>
+                    setEditingTotal({
+                      destination,
+                      value: String(getDestinationTotal(destination) || ''),
+                    })
+                  }
+                  onChange={(e) => {
+                    if (/^\d*$/.test(e.target.value)) {
+                      setEditingTotal({ destination, value: e.target.value })
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (['e', 'E', '+', '-', '.', ','].includes(e.key)) {
+                      e.preventDefault()
+                    }
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      e.currentTarget.blur()
+                    }
+                  }}
+                  onBlur={() => handleBuilderTotalBlur(destination)}
                 />
               ) : (
                 <span className="table-input fw-semibold">{getDestinationTotal(destination)}</span>
@@ -1766,7 +1855,7 @@ const ProductionOrderRow = ({
                           className={`gap-2 w-100 ${
                             !isProcessEnabled(process)
                               ? 'status-badge-aux-no-place badge-status-disabled-aux'
-                              : `${getStatusBadgeClass(getProcessStatus(process, detail))} status-badge-aux`
+                              : `${partialOf(process) ? 'status-badge-pending' : getStatusBadgeClass(getProcessStatus(process, detail))} status-badge-aux`
                           }`}
                         >
                           {!isProcessEnabled(process) ? (
@@ -1787,11 +1876,42 @@ const ProductionOrderRow = ({
                           ) : (
                             <input
                               type="date"
-                              value={programation[process.id]?.date}
+                              value={programation[process.id]?.date ?? ''}
                               onChange={(e) => handleDateChange(process.id, e.target.value)}
-                              className="font-inter text-center border-0 shadow-none cursor-pointer fs-base text-kanri-body"
+                              min={new Date().toLocaleDateString('en-CA')}
+                              className={`font-inter text-center border-0 shadow-none cursor-pointer fs-base ${
+                                unworkedDateOf(process)
+                                  ? 'date-unworked'
+                                  : partialOf(process)
+                                    ? 'text-plan-partial'
+                                    : 'text-kanri-body'
+                              }`}
                               style={{ background: 'transparent', outline: 'none' }}
-                              disabled={!formData.production_place || is_reference_reasigned}
+                              disabled={
+                                !formData.production_place ||
+                                is_reference_reasigned ||
+                                dateLocked(process)
+                              }
+                              title={
+                                dateLocked(process)
+                                  ? 'Esta referencia ya se trabajó en este proceso: su fecha no se puede cambiar.'
+                                  : undefined
+                              }
+                            />
+                          )}
+                          {unworkedDateOf(process) && (
+                            <CellError
+                              title="Fecha sin trabajar"
+                              messages={[unworkedMessage(unworkedDateOf(process))]}
+                            />
+                          )}
+                          {partialOf(process) && (
+                            <CellError
+                              tone="warning"
+                              title="Trabajada en parte"
+                              messages={[
+                                `Se trabajó en parte: se hizo ${partialOf(process).done.join(', ') || 'una parte'} y falta ${partialOf(process).missing.join(', ')}. Es solo un aviso: lo que falta se programa en el turno.`,
+                              ]}
                             />
                           )}
 
@@ -2107,7 +2227,7 @@ const ProductionOrderRow = ({
         </td>
       </tr>
 
-      {openModalReasigned && (
+      {showModalReasigned && (
         <ModalAddReassignmentCurveProgramation
           openModalReasigned={openModalReasigned}
           setOpenModalReasigned={setOpenModalReasigned}
@@ -2117,18 +2237,12 @@ const ProductionOrderRow = ({
           fetchProducts={fetchProducts}
           product={technical_sheet.product ?? null}
           product_stara={technical_sheet.products?.[0] ?? null}
-          product_stara_aux={production_changes_technical_sheet?.product_stara ?? null}
-          sizes_data={technical_sheet.product.trademark.sizes ?? null}
           curve={curve}
-          setCurve={setCurve}
           onReassignmentsChange={onReassignmentsChange}
           onOrderChange={onOrderChange}
           technical_sheet={technical_sheet}
-          dataModal={dataModal}
-          setDataModal={setDataModal}
-          production_changes={production_changes_all}
+          production_changes={getProductionChanges()}
           production_reassignments={production_reassignments}
-          getCurveActualized={getCurveActualized}
           selectedReferences={selectedReferences}
           setSelectedReferences={setSelectedReferences}
           hasReassignment={hasReassignment}
@@ -2136,7 +2250,7 @@ const ProductionOrderRow = ({
         />
       )}
 
-      {openModalPriority && (
+      {showModalPriority && (
         <ModalDefinePriority
           openModalPriority={openModalPriority}
           setOpenModalPriority={setOpenModalPriority}
@@ -2149,13 +2263,14 @@ const ProductionOrderRow = ({
         />
       )}
 
-      {modalAddProductStara &&
+      {showModalAddProductStara &&
         createPortal(
           <CModal
             visible={modalAddProductStara}
             onClose={() => {
               setModalAddProductStara(false)
-              setFormDataStara({})
+              setFormDataStara(initialFormDataStara())
+              setValidatedAdd(null)
             }}
             alignment="center"
             className="font-montserrat"
@@ -2175,27 +2290,30 @@ const ProductionOrderRow = ({
                     name="code"
                     value={formDataStara.code}
                     onChange={(e) => {
-                      const { name, value } = e.target
-                      setFormDataStara((prev) => ({
-                        ...prev,
-                        ['code']: value.toUpperCase(),
-                      }))
+                      const code = e.target.value.toUpperCase()
+                      setFormDataStara((prev) => ({ ...prev, code }))
                     }}
-                    invalid={!!errors_create?.['code']}
-                    valid={!errors_create?.['code'] && formDataStara.code !== '' && validatedAdd}
+                    invalid={staraCodeErrors.length > 0 || !!createErrors?.['code']}
+                    valid={
+                      staraCodeErrors.length === 0 &&
+                      !createErrors?.['code'] &&
+                      formDataStara.code !== '' &&
+                      validatedAdd
+                    }
                     className="font-montserrat input-custom"
                   />
-
                   <CFormFeedback invalid>
-                    {errors_create?.['code']?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
-                        <BadgeAlert size={13} />
-                        <small className="font-inter ws-pre-line">{error}</small>
-                      </div>
-                    ))}
+                    {(staraCodeErrors.length > 0 ? staraCodeErrors : createErrors?.['code'])?.map(
+                      (error, index) => (
+                        <div key={index} className="d-flex align-items-center gap-1 error-message">
+                          <BadgeAlert size={13} />
+                          <small className="font-inter ws-pre-line">{error}</small>
+                        </div>
+                      ),
+                    )}
                   </CFormFeedback>
                   <CFormFeedback valid>
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
                       <small className="font-inter">Dato Válido</small>
                     </div>
@@ -2210,29 +2328,27 @@ const ProductionOrderRow = ({
                     type="text"
                     name="trademark_id"
                     value={
-                      !!trademarks && formDataStara.code
-                        ? trademarks.find((opt) => opt.id === formDataStara.trademark_id)?.name
-                        : ''
+                      trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.name ?? ''
                     }
                     disabled
                     className="font-montserrat custom-input"
-                    invalid={!!errors_create?.['trademark_id']}
+                    invalid={!!createErrors?.['trademark_id']}
                     valid={
-                      !errors_create?.['trademark_id'] &&
-                      formDataStara.trademark_id !== '' &&
+                      !createErrors?.['trademark_id'] &&
+                      !!formDataStara.trademark_id &&
                       validatedAdd
                     }
                   />
                   <CFormFeedback invalid className={isInvalidTrademarkStara ? 'd-block' : 'd-none'}>
-                    {errors_create?.['trademark_id']?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
+                    {createErrors?.['trademark_id']?.map((error, index) => (
+                      <div key={index} className="d-flex align-items-center gap-1 error-message">
                         <BadgeAlert size={13} />
                         <small className="font-inter">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
                   <CFormFeedback valid className={isValidTrademarkStara ? 'd-block' : 'd-none'}>
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
                       <small className="font-inter">Dato Válido</small>
                     </div>
@@ -2240,37 +2356,36 @@ const ProductionOrderRow = ({
                 </CCol>
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-                    <TextInitial size={15} /> Grupo
+                    <TextInitial size={15} />
+                    Grupo
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
                     name="group"
                     value={
-                      !!trademarks && formDataStara.code
-                        ? trademarks.find((opt) => opt.id === formDataStara.trademark_id)?.group[0]
-                            ?.name
-                        : ''
+                      trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.group?.[0]
+                        ?.name ?? ''
                     }
                     disabled
                     className="font-montserrat custom-input"
-                    invalid={!!errors_create?.['trademark_id']}
+                    invalid={!!createErrors?.['trademark_id']}
                     valid={
-                      !errors_create?.['trademark_id'] &&
-                      formDataStara.trademark_id !== '' &&
+                      !createErrors?.['trademark_id'] &&
+                      !!formDataStara.trademark_id &&
                       validatedAdd
                     }
                   />
                   <CFormFeedback invalid>
-                    {errors_create?.['trademark_id']?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
+                    {createErrors?.['trademark_id']?.map((error, index) => (
+                      <div key={index} className="d-flex align-items-center gap-1 error-message">
                         <BadgeAlert size={13} />
                         <small className="font-inter ws-pre-line">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
                   <CFormFeedback valid>
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
                       <small className="font-inter">Dato Válido</small>
                     </div>
@@ -2278,7 +2393,8 @@ const ProductionOrderRow = ({
                 </CCol>
                 <CCol md={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-                    <TextInitial size={15} /> Categoria
+                    <TextInitial size={15} />
+                    Categoria
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
@@ -2291,23 +2407,23 @@ const ProductionOrderRow = ({
                     }
                     disabled
                     className="font-montserrat custom-input"
-                    invalid={!!errors_create?.['category_id']}
+                    invalid={!!createErrors?.['category_id']}
                     valid={
-                      !errors_create?.['category_id'] &&
+                      !createErrors?.['category_id'] &&
                       formDataStara.category_id !== '' &&
                       validatedAdd
                     }
                   />
                   <CFormFeedback invalid className={isInvalidCategoryStara ? 'd-block' : 'd-none'}>
-                    {errors_create?.['category_id']?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
+                    {createErrors?.['category_id']?.map((error, index) => (
+                      <div key={index} className="d-flex align-items-center gap-1 error-message">
                         <BadgeAlert size={13} />
                         <small className="font-inter">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
                   <CFormFeedback valid className={isValidCategoryStara ? 'd-block' : 'd-none'}>
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
                       <small className="font-inter">Dato Válido</small>
                     </div>
@@ -2328,9 +2444,9 @@ const ProductionOrderRow = ({
                     }
                     disabled
                     className="font-montserrat custom-input"
-                    invalid={!!errors_create?.['subcategory_id']}
+                    invalid={!!createErrors?.['subcategory_id']}
                     valid={
-                      !errors_create?.['subcategory_id'] &&
+                      !createErrors?.['subcategory_id'] &&
                       formDataStara.subcategory_id !== '' &&
                       validatedAdd
                     }
@@ -2339,15 +2455,15 @@ const ProductionOrderRow = ({
                     invalid
                     className={isInvalidSubcategoryStara ? 'd-block' : 'd-none'}
                   >
-                    {errors_create?.['subcategory_id']?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
+                    {createErrors?.['subcategory_id']?.map((error, index) => (
+                      <div key={index} className="d-flex align-items-center gap-1 error-message">
                         <BadgeAlert size={13} />
                         <small className="font-inter">{error}</small>
                       </div>
                     ))}
                   </CFormFeedback>
                   <CFormFeedback valid className={isValidSubcategoryStara ? 'd-block' : 'd-none'}>
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
                       <small className="font-inter">Dato Válido</small>
                     </div>
@@ -2371,8 +2487,9 @@ const ProductionOrderRow = ({
                 onClick={() => {
                   handleSubmit()
                 }}
+                disabled={saving}
               >
-                <Save size={16} />
+                {saving ? <CSpinner size="sm" /> : <Save size={16} />}
                 Guardar
               </CButton>
             </CModalFooter>
@@ -2380,7 +2497,7 @@ const ProductionOrderRow = ({
           document.body,
         )}
 
-      {openModalChangePlace &&
+      {showModalChangePlace &&
         createPortal(
           <CModal
             visible={openModalChangePlace}
@@ -2527,8 +2644,9 @@ const ProductionOrderRow = ({
                 onClick={() => {
                   handleSaveChangePlace()
                 }}
+                disabled={saving}
               >
-                <Save size={16} />
+                {saving ? <CSpinner size="sm" /> : <Save size={16} />}
                 Guardar
               </CButton>
             </CModalFooter>
@@ -2568,7 +2686,7 @@ const ProductionOrderRow = ({
               <X size={20} />
             </button>
 
-            <img
+            <LoadingImage
               className="object-fit-contain rounded-12"
               src={showFullscreen}
               alt="Vista ampliada"

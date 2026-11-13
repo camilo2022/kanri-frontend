@@ -6,11 +6,13 @@ import {
   CModalBody,
   CModalFooter,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import { Save } from 'lucide-react'
 import { useState, useMemo, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { createPortal } from 'react-dom'
+import { useSelector } from 'react-redux'
 
 const ModalDefinePriority = ({
   openModalPriority,
@@ -22,6 +24,7 @@ const ModalDefinePriority = ({
   priority_rules,
   changeFormData,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [priorityChecks, setPriorityChecks] = useState({})
 
   useEffect(() => {
@@ -357,8 +360,9 @@ const ModalDefinePriority = ({
           size="sm"
           className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
           onClick={handleSubmit}
+          disabled={saving}
         >
-          <Save size={16} />
+          {saving ? <CSpinner size="sm" /> : <Save size={16} />}
           Guardar
         </CButton>
       </CModalFooter>

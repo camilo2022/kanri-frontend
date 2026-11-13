@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import SupplyTypesService from '../../services/supply_types.service'
 import SuppliesService from '../../services/supplies.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './supplyTypes/List'
 import Create from './supplyTypes/Create'
 import Edit from './supplyTypes/Edit'
 import Supplies from './Supplies'
 import Settings from './supplyTypes/Settings'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const SupplyTypes = () => {
   const dispatch = useDispatch()
@@ -16,6 +19,7 @@ const SupplyTypes = () => {
   const [supplyType, setSupplyType] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -35,6 +39,7 @@ const SupplyTypes = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -127,7 +132,7 @@ const SupplyTypes = () => {
       var url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'supplies.xlsx'
+      link.download = 'insumos.xlsx'
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -147,8 +152,43 @@ const SupplyTypes = () => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/typification/supply_types',
+        view.supply_type.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Insumo' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createSupplyType} errors={errors} />
 
@@ -168,14 +208,12 @@ const SupplyTypes = () => {
       case 'settings':
         return (
           <Settings
+            fetchCatalog={fetchCatalog}
             supply_type={supplyType}
             onChangeView={changeView}
             errors={errors}
-            loading={loading}
             setting={setting}
             models={models}
-            supply_types={data?.supply_types}
-            fetchSupplyTypes={fetchSupplyTypes}
           />
         )
 
@@ -188,7 +226,6 @@ const SupplyTypes = () => {
             onChangeView={changeView}
             deleteSupplyType={deleteSupplyType}
             restore={restore}
-            errors={errors}
             generateExcel={generateExcel}
             importExcel={importExcel}
           />

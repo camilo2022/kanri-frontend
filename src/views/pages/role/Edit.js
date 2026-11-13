@@ -8,6 +8,7 @@ import {
   CFormFeedback,
   CFormLabel,
   CInputGroup,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -15,9 +16,19 @@ import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'luci
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
 
 const Edit = ({ role, onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
   useEffect(() => {
@@ -46,6 +57,7 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(role.id, formData)
           setValidated(true)
@@ -53,14 +65,12 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              title: '',
-              description: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Roles' })
-          }, 2510)
+          setFormData({
+            name: '',
+            title: '',
+            description: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Roles' })
         } catch (error) {
           setValidated(true)
         }
@@ -108,12 +118,12 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -136,12 +146,12 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
             name="title"
             value={formData.title}
             onChange={handleChange}
-            invalid={!!errors?.title}
-            valid={!errors?.title && formData.title !== '' && validated}
+            invalid={!!errorsOf('title')}
+            valid={!errorsOf('title') && formData.title !== '' && showValid('title')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.title?.map((error, index) => (
+            {errorsOf('title')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -165,12 +175,14 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              invalid={!!errors?.description}
-              valid={!errors?.description && formData.description !== '' && validated}
+              invalid={!!errorsOf('description')}
+              valid={
+                !errorsOf('description') && formData.description !== '' && showValid('description')
+              }
               className="font-montserrat input-custom"
             />
             <CFormFeedback invalid>
-              {errors?.description?.map((error, index) => (
+              {errorsOf('description')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
@@ -195,8 +207,9 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

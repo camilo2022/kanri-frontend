@@ -33,6 +33,7 @@ export default [
     },
     rules: {
       ...eslintPluginReactHooks.configs.recommended.rules,
+      'no-console': 'warn',
     },
   },
   eslintPluginPrettierRecommended,

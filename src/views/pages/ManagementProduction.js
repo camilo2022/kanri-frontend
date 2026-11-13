@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useState, useEffect, useRef } from 'react'
 import CollectionsService from '../../services/collections.service'
 import SupplyTypesService from '../../services/supply_types.service'
 import SuppliesService from '../../services/supplies.service'
@@ -15,15 +14,13 @@ import BuildersService from '../../services/builders.service'
 import ProcessesService from '../../services/processes.service'
 
 const ManagementProduction = () => {
-  const dispatch = useDispatch()
-  const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState({})
   const [errorsCreate, setErrorsCreate] = useState({})
   const [errorsBuilder, setErrorsBuilder] = useState({})
 
   const [collections, setCollections] = useState(null)
   const [collection, setCollection] = useState(null)
   const [trademarks, setTrademarks] = useState(null)
+  const [trademarkTabs, setTrademarkTabs] = useState({})
   const [trademarksAux, setTrademarksAux] = useState(null)
   const [supplyTypes, setSupplyTypes] = useState(null)
   const [fabrics, setFabrics] = useState(null)
@@ -32,32 +29,15 @@ const ManagementProduction = () => {
   const [products, setProducts] = useState(null)
   const [optStatus, setOptStatus] = useState(null)
   const [categories, setCategories] = useState(null)
-  const [subcategories, setSubcategories] = useState()
   const [builders, setBuilders] = useState(null)
   const [processes, setProcesses] = useState(null)
   const [priorityChecks, setPriorityChecks] = useState(null)
   const [priorityLevels, setPriorityLevels] = useState(null)
   const [priorityRules, setPriorityRules] = useState(null)
-
-  useEffect(() => {
-    fetchCollections()
-    fetchSupplyTypes({ in_production_order: 'true' })
-    fetchSupplierTypes({ in_production_order: 'true' })
-    fetchTrademarks()
-    fetchCategories()
-    fetchBuilders()
-    fetchProcesses({ in_production_order: true })
-  }, [])
-
-  useEffect(() => {
-    if (!supplyTypes) return
-    fetchFabrics()
-  }, [supplyTypes])
-
-  useEffect(() => {
-    if (!supplierTypes) return
-    fetchSuppliers()
-  }, [supplierTypes])
+  const [unworkedDates, setUnworkedDates] = useState([])
+  const [workedProcesses, setWorkedProcesses] = useState([])
+  const [readyReferences, setReadyReferences] = useState([])
+  const lastRequest = useRef(0)
 
   const fetchCollections = async (params) => {
     try {
@@ -71,16 +51,22 @@ const ManagementProduction = () => {
           : [],
       )
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
-  const findCollection = async (collection_id) => {
+  const refreshReadyReferences = async (collection_id) => {
+    const response = await ProductionManagementService.find(collection_id)
+    setReadyReferences(response.data.ready_references ?? [])
+    setUnworkedDates(response.data.unworked_dates ?? [])
+    setWorkedProcesses(response.data.worked_processes ?? [])
+  }
+
+  const findCollection = async (collection_id, params) => {
+    const request = ++lastRequest.current
     try {
-      const response = await ProductionManagementService.find(collection_id)
+      const response = await ProductionManagementService.find(collection_id, params)
+      if (request !== lastRequest.current) return
       const collection = response.data.collection
       setCollection(collection)
       setOptStatus(
@@ -94,6 +80,9 @@ const ManagementProduction = () => {
       setPriorityChecks(response.data.checks)
       setPriorityLevels(response.data.levels)
       setPriorityRules(response.data.rules)
+      setUnworkedDates(response.data.unworked_dates ?? [])
+      setWorkedProcesses(response.data.worked_processes ?? [])
+      setReadyReferences(response.data.ready_references ?? [])
       const trademarks = collection.technical_sheets.reduce((acc, technical_sheet) => {
         const product = technical_sheet.product
         const trademark = product?.trademark
@@ -137,11 +126,9 @@ const ManagementProduction = () => {
       }, {})
 
       setTrademarks(trademarks)
+      if (!params?.search) setTrademarkTabs(trademarks)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -150,10 +137,7 @@ const ManagementProduction = () => {
       const response = await SupplyTypesService.all(params)
       setSupplyTypes(response.data.supply_types)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -174,10 +158,7 @@ const ManagementProduction = () => {
           : {},
       )
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -186,10 +167,7 @@ const ManagementProduction = () => {
       const response = await SupplierTypesService.all(params)
       setSupplierTypes(response.data.supplier_types)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -210,10 +188,7 @@ const ManagementProduction = () => {
           : {},
       )
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -222,10 +197,7 @@ const ManagementProduction = () => {
       const response = await ProductsService.all()
       setProducts(response.data.products)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -234,10 +206,7 @@ const ManagementProduction = () => {
       const response = await TrademarksService.all()
       setTrademarksAux(response.data.trademarks)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -246,23 +215,16 @@ const ManagementProduction = () => {
       const response = await CategoriesService.all()
       setCategories(response.data.categories)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
   const fetchSubcategories = async (category_id) => {
     try {
       const response = await SubcategoriesService.all(category_id)
-      setSubcategories(response.data.subcategories)
       return response.data.subcategories
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -322,10 +284,7 @@ const ManagementProduction = () => {
       const response = await BuildersService.all()
       setBuilders(response.data.builders)
     } catch (error) {
-      setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -334,10 +293,29 @@ const ManagementProduction = () => {
       const response = await ProcessesService.all(params)
       setProcesses(response.data.processes)
     } catch (error) {
-      setErrors(error.error)
       throw error
     }
   }
+
+  useEffect(() => {
+    fetchCollections()
+    fetchSupplyTypes({ in_production_order: 'true' })
+    fetchSupplierTypes({ in_production_order: 'true' })
+    fetchTrademarks()
+    fetchCategories()
+    fetchBuilders()
+    fetchProcesses({ in_production_order: true })
+  }, [])
+
+  useEffect(() => {
+    if (!supplyTypes) return
+    fetchFabrics()
+  }, [supplyTypes])
+
+  useEffect(() => {
+    if (!supplierTypes) return
+    fetchSuppliers()
+  }, [supplierTypes])
 
   return (
     <div>
@@ -347,6 +325,7 @@ const ManagementProduction = () => {
         setCollection={setCollection}
         findCollection={findCollection}
         trademarks={trademarks}
+        trademark_tabs={trademarkTabs}
         fabrics={fabrics}
         suppliers={suppliers}
         products={products}
@@ -357,7 +336,6 @@ const ManagementProduction = () => {
         save={save}
         opt_status={optStatus}
         categories={categories}
-        subcategories={subcategories}
         fetchSubcategories={fetchSubcategories}
         create_builder={create_builder}
         update_builder={update_builder}
@@ -369,6 +347,10 @@ const ManagementProduction = () => {
         priority_checks={priorityChecks}
         priority_levels={priorityLevels}
         priority_rules={priorityRules}
+        unworked_dates={unworkedDates}
+        worked_processes={workedProcesses}
+        ready_references={readyReferences}
+        refreshReadyReferences={refreshReadyReferences}
       />
     </div>
   )

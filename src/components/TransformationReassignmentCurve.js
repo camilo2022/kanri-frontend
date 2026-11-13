@@ -11,7 +11,6 @@ import {
   CFormLabel,
   CFormFeedback,
   CPopover,
-  CFormCheck,
 } from '@coreui/react'
 import {
   Plus,
@@ -19,10 +18,15 @@ import {
   BadgeAlert,
   BadgeCheck,
   Save,
-  Layers,
   ArrowDownRight,
+  ArrowRightLeft,
+  Edit,
 } from 'lucide-react'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import useModalPresence from '@/hooks/useModalPresence'
+import ModalAddReassignmentCurve, {
+  getReassignableOrders,
+} from '@/components/ModalAddReassignmentCurve'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
@@ -30,22 +34,20 @@ import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollectio
 const TransformationReassignmentCurve = ({
   production_order,
   technical_sheet,
-  product,
-  sizes,
   sizes_now,
-  dataOrigin,
   errors,
   trademarks,
-  product_stara,
   data,
   setData,
   formData,
-  reasigned,
-  setReasigned,
-  validated,
+  dataNew,
+  setDataNew,
+  hasReassignment,
+  setHasReassignment,
+  products,
+  fetchProducts,
   formDataStara,
   setFormDataStara,
-  findTrademarkByCode,
   productStara,
   setProductStara,
 }) => {
@@ -54,93 +56,78 @@ const TransformationReassignmentCurve = ({
   const [openPopover, setOpenPopover] = useState({
     id: null,
   })
-  const [selectedRows, setSelectedRows] = useState({
-    NACIONAL: false,
-    MEDELLIN: false,
-    STARA: false,
-  })
+  const [modalAddSpecification, setModalAddSpecification] = useState(false)
+  const showModalAddSpecification = useModalPresence(modalAddSpecification)
+  const [selectedReference, setSelectedReference] = useState(null)
+  const [selectedReferences, setSelectedReferences] = useState([])
+
+  const [validatedAdd, setValidatedAdd] = useState(null)
 
   const isInvalidTrademarkStara = !!errors?.['product_stara.trademark_id']
   const isValidTrademarkStara =
-    !errors?.['product_stara.trademark_id'] && formDataStara.trademark_id !== '' && validated
-  const isInvalidCategoryStara = validated
-  const isValidCategoryStara = validated
+    !errors?.['product_stara.trademark_id'] && !!formDataStara.trademark_id && validatedAdd
+  const isInvalidCategoryStara = validatedAdd
+  const isValidCategoryStara = validatedAdd
   const isInvalidSubcategoryStara = !!errors?.['product_stara.subcategory_id']
-  const isValidSubcategoryStara =
-    !errors?.['product_stara.subcategory_id'] && formDataStara.subcategory_id !== '' && validated
+  const isValidSubcategoryStara = !errors?.['product_stara.subcategory_id'] && validatedAdd
 
-  const toggleRowSelect = (location) => {
-    const row = dataOrigin?.find((row) => row.location === location)
-
-    if (!row || !hasAvailableUnits(row)) {
-      return
+  const getCodeErrors = (code) => {
+    if (!code) {
+      return ['Es obligatorio.']
     }
 
-    setSelectedRows((prev) => ({
-      ...prev,
-      [location]: !prev[location],
-    }))
+    const trademark = trademarks?.find((item) => item.id === formDataStara.trademark_id)
+
+    if (!trademark) {
+      return ['No se encontró la marca STARA DENIM.']
+    }
+
+    const validations = trademark.settings?.validations ?? []
+    const isValid = validations.some((validation) =>
+      new RegExp(validation.regex.slice(1, validation.regex.lastIndexOf('/'))).test(code),
+    )
+
+    return isValid
+      ? []
+      : [
+          `No cumple con ninguna de las validaciones:\n• ${validations
+            .map((validation) => validation.message)
+            .join('\n• ')}`,
+        ]
   }
 
-  useEffect(() => {
-    const hasSelectedRow = Object.values(selectedRows).some(Boolean)
+  const codeErrors = validatedAdd ? getCodeErrors(formDataStara.code) : []
 
-    setReasigned(hasSelectedRow)
-  }, [selectedRows, setReasigned])
+  const openModalAddProductStara = () => {
+    setFormDataStara({
+      code: productStara?.code ?? '',
+      trademark_id: trademarks?.find((trademark) => trademark.name === 'STARA DENIM')?.id ?? null,
+    })
+    setValidatedAdd(null)
+    setModalAddProductStara(true)
+  }
 
-  useEffect(() => {
-    if (!formDataStara.code) {
-      setFormDataStara((prev) => {
-        return { ...prev, trademark_id: null }
-      })
+  const closeModalAddProductStara = () => {
+    setModalAddProductStara(false)
+    setValidatedAdd(null)
+  }
+
+  const saveProductStara = () => {
+    setValidatedAdd(true)
+
+    if (getCodeErrors(formDataStara.code).length > 0) {
       return
     }
 
-    const trademark = findTrademarkByCode(formDataStara.code)
-
-    if (trademark) {
-      setFormDataStara((prev) => ({
-        ...prev,
-        trademark_id: trademark.id,
-      }))
-    }
-  }, [formDataStara.code, trademarks])
-
-  const hasAvailableUnits = (row) => {
-    return sizes?.some((size) => Number(row?.sizes?.[size.id]?.quantity || 0) > 0)
+    closeModalAddProductStara()
+    setProductStara({
+      code: formDataStara.code,
+      trademark_id: formDataStara.trademark_id,
+    })
   }
 
   const handleChange = (rowIndex, sizeId, value) => {
     const inputQuantity = value === '' ? 0 : Number(value)
-    const currentQuantityInRow = Number(data[rowIndex]?.sizes?.[sizeId]?.quantity || 0)
-
-    if (!sizeLimits[sizeId]) {
-      setData((prev) =>
-        prev.map((row, index) => {
-          if (index !== rowIndex) return row
-
-          return {
-            ...row,
-            sizes: {
-              ...row.sizes,
-              [sizeId]: {
-                ...row.sizes[sizeId],
-                quantity: inputQuantity,
-              },
-            },
-          }
-        }),
-      )
-
-      return
-    }
-
-    const currentAssignedOthers = (sizeLimits[sizeId].assigned || 0) - currentQuantityInRow
-    const maxAllowedForThisInput = (sizeLimits[sizeId].maxAvailable || 0) - currentAssignedOthers
-
-    if (inputQuantity > maxAllowedForThisInput) {
-      return
-    }
 
     setData((prev) =>
       prev.map((row, index) => {
@@ -160,6 +147,38 @@ const TransformationReassignmentCurve = ({
     )
   }
 
+  const targetProduct = useMemo(
+    () => ({
+      id: formData.reference,
+      code: formData.reference,
+      subcategory_id: technical_sheet.product.subcategory_id,
+      trademark: technical_sheet.product.trademark,
+    }),
+    [formData.reference, technical_sheet],
+  )
+
+  const targetProductStara = useMemo(
+    () => (productStara ? { id: productStara.code, code: productStara.code } : null),
+    [productStara],
+  )
+
+  const hasReassignableOrders = useMemo(
+    () => getReassignableOrders(products, targetProduct, production_order.id).length > 0,
+    [products, targetProduct, production_order.id],
+  )
+
+  useEffect(() => {
+    if (!products) fetchProducts()
+  }, [])
+
+  const openReassignment = () => {
+    setSelectedReference({
+      label: `${technical_sheet.product.code}-${production_order.cut}`,
+      value: production_order.id,
+    })
+    setModalAddSpecification(true)
+  }
+
   const handleChangeReference = (location, value) => {
     setData((prev) =>
       prev.map((row) => {
@@ -172,80 +191,6 @@ const TransformationReassignmentCurve = ({
       }),
     )
   }
-
-  const availablePerSize = useMemo(() => {
-    if (!reasigned || !sizes || !dataOrigin || !data) {
-      return {}
-    }
-
-    const result = {}
-
-    sizes.forEach((size) => {
-      const sizeId = size.id
-
-      const stockAvailable = dataOrigin.reduce((sum, row) => {
-        if (!selectedRows[row.location]) {
-          return sum
-        }
-
-        return sum + Number(row.sizes?.[sizeId]?.quantity || 0)
-      }, 0)
-
-      const requested = data.reduce((sum, row) => {
-        return sum + Number(row.sizes?.[sizeId]?.quantity || 0)
-      }, 0)
-
-      const remaining = stockAvailable - requested
-
-      result[sizeId] = {
-        totalSelected: stockAvailable,
-        remaining,
-        isNegative: remaining < 0,
-      }
-    })
-
-    return result
-  }, [reasigned, sizes, dataOrigin, data, selectedRows])
-
-  const sizeLimits = useMemo(() => {
-    if (!reasigned || !sizes_now || !dataOrigin || !data) {
-      return {}
-    }
-
-    const limits = {}
-
-    sizes_now.forEach((size) => {
-      const sizeId = size.id
-
-      const sizeExistsInOrigin = dataOrigin.some(
-        (row) => selectedRows[row.location] && row.sizes?.[sizeId] !== undefined,
-      )
-
-      if (!sizeExistsInOrigin) {
-        return
-      }
-
-      const originalTotal = dataOrigin.reduce((sum, row) => {
-        if (!selectedRows[row.location]) {
-          return sum
-        }
-
-        return sum + Number(row.sizes?.[sizeId]?.quantity || 0)
-      }, 0)
-
-      const assignedTotal = data.reduce((sum, row) => {
-        return sum + Number(row.sizes?.[sizeId]?.quantity || 0)
-      }, 0)
-
-      limits[sizeId] = {
-        maxAvailable: originalTotal,
-        assigned: assignedTotal,
-        remaining: originalTotal - assignedTotal,
-      }
-    })
-
-    return limits
-  }, [reasigned, sizes_now, dataOrigin, data, selectedRows])
 
   const options = formData.reference
     ? [
@@ -273,254 +218,26 @@ const TransformationReassignmentCurve = ({
       ]
     : []
 
-  const calculateCascadeStockForSize = (sizeId, dataOrigin, data) => {
-    if (!reasigned) {
-      return dataOrigin.reduce((acc, row) => {
-        acc[row.location] = Number(row.sizes?.[sizeId]?.quantity || 0)
-        return acc
-      }, {})
-    }
-
-    const locationOrder = ['NACIONAL', 'MEDELLIN', 'STARA']
-
-    let pendingDemand = data?.reduce((total, row) => {
-      return total + Number(row.sizes?.[sizeId]?.quantity || 0)
-    }, 0)
-
-    const finalBalances = {}
-
-    locationOrder.forEach((loc) => {
-      const auxRow = dataOrigin.find((r) => r.location === loc)
-      const availableStock = Number(auxRow?.sizes?.[sizeId]?.quantity || 0)
-
-      if (pendingDemand > 0) {
-        if (availableStock >= pendingDemand) {
-          finalBalances[loc] = availableStock - pendingDemand
-          pendingDemand = 0
-        } else {
-          finalBalances[loc] = 0
-          pendingDemand -= availableStock
-        }
-      } else {
-        finalBalances[loc] = availableStock
-      }
-    })
-
-    return finalBalances
-  }
-
   return (
     <>
       <div>
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <div className="d-flex align-items-center gap-2">
-            <span className="badge bg-primary text-white fw-bold px-2 py-2 rounded text-wrap text-start">
-              <Layers size={14} className="me-1" />{' '}
-              {`CURVA DE ORIGEN REF. ${technical_sheet.product.code} - ${production_order.cut}`}
-            </span>
-          </div>
-        </div>
-        <div className="table-responsive mb-4 border rounded">
-          <table
-            className="table align-middle mb-0 w-100"
-            style={{ borderCollapse: 'separate', borderSpacing: 0 }}
-          >
-            <thead className="bg-kanri-gray-50">
-              <tr className="font-poppins">
-                <th
-                  rowSpan={2}
-                  className="text-center align-middle"
-                  style={{ ...thStyle, width: '50px' }}
-                >
-                  USAR
-                </th>
-                <th
-                  rowSpan={2}
-                  className="text-center align-middle"
-                  style={{ ...thStyle, minWidth: '100px' }}
-                >
-                  -
-                </th>
-                <th
-                  rowSpan={2}
-                  className="text-center align-middle"
-                  style={{ ...thStyle, minWidth: '200px' }}
-                >
-                  REFERENCIA
-                </th>
-                <th
-                  colSpan={technical_sheet?.product?.trademark?.sizes?.length}
-                  className="text-center align-middle"
-                  style={{ ...thStyleGroup }}
-                >
-                  TALLAS
-                </th>
-                <th
-                  rowSpan={2}
-                  className="text-center align-middle"
-                  style={{ ...thStyle, minWidth: '90px' }}
-                >
-                  TOTAL
-                </th>
-              </tr>
-              <tr className="font-poppins">
-                {technical_sheet?.product?.trademark?.sizes?.map((size) => {
-                  return (
-                    <th
-                      key={size.id}
-                      className="text-center"
-                      style={{
-                        ...thStyleGroup,
-                        minWidth: '100px',
-                      }}
-                    >
-                      {size.name}
-                    </th>
-                  )
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {dataOrigin?.map((row, rowIndex) => {
-                const isChecked = !!selectedRows[row.location]
-                return (
-                  <tr
-                    key={row.location}
-                    style={{
-                      backgroundColor: isChecked ? 'var(--kanri-gray-50)' : 'var(--kanri-surface)',
-                    }}
-                    className="font-inter"
-                  >
-                    <td className="table-input-spc text-center align-middle border-end">
-                      <CFormCheck
-                        checked={isChecked}
-                        onChange={() => toggleRowSelect(row.location)}
-                        disabled={
-                          !hasAvailableUnits(row) ||
-                          data?.reduce((total, row) => {
-                            return (
-                              total +
-                              sizes_now?.reduce((subtotal, size) => {
-                                return subtotal + Number(row.sizes[size.id]?.quantity || 0)
-                              }, 0)
-                            )
-                          }, 0) > 0
-                        }
-                      />
-                    </td>
-                    <td
-                      className={`justify-content-between gap-2 text-center align-middle ${errors?.[row.location] ? 'd-flex' : ''}`}
-                      style={{ ...thStyle, minWidth: '100px' }}
-                    >
-                      {row.location || '-'}
-                    </td>
-                    <td className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
-                      {row.reference || '-'}
-                    </td>
-                    {sizes?.map((size) => {
-                      const sizeBalances = calculateCascadeStockForSize(size.id, dataOrigin, data)
-
-                      const originalQty = row.sizes[size.id]?.quantity || 0
-                      const remainingQty = sizeBalances[row.location] ?? originalQty
-                      const isModified = remainingQty !== originalQty
-                      return (
-                        <td
-                          key={size.id}
-                          className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle"
-                        >
-                          <div className="d-flex align-items-center justify-content-center gap-1 table-input border-0 shadow-none py-1 font-inter w-100 text-center">
-                            {isModified && (
-                              <>
-                                <span className="text-muted text-decoration-line-through small">
-                                  {originalQty}
-                                </span>
-                                <span className="text-muted small fs-xs">➔</span>
-                              </>
-                            )}
-
-                            <span
-                              className={`${
-                                remainingQty === 0
-                                  ? 'text-danger'
-                                  : isModified
-                                    ? 'text-success'
-                                    : 'text-dark'
-                              }`}
-                            >
-                              {remainingQty}
-                            </span>
-                          </div>
-                        </td>
-                      )
-                    })}
-                    <td className="table-input-spc py-2 px-2 text-muted text-center border-end border-light align-middle fw-bold">
-                      {Object.values(row.sizes || {}).reduce((acc, size) => {
-                        return acc + size.quantity
-                      }, 0)}
-                    </td>
-                  </tr>
-                )
-              })}
-              <tr className="font-poppins">
-                <td colSpan={3} className="text-center align-middle" style={{ ...thStyle }}>
-                  TOTALES:
-                </td>
-                {sizes?.map((size) => {
-                  return (
-                    <td
-                      key={size.id}
-                      className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm"
-                    >
-                      {dataOrigin?.reduce((acc, row) => {
-                        return acc + row.sizes[size.id].quantity
-                      }, 0)}
-                    </td>
-                  )
-                })}
-                <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
-                  {dataOrigin?.reduce((total, row) => {
-                    return (
-                      total +
-                      sizes?.reduce((subtotal, size) => {
-                        return subtotal + Number(row.sizes[size.id].quantity || 0)
-                      }, 0)
-                    )
-                  }, 0)}
-                </td>
-              </tr>
-              {reasigned && (
-                <tr className="font-poppins">
-                  <td colSpan={3} className="text-center align-middle" style={{ ...thStyle }}>
-                    DISPONIBLE PARA REASIGNAR:
-                  </td>
-                  {sizes?.map((size) => {
-                    const state = availablePerSize[size.id]
-                    return (
-                      <td
-                        key={size.id}
-                        className={`fs-sm py-3 px-2 text-center border-end border-light fw-bold font-inter ${state?.isNegative ? 'text-danger bg-danger-subtle' : 'text-success'}`}
-                      >
-                        {state?.remaining ?? 0}
-                      </td>
-                    )
-                  })}
-                  <td className="text-primary py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
-                    {Object.values(availablePerSize).reduce(
-                      (acc, curr) => acc + (curr.remaining || 0),
-                      0,
-                    )}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
         {sizes_now?.length > 0 && (
           <>
-            <div className="d-flex align-items-center gap-2 mb-2">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
               <span className="badge bg-success text-white fw-bold px-2 py-2 rounded text-wrap text-start">
-                <ArrowDownRight size={14} className="me-1" /> TABLA DE DESTINO (REASIGNACIÓN)
+                <ArrowDownRight size={14} className="me-1" /> ESPECIFICACIONES DE CURVA
               </span>
+              {formData.reference && hasReassignableOrders && (
+                <CButton
+                  size="sm"
+                  className="d-flex align-items-center gap-2 px-3 shadow-sm text-white"
+                  color="primary"
+                  onClick={openReassignment}
+                >
+                  {hasReassignment ? <Edit size={14} /> : <ArrowRightLeft size={14} />}
+                  {hasReassignment ? 'Editar Reasignación' : 'Reasignar Lote'}
+                </CButton>
+              )}
             </div>
             <div className="table-responsive border rounded">
               <table
@@ -679,9 +396,7 @@ const TransformationReassignmentCurve = ({
                               fontWeight: '500',
                               borderStyle: 'dashed',
                             }}
-                            onClick={() => {
-                              setModalAddProductStara(true)
-                            }}
+                            onClick={openModalAddProductStara}
                           >
                             <Plus size={14} />
                             <span>Agregar producto</span>
@@ -728,7 +443,7 @@ const TransformationReassignmentCurve = ({
                                 handleChange(rowIndex, size.id, value)
                               }
                             }}
-                            disabled={!row.product_id}
+                            disabled={!row.product_id || hasReassignment}
                           />
                         </td>
                       ))}
@@ -772,12 +487,31 @@ const TransformationReassignmentCurve = ({
           </>
         )}
       </div>
+      {showModalAddSpecification && (
+        <ModalAddReassignmentCurve
+          products={products}
+          product={targetProduct}
+          sizes={sizes_now}
+          setData={setData}
+          errors={errors}
+          modalAddSpecification={modalAddSpecification}
+          setModalAddSpecification={setModalAddSpecification}
+          selectedReference={selectedReference}
+          setSelectedReference={setSelectedReference}
+          product_stara={targetProductStara}
+          setModalAddProduct={setModalAddProductStara}
+          dataNew={dataNew}
+          setDataNew={setDataNew}
+          selectedReferences={selectedReferences}
+          setSelectedReferences={setSelectedReferences}
+          hasReassignment={hasReassignment || dataNew?.length > 0}
+          setHasReassignment={setHasReassignment}
+          origin_production_order_id={production_order.id}
+        />
+      )}
       <CModal
         visible={modalAddProductStara}
-        onClose={() => {
-          setModalAddProductStara(false)
-          setFormDataStara({})
-        }}
+        onClose={closeModalAddProductStara}
         alignment="center"
         className="font-montserrat"
       >
@@ -796,26 +530,25 @@ const TransformationReassignmentCurve = ({
                 name="code"
                 value={formDataStara.code}
                 onChange={(e) => {
-                  const { name, value } = e.target
-                  setFormDataStara((prev) => ({
-                    ...prev,
-                    ['code']: value.toUpperCase(),
-                  }))
+                  const code = e.target.value.toUpperCase()
+                  setFormDataStara((prev) => ({ ...prev, code }))
                 }}
-                invalid={!!errors?.['product_stara.code']}
-                valid={!errors?.['product_stara.code'] && formDataStara.code !== '' && validated}
+                invalid={codeErrors.length > 0 || !!errors?.['product_stara.code']}
+                valid={codeErrors.length === 0 && !errors?.['product_stara.code'] && validatedAdd}
                 className="font-montserrat input-custom"
               />
               <CFormFeedback invalid>
-                {errors?.['product_stara.code']?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter ws-pre-line">{error}</small>
-                  </div>
-                ))}
+                {(codeErrors.length > 0 ? codeErrors : errors?.['product_stara.code'])?.map(
+                  (error, index) => (
+                    <div key={index} className="d-flex align-items-center gap-1 error-message">
+                      <BadgeAlert size={13} />
+                      <small className="font-inter ws-pre-line">{error}</small>
+                    </div>
+                  ),
+                )}
               </CFormFeedback>
               <CFormFeedback valid>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -829,30 +562,26 @@ const TransformationReassignmentCurve = ({
               <CFormInput
                 type="text"
                 name="trademark_id"
-                value={
-                  !!trademarks && formDataStara.code
-                    ? trademarks.find((opt) => opt.id === formDataStara.trademark_id)?.name
-                    : ''
-                }
+                value={trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.name ?? ''}
                 disabled
                 className="font-montserrat custom-input"
                 invalid={!!errors?.['product_stara.trademark_id']}
                 valid={
                   !errors?.['product_stara.trademark_id'] &&
-                  formDataStara.trademark_id !== '' &&
-                  validated
+                  !!formDataStara.trademark_id &&
+                  validatedAdd
                 }
               />
               <CFormFeedback invalid className={isInvalidTrademarkStara ? 'd-block' : 'd-none'}>
                 {errors?.['product_stara.trademark_id']?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidTrademarkStara ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -867,30 +596,28 @@ const TransformationReassignmentCurve = ({
                 type="text"
                 name="group"
                 value={
-                  !!trademarks && formDataStara.code
-                    ? trademarks.find((opt) => opt.id === formDataStara.trademark_id)?.group[0]
-                        ?.name
-                    : ''
+                  trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.group?.[0]
+                    ?.name ?? ''
                 }
                 disabled
                 className="font-montserrat custom-input"
                 invalid={!!errors?.['product_stara.trademark_id']}
                 valid={
                   !errors?.['product_stara.trademark_id'] &&
-                  formDataStara.trademark_id !== '' &&
-                  validated
+                  !!formDataStara.trademark_id &&
+                  validatedAdd
                 }
               />
               <CFormFeedback invalid>
                 {errors?.['product_stara.trademark_id']?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter ws-pre-line">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -908,22 +635,18 @@ const TransformationReassignmentCurve = ({
                 disabled
                 className="font-montserrat custom-input"
                 invalid={!!errors?.['product_stara.category_id']}
-                valid={
-                  !errors?.['product_stara.category_id'] &&
-                  formDataStara.category_id !== '' &&
-                  validated
-                }
+                valid={!errors?.['product_stara.category_id'] && validatedAdd}
               />
               <CFormFeedback invalid className={isInvalidCategoryStara ? 'd-block' : 'd-none'}>
                 {errors?.['product_stara.category_id']?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidCategoryStara ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -941,22 +664,18 @@ const TransformationReassignmentCurve = ({
                 disabled
                 className="font-montserrat custom-input"
                 invalid={!!errors?.['product_stara.subcategory_id']}
-                valid={
-                  !errors?.['product_stara.subcategory_id'] &&
-                  formDataStara.subcategory_id !== '' &&
-                  validated
-                }
+                valid={!errors?.['product_stara.subcategory_id'] && validatedAdd}
               />
               <CFormFeedback invalid className={isInvalidSubcategoryStara ? 'd-block' : 'd-none'}>
                 {errors?.['product_stara.subcategory_id']?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidSubcategoryStara ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -965,25 +684,13 @@ const TransformationReassignmentCurve = ({
           </CForm>
         </CModalBody>
         <CModalFooter className="mt-2">
-          <CButton
-            color="secondary"
-            size="sm"
-            onClick={() => {
-              setModalAddProductStara(false)
-            }}
-          >
+          <CButton color="secondary" size="sm" onClick={closeModalAddProductStara}>
             Cancelar
           </CButton>
           <CButton
             size="sm"
             className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-            onClick={() => {
-              setModalAddProductStara(false)
-              setProductStara({
-                code: formDataStara.code,
-                trademark_id: formDataStara.trademark_id,
-              })
-            }}
+            onClick={saveProductStara}
           >
             <Save size={16} />
             Guardar

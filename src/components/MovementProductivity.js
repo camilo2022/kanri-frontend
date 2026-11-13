@@ -1,0 +1,300 @@
+import { useEffect, useState } from 'react'
+import { CSpinner } from '@coreui/react'
+import { Activity, Clock, Gauge, Package, PauseCircle, Users } from 'lucide-react'
+import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
+import no_data from '@/assets/images/no-data.png'
+import { detailMetrics, employeesOf } from '@/utils/productivityMetrics'
+
+const toDate = (value) => (value ? new Date(String(value).replace(' ', 'T')) : null)
+
+const formatTime = (value) => {
+  const date = toDate(value)
+  if (!date) return ''
+  return `${date.getHours() % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${date.getHours() >= 12 ? 'PM' : 'AM'}`
+}
+
+const formatClock = (value) => {
+  if (!value) return ''
+  const [hours, minutes] = String(value).slice(0, 5).split(':').map(Number)
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`
+}
+
+const formatDay = (value) =>
+  String(value ?? '')
+    .slice(0, 10)
+    .split('-')
+    .reverse()
+    .join('/')
+
+const formatMinutes = (minutes) => {
+  const value = Math.round(Number(minutes) || 0)
+  if (value < 60) return `${value} min`
+  return `${Math.floor(value / 60)} h${value % 60 ? ` ${value % 60} min` : ''}`
+}
+
+const formatNumber = (value) => Number(value ?? 0).toLocaleString('es-CO')
+
+const has = (value) => value !== null && value !== undefined
+
+const employeeName = (employee) =>
+  [employee.person?.names, employee.person?.last_names].filter(Boolean).join(' ') || '—'
+
+const weighted = (details) => {
+  const timed = details.filter(
+    (detail) => Number(detail.worked_minutes) > 0 && has(detail.standard_minutes),
+  )
+  const worked = timed.reduce((total, detail) => total + Number(detail.worked_minutes), 0)
+  const standard = timed.reduce((total, detail) => total + Number(detail.standard_minutes), 0)
+  return worked > 0 ? Math.round((standard / worked) * 100) : null
+}
+
+const people = (details) =>
+  new Set(details.flatMap((detail) => (detail.employees ?? []).map((employee) => employee.id))).size
+
+const Kpi = ({ tone, icon, label, value, detail }) => (
+  <div className={`mp-kpi mp-kpi-${tone}`}>
+    <span className="mp-kpi-icon">{icon}</span>
+    <div className="d-flex flex-column">
+      <span className="mp-kpi-label">{label}</span>
+      <span className="mp-kpi-value">{value}</span>
+      {detail && <span className="mp-kpi-detail">{detail}</span>}
+    </div>
+  </div>
+)
+
+const MovementProductivity = ({ movement, load }) => {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (!movement?.id) return
+    load(movement.id)
+      .then((response) => setData(response.data))
+      .catch((failure) =>
+        setError(failure?.message || 'No se pudo consultar la productividad del proceso.'),
+      )
+  }, [movement?.id])
+
+  const destination = movement?.production_order_detail?.destination
+  const details = (data?.productivity_details ?? []).map((detail) => ({
+    ...detail,
+    ...detailMetrics(detail),
+    units: detail.units,
+    employees: employeesOf(detail),
+  }))
+  const byUnits = data?.measurement === 'units'
+  const units = details.reduce((total, detail) => total + Number(detail.units ?? 0), 0)
+  const efficiency = weighted(details)
+  const duration = details.reduce(
+    (total, detail) => total + Number(detail.duration_minutes ?? 0),
+    0,
+  )
+  const borrowed = new Set(
+    details.flatMap((detail) =>
+      (detail.employees ?? [])
+        .filter((employee) => employee.borrowed_from)
+        .map((employee) => employee.id),
+    ),
+  ).size
+  const progress = data?.received ? Math.min(Math.round((units / data.received) * 100), 100) : 0
+
+  const workstations = Object.values(
+    details.reduce((groups, detail) => {
+      const key = `${detail.model?.id}-${detail.model?.name}`
+      groups[key] = groups[key] ?? { key, name: detail.model?.name ?? '—', details: [] }
+      groups[key].details.push(detail)
+      return groups
+    }, {}),
+  ).map((group) => ({
+    ...group,
+    units: group.details.reduce((total, detail) => total + Number(detail.units ?? 0), 0),
+    duration: group.details.reduce(
+      (total, detail) => total + Number(detail.duration_minutes ?? 0),
+      0,
+    ),
+    efficiency: weighted(group.details),
+    people: people(group.details),
+  }))
+  const topUnits = Math.max(...workstations.map((group) => group.units), 1)
+
+  return (
+    <div className="position-relative p-3 p-md-4 border rounded-3 border-kanri mt-4 font-inter">
+      <div className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos-lg fs-xs tracking-wide text-kanri-accent">
+        <Activity size={14} /> PRODUCTIVIDAD EN EL PROCESO{destination ? ` · ${destination}` : ''}
+      </div>
+
+      {!data && !error ? (
+        <div className="d-flex align-items-center justify-content-center gap-2 py-4 fs-sm fw-semibold text-kanri-muted">
+          <CSpinner size="sm" className="text-kanri-navy" />
+          Consultando la productividad...
+        </div>
+      ) : error ? (
+        <div className="ws-alert ws-alert-danger fs-sm mt-2">{error}</div>
+      ) : !details.length ? (
+        <div className="d-flex flex-column align-items-center gap-2 py-4 text-kanri-muted fs-sm">
+          <img src={no_data} alt="" className="img-fluid empty-state-img" />
+          Todavía no se ha registrado trabajo de esta referencia en {movement?.model?.name}.
+        </div>
+      ) : (
+        <div className="d-flex flex-column gap-4 pt-2">
+          <div className="mp-kpis">
+            <Kpi
+              tone="units"
+              icon={<Package size={20} />}
+              label="Unidades"
+              value={byUnits || units ? formatNumber(units) : '—'}
+              detail={
+                byUnits
+                  ? `de ${formatNumber(data.received)} recibidas`
+                  : units
+                    ? 'ingresadas al destino'
+                    : 'se trabaja el lote completo'
+              }
+            />
+            <div className={`mp-kpi mp-kpi-efficiency-${efficiencyLevel(efficiency)}`}>
+              <span className="mp-face">
+                <EfficiencyFace level={efficiencyLevel(efficiency)} />
+              </span>
+              <div className="d-flex flex-column">
+                <span className="mp-kpi-label">Eficiencia</span>
+                <span className="mp-kpi-value">{has(efficiency) ? `${efficiency} %` : '—'}</span>
+                <span className="mp-kpi-detail">ponderada por tiempo</span>
+              </div>
+            </div>
+            <Kpi
+              tone="time"
+              icon={<Clock size={20} />}
+              label="Tiempo"
+              value={formatMinutes(duration)}
+              detail={`en ${details.length} ${details.length === 1 ? 'registro' : 'registros'}`}
+            />
+            <Kpi
+              tone="people"
+              icon={<Users size={20} />}
+              label="Personas"
+              value={formatNumber(people(details))}
+              detail={
+                borrowed ? `${borrowed} ${borrowed === 1 ? 'prestada' : 'prestadas'}` : 'del puesto'
+              }
+            />
+          </div>
+
+          {byUnits && data.received > 0 && (
+            <div className="d-flex flex-column gap-2">
+              <span className="ws-data-label">Avance del destino</span>
+              <div className="mp-progress">
+                <span style={{ width: `${progress}%` }} />
+              </div>
+              <span className="fs-sm text-kanri-muted">
+                <strong className="text-kanri-strong">{formatNumber(units)}</strong> producidas ·{' '}
+                {formatNumber(Math.max(data.received - units, 0))} por hacer ({progress} %)
+              </span>
+            </div>
+          )}
+
+          <div className="d-flex flex-column gap-2">
+            <span className="ws-data-label">Por puesto de trabajo</span>
+            {workstations.map((group) => (
+              <div key={group.key} className="mp-station">
+                <span className="mp-station-name">{group.name}</span>
+                <div className="mp-station-bar">
+                  <span style={{ width: `${(group.units / topUnits) * 100}%` }} />
+                </div>
+                <span className="mp-station-units">
+                  {group.units || !byUnits ? `${formatNumber(group.units)} u` : '0 u'}
+                </span>
+                <span
+                  className={`status-badge mp-badge-${efficiencyLevel(group.efficiency)} fs-xs fw-bold`}
+                >
+                  {has(group.efficiency) ? `${group.efficiency} %` : '—'}
+                </span>
+                <span className="fs-xs text-kanri-muted text-nowrap">
+                  {formatMinutes(group.duration)} · {group.people}{' '}
+                  {group.people === 1 ? 'persona' : 'personas'}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="d-flex flex-column gap-2">
+            <span className="ws-data-label">Registros de trabajo</span>
+            {details.map((detail) => {
+              const level = efficiencyLevel(detail.efficiency)
+              return (
+                <div key={detail.id} className={`mp-record mp-record-${level}`}>
+                  <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div className="d-flex flex-column">
+                      <span className="fw-bold text-kanri-strong">
+                        {formatDay(detail.productivity?.date)} · {detail.model?.name}
+                        {!detail.end && <span className="mp-live ms-2">EN CURSO</span>}
+                      </span>
+                      <span className="fs-xs text-kanri-muted">
+                        Turno {formatClock(detail.productivity?.start_time)} a{' '}
+                        {formatClock(detail.productivity?.end_time)}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                      <span className="mp-face mp-face-sm">
+                        <EfficiencyFace level={level} />
+                      </span>
+                      <span className={`status-badge mp-badge-${level} fs-sm fw-bold`}>
+                        {has(detail.efficiency)
+                          ? `${Number(detail.efficiency).toLocaleString('es-CO')} %`
+                          : '—'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="d-flex flex-wrap gap-3 fs-sm">
+                    <span>
+                      <Clock size={14} className="me-1" />
+                      {formatTime(detail.start)} → {detail.end ? formatTime(detail.end) : 'ahora'} ·{' '}
+                      {formatMinutes(detail.duration_minutes)}
+                    </span>
+                    <span>
+                      <PauseCircle size={14} className="me-1" />
+                      {Number(detail.stop_minutes) > 0
+                        ? `${formatMinutes(detail.stop_minutes)} en paradas`
+                        : 'Sin paradas'}
+                    </span>
+                    <span className="fw-semibold">
+                      <Gauge size={14} className="me-1" />
+                      {has(detail.units)
+                        ? `${formatNumber(detail.units)} unidades`
+                        : 'Lote completo'}
+                      {Number(detail.other_units) > 0 && (
+                        <span className="fw-normal text-kanri-muted">
+                          {' '}
+                          · también {formatNumber(detail.other_units)} de otros destinos
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="d-flex flex-wrap gap-2">
+                    {(detail.employees ?? []).map((employee) => (
+                      <span
+                        key={employee.id}
+                        className={`${employee.borrowed_from ? 'ws-borrowed-chip' : 'ws-own-chip'} fs-xs rounded-2 px-2 py-1`}
+                      >
+                        <span className="fw-semibold text-kanri-strong">
+                          {employeeName(employee)}
+                        </span>
+                        <span
+                          className={`fw-semibold ${employee.borrowed_from ? 'ws-borrowed-from' : 'ws-own-from'}`}
+                        >
+                          {' · '}
+                          {String(employee.borrowed_from ?? detail.model?.name ?? '').toUpperCase()}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default MovementProductivity

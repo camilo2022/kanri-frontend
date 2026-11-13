@@ -2,7 +2,6 @@ import {
   CFormInput,
   CButton,
   CTable,
-  CFormSelect,
   CFormFeedback,
   CTableHead,
   CTableRow,
@@ -11,6 +10,7 @@ import {
   CTableDataCell,
   CFormTextarea,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import {
   Save,
@@ -27,6 +27,8 @@ import { useState } from 'react'
 import FieldRules from '@/components/FieldRules'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
 
 const TableDinamicComponent = ({
   data,
@@ -38,6 +40,7 @@ const TableDinamicComponent = ({
   catalogsData,
   dataGet,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [edit, setEdit] = useState(false)
   const [structure, setStructure] = useState({
     header: '',
@@ -48,28 +51,40 @@ const TableDinamicComponent = ({
     {
       name: 'Texto y Contenido',
       options: [
-        { value: 'text', label: 'Texto Corto (text)' },
-        { value: 'textarea', label: 'Área de Texto (textarea)' },
+        { value: 'text', label: 'Texto Corto (text)', labelClean: 'Texto Corto' },
+        { value: 'textarea', label: 'Área de Texto (textarea)', labelClean: 'Área de Texto' },
       ],
     },
     {
       name: 'Números y Medidas',
-      options: [{ value: 'number', label: 'Número (number)' }],
+      options: [{ value: 'number', label: 'Número (number)', labelClean: 'Número' }],
     },
     {
       name: 'Fechas y Tiempo',
       options: [
-        { value: 'date', label: 'Fecha (date)' },
-        { value: 'datetime', label: 'Fecha y Hora (datetime)' },
+        { value: 'date', label: 'Fecha (date)', labelClean: 'Fecha' },
+        { value: 'datetime', label: 'Fecha y Hora (datetime)', labelClean: 'Fecha y Hora' },
       ],
     },
     {
       name: 'Especiales',
       options: [
-        { value: 'boolean', label: 'Si / No (Switch/Check)' },
-        { value: 'select', label: 'Select estático (opciones definidas)' },
-        { value: 'selectdinamic', label: 'Select dinámico (dependiente de modelo)' },
-        { value: 'derived', label: 'Campo derivado (calculado desde otra columna)' },
+        { value: 'boolean', label: 'Si / No (Switch/Check)', labelClean: 'Si / No' },
+        {
+          value: 'select',
+          label: 'Select estático (opciones definidas)',
+          labelClean: 'Select estático',
+        },
+        {
+          value: 'selectdinamic',
+          label: 'Select dinámico (dependiente de modelo)',
+          labelClean: 'Select dinámico',
+        },
+        {
+          value: 'derived',
+          label: 'Campo derivado (calculado desde otra columna)',
+          labelClean: 'Campo derivado',
+        },
       ],
     },
   ]
@@ -96,10 +111,6 @@ const TableDinamicComponent = ({
       if (i !== index) return item
 
       if (key === 'depend') {
-        const aux = {
-          ...item,
-          [key]: value,
-        }
         return {
           ...item,
           depend: value,
@@ -107,10 +118,6 @@ const TableDinamicComponent = ({
       }
 
       if (key === 'column') {
-        const aux = {
-          ...item,
-          [key]: value,
-        }
         return {
           ...item,
           column: value,
@@ -197,6 +204,13 @@ const TableDinamicComponent = ({
     return words.every((word) => label.includes(word))
   }
 
+  const fieldTypeOptions = fieldTypes.map((group) => ({
+    label: group.name,
+    options: group.options,
+  }))
+
+  const fieldTypeValues = fieldTypes.flatMap((group) => group.options)
+
   return (
     <div className="bg-white rounded-3 border shadow-sm overflow-hidden mb-3">
       <div className="p-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -267,8 +281,9 @@ const TableDinamicComponent = ({
                     }
                   }, 1000)
                 }}
+                disabled={saving}
               >
-                <Save size={16} /> Guardar Estructura
+                {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar Estructura
               </CButton>
               <CButton
                 color="secondary"
@@ -491,21 +506,14 @@ const TableDinamicComponent = ({
                           </div>
                           <div className="d-flex flex-column gap-1 animate-fade-in">
                             <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
-                            <CFormSelect
-                              size="sm"
-                              className="font-inter shadow-sm custom-input fs-xs"
-                              value={field.type}
-                              invalid={
-                                !!errors?.errors?.[`settings.schema.dinamic.body.${index}.type`] &&
-                                validated
+                            <Select
+                              value={
+                                fieldTypeValues.find(
+                                  (opt) => String(opt.value) === String(field.type),
+                                ) ?? null
                               }
-                              valid={
-                                !errors?.errors?.[`settings.schema.dinamic.body.${index}.type`] &&
-                                field.type !== '' &&
-                                validated
-                              }
-                              onChange={(e) => {
-                                const newType = e.target.value
+                              onChange={(selected) => {
+                                const newType = selected.value
 
                                 const newSchema = structure.body.map((item, i) =>
                                   i === index
@@ -521,24 +529,33 @@ const TableDinamicComponent = ({
 
                                 setStructure({ ...structure, body: newSchema })
                               }}
+                              options={fieldTypeOptions}
+                              isSearchable
+                              filterOption={customFilterOption}
+                              className="w-100 font-montserrat fs-xs"
+                              placeholder="Seleccione un tipo de dato"
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              styles={getSelectStyles({
+                                isInvalid:
+                                  !!errors?.errors?.[
+                                    `settings.schema.dinamic.body.${index}.type`
+                                  ] && validated,
+                                isValid:
+                                  !errors?.errors?.[`settings.schema.dinamic.body.${index}.type`] &&
+                                  field.type !== '' &&
+                                  validated,
+                              })}
+                            />
+                            <CFormFeedback
+                              invalid
+                              className={
+                                !!errors?.errors?.[`settings.schema.dinamic.body.${index}.type`] &&
+                                validated
+                                  ? 'd-block'
+                                  : 'd-none'
+                              }
                             >
-                              {Array.isArray(fieldTypes) ? (
-                                <>
-                                  <option value="">Seleccione un tipo de dato</option>
-
-                                  {fieldTypes.map((option) => (
-                                    <optgroup label={option.name}>
-                                      {option.options?.map((opt) => (
-                                        <option value={opt.value}>{opt.label}</option>
-                                      ))}
-                                    </optgroup>
-                                  ))}
-                                </>
-                              ) : (
-                                <option disabled>Cargando tipos...</option>
-                              )}
-                            </CFormSelect>
-                            <CFormFeedback invalid>
                               {errors?.errors?.[`settings.schema.dinamic.body.${index}.type`]?.map(
                                 (error, i) => (
                                   <div key={i} className="d-flex align-items-center gap-1">
@@ -562,7 +579,6 @@ const TableDinamicComponent = ({
                               basePath={`settings.schema.dinamic.body.${index}`}
                               structure={structure}
                               setStructure={setStructure}
-                              data={data}
                             />
                           </div>
                         </div>
@@ -575,7 +591,12 @@ const TableDinamicComponent = ({
                         >
                           <Info size={12} className="text-secondary" />
                           <span className="font-inter small italic fs-xs">
-                            Tipo: <strong>{field.type}</strong>
+                            Tipo:{' '}
+                            <strong>
+                              {fieldTypes
+                                ?.flatMap((item) => item.options)
+                                ?.find((opt) => opt.value === field.type)?.labelClean || field.type}
+                            </strong>
                           </span>
                         </div>
                         <span className="font-inter small italic fs-xs">VISTA PREVIA</span>

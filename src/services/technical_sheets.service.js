@@ -75,8 +75,34 @@ const update = async (id, data) => {
   }
 }
 
-const pdf = (uuid) => {
-  return `${api.defaults.baseURL}/technical_sheets/pdf/${uuid}`
+const pdf = async (uuid) => {
+  try {
+    const response = await api.get(`/technical_sheets/download_pdf/${uuid}`, {
+      ...getConfig(),
+      responseType: 'blob',
+    })
+    return response
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw JSON.parse(await error.response.data.text())
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
+const process_pdf = async (uuid) => {
+  try {
+    const response = await api.get(`/technical_sheets/download_process_pdf/${uuid}`, {
+      ...getConfig(),
+      responseType: 'blob',
+    })
+    return response
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw JSON.parse(await error.response.data.text())
+    }
+    throw { message: 'Error desconocido' }
+  }
 }
 
 const TechnicalSheetsService = {
@@ -84,6 +110,7 @@ const TechnicalSheetsService = {
   store,
   update,
   pdf,
+  process_pdf,
 }
 
 export default TechnicalSheetsService

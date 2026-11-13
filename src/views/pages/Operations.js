@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import OperationsService from '../../services/operations.service'
+import SubprocessesService from '../../services/subprocesses.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './processes/subprocesses/operations/List'
 import Create from './processes/subprocesses/operations/Create'
 import Edit from './processes/subprocesses/operations/Edit'
 import Settings from './processes/subprocesses/operations/Settings'
 import Subprocesses from './Subprocesses'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Operations = ({ subprocess }) => {
   const dispatch = useDispatch()
@@ -15,6 +19,9 @@ const Operations = ({ subprocess }) => {
   const [operation, setOperation] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [siblings, setSiblings] = useState(null)
+  const [processSubprocesses, setProcessSubprocesses] = useState(null)
 
   useEffect(() => {
     setLoading(true)
@@ -25,12 +32,16 @@ const Operations = ({ subprocess }) => {
     if (view.name === 'edit' && view.operation?.id) {
       findOperation(view.operation?.id)
     }
+    if (view.name === 'create' || view.name === 'edit') {
+      fetchSiblings()
+    }
     if (view.name === 'settings' && view.operation?.id) {
       findOperation(view.operation?.id)
     }
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -46,6 +57,19 @@ const Operations = ({ subprocess }) => {
     } finally {
       setLoading(false)
     }
+  }
+
+  const fetchSiblings = async () => {
+    setSiblings(null)
+    setProcessSubprocesses(null)
+    await Promise.all([
+      OperationsService.all(subprocess.id)
+        .then((response) => setSiblings(response.data.operations))
+        .catch(() => setSiblings([])),
+      SubprocessesService.all(subprocess.process?.[0]?.id, { with_trashed: false, per_page: 1000 })
+        .then((response) => setProcessSubprocesses(response.data.subprocesses ?? []))
+        .catch(() => setProcessSubprocesses([])),
+    ])
   }
 
   const createOperation = async (data) => {
@@ -123,8 +147,43 @@ const Operations = ({ subprocess }) => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/workflow/processes/subprocesses/operations',
+        view.operation.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Operaciones' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -132,6 +191,8 @@ const Operations = ({ subprocess }) => {
             onSubmit={createOperation}
             errors={errors}
             subprocess={subprocess}
+            siblings={siblings}
+            processSubprocesses={processSubprocesses}
           />
         )
 
@@ -143,6 +204,8 @@ const Operations = ({ subprocess }) => {
             onChangeView={changeView}
             onSubmit={editOperation}
             errors={errors}
+            siblings={siblings}
+            processSubprocesses={processSubprocesses}
           />
         )
 
@@ -152,13 +215,12 @@ const Operations = ({ subprocess }) => {
       case 'settings':
         return (
           <Settings
+            fetchCatalog={fetchCatalog}
             operation={operation}
             onChangeView={changeView}
             errors={errors}
-            loading={loading}
             setting={setting}
             models={models}
-            subprocess={subprocess}
           />
         )
 

@@ -6,6 +6,8 @@ import List from './fileTypes/fileSubtypes/List'
 import Create from './fileTypes/fileSubtypes/Create'
 import Edit from './fileTypes/fileSubtypes/Edit'
 import FileTypes from './FileTypes'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const FileSubtypes = ({ file_type_id }) => {
   const dispatch = useDispatch()
@@ -15,6 +17,7 @@ const FileSubtypes = ({ file_type_id }) => {
   const [fileType, SetFileType] = useState(null)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     if (!file_type_id) return
@@ -30,6 +33,7 @@ const FileSubtypes = ({ file_type_id }) => {
   }, [view, file_type_id])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -109,8 +113,41 @@ const FileSubtypes = ({ file_type_id }) => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/typification/file_types/file_subtypes',
+        view.file_subtype.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Subtipos de Archivos' })}
+          />
+        )
       case 'create':
         return (
           <Create

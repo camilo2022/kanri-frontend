@@ -1,33 +1,133 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import ProductivityPage from './productivity/Productivity'
-import WorkLogRegister from './productivity/workLogs/Register'
+import ProductivityDetailRegister from './productivity/productivityDetails/Create'
+import MyWorkstations from './productivity/productivityDetails/MyWorkstations'
+import ScheduleProductivity from './productivity/productivityDetails/ScheduleProductivity'
+import RecordsProductivity from './productivity/productivityDetails/RecordsProductivity'
+import DashboardProductivity from './productivity/productivityDetails/DashboardProductivity'
+import LoadingForm from '@/components/LoadingForm'
+import { Toast } from '@/components/Toast'
+import AuthService from '../../services/auth.service'
+import ProductivityDetailsService from '../../services/productivity_details.service'
 import ProductivityService from '../../services/productivity.service'
 import ProcessesService from '../../services/processes.service'
+import ProductionOrdersService from '../../services/production_orders.service'
+import StopsService from '../../services/stops.service'
+import { referenceLabel } from '@/utils/shiftDashboard'
+import { isOperator } from '@/utils/homePath'
 
 const Productivity = () => {
   const dispatch = useDispatch()
+  const userActive = useSelector((state) => state.user)
+  const can = (permission) => !!userActive?.permissions?.some((p) => p.name === permission)
+  const [view, setView] = useState({ name: 'list' })
+  const [productivity, setProductivity] = useState(null)
+  const [selected, setSelected] = useState(null)
+  const [params, setParams] = useState({
+    page: 1,
+    per_page: 10,
+    column: 'date',
+    dir: 'desc',
+    date_from: '',
+    date_to: '',
+  })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [processes, setProcesses] = useState(null)
   const [process, setProcess] = useState(null)
   const [data, setData] = useState(null)
+  const [references, setReferences] = useState({})
+  const [productivityDetails, setProductivityDetails] = useState(null)
+  const [productivityDetailOptions, setProductivityDetailOptions] = useState(null)
 
-  // QR del puesto de trabajo: ?qr=<uuid>. Se guarda y se quita de la dirección; la ruta sigue siendo /productivity
+  // QR del puesto de trabajo: ?qr=<uuid>. Se queda en la dirección para que al recargar la tablet siga en su puesto
   const [searchParams, setSearchParams] = useSearchParams()
-  const [workstationToken, setWorkstationToken] = useState(() => searchParams.get('qr'))
+  const workstationToken = searchParams.get('qr')
+  const myStation = searchParams.get('station') === 'mine'
+  const [myWorkstations, setMyWorkstations] = useState(null)
 
   useEffect(() => {
-    if (searchParams.get('qr')) {
-      setWorkstationToken(searchParams.get('qr'))
-      setSearchParams({}, { replace: true })
-    }
-  }, [searchParams])
-
-  useEffect(() => {
-    fetchProcesses({ in_production_order: true })
+    if (!workstationToken && !myStation) fetchProcesses({ in_production_order: true })
   }, [])
+
+  useEffect(() => {
+    if (view.productivity?.id) {
+      findProductivity(view.productivity.id)
+    }
+  }, [view])
+
+  useEffect(() => {
+    dispatch({ type: 'set', kiosk: !!workstationToken || myStation })
+    return () => dispatch({ type: 'set', kiosk: false })
+  }, [dispatch, workstationToken, myStation])
+
+  useEffect(() => {
+    if (!myStation || workstationToken) return
+    const load = async () => {
+      try {
+        const response = await ProductivityDetailsService.myWorkstations()
+        const list = response.data?.workstations ?? []
+        if (list.length === 1) setSearchParams({ qr: list[0].token }, { replace: true })
+        else setMyWorkstations(list)
+      } catch {
+        setMyWorkstations([])
+      }
+    }
+    load()
+  }, [myStation, workstationToken])
+
+  const logout = async () => {
+    await AuthService.logout().catch(() => null)
+    window.location.assign('/')
+  }
+
+  const changeWorkstation = () => {
+    setMyWorkstations(null)
+    setSearchParams({ station: 'mine' })
+  }
+
+  const goToNextWorkstation = async () => {
+    if (!isOperator(userActive)) return
+    try {
+      const response = await ProductivityDetailsService.myWorkstations()
+      const list = response.data?.workstations ?? []
+      if (list.length > 1) {
+        setTimeout(changeWorkstation, 2520)
+      } else if (list.length === 1 && list[0].token !== workstationToken) {
+        setTimeout(() => {
+          Toast.fire({
+            icon: 'info',
+            title: list[0].start
+              ? `Tu siguiente trabajo es ${list[0].name} a las ${list[0].start}`
+              : `Vuelves a tu puesto: ${list[0].name}`,
+          })
+          setSearchParams({ qr: list[0].token })
+        }, 2520)
+      }
+    } catch {
+      return
+    }
+  }
+
+  const changeView = (newView) => {
+    setErrors({})
+    setProductivity(null)
+    setProductivityDetails(null)
+    setProductivityDetailOptions(null)
+    setView(newView)
+  }
+
+  const findProductivity = async (id) => {
+    try {
+      const response = await ProductivityService.find(id)
+      setProductivity(response.data.productivity)
+    } catch (error) {
+      Toast.fire({ icon: 'error', title: error?.message || 'No se pudo consultar el turno' })
+      changeView({ name: 'list' })
+    }
+  }
 
   const all = async (params) => {
     try {
@@ -101,68 +201,261 @@ const Productivity = () => {
     }
   }
 
-  const workLogs = async (id) => ProductivityService.workLogs(id)
+  const fetchProductivityDetails = async (productivityId) => {
+    try {
+      const response = await ProductivityDetailsService.all(productivityId)
+      setProductivityDetails(response.data)
+      return response
+    } catch (error) {
+      setProductivityDetails((current) => current ?? { productivity_details: [] })
+      throw error
+    }
+  }
+
+  const fetchProductivityDetailOptions = async (productivity_id) => {
+    try {
+      const response = await ProductivityDetailsService.options(productivity_id)
+      setProductivityDetailOptions(response.data)
+      return response
+    } catch (error) {
+      setProductivityDetailOptions((current) => current ?? { workstations: [], estimates: [] })
+      throw error
+    }
+  }
+
+  const storeProductivityDetail = async (data) => ProductivityDetailsService.store(data)
+
+  const scheduleProductivityDetails = async (productivity_id, data) =>
+    ProductivityDetailsService.schedule(productivity_id, data)
+
+  const updateProductivityDetail = async (id, data) => ProductivityDetailsService.update(id, data)
+
+  const removeProductivityDetail = async (id) => ProductivityDetailsService.remove(id)
+
+  const fetchProductivityDetailReprocesses = async (id) =>
+    ProductivityDetailsService.reprocesses(id)
+
+  const storeProductivityDetailReprocess = async (id, data) =>
+    ProductivityDetailsService.reprocess(id, data)
+
+  const removeProductivityDetailReprocess = async (id, index) =>
+    ProductivityDetailsService.removeReprocess(id, index)
+
+  const fetchProductivityDetailStops = async () =>
+    StopsService.all(null, { with_trashed: false, column: 'name', dir: 'asc' })
+
+  const startProductivityDetail = async (...args) => ProductivityDetailsService.start(...args)
+
+  const startProductivityDetailStop = async (...args) =>
+    ProductivityDetailsService.startStop(...args)
+
+  const endProductivityDetailStop = async (...args) => ProductivityDetailsService.endStop(...args)
+
+  const finishProductivityDetail = async (...args) => ProductivityDetailsService.finish(...args)
+
+  const plusProductivityDetail = async (...args) => ProductivityDetailsService.plus(...args)
+
+  const minusProductivityDetail = async (...args) => ProductivityDetailsService.minus(...args)
+
+  const fetchReferences = async (
+    process_id,
+    model_type,
+    model_id,
+    productivity_id = null,
+    chain = false,
+  ) => {
+    try {
+      const response = await ProductionOrdersService.all(null, {
+        process_id: process_id,
+        model_type: model_type,
+        model_id: model_id,
+        with_trashed: false,
+        pending_previous: 1,
+        ...(productivity_id ? { productivity_id } : {}),
+        ...(chain ? { chain: 1 } : {}),
+      })
+      setReferences((prev) => ({
+        ...prev,
+        [model_id]: (response.data.production_orders ?? []).map((productionOrder) => ({
+          value: productionOrder.id,
+          label: referenceLabel(productionOrder),
+          estimate: productionOrder.estimate,
+          planned_date: productionOrder.planned_date,
+          previous_missing: productionOrder.previous_missing ?? [],
+          previous: productionOrder.previous ?? [],
+        })),
+      }))
+    } catch (error) {
+      setReferences((prev) => ({ ...prev, [model_id]: [] }))
+      setErrors(error.errors ?? {})
+    }
+  }
 
   const deleteProductivity = async (id) => ProductivityService.deleteProductivity(id)
 
   const restore = async (id) => ProductivityService.restore(id)
 
-  const workstation = async (token) => {
+  const workstation = async (...args) => {
     try {
-      return await ProductivityService.workstation(token)
+      const response = await ProductivityDetailsService.workstation(...args)
+      return {
+        ...response,
+        data: {
+          ...response.data,
+          reference_options: [
+            {
+              label: 'Programadas en este turno',
+              options: (response.data?.references ?? [])
+                .filter((reference) => reference.start)
+                .map((reference) => ({
+                  value: reference.uuid,
+                  label: `${referenceLabel(reference)} · ${reference.start}`,
+                })),
+            },
+            {
+              label: 'Otras referencias',
+              options: (response.data?.references ?? [])
+                .filter((reference) => !reference.start)
+                .map((reference) => ({ value: reference.uuid, label: referenceLabel(reference) })),
+            },
+          ].filter((group) => group.options.length > 0),
+        },
+      }
     } catch (error) {
       setErrors(error.errors ?? {})
       throw error
     }
   }
 
-  const reference = async (token, uuid) => {
+  const reference = async (token, uuid, group = null) => {
     try {
-      return await ProductivityService.reference(token, uuid)
+      return await ProductivityDetailsService.reference(token, uuid, group)
     } catch (error) {
       throw error
     }
   }
 
-  if (workstationToken) {
-    return (
-      <div>
-        <WorkLogRegister
-          token={workstationToken}
-          workstation={workstation}
-          reference={reference}
-          start={ProductivityService.start}
-          startStop={ProductivityService.startStop}
-          endStop={ProductivityService.endStop}
-          finish={ProductivityService.finish}
-          onExit={() => setWorkstationToken(null)}
-        />
-      </div>
-    )
+  const backToList = () => changeView({ name: 'list' })
+
+  const loadingShift = (
+    <LoadingForm title="Cargando Información" subtitle="Un momento mientras se carga el turno..." />
+  )
+
+  const renderView = () => {
+    switch (workstationToken ? 'workstation' : myStation ? 'myWorkstations' : view.name) {
+      case 'myWorkstations':
+        return myWorkstations ? (
+          <MyWorkstations
+            workstations={myWorkstations}
+            onChoose={(token) => setSearchParams({ qr: token })}
+            onLogout={logout}
+          />
+        ) : (
+          <LoadingForm title="Cargando tu puesto" subtitle="Un momento..." />
+        )
+
+      case 'workstation':
+        return (
+          <ProductivityDetailRegister
+            token={workstationToken}
+            onLogout={logout}
+            onChangeWorkstation={isOperator(userActive) ? changeWorkstation : null}
+            onFinished={goToNextWorkstation}
+            workstation={workstation}
+            stops={fetchProductivityDetailStops}
+            reference={reference}
+            start={startProductivityDetail}
+            startStop={startProductivityDetailStop}
+            endStop={endProductivityDetailStop}
+            finish={finishProductivityDetail}
+            plus={plusProductivityDetail}
+            minus={minusProductivityDetail}
+          />
+        )
+
+      case 'schedule':
+        return productivity ? (
+          <ScheduleProductivity
+            shift={productivity}
+            productivityDetails={productivityDetails}
+            productivityDetailOptions={productivityDetailOptions}
+            fetchProductivityDetails={fetchProductivityDetails}
+            fetchProductivityDetailOptions={fetchProductivityDetailOptions}
+            storeProductivityDetail={storeProductivityDetail}
+            updateProductivityDetail={updateProductivityDetail}
+            removeProductivityDetail={removeProductivityDetail}
+            scheduleProductivityDetails={scheduleProductivityDetails}
+            references={references}
+            fetchReferences={fetchReferences}
+            can={can}
+            onBack={backToList}
+          />
+        ) : (
+          loadingShift
+        )
+
+      case 'board':
+        return productivity ? (
+          <DashboardProductivity
+            shift={productivity}
+            process={process}
+            find={find}
+            onBack={backToList}
+          />
+        ) : (
+          loadingShift
+        )
+
+      case 'records':
+        return productivity ? (
+          <RecordsProductivity
+            shift={productivity}
+            process={process}
+            productivityDetails={productivityDetails}
+            productivityDetailOptions={productivityDetailOptions}
+            fetchProductivityDetails={fetchProductivityDetails}
+            fetchProductivityDetailOptions={fetchProductivityDetailOptions}
+            storeProductivityDetail={storeProductivityDetail}
+            updateProductivityDetail={updateProductivityDetail}
+            removeProductivityDetail={removeProductivityDetail}
+            fetchProductivityDetailReprocesses={fetchProductivityDetailReprocesses}
+            storeProductivityDetailReprocess={storeProductivityDetailReprocess}
+            removeProductivityDetailReprocess={removeProductivityDetailReprocess}
+            can={can}
+            onBack={backToList}
+          />
+        ) : (
+          loadingShift
+        )
+
+      default:
+        return (
+          <ProductivityPage
+            selected={selected}
+            setSelected={setSelected}
+            params={params}
+            setParams={setParams}
+            onChangeView={changeView}
+            processes={processes}
+            process={process}
+            findProcess={findProcess}
+            errors={errors}
+            setErrors={setErrors}
+            all={all}
+            loading={loading}
+            setLoading={setLoading}
+            data={data}
+            store={store}
+            find={find}
+            update={update}
+            deleteProductivity={deleteProductivity}
+            restore={restore}
+          />
+        )
+    }
   }
 
-  return (
-    <div>
-      <ProductivityPage
-        processes={processes}
-        process={process}
-        fetchProcesses={fetchProcesses}
-        findProcess={findProcess}
-        errors={errors}
-        setErrors={setErrors}
-        all={all}
-        loading={loading}
-        setLoading={setLoading}
-        data={data}
-        store={store}
-        find={find}
-        workLogs={workLogs}
-        update={update}
-        deleteProductivity={deleteProductivity}
-        restore={restore}
-      />
-    </div>
-  )
+  return <div>{renderView()}</div>
 }
 
 export default Productivity

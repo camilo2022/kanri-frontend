@@ -1,9 +1,12 @@
 import api from '../API/api'
 import { getConfig } from '../axiosConfig'
 
-const find = async (id) => {
+const find = async (id, params) => {
   try {
-    const response = await api.get(`/management/production/find/${id}`, getConfig())
+    const response = await api.get(`/management/production/find/${id}`, {
+      ...getConfig(),
+      params: params,
+    })
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {

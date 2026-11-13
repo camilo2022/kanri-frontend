@@ -1,18 +1,21 @@
-import api from '../../../API/api'
-import { getConfig } from '../../../axiosConfig'
 import { useState } from 'react'
-import { CCard, CButton, CPopover, CFormSelect } from '@coreui/react'
+import { CCard, CButton, CPopover, CSpinner } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles, thStyle } from '@/components/StyleManagementCollection'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
-import { ArrowLeftCircle, CheckCircle2, Clock, AlertCircle, Save, BadgeAlert } from 'lucide-react'
+import { ArrowLeftCircle, Save, BadgeAlert } from 'lucide-react'
 import LoadingForm from '@/components/LoadingForm'
 import { useRef } from 'react'
 import InformationTechnicalSheet from '@/components/InformationTechnicalSheet'
 import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { automaticDetails } from '@/utils/technicalSheetStatus'
+import { useSelector } from 'react-redux'
 
 export const Create = ({
+  fetchCatalog,
   product,
   fetchCollections,
   collections,
@@ -45,6 +48,7 @@ export const Create = ({
   statusTechnical,
   typologies,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
   const [formData, setFormData] = useState({ status: 'Pendiente' })
@@ -60,6 +64,7 @@ export const Create = ({
     id: null,
   })
   const [catalogsData, setCatalogsData] = useState({})
+  const [catalogsReady, setCatalogsReady] = useState(false)
   const [dependentFields, setDependentFields] = useState({})
 
   useEffect(() => {
@@ -85,6 +90,7 @@ export const Create = ({
         },
         status: 'Pendiente',
       }
+      Object.assign(aux_details, automaticDetails(process, 'Pendiente'))
     })
 
     setDetails({ ...aux_details })
@@ -141,9 +147,37 @@ export const Create = ({
         }
       })
 
-      for (const model of modelsToLoad) {
-        await loadCatalog(model)
-      }
+      if (!Object.keys(details).length) return
+
+      const knownDependencies = catalogsReady
+        ? []
+        : Object.values(details).flatMap((detail) => {
+            const settings = detail?.settings || {}
+            const fields = [
+              ...(settings.dinamic?.body || []),
+              ...(settings.static?.body || []).flat(),
+            ]
+            const rows = [
+              ...Object.values(settings.dinamic?.values || {}),
+              settings.static?.values || {},
+            ]
+            return fields
+              .filter((field) => field.type === 'selectdinamic' && field.param)
+              .flatMap((field) => {
+                const modelParam = Object.values(models).find(
+                  (model) => model.model === field.param,
+                )?.field
+                return rows
+                  .filter((row) => row?.[modelParam])
+                  .map((row) => [field.model, modelParam, row[modelParam]])
+              })
+          })
+
+      await Promise.allSettled([
+        ...[...modelsToLoad].map((model) => loadCatalog(model)),
+        ...knownDependencies.map((args) => loadCatalog(...args)),
+      ])
+      setCatalogsReady(true)
       setDependentFields(dependentFieldsAux)
     }
 
@@ -158,13 +192,9 @@ export const Create = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      const response = await api.get(url, {
-        ...getConfig(),
-      })
-
-      return response.data
+      return await fetchCatalog(url)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -266,7 +296,7 @@ export const Create = ({
                 },
               }
 
-              if (detail.model_type !== 'App\\Models\\Operations') {
+              if (detail.model_type !== 'App\\Models\\Operation') {
                 settings.dinamic = {
                   ...detail.settings.dinamic,
                   values: Object.values(dinamicValues[detail.model_id] ?? {}),
@@ -287,11 +317,13 @@ export const Create = ({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            onChangeView({ name: 'back', title: 'Listar Productos' })
-          }, 2510)
-        } catch (error) {
+          onChangeView({ name: 'back', title: 'Listar Productos' })
+        } catch {
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title: 'Acción no realizada: hay errores. Revisa los campos marcados.',
+          })
         }
       } else {
         Toast.fire({
@@ -315,7 +347,13 @@ export const Create = ({
     }
   }
 
-  if (!product && !processes) {
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  if (!product || !processes || !catalogsReady) {
     return (
       <LoadingForm
         title="Cargando formulario"
@@ -337,8 +375,9 @@ export const Create = ({
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
             onClick={() => handleSubmit(formData)}
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -373,7 +412,6 @@ export const Create = ({
           waistband_types={waistband_types}
           fetchEmployees={fetchEmployees}
           employees={employees}
-          handleSubmit={handleSubmit}
           errors={errors}
           validated={validated}
           formData={formData}
@@ -410,124 +448,143 @@ export const Create = ({
           técnica.
         </p>
 
-        <div className="custom-table-responsive font-inter">
-          <table className="table align-middle custom-corporate-table mb-0">
-            <thead>
-              <tr>
-                <th
-                  scope="col"
-                  className="text-dark fw-bold font-montserrat fs-base w-30"
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  Tipo de Insumo
-                </th>
-                <th scope="col" className="text-dark fw-bold font-montserrat fs-base w-30">
-                  Descripción
-                </th>
-                <th scope="col" className="text-dark fw-bold font-montserrat fs-base">
-                  Insumo
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {supply_types?.map((supply_type) => {
-                const hasError = !!errors?.[`supply.${supply_type.id}`]
-                return (
-                  <tr key={supply_type.id} className={hasError ? 'table-row-error' : ''}>
-                    <td className="text-slate font-inter">{supply_type.name}</td>
-                    <td className="text-slate font-inter">{supply_type.description}</td>
-                    <td className="d-flex gap-2 align-items-center justify-content-between position-relative">
-                      {editingSupplies === supply_type.id ? (
-                        <CFormSelect
-                          autoFocus
-                          className="custom-table-select"
-                          value={
-                            supplies[supply_type.id][tecSupplies?.[supply_type.id]?.id]?.value || ''
-                          }
-                          onChange={(e) => {
-                            handleSupplyChange(
-                              supply_type.id,
-                              supplies[supply_type.id][e.target.value].data,
-                            )
-                            setEditingSupplies(null)
-                          }}
-                          onBlur={() => setEditingSupplies(null)}
-                          placeholder="Seleccione..."
-                        >
-                          <option value={''}>Seleccione...</option>
-                          {Object.values(supplies[supply_type.id]).map((v) => (
-                            <option key={v.value} value={v.value}>
-                              {v.label}
-                            </option>
-                          ))}
-                        </CFormSelect>
-                      ) : (
-                        <span
-                          className="text-slate editable-span-trigger font-inter"
-                          onClick={() => setEditingSupplies(supply_type.id)}
-                        >
-                          {tecSupplies[supply_type.id]
-                            ? `${tecSupplies?.[supply_type.id]?.name} - ${tecSupplies?.[supply_type.id]?.description}`
-                            : 'Seleccione...'}
-                        </span>
-                      )}
-                      {hasError && (
-                        <CPopover
-                          visible={openPopoverSupply?.id === supply_type.id}
-                          placement="left"
-                          onHide={() => setOpenPopoverSupply(null)}
-                          title={
-                            <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri">
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+              <thead>
+                <tr className="font-poppins">
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase text-nowrap w-30"
+                    style={thStyle}
+                  >
+                    Tipo de Insumo
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase w-30"
+                    style={thStyle}
+                  >
+                    Descripción
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase"
+                    style={thStyle}
+                  >
+                    Insumo
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {supply_types?.map((supply_type) => {
+                  const hasError = !!errors?.[`supply.${supply_type.id}`]
+                  return (
+                    <tr key={supply_type.id} className={hasError ? 'table-row-error' : ''}>
+                      <td className="table-cell text-center fw-semibold">{supply_type.name}</td>
+                      <td className="table-cell text-center text-muted">
+                        {supply_type.description}
+                      </td>
+                      <td className="table-cell">
+                        <div className="d-flex gap-2 align-items-center justify-content-between position-relative">
+                          {editingSupplies === supply_type.id ? (
+                            <Select
+                              autoFocus
+                              value={
+                                Object.values(supplies[supply_type.id]).find(
+                                  (opt) =>
+                                    String(opt.value) ===
+                                    String(
+                                      supplies[supply_type.id][tecSupplies?.[supply_type.id]?.id]
+                                        ?.value || '',
+                                    ),
+                                ) ?? null
+                              }
+                              onChange={(selected) => {
+                                handleSupplyChange(
+                                  supply_type.id,
+                                  supplies[supply_type.id][selected.value].data,
+                                )
+                                setEditingSupplies(null)
+                              }}
+                              onBlur={() => setEditingSupplies(null)}
+                              options={Object.values(supplies[supply_type.id])}
+                              isSearchable
+                              filterOption={customFilterOption}
+                              className="w-100 font-montserrat"
+                              placeholder="Seleccione..."
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              styles={getSelectStyles()}
+                            />
+                          ) : (
+                            <span
+                              className="text-slate editable-span-trigger font-inter"
+                              onClick={() => setEditingSupplies(supply_type.id)}
                             >
-                              <BadgeAlert size={15} className="text-danger" />
-                              <span>Errores de validación</span>
-                            </div>
-                          }
-                          content={
-                            <div
-                              className="font-inter custom-popover-error fs-sm"
-                              style={{ maxWidth: '260px' }}
-                            >
-                              {errors?.[`supply.${supply_type.id}`].map((err, i) => (
+                              {tecSupplies[supply_type.id]
+                                ? `${tecSupplies?.[supply_type.id]?.name} - ${tecSupplies?.[supply_type.id]?.description}`
+                                : 'Seleccione...'}
+                            </span>
+                          )}
+                          {hasError && (
+                            <CPopover
+                              visible={openPopoverSupply?.id === supply_type.id}
+                              placement="left"
+                              onHide={() => setOpenPopoverSupply(null)}
+                              title={
                                 <div
-                                  key={i}
-                                  className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                  style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                 >
-                                  <span className="ws-pre-line">{err}</span>
+                                  <BadgeAlert size={15} className="text-danger" />
+                                  <span>Errores de validación</span>
                                 </div>
-                              ))}
-                            </div>
-                          }
-                        >
-                          <span
-                            className="d-flex align-items-center cursor-pointer"
-                            style={{ color: '#ef4444', paddingLeft: '4px' }}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setOpenPopoverSupply((prev) => {
-                                if (prev?.id === supply_type.id) {
-                                  return null
-                                }
-                                return { id: supply_type.id }
-                              })
-                            }}
-                          >
-                            <BadgeAlert size={16} />
-                          </span>
-                        </CPopover>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                              }
+                              content={
+                                <div
+                                  className="font-inter custom-popover-error fs-sm"
+                                  style={{ maxWidth: '260px' }}
+                                >
+                                  {errors?.[`supply.${supply_type.id}`].map((err, i) => (
+                                    <div
+                                      key={i}
+                                      className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                    >
+                                      <span className="ws-pre-line">{err}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              }
+                            >
+                              <span
+                                className="d-flex align-items-center cursor-pointer"
+                                style={{ color: '#ef4444', paddingLeft: '4px' }}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setOpenPopoverSupply((prev) => {
+                                    if (prev?.id === supply_type.id) {
+                                      return null
+                                    }
+                                    return { id: supply_type.id }
+                                  })
+                                }}
+                              >
+                                <BadgeAlert size={16} />
+                              </span>
+                            </CPopover>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <TechnicalSheetDetail
-        product={product}
         processes={processes}
         errors={errors}
         models={models}

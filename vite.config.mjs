@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import path from 'node:path'
 import autoprefixer from 'autoprefixer'
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   return {
     base: './',
     build: {
@@ -20,6 +20,7 @@ export default defineConfig(() => {
       loader: 'jsx',
       include: /src\/.*\.jsx?$/,
       exclude: [],
+      drop: command === 'build' ? ['console', 'debugger'] : [],
     },
     optimizeDeps: {
       include: ['react-icons/fa'],

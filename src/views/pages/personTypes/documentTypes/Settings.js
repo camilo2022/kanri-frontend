@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { thStyle } from '@/components/StyleManagementCollection'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
 import no_data from '../../../../assets/images/no-data.png'
@@ -22,7 +23,6 @@ import {
   FileText,
   BadgeCheck,
   BadgeAlert,
-  PencilRuler,
 } from 'lucide-react'
 import {
   CCol,
@@ -31,20 +31,19 @@ import {
   CFormInput,
   CCard,
   CButton,
-  CTable,
   CRow,
   CFormSelect,
   CPagination,
   CPaginationItem,
   CFormFeedback,
-  CFormSwitch,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 
 const Setting = ({ document_type, onChangeView, errors, loading, settings }) => {
-  const user_active = useSelector((state) => state.user)
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [aux, setAux] = useState({})
@@ -281,28 +280,29 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
       ...setting,
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <AppTooltip content="Editar" placement="top">
-            <button
-              className="action-btn edit-btn"
-              disabled={!!setting.deleted_at}
-              onClick={() => {
-                setValidated(false)
-                setAux({})
-                setEdit(true)
-                setRule({
-                  id: setting.id,
-                  regex: setting.regex,
-                  message: setting.message,
-                  created_at: setting.created_at,
-                  updated_at: setting.updated_at,
-                  deleted_at: setting.deleted_at,
-                })
-                setShowForm(true)
-              }}
-            >
-              <Pencil size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          {!setting.deleted_at && (
+            <AppTooltip content="Editar" placement="top">
+              <button
+                className="action-btn edit-btn"
+                onClick={() => {
+                  setValidated(false)
+                  setAux({})
+                  setEdit(true)
+                  setRule({
+                    id: setting.id,
+                    regex: setting.regex,
+                    message: setting.message,
+                    created_at: setting.created_at,
+                    updated_at: setting.updated_at,
+                    deleted_at: setting.deleted_at,
+                  })
+                  setShowForm(true)
+                }}
+              >
+                <Pencil size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
           {setting.deleted_at === null ? (
             <AppTooltip content="Desactivar" placement="top">
               <button className="action-btn delete-btn" onClick={() => handleSubmitDelete(setting)}>
@@ -570,130 +570,138 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                         className="d-flex btn-sm align-items-center gap-2 font-poppins  btn-primary-add"
                         type="submit"
                         onClick={() => (edit ? handleSubmitEdit(rule) : handleSubmit(rule))}
+                        disabled={saving}
                       >
-                        <Save size={16} /> Guardar
+                        {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
                       </CButton>
                     </CCol>
                   </CCol>
                 </div>
               )}
-              <CTable hover responsive align="middle" className="text-center font-inter">
-                <thead>
-                  <tr>
-                    {columns.map((col) => (
-                      <th key={col.key}>{col.label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="5" className="py-5 border-0">
-                        <div className="d-flex flex-column align-items-center justify-content-center">
-                          <div className="data-loader-container mb-3">
-                            <div className="radar-circle"></div>
-                            <div className="radar-scanner"></div>
-                            <FileText size={30} className="text-primary radar-icon" />
-                          </div>
-                          <div className="loader-text-wrapper">
-                            <span className="loader-text">Cargando Datos...</span>
-                          </div>
-                          <div className="loader-dots">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ) : formattedData?.length > 0 ? (
-                    formattedData.map((item, index) => (
-                      <tr key={index}>
+              <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+                    <thead>
+                      <tr className="font-poppins">
                         {columns.map((col) => (
-                          <td key={col.key}>{item[col.key]}</td>
+                          <th
+                            key={col.key}
+                            className="text-center align-middle text-uppercase"
+                            style={thStyle}
+                          >
+                            {col.label}
+                          </th>
                         ))}
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={columns.length} className="text-muted p-4">
-                        <img src={no_data} className="img-fluid empty-state-img" />
-                        <br />
-                        No hay datos para mostrar
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </CTable>
-              <CRow className="align-items-center">
-                <CCol xs={12} md={4}>
-                  <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
-                    Ver
-                    <CFormSelect
-                      className="per-page-select"
-                      size="sm"
-                      value={perPage}
-                      onChange={(e) => setPerPage(e.target.value)}
-                    >
-                      <option value="5">5</option>
-                      <option value="10">10</option>
-                      <option value="15">15</option>
-                    </CFormSelect>
-                    registros por página
-                  </div>
-                </CCol>
-
-                <CCol
-                  xs={12}
-                  md={8}
-                  className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
-                >
-                  <CPagination size="sm" aria-label="Navegación de páginas">
-                    <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
-                      <ChevronsLeft size={14} />
-                    </CPaginationItem>
+                    </thead>
+                    <tbody>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={columns.length} className="py-5 border-0">
+                            <div className="d-flex flex-column align-items-center justify-content-center">
+                              <div className="data-loader-container mb-3">
+                                <div className="radar-circle"></div>
+                                <div className="radar-scanner"></div>
+                                <FileText size={30} className="text-primary radar-icon" />
+                              </div>
+                              <div className="loader-text-wrapper">
+                                <span className="loader-text">Cargando Datos...</span>
+                              </div>
+                              <div className="loader-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : formattedData?.length > 0 ? (
+                        formattedData.map((item, index) => (
+                          <tr
+                            key={item.id}
+                            className="list-row-fade"
+                            style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                          >
+                            {columns.map((col) => (
+                              <td key={col.key} className="table-cell text-center">
+                                {item[col.key]}
+                              </td>
+                            ))}
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={columns.length} className="text-muted p-4">
+                            <img src={no_data} className="img-fluid empty-state-img" />
+                            <br />
+                            No hay datos para mostrar
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="list-footer font-poppins">
+                <div className="d-flex align-items-center gap-2 text-muted small">
+                  Ver
+                  <CFormSelect
+                    className="per-page-select"
+                    size="sm"
+                    value={perPage}
+                    onChange={(e) => setPerPage(e.target.value)}
+                  >
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                  </CFormSelect>
+                  registros por página
+                </div>
+                <CPagination size="sm" aria-label="Navegación de páginas">
+                  <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
+                    <ChevronsLeft size={14} />
+                  </CPaginationItem>
+                  <CPaginationItem
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setPage(currentPage - 1)
+                      setCurrent(currentPage - 1)
+                    }}
+                  >
+                    <ChevronLeft size={14} />
+                  </CPaginationItem>
+                  {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+                  {pages.map((p) => (
                     <CPaginationItem
-                      disabled={currentPage === 1}
+                      className="cursor-pointer"
+                      key={p}
+                      active={p === currentPage}
                       onClick={() => {
-                        setPage(currentPage - 1)
-                        setCurrent(currentPage - 1)
+                        setPage(p)
+                        setCurrent(p)
                       }}
                     >
-                      <ChevronLeft size={14} />
+                      {p}
                     </CPaginationItem>
-                    {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-                    {pages.map((p) => (
-                      <CPaginationItem
-                        className="cursor-pointer"
-                        key={p}
-                        active={p === currentPage}
-                        onClick={() => {
-                          setPage(p)
-                          setCurrent(p)
-                        }}
-                      >
-                        {p}
-                      </CPaginationItem>
-                    ))}
-                    {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-                    <CPaginationItem
-                      disabled={currentPage === totalPages}
-                      onClick={() => {
-                        setPage(currentPage + 1)
-                        setCurrent(currentPage + 1)
-                      }}
-                    >
-                      <ChevronRight size={14} />
-                    </CPaginationItem>
-                    <CPaginationItem
-                      disabled={currentPage === totalPages}
-                      onClick={() => setPage(totalPages)}
-                    >
-                      <ChevronsRight size={14} />
-                    </CPaginationItem>
-                  </CPagination>
-                </CCol>
-              </CRow>
+                  ))}
+                  {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+                  <CPaginationItem
+                    disabled={currentPage === totalPages}
+                    onClick={() => {
+                      setPage(currentPage + 1)
+                      setCurrent(currentPage + 1)
+                    }}
+                  >
+                    <ChevronRight size={14} />
+                  </CPaginationItem>
+                  <CPaginationItem
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage(totalPages)}
+                  >
+                    <ChevronsRight size={14} />
+                  </CPaginationItem>
+                </CPagination>
+              </div>
             </div>
           </CCol>
         </CRow>

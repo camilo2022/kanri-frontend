@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import {
   CCard,
-  CTable,
   CFormInput,
   CPagination,
   CPaginationItem,
   CFormSelect,
-  CRow,
-  CCol,
   CButton,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -21,17 +19,21 @@ import {
   ChevronDown,
   CirclePlus,
   ChevronsLeft,
+  Search,
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
   ArrowLeftCircle,
   FileText,
+  FolderOpen,
 } from 'lucide-react'
 import no_data from '../../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 import * as FaIcons from 'react-icons/fa'
+import LoadingForm from '@/components/LoadingForm'
+import { thStyle } from '@/components/StyleManagementCollection'
 
 export const List = ({
   data,
@@ -74,8 +76,7 @@ export const List = ({
 
   const handleConfirmDelete = (submodule) => {
     Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold swal-title-text">Desactivar Submódulo</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Desactivar Submódulo</span>',
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el submódulo <strong>${submodule.name}</strong>.<br/>
@@ -117,8 +118,7 @@ export const List = ({
 
   const handleConfirmRestore = (submodule) => {
     Swal.fire({
-      title:
-        '<span class="font-montserrat fw-bold swal-title-text">Activar Submódulo</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Submódulo</span>',
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el submódulo <strong>${submodule.name}</strong>.<br/>
@@ -179,22 +179,33 @@ export const List = ({
       permission: submodulo.permission.title || '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
-          <AppTooltip content="Editar" placement="top">
-            <button
-              className="action-btn edit-btn"
-              disabled={
-                !!submodulo.deleted_at ||
-                !user_active?.permissions.some(
-                  (p) => p.name === 'navegation.modules.submodules.update',
-                )
-              }
-              onClick={() =>
-                onChangeView({ name: 'edit', title: 'Editar Submódulo', submodule: submodulo })
-              }
-            >
-              <Pencil size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <AuditTimelineButton
+            disabled={!submodulo.has_audits}
+            onClick={() =>
+              onChangeView({
+                name: 'timeline',
+                title: 'Historial de cambios',
+                submodule: submodulo,
+              })
+            }
+          />
+          {!submodulo.deleted_at && (
+            <AppTooltip content="Editar" placement="top">
+              <button
+                className="action-btn edit-btn"
+                disabled={
+                  !user_active?.permissions.some(
+                    (p) => p.name === 'navegation.modules.submodules.update',
+                  )
+                }
+                onClick={() =>
+                  onChangeView({ name: 'edit', title: 'Editar Submódulo', submodule: submodulo })
+                }
+              >
+                <Pencil size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
           {submodulo.deleted_at === null ? (
             <AppTooltip content="Desactivar" placement="top">
               <button
@@ -296,30 +307,33 @@ export const List = ({
 
   const { pages, start, end } = getPages()
 
+  if (!module?.id) {
+    return (
+      <LoadingForm
+        title="Cargando formulario"
+        subtitle="Un momento mientras se carga el formulario..."
+        height="400px"
+      />
+    )
+  }
+
   return (
     <>
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
-        <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <div className="font-montserrat d-flex flex-column lh-1">
-            <span className="fw-bold fs-5">Submódulos</span>
-            <small className="badge bg-light text-dark border text-muted mt-1">
-              Módulo: {module.name}
-            </small>
+        <div className="list-header mb-3">
+          <div className="d-flex align-items-center">
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
+            <div className="font-montserrat d-flex flex-column lh-1">
+              <span className="fw-bold fs-5">Submódulos</span>
+              <span className="list-parent-label">
+                <FolderOpen size={13} />
+                Módulo: <strong>{module.name}</strong>
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="page-toolbar mb-4">
-          <div className="page-toolbar-search">
-            <CFormInput
-              className="custom-input font-inter"
-              placeholder="Buscar módulo..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </div>
-          <div className="page-toolbar-actions">
+          <div className="list-header-controls">
             <CButton
-              className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
+              className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2 list-header-action"
               onClick={() => {
                 onChangeView({ name: 'back', title: 'Listar Módulos' })
               }}
@@ -328,7 +342,7 @@ export const List = ({
             </CButton>
             <CButton
               variant="outline"
-              className="me-md-2 font-poppins btn-primary-dark"
+              className="me-md-2 font-poppins btn-primary-dark list-header-action"
               disabled={
                 !user_active?.permissions.some(
                   (p) => p.name === 'navegation.modules.submodules.store',
@@ -340,119 +354,144 @@ export const List = ({
             </CButton>
           </div>
         </div>
-
-        <CTable hover responsive align="middle" className="text-center font-inter">
-          <thead>
-            <tr>
-              {columns.map((col) => (
-                <th key={col.key}>{col.label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="5" className="py-5 border-0">
-                  <div className="d-flex flex-column align-items-center justify-content-center">
-                    <div className="data-loader-container mb-3">
-                      <div className="radar-circle"></div>
-                      <div className="radar-scanner"></div>
-                      <FileText size={30} className="text-primary radar-icon" />
-                    </div>
-                    <div className="loader-text-wrapper">
-                      <span className="loader-text">Cargando Datos...</span>
-                    </div>
-                    <div className="loader-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ) : formattedData?.length > 0 ? (
-              formattedData.map((item, index) => (
-                <tr key={index}>
+        <div className="list-summary">
+          <div className="list-header-search">
+            <Search size={15} className="list-header-search-icon" />
+            <CFormInput
+              className="font-inter"
+              placeholder="Buscar módulo..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </div>
+          <small className="text-muted font-inter">
+            {data?.meta?.pagination?.total
+              ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
+                  currentPage * Number(params.per_page),
+                  data.meta.pagination.total,
+                )} de ${data.meta.pagination.total} submódulos`
+              : 'Sin registros'}
+          </small>
+        </div>
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+              <thead>
+                <tr className="font-poppins">
                   {columns.map((col) => (
-                    <td key={col.key}>{item[col.key]}</td>
+                    <th
+                      key={col.key}
+                      className="text-center align-middle text-uppercase"
+                      style={thStyle}
+                    >
+                      {col.label}
+                    </th>
                   ))}
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={columns.length} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid empty-state-img" />
-                  <br />
-                  No hay datos para mostrar
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </CTable>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="py-5 border-0">
+                      <div className="d-flex flex-column align-items-center justify-content-center">
+                        <div className="data-loader-container mb-3">
+                          <div className="radar-circle"></div>
+                          <div className="radar-scanner"></div>
+                          <FileText size={30} className="text-primary radar-icon" />
+                        </div>
+                        <div className="loader-text-wrapper">
+                          <span className="loader-text">Cargando Datos...</span>
+                        </div>
+                        <div className="loader-dots">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ) : formattedData?.length > 0 ? (
+                  formattedData.map((item, index) => (
+                    <tr
+                      key={item.id}
+                      className="list-row-fade"
+                      style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                    >
+                      {columns.map((col) => (
+                        <td key={col.key} className="table-cell text-center">
+                          {item[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={columns.length} className="text-muted p-4">
+                      <img src={no_data} className="img-fluid empty-state-img" />
+                      <br />
+                      No hay datos para mostrar
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-        <CRow className="align-items-center">
-          <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
-              Ver
-              <CFormSelect
-                className="per-page-select"
-                size="sm"
-                value={params.per_page}
-                onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
-              >
-                <option value="10">10</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-              </CFormSelect>
-              registros por página
-            </div>
-          </CCol>
-
-          <CCol
-            xs={12}
-            md={8}
-            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
-          >
-            <CPagination size="sm" aria-label="Navegación de páginas">
+        <div className="list-footer font-poppins">
+          <div className="d-flex align-items-center gap-2 text-muted small">
+            Ver
+            <CFormSelect
+              className="per-page-select"
+              size="sm"
+              value={params.per_page}
+              onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
+            >
+              <option value="10">10</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </CFormSelect>
+            registros por página
+          </div>
+          <CPagination size="sm" aria-label="Navegación de páginas">
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
+            >
+              <ChevronsLeft size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+            >
+              <ChevronLeft size={14} />
+            </CPaginationItem>
+            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+            {pages.map((p) => (
               <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
+                className="cursor-pointer"
+                key={p}
+                active={p === currentPage}
+                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
               >
-                <ChevronsLeft size={14} />
+                {p}
               </CPaginationItem>
-              <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-              >
-                <ChevronLeft size={14} />
-              </CPaginationItem>
-              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-              {pages.map((p) => (
-                <CPaginationItem
-                  className="cursor-pointer"
-                  key={p}
-                  active={p === currentPage}
-                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                >
-                  {p}
-                </CPaginationItem>
-              ))}
-              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-              >
-                <ChevronRight size={14} />
-              </CPaginationItem>
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-              >
-                <ChevronsRight size={14} />
-              </CPaginationItem>
-            </CPagination>
-          </CCol>
-        </CRow>
+            ))}
+            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+            >
+              <ChevronRight size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+            >
+              <ChevronsRight size={14} />
+            </CPaginationItem>
+          </CPagination>
+        </div>
       </CCard>
     </>
   )

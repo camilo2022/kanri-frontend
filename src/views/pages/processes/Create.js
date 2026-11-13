@@ -9,7 +9,7 @@ import {
   CFormLabel,
   CFormCheck,
   CInputGroup,
-  CFormSelect,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
@@ -22,20 +22,41 @@ import {
   Workflow,
   FileCheckCorner,
   ListChecks,
+  Shuffle,
+  Undo2,
+  GitBranch,
+  Palette,
+  X,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
+import LoadingForm from '@/components/LoadingForm'
 
 const Create = ({ onChangeView, onSubmit, errors, processes }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     subprocesses: false,
+    subprocess_flow: '',
     in_technical_sheet: false,
     in_orden_production: false,
     productivity_measurement: '',
+    color: '',
+    any_workstation: false,
+    reprocesses: false,
     after_processes: [],
   })
 
@@ -43,7 +64,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
   const isValid =
     !Object.keys(errors).some((key) => key.startsWith('after_processes')) &&
     formData.after_processes.length > 0 &&
-    validated
+    showValid('after_processes')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -61,6 +82,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -68,12 +90,16 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             after_processes: formData.after_processes.map((p) => p.value),
             settings: {
               subprocesses: formData.subprocesses,
+              ...(formData.subprocesses && { subprocess_flow: formData.subprocess_flow }),
               in_technical_sheet: formData.in_technical_sheet,
               in_production_order: formData.in_production_order,
+              color: formData.color || null,
               ...(formData.in_production_order && {
                 paragraph: formData.paragraph,
                 productivity_measurement: formData.productivity_measurement,
               }),
+              any_workstation: formData.any_workstation,
+              reprocesses: formData.reprocesses,
             },
           }
           const response = await onSubmit(inf)
@@ -111,6 +137,40 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
     return words.every((word) => label.includes(word))
   }
 
+  const paragraphOptions = [{ label: 'LUGAR DE PRODUCCION', value: 'production_place' }]
+  const productivityMeasurementOptions = [
+    { label: 'LOTE', value: 'lots' },
+    { label: 'UNIDADES', value: 'units' },
+  ]
+  const subprocessFlowOptions = [
+    { label: 'EN SECUENCIA', value: 'sequence' },
+    { label: 'EN PARALELO', value: 'parallel' },
+  ]
+  const isInvalidParagraph = !!errorsOf('settings.paragraph')
+  const isValidParagraph =
+    !errorsOf('settings.paragraph') && formData.paragraph !== '' && showValid('settings.paragraph')
+  const isInvalidProductivityMeasurement = !!errorsOf('settings.productivity_measurement')
+  const isValidProductivityMeasurement =
+    !errorsOf('settings.productivity_measurement') &&
+    formData.productivity_measurement !== '' &&
+    showValid('settings.productivity_measurement')
+  const isInvalidSubprocessFlow = !!errorsOf('settings.subprocess_flow')
+  const isValidSubprocessFlow =
+    !errorsOf('settings.subprocess_flow') &&
+    !!formData.subprocess_flow &&
+    !!formData.subprocesses &&
+    showValid('settings.subprocess_flow')
+
+  if (!Array.isArray(processes)) {
+    return (
+      <LoadingForm
+        title="Cargando formulario"
+        subtitle="Un momento mientras se carga la información..."
+        height="400px"
+      />
+    )
+  }
+
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
@@ -128,12 +188,12 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -157,12 +217,14 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            invalid={!!errors?.description}
-            valid={!errors?.description && formData.description !== '' && validated}
+            invalid={!!errorsOf('description')}
+            valid={
+              !errorsOf('description') && formData.description !== '' && showValid('description')
+            }
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.description?.map((error, index) => (
+            {errorsOf('description')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -195,7 +257,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                   in_technical_sheet: e.target.checked,
                 }))
               }}
-              valid={formData.in_technical_sheet && validated}
+              valid={formData.in_technical_sheet && showValid('in_technical_sheet')}
             />
           </div>
           <CFormFeedback valid>
@@ -220,7 +282,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                   subprocesses: e.target.checked,
                 }))
               }}
-              valid={formData.subprocesses && validated}
+              valid={formData.subprocesses && showValid('subprocesses')}
             />
           </div>
           <CFormFeedback valid>
@@ -249,7 +311,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                   in_production_order: e.target.checked,
                 }))
               }}
-              valid={formData.in_production_order && validated}
+              valid={formData.in_production_order && showValid('in_production_order')}
             />
           </div>
           <CFormFeedback valid>
@@ -264,33 +326,38 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             <ListChecks size={15} /> ¿A que apartado pertenece?
           </CFormLabel>
           <CInputGroup>
-            <CFormSelect
+            <Select
               name="paragraph"
-              value={formData.paragraph}
-              onChange={(e) => {
+              value={
+                paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
+                null
+              }
+              onChange={(selected) => {
                 setFormData((prev) => ({
                   ...prev,
-                  paragraph: e.target.value,
+                  paragraph: selected?.value ?? '',
                 }))
               }}
-              disabled={!formData.in_production_order}
-              options={[
-                { label: 'Seleccione una opción', value: '' },
-                { label: 'LUGAR DE PRODUCCION', value: 'production_place' },
-              ]}
-              invalid={!!errors?.['settings.paragraph']}
-              valid={!errors?.['settings.paragraph'] && formData.paragraph !== '' && validated}
-              className="font-montserrat input-custom rounded"
+              options={paragraphOptions}
+              isDisabled={!formData.in_production_order}
+              isSearchable
+              isClearable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione una opción"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({ isInvalid: isInvalidParagraph, isValid: isValidParagraph })}
             />
-            <CFormFeedback invalid>
-              {errors?.['settings.paragraph']?.map((error, index) => (
+            <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
+              {errorsOf('settings.paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
-            <CFormFeedback valid>
+            <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
                 <small className="font-inter">Dato Válido</small>
@@ -303,44 +370,148 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
           </CFormLabel>
           <CInputGroup>
-            <CFormSelect
+            <Select
               name="productivity_measurement"
-              value={formData.productivity_measurement}
-              onChange={(e) => {
+              value={
+                productivityMeasurementOptions.find(
+                  (opt) => String(opt.value) === String(formData.productivity_measurement),
+                ) ?? null
+              }
+              onChange={(selected) => {
                 setFormData((prev) => ({
                   ...prev,
-                  productivity_measurement: e.target.value,
+                  productivity_measurement: selected?.value ?? '',
                 }))
               }}
-              disabled={!formData.in_production_order}
-              options={[
-                { label: 'Seleccione una opción', value: '' },
-                { label: 'LOTE', value: 'lots' },
-                { label: 'UNIDADES', value: 'units' },
-              ]}
-              invalid={!!errors?.['settings.productivity_measurement']}
-              valid={
-                !errors?.['settings.productivity_measurement'] &&
-                formData.productivity_measurement !== '' &&
-                validated
-              }
-              className="font-montserrat input-custom rounded"
+              options={productivityMeasurementOptions}
+              isDisabled={!formData.in_production_order}
+              isSearchable
+              isClearable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione una opción"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: isInvalidProductivityMeasurement,
+                isValid: isValidProductivityMeasurement,
+              })}
             />
-            <CFormFeedback invalid>
-              {errors?.['settings.productivity_measurement']?.map((error, index) => (
+            <CFormFeedback
+              invalid
+              className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
+            >
+              {errorsOf('settings.productivity_measurement')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
-            <CFormFeedback valid>
+            <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
                 <small className="font-inter">Dato Válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Shuffle size={15} /> ¿Cualquier puesto trabaja la referencia?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="any_workstation"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si cualquier puesto del proceso puede trabajar la referencia sin
+                  marcarlo en la ficha técnica (los puestos se reparten el lote, como los módulos)
+                </span>
+              }
+              checked={formData.any_workstation}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  any_workstation: e.target.checked,
+                }))
+              }}
+            />
+          </div>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Undo2 size={15} /> ¿Permite reprocesos?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="reprocesses"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si en «Ver registros» se pueden devolver unidades a sus subprocesos y
+                  operaciones para volver a hacerlas
+                </span>
+              }
+              checked={formData.reprocesses}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  reprocesses: e.target.checked,
+                }))
+              }}
+            />
+          </div>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Palette size={15} /> Color asociado
+          </CFormLabel>
+          <div
+            className={`d-flex align-items-center gap-2 px-2 border rounded-3 bg-white input-box ${errorsOf('settings.color') ? 'border-danger' : ''}`}
+          >
+            <input
+              type="color"
+              value={/^#[0-9A-F]{6}$/.test(formData.color || '') ? formData.color : '#000000'}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, color: e.target.value.toUpperCase() }))
+              }
+              title="Elegir color"
+              className="border-0 p-0 bg-transparent cursor-pointer"
+              style={{ width: '44px', height: '32px' }}
+            />
+            <input
+              type="text"
+              value={formData.color || ''}
+              onChange={(e) => {
+                const digits = e.target.value
+                  .toUpperCase()
+                  .replace(/[^0-9A-F]/g, '')
+                  .slice(0, 6)
+                setFormData((prev) => ({ ...prev, color: digits ? `#${digits}` : '' }))
+              }}
+              placeholder="#RRGGBB"
+              maxLength={7}
+              aria-label="Código hexadecimal del color"
+              className="border-0 bg-transparent font-montserrat fs-sm w-100 py-2"
+              style={{ outline: 'none' }}
+            />
+            {formData.color && (
+              <button
+                type="button"
+                className="btn btn-sm p-0 border-0 text-kanri-muted d-flex"
+                aria-label="Quitar color"
+                onClick={() => setFormData((prev) => ({ ...prev, color: '' }))}
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+          {errorsOf('settings.color')?.map((error, index) => (
+            <div key={index} className="d-flex align-items-center gap-1 text-danger mt-1">
+              <BadgeAlert size={13} />
+              <small className="font-inter ws-pre-line">{error}</small>
+            </div>
+          ))}
         </CCol>
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
@@ -362,71 +533,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             filterOption={customFilterOption}
             className="font-montserrat"
             placeholder="Selecciona uno o varios..."
-            styles={{
-              control: (base, state) => ({
-                ...base,
-                backgroundColor: 'var(--kanri-surface)',
-                borderColor: isInvalid
-                  ? 'var(--kanri-danger)'
-                  : isValid
-                    ? 'var(--kanri-success)'
-                    : 'var(--kanri-gray-200)',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                minHeight: '38px',
-                maxHeight: '38px',
-                overflow: 'hidden',
-                '&:hover': {
-                  borderColor: 'var(--kanri-blue)',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              valueContainer: (base) => ({
-                ...base,
-                flexWrap: 'nowrap',
-                overflowX: 'auto',
-              }),
-              multiValue: (base) => ({
-                ...base,
-                minWidth: 'max-content',
-              }),
-              multiValueLabel: (base) => ({
-                ...base,
-                whiteSpace: 'nowrap',
-              }),
-              input: (base) => ({
-                ...base,
-                color: 'var(--kanri-gray-900)',
-                margin: 0,
-              }),
-              indicatorsContainer: (base) => ({
-                ...base,
-                height: '38px',
-              }),
-              singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                backgroundColor: 'var(--kanri-surface)',
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
-                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
-                fontWeight: state.isSelected ? 'bold' : '',
-              }),
-            }}
+            styles={getSelectStyles({ isInvalid: isInvalid, isValid: isValid, isMulti: true })}
           />
           <CFormFeedback invalid className={isInvalid ? 'd-block' : 'd-none'}>
             {Object.keys(errors)
@@ -435,7 +542,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                 <div className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter">
-                    Elemento {+e.split('.')[1] + 1}. {errors[e]}
+                    Elemento {+e.split('.')[1] + 1}. {errorsOf(e)}
                   </small>
                 </div>
               ))}
@@ -446,6 +553,49 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               <small className="font-inter">Dato Válido</small>
             </div>
           </CFormFeedback>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <GitBranch size={15} /> ¿Cómo trabajan sus subprocesos?
+          </CFormLabel>
+          <CInputGroup>
+            <Select
+              value={
+                subprocessFlowOptions.find(
+                  (opt) => String(opt.value) === String(formData.subprocess_flow ?? ''),
+                ) ?? null
+              }
+              onChange={(selected) =>
+                setFormData((prev) => ({ ...prev, subprocess_flow: selected?.value ?? '' }))
+              }
+              options={subprocessFlowOptions}
+              isDisabled={!formData.subprocesses}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione una opción"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: isInvalidSubprocessFlow,
+                isValid: isValidSubprocessFlow,
+              })}
+            />
+            <CFormFeedback invalid className={isInvalidSubprocessFlow ? 'd-block' : 'd-none'}>
+              {errorsOf('settings.subprocess_flow')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid className={isValidSubprocessFlow ? 'd-block' : 'd-none'}>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
+          </CInputGroup>
         </CCol>
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
@@ -459,8 +609,9 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

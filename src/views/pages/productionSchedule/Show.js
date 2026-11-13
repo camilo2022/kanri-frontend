@@ -1,49 +1,11 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react'
-import {
-  CCard,
-  CSpinner,
-  CNav,
-  CNavItem,
-  CNavLink,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormInput,
-  CFormLabel,
-  CFormFeedback,
-} from '@coreui/react'
+import React, { useState, useMemo } from 'react'
+import { CCard, CSpinner, CButton, CFormInput, CFormLabel } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
-import {
-  FolderKanban,
-  Bookmark,
-  Folder,
-  FolderOpen,
-  ArrowDownUp,
-  Plus,
-  Save,
-  RefreshCcw,
-  BadgeAlert,
-  Settings2,
-  Filter,
-  XCircle,
-  TextSearch,
-  Package,
-} from 'lucide-react'
+import { FolderKanban, BadgeAlert, Filter, TextSearch, Package, Rows2 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import LoadingForm from '@/components/LoadingForm'
-import Swal from 'sweetalert2'
-import { Toast } from '@/components/Toast'
-import { tableSelectStyles, selectStyles } from '@/components/StyleManagementCollection'
-import CollectionManagementService from '../../../services/collection_management.service'
-import ManagementCollectionTechnicalSheet from '@/components/ManegementCollectionTechnicalSheet'
-import { useSelector, useDispatch } from 'react-redux'
-import ManagementProduction from '../ManagementProduction'
-import ManagementProductionOrders from '@/components/ManagementProductionOrders'
-import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCurveProgramationManagement'
+import ScheduleCheckOption from '@/components/ScheduleCheckOption'
 
 const calculateItemsUnits = (items) => {
   return items.reduce((acc, item) => {
@@ -67,7 +29,126 @@ const calculateItemsUnits = (items) => {
   }, 0)
 }
 
-const ProductionSchedule = ({ schedule, processes }) => {
+const NO_TYPOLOGY = 'Sin tipología'
+
+const TYPOLOGY_COLORS = [
+  { background: '#DBEAFE', color: '#1E3A8A' },
+  { background: '#FEE2E2', color: '#991B1B' },
+  { background: '#D1FAE5', color: '#065F46' },
+  { background: '#FEF3C7', color: '#92400E' },
+  { background: '#EDE9FE', color: '#5B21B6' },
+  { background: '#CFFAFE', color: '#155E75' },
+  { background: '#FCE7F3', color: '#9D174D' },
+  { background: '#FFEDD5', color: '#9A3412' },
+  { background: '#ECFCCB', color: '#3F6212' },
+  { background: '#FAE8FF', color: '#86198F' },
+]
+
+const typologyStyle = (typology) =>
+  typology ? TYPOLOGY_COLORS[typology.position % TYPOLOGY_COLORS.length] : undefined
+
+const multiSelectComponents = {
+  Option: ScheduleCheckOption,
+
+  MultiValue: ({ children, index, getValue }) => {
+    const values = getValue()
+
+    return (
+      <span className="fs-sm text-kanri-body" style={{ marginRight: '4px', whiteSpace: 'nowrap' }}>
+        {children}
+        {index < values.length - 1 ? ', ' : ''}
+      </span>
+    )
+  },
+
+  MultiValueContainer: ({ children }) => <span>{children}</span>,
+
+  MultiValueRemove: () => null,
+}
+
+const multiSelectStyles = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: '38px',
+    height: '38px',
+    backgroundColor: state.isDisabled ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
+    borderColor: state.isFocused ? 'var(--kanri-gray-400)' : 'var(--kanri-gray-200)',
+    boxShadow: 'none',
+    borderRadius: '0.375rem',
+    fontSize: '0.82rem',
+    '&:hover': {
+      borderColor: 'var(--kanri-blue)',
+      boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
+    },
+  }),
+
+  valueContainer: (base) => ({
+    ...base,
+    minHeight: '38px',
+    height: '38px',
+    padding: '0 10px',
+    overflow: 'hidden',
+    flexWrap: 'nowrap',
+  }),
+
+  placeholder: (base) => ({
+    ...base,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  }),
+
+  indicatorsContainer: (base) => ({
+    ...base,
+    height: '38px',
+  }),
+
+  multiValue: (base) => ({
+    ...base,
+    backgroundColor: 'transparent',
+    borderRadius: 0,
+    margin: 0,
+    padding: 0,
+  }),
+
+  multiValueLabel: (base) => ({
+    ...base,
+    padding: 0,
+    color: 'var(--kanri-gray-700)',
+  }),
+
+  multiValueRemove: (base) => ({
+    ...base,
+    display: 'none',
+  }),
+
+  menuPortal: (base) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+
+  menu: (base) => ({
+    ...base,
+    zIndex: 9999,
+    borderRadius: '0.375rem',
+    overflow: 'hidden',
+  }),
+
+  menuList: (base) => ({
+    ...base,
+    padding: 0,
+  }),
+}
+
+const typologyGroups = (process, items) =>
+  [...process.typologies, null]
+    .map((typology) => ({
+      typology,
+      items: items.filter((item) => (item.typology?.id ?? null) === (typology?.id ?? null)),
+    }))
+    .filter((group) => group.items.length > 0)
+
+const ProductionSchedule = ({ schedule, processes, grouped }) => {
   const formatScheduleDate = (date) => {
     return new Intl.DateTimeFormat('es-CO', {
       day: '2-digit',
@@ -204,7 +285,7 @@ const ProductionSchedule = ({ schedule, processes }) => {
 
                     {processes.map((process) => (
                       <th key={process.value} colSpan={2} className="header-programation-process">
-                        <div key={process.value} className="process-header-cell font-poppins">
+                        <div className="process-header-cell font-poppins">
                           <span>{process.label}</span>
                         </div>
                       </th>
@@ -217,10 +298,10 @@ const ProductionSchedule = ({ schedule, processes }) => {
 
                   <tr className="schedule-main-header">
                     {processes.map((process) => (
-                      <>
+                      <React.Fragment key={process.value}>
                         <th className="reference-header">REFERENCIA</th>
                         <th className="quantity-header">TOTAL</th>
-                      </>
+                      </React.Fragment>
                     ))}
                   </tr>
                 </thead>
@@ -236,7 +317,14 @@ const ProductionSchedule = ({ schedule, processes }) => {
                           const processItems = garmentType.items.filter(
                             (item) => Number(item.process_id) === Number(process.value),
                           )
-                          return <ProcessCellComponent key={process.value} items={processItems} />
+                          return (
+                            <ProcessCellComponent
+                              key={process.value}
+                              process={process}
+                              items={processItems}
+                              grouped={grouped}
+                            />
+                          )
                         })}
 
                         <td className="row-total-cell">
@@ -259,8 +347,8 @@ const ProductionSchedule = ({ schedule, processes }) => {
                       const totalUnitsProcess = calculateItemsUnits(allProcessItems)
 
                       return (
-                        <td colSpan={2} className="total-process-cell">
-                          <div key={process.value} className="process-column total-process-cell">
+                        <td key={process.value} colSpan={2} className="total-process-cell">
+                          <div className="process-column total-process-cell">
                             <strong>{totalUnitsProcess.toLocaleString('es-CO')}</strong>
                           </div>
                         </td>
@@ -283,7 +371,7 @@ const ProductionSchedule = ({ schedule, processes }) => {
   )
 }
 
-const ProcessCellComponent = ({ items }) => {
+const ProcessCellComponent = ({ process, items, grouped }) => {
   if (!items.length) {
     return (
       <>
@@ -297,7 +385,7 @@ const ProcessCellComponent = ({ items }) => {
   return (
     <>
       <td className="p-2">
-        <ProcessCell items={items} />
+        <ProcessCell process={process} items={items} grouped={grouped} />
       </td>
 
       <td className="process-quantity-cell p-2">
@@ -307,63 +395,91 @@ const ProcessCellComponent = ({ items }) => {
   )
 }
 
-const ProcessCell = ({ items }) => {
-  if (!items.length) {
-    return <div className="process-empty">—</div>
-  }
+const ProductionCard = ({ item }) => {
+  const productionOrder = item.production_order
+
+  if (!productionOrder) return null
+
+  const reference = `${productionOrder.technical_sheet?.product?.code || ''}-${productionOrder.cut || ''}`
+
+  const total =
+    productionOrder.production_order_details
+      ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
+      .reduce((acc, detail) => {
+        return (
+          acc +
+          (detail.production_order_detail_quantities || []).reduce(
+            (sum, quantity) => sum + Number(quantity.quantity || 0),
+            0,
+          )
+        )
+      }, 0) || 0
+
+  const placeColor = productionOrder.production_place === 'SATELITE' ? '#1417db' : '#e02d15'
 
   return (
-    <div className="process-items w-100">
-      {items.map((item) => {
-        const productionOrder = item.production_order
+    <div
+      className="production-card"
+      style={{
+        borderLeft: `4px solid ${placeColor}`,
+        '--hover-color': placeColor,
+      }}
+    >
+      <div className="production-card-main">
+        <div className="production-card-info">
+          <span className="production-card-reference">{reference}</span>
+          <span className="schedule-chip" style={typologyStyle(item.typology)}>
+            {item.typology?.name ?? NO_TYPOLOGY}
+          </span>
+        </div>
 
-        if (!productionOrder) return null
-
-        const reference = `${productionOrder.technical_sheet?.product?.code || ''}-${productionOrder.cut || ''}`
-
-        const total =
-          productionOrder.production_order_details
-            ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-            .reduce((acc, detail) => {
-              return (
-                acc +
-                (detail.production_order_detail_quantities || []).reduce(
-                  (sum, quantity) => sum + Number(quantity.quantity || 0),
-                  0,
-                )
-              )
-            }, 0) || 0
-
-        return (
-          <div
-            key={item.detail.id}
-            className="production-card"
-            style={{
-              borderLeft:
-                item.production_order.production_place === 'SATELITE'
-                  ? '4px solid #1417db'
-                  : '4px solid #e02d15',
-
-              '--hover-color':
-                item.production_order.production_place === 'SATELITE' ? '#1417db' : '#e02d15',
-            }}
-          >
-            <div className="production-card-main">
-              <span className="production-card-reference">{reference}</span>
-
-              <span className="production-card-quantity">
-                <Package size={12} strokeWidth={2} />
-                <span>{total.toLocaleString('es-CO')}</span>
-              </span>
-            </div>
-          </div>
-        )
-      })}
+        <span className="production-card-quantity">
+          <Package size={12} strokeWidth={2} />
+          <span>{total.toLocaleString('es-CO')}</span>
+        </span>
+      </div>
     </div>
   )
 }
 
-const ProcessTotal = ({ items, accentColor }) => {
+const ProcessCell = ({ process, items, grouped }) => {
+  if (!items.length) {
+    return <div className="process-empty">—</div>
+  }
+
+  if (grouped) {
+    return (
+      <div className="process-items w-100">
+        {typologyGroups(process, items).map((group) => (
+          <div key={group.typology?.id ?? 'none'} className="process-items schedule-group">
+            <span className="schedule-group-label font-inter">
+              {group.typology?.name ?? NO_TYPOLOGY}
+            </span>
+            {group.items.map((item) => (
+              <ProductionCard key={item.detail.id} item={item} />
+            ))}
+            <span
+              className="schedule-group-label schedule-group-total font-inter"
+              style={typologyStyle(group.typology)}
+            >
+              Total {calculateItemsUnits(group.items).toLocaleString('es-CO')}
+            </span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="process-items w-100">
+      {items.map((item) => (
+        <ProductionCard key={item.detail.id} item={item} />
+      ))}
+    </div>
+  )
+}
+
+const ProcessTotal = ({ items }) => {
   if (!items.length) return null
 
   const total = calculateItemsUnits(items)
@@ -376,25 +492,15 @@ const ProcessTotal = ({ items, accentColor }) => {
 }
 
 export const Show = ({ data, fetchProductionOrders, processes, loading, errors }) => {
-  const [selectedCollection, setSelectedCollection] = useState(null)
-  const [selectedTrademark, setSelectedTrademark] = useState(null)
-  const [selectedCategory, setSelectedCategory] = useState(null)
-  const [productionChanges, setProductionChanges] = useState({})
-  const [productionReassignments, setProductionReassignments] = useState({})
-  const [productionOriginReassignments, setProductionOriginReassignments] = useState({})
-  const [openModalBuilder, setOpenModalBuilder] = useState(false)
-  const [loadingBuilders, setLoadingBuilders] = useState(false)
-
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [selectedProcess, setSelectedProcess] = useState([])
+  const [selectedTypologies, setSelectedTypologies] = useState([])
+  const [grouped, setGrouped] = useState(false)
 
   const [appliedStartDate, setAppliedStartDate] = useState('')
   const [appliedEndDate, setAppliedEndDate] = useState('')
   const [appliedProcess, setAppliedProcess] = useState([])
-
-  const [modified, setModified] = useState({})
-  const [validated, setValidated] = useState({})
 
   const scheduleDetails = useMemo(() => {
     if (!data?.length) {
@@ -426,12 +532,32 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           return
         }
 
+        const typologyId =
+          production_order.technical_sheet?.technical_sheet_details_processes?.find(
+            (sheetDetail) => Number(sheetDetail.model_id) === process_id,
+          )?.typology?.[0]?.id
+
+        const typology =
+          processes
+            ?.find((process) => process.id === process_id)
+            ?.typologies.find((item) => item.id === typologyId) ?? null
+
+        if (
+          selectedTypologies.length > 0 &&
+          !selectedTypologies.some(
+            (option) => option.process_id === process_id && option.id === typology?.id,
+          )
+        ) {
+          return
+        }
+
         result.push({
           date,
           process_id,
           process: detail.model,
           detail,
           production_order,
+          typology,
         })
       })
     })
@@ -439,7 +565,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
     return result.sort((a, b) => {
       return a.date.localeCompare(b.date)
     })
-  }, [data, appliedProcess, appliedStartDate, appliedEndDate])
+  }, [data, processes, appliedProcess, selectedTypologies, appliedStartDate, appliedEndDate])
 
   const schedule = useMemo(() => {
     const grouped = {}
@@ -475,25 +601,25 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
   }, [scheduleDetails])
 
   const handleFilter = () => {
+    const [from, to] =
+      startDate && endDate && startDate > endDate ? [endDate, startDate] : [startDate, endDate]
+
+    setStartDate(from)
+    setEndDate(to)
     setAppliedProcess(selectedProcess)
-    setAppliedStartDate(startDate)
-    setAppliedEndDate(endDate)
+    setAppliedStartDate(from)
+    setAppliedEndDate(to)
 
     const params = {
       processes_id:
         selectedProcess.length > 0 ? selectedProcess.map((process) => process.value) : null,
 
-      start_date: startDate || null,
-      end_date: endDate || null,
+      start_date: from || null,
+      end_date: to || null,
+      with_typologies: 1,
     }
 
     fetchProductionOrders(null, params)
-  }
-
-  const handleClear = () => {
-    setStartDate('')
-    setEndDate('')
-    setSelectedProcess(null)
   }
 
   if (!processes) {
@@ -504,6 +630,8 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
       />
     )
   }
+
+  const singleProcess = selectedProcess?.length === 1 ? selectedProcess[0] : null
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -535,8 +663,9 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           }}
         >
           <div className="row g-3 justify-content-center align-items-end">
-            <div className="col-12 col-md-3">
+            <div className="col-12 col-md">
               <CFormLabel
+                htmlFor="schedule-start-date"
                 className="mb-1 text-kanri-muted fw-semibold"
                 style={{ fontSize: '0.76rem' }}
               >
@@ -545,6 +674,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
 
               <div className="position-relative">
                 <CFormInput
+                  id="schedule-start-date"
                   type="date"
                   className="input-custom fs-sm"
                   value={startDate}
@@ -560,36 +690,39 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                 />
 
                 {errors?.['start_date'] && (
-                  <AppTooltip
-                    content={
-                      <div className="font-inter">
-                        {errors['start_date'].map((error, index) => (
-                          <div key={index}>{error}</div>
-                        ))}
-                      </div>
-                    }
-                    placement="top"
+                  <span
+                    className="position-absolute d-flex align-items-center justify-content-center size-24"
+                    style={{
+                      right: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: 'var(--kanri-danger)',
+                      cursor: 'help',
+                      zIndex: 10,
+                    }}
                   >
-                    <span
-                      className="position-absolute d-flex align-items-center justify-content-center size-24"
-                      style={{
-                        right: '12px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        color: 'var(--kanri-danger)',
-                        cursor: 'help',
-                        zIndex: 10,
-                      }}
+                    <AppTooltip
+                      content={
+                        <div className="font-inter">
+                          {errors['start_date'].map((error, index) => (
+                            <div key={index}>{error}</div>
+                          ))}
+                        </div>
+                      }
+                      placement="top"
                     >
-                      <BadgeAlert size={17} strokeWidth={2} />
-                    </span>
-                  </AppTooltip>
+                      <span className="d-flex">
+                        <BadgeAlert size={17} strokeWidth={2} />
+                      </span>
+                    </AppTooltip>
+                  </span>
                 )}
               </div>
             </div>
 
-            <div className="col-12 col-md-3">
+            <div className="col-12 col-md">
               <CFormLabel
+                htmlFor="schedule-end-date"
                 className="mb-1 text-kanri-muted fw-semibold"
                 style={{ fontSize: '0.76rem' }}
               >
@@ -598,6 +731,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
 
               <div className="position-relative">
                 <CFormInput
+                  id="schedule-end-date"
                   type="date"
                   className="input-custom fs-sm"
                   value={endDate}
@@ -613,36 +747,39 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
                 />
 
                 {errors?.['end_date'] && (
-                  <AppTooltip
-                    content={
-                      <div className="font-inter">
-                        {errors['end_date'].map((error, index) => (
-                          <div key={index}>{error}</div>
-                        ))}
-                      </div>
-                    }
-                    placement="top"
+                  <span
+                    className="position-absolute d-flex align-items-center justify-content-center size-24"
+                    style={{
+                      right: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: 'var(--kanri-danger)',
+                      cursor: 'help',
+                      zIndex: 10,
+                    }}
                   >
-                    <span
-                      className="position-absolute d-flex align-items-center justify-content-center size-24"
-                      style={{
-                        right: '12px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        color: 'var(--kanri-danger)',
-                        cursor: 'help',
-                        zIndex: 10,
-                      }}
+                    <AppTooltip
+                      content={
+                        <div className="font-inter">
+                          {errors['end_date'].map((error, index) => (
+                            <div key={index}>{error}</div>
+                          ))}
+                        </div>
+                      }
+                      placement="top"
                     >
-                      <BadgeAlert size={17} strokeWidth={2} />
-                    </span>
-                  </AppTooltip>
+                      <span className="d-flex">
+                        <BadgeAlert size={17} strokeWidth={2} />
+                      </span>
+                    </AppTooltip>
+                  </span>
                 )}
               </div>
             </div>
 
-            <div className="col-12 col-md-5">
+            <div className="col-12 col-md" style={{ minWidth: 0 }}>
               <CFormLabel
+                htmlFor="schedule-process"
                 className="mb-1 text-kanri-muted fw-semibold"
                 style={{ fontSize: '0.76rem' }}
               >
@@ -650,144 +787,81 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               </CFormLabel>
 
               <Select
+                inputId="schedule-process"
                 options={processes}
                 value={selectedProcess}
-                onChange={setSelectedProcess}
+                onChange={(options) => {
+                  setSelectedProcess(options)
+                  setSelectedTypologies((prev) =>
+                    prev.filter((typology) =>
+                      options.some((process) => process.id === typology.process_id),
+                    ),
+                  )
+                }}
                 placeholder="Todos los procesos"
                 isMulti
                 isClearable
                 isSearchable
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
-                components={{
-                  Option: ({ children, isSelected, innerProps }) => (
-                    <div
-                      {...innerProps}
-                      className="d-flex align-items-center cursor-pointer text-kanri-body fs-sm"
-                      style={{ padding: '9px 12px', backgroundColor: 'var(--kanri-surface)' }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'var(--kanri-surface)'
-                      }}
-                    >
-                      <div
-                        className="d-flex align-items-center justify-content-center me-2 flex-shrink-0"
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          border: isSelected
-                            ? '1px solid var(--kanri-navy-text)'
-                            : '1px solid var(--kanri-gray-300)',
-                          borderRadius: '3px',
-                          backgroundColor: isSelected
-                            ? 'var(--kanri-navy)'
-                            : 'var(--kanri-surface)',
-                        }}
-                      >
-                        {isSelected && (
-                          <span
-                            className="fs-xs"
-                            style={{ color: 'white', lineHeight: 1, fontWeight: 700 }}
-                          >
-                            ✓
-                          </span>
-                        )}
-                      </div>
+                components={multiSelectComponents}
+                styles={multiSelectStyles}
+              />
+            </div>
 
-                      <span>{children}</span>
-                    </div>
-                  ),
+            <div className="col-12 col-md" style={{ minWidth: 0 }}>
+              <CFormLabel
+                htmlFor="schedule-typology"
+                className="mb-1 text-kanri-muted fw-semibold"
+                style={{ fontSize: '0.76rem' }}
+              >
+                Tipología
+                {singleProcess &&
+                  ` (${singleProcess.label.charAt(0)}${singleProcess.label.slice(1).toLowerCase()})`}
+              </CFormLabel>
 
-                  MultiValue: ({ children, index, getValue }) => {
-                    const values = getValue()
-
-                    return (
-                      <span className="fs-sm text-kanri-body" style={{ marginRight: '4px' }}>
-                        {children}
-                        {index < values.length - 1 ? ', ' : ''}
-                      </span>
-                    )
-                  },
-
-                  MultiValueContainer: ({ children }) => <span>{children}</span>,
-
-                  MultiValueRemove: () => null,
-                }}
-                styles={{
-                  control: (base, state) => ({
-                    ...base,
-                    minHeight: '38px',
-                    height: '38px',
-                    borderColor: state.isFocused
-                      ? 'var(--kanri-gray-400)'
-                      : 'var(--kanri-gray-200)',
-                    boxShadow: 'none',
-                    borderRadius: '0.375rem',
-                    fontSize: '0.82rem',
-                    '&:hover': {
-                      borderColor: 'var(--kanri-blue)',
-                      boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                    },
-                  }),
-
-                  valueContainer: (base) => ({
-                    ...base,
-                    minHeight: '38px',
-                    height: '38px',
-                    padding: '0 10px',
-                    overflow: 'hidden',
-                    flexWrap: 'nowrap',
-                  }),
-
-                  indicatorsContainer: (base) => ({
-                    ...base,
-                    height: '38px',
-                  }),
-
-                  multiValue: (base) => ({
-                    ...base,
-                    backgroundColor: 'transparent',
-                    borderRadius: 0,
-                    margin: 0,
-                    padding: 0,
-                  }),
-
-                  multiValueLabel: (base) => ({
-                    ...base,
-                    padding: 0,
-                    color: 'var(--kanri-gray-700)',
-                  }),
-
-                  multiValueRemove: (base) => ({
-                    ...base,
-                    display: 'none',
-                  }),
-
-                  menuPortal: (base) => ({
-                    ...base,
-                    zIndex: 9999,
-                  }),
-
-                  menu: (base) => ({
-                    ...base,
-                    zIndex: 9999,
-                    borderRadius: '0.375rem',
-                    overflow: 'hidden',
-                  }),
-
-                  menuList: (base) => ({
-                    ...base,
-                    padding: 0,
-                  }),
-                }}
+              <Select
+                inputId="schedule-typology"
+                options={selectedProcess
+                  .map((process) => process.typologyOptions)
+                  .filter((group) => group.options.length > 0)}
+                value={selectedTypologies}
+                onChange={setSelectedTypologies}
+                formatOptionLabel={(option, { context }) =>
+                  context === 'value' && selectedProcess.length > 1
+                    ? `${option.process_name}: ${option.label}`
+                    : option.label
+                }
+                isDisabled={selectedProcess.length === 0}
+                placeholder={
+                  selectedProcess.length > 0 ? 'Todas las tipologías' : 'Elige un proceso'
+                }
+                noOptionsMessage={() => 'Sin tipologías'}
+                isMulti
+                isClearable
+                isSearchable
+                closeMenuOnSelect={false}
+                hideSelectedOptions={false}
+                components={multiSelectComponents}
+                styles={multiSelectStyles}
               />
             </div>
 
             <div className="col-12 col-md-auto">
               <CButton
+                className="schedule-group-button d-flex align-items-center justify-content-center gap-2"
+                aria-pressed={grouped}
+                onClick={() => setGrouped((prev) => !prev)}
+              >
+                <Rows2 size={15} strokeWidth={2} />
+                Agrupar por tipología
+              </CButton>
+            </div>
+
+            <div className="col-12 col-md-auto">
+              <CButton
                 className="filter-button d-flex align-items-center justify-content-center"
+                aria-label="Filtrar"
                 onClick={handleFilter}
                 disabled={loading}
                 style={{
@@ -821,7 +895,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               Elige los criterios de búsqueda para cargar la información
             </div>
           </div>
-        ) : data.length === 0 ? (
+        ) : schedule.length === 0 ? (
           <div
             className="d-flex flex-column align-items-center text-center p-4"
             style={{
@@ -842,6 +916,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
             <ProductionSchedule
               schedule={schedule}
               processes={appliedProcess.length === 0 ? processes : appliedProcess}
+              grouped={grouped}
             />
           </div>
         )}

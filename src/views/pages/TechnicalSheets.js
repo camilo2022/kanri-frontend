@@ -15,8 +15,8 @@ import YokeTypesService from '../../services/yoke_types.service'
 import WaistbandTypesService from '../../services/waistband_types.service'
 import SupplyTypesService from '../../services/supply_types.service'
 import EmployeesService from '../../services/employees.service'
-import TechnicalSheetDetailService from '../../services/technical_sheet_detail.service'
 import TypologiesService from '../../services/typologies.service'
+import CatalogsService from '../../services/catalogs.service'
 import Create from './technicalSheets/Create'
 import Edit from './technicalSheets/Edit'
 import EditProcess from './technicalSheets/processes/Edit'
@@ -46,12 +46,10 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
   const [statusTechnical, setStatusTechnical] = useState(null)
 
   const [technicalSheet, setTechnicalSheet] = useState(null)
-  const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
 
   useEffect(() => {
     if (!product_id) return
-    setLoading(true)
     findProduct(product_id)
     fetchProcesses({ in_technical_sheet: true })
     fetchTypologies()
@@ -158,8 +156,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -180,8 +176,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -202,8 +196,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -224,8 +216,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -246,8 +236,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -268,8 +256,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -290,8 +276,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -312,8 +296,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -334,8 +316,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -356,8 +336,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -393,8 +371,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     } catch (error) {
       setErrors(error.error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -484,17 +460,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     }
   }
 
-  const saveTechnicalSheetDetails = async (data) => {
-    try {
-      const response = await TechnicalSheetDetailService.save(data)
-      setErrors({})
-      return response
-    } catch (error) {
-      setErrors(error.errors)
-      throw error
-    }
-  }
-
   const findProcess = async (process_id) => {
     try {
       const response = await ProcessesService.find(process_id)
@@ -525,11 +490,14 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
   const renderView = () => {
     switch (view.name) {
       case 'create_technical_sheet':
         return (
           <Create
+            fetchCatalog={fetchCatalog}
             product={product}
             fetchCollections={fetchCollections}
             collections={collections}
@@ -567,6 +535,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
       case 'edit_technical_sheet':
         return (
           <Edit
+            fetchCatalog={fetchCatalog}
             product={product}
             technical_sheet={technicalSheet}
             fetchCollections={fetchCollections}
@@ -596,7 +565,6 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             edit={editTechnicalSheet}
             errors={errors}
             models={models}
-            save={saveTechnicalSheetDetails}
             statusCollection={statusCollection}
             statusTechnical={statusTechnical}
             typologies={typologies}
@@ -606,10 +574,10 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
       case 'edit_process':
         return (
           <EditProcess
+            fetchCatalog={fetchCatalog}
             product={product}
             technical_sheet={technicalSheet}
             processes={processes}
-            supplies={supplies}
             onChangeView={changeView}
             edit={editTechnicalSheet}
             errors={errors}

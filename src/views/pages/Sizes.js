@@ -4,6 +4,8 @@ import SizesService from '../../services/sizes.service'
 import List from './sizes/List'
 import Create from './sizes/Create'
 import Edit from './sizes/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Sizes = () => {
   const dispatch = useDispatch()
@@ -12,6 +14,7 @@ const Sizes = () => {
   const [size, setSize] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     if (view.name === 'edit' && view.size?.id) {
@@ -25,6 +28,7 @@ const Sizes = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -64,6 +68,17 @@ const Sizes = () => {
     }
   }
 
+  const settingSizes = async (id, data) => {
+    try {
+      const response = await SizesService.setting(id, data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
   const findSize = async (id) => {
     try {
       const response = await SizesService.find(id)
@@ -94,8 +109,37 @@ const Sizes = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/sizes', view.size.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tallas' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createSize} errors={errors} />
 
@@ -111,6 +155,7 @@ const Sizes = () => {
             onChangeView={changeView}
             deleteSize={deleteSize}
             restore={restore}
+            settingSizes={settingSizes}
             errors={errors}
           />
         )

@@ -138,16 +138,11 @@ const update = async (id, data) => {
   }
 }
 
-const pdf = (uuid, production_order_id) => {
-  return `${api.defaults.baseURL}/technical_sheets/production_orders/pdf/${uuid}`
-}
-
 const TransformationsService = {
   all,
   find,
   store,
   update,
-  pdf,
 }
 
 export default TransformationsService

@@ -1,5 +1,3 @@
-import api from '../../../API/api'
-import { getConfig } from '../../../axiosConfig'
 import { useState, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -9,9 +7,7 @@ import {
   ClipboardCheck,
   Factory,
   Layers,
-  ArrowRight,
   BetweenHorizontalStart,
-  ListTree,
   TextInitial,
 } from 'lucide-react'
 import { CCol, CForm, CFormLabel, CFormInput, CCard, CButton, CRow, CBadge } from '@coreui/react'
@@ -20,21 +16,16 @@ import LoadingForm from '@/components/LoadingForm'
 import TableDinamicComponent from '@/components/TableDinamicComponent'
 import TableStaticComponent from '@/components/TableStaticComponent'
 
-const Settings = ({ process, onChangeView, errors, setting, models }) => {
+const Settings = ({ fetchCatalog, process, onChangeView, errors, setting, models }) => {
   const [catalogsData, setCatalogsData] = useState({})
   const [validated, setValidated] = useState({})
 
   const getCatalog = async (key, params = {}) => {
     try {
       const url = Object.entries(models).find(([_, value]) => value.model === key)?.[1]?.url
-      const response = await api.get(url, {
-        ...getConfig(),
-        params,
-      })
-
-      return response.data
+      return await fetchCatalog(url, params)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -42,8 +33,6 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
     /*const catalog = CATALOGS[field.source.name]
 
     if (!catalog) return
-
-
 
     if (field.depends_on) {
       params[field.depends_on] = form[field.depends_on]
@@ -270,46 +259,6 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
           <CCol md={12}>
             <div className="mb-3 mt-3 px-0 px-md-4">
               <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <Layers className="text-kanri-red" size={18} />
-                Línea de Secuencia
-              </h6>
-              <div className="d-flex flex-column flex-md-row align-items-center justify-content-center gap-3 gap-md-4">
-                {process?.before_processes?.length > 0 && (
-                  <div className="d-flex flex-column gap-2">
-                    {process.before_processes.map((prev) => (
-                      <div key={prev.id} className="node node-secondary border-dashed">
-                        <span className="node-label">Proceso Anterior</span>
-                        <div className="node-content text-truncate">{prev.name}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {process?.before_processes?.length > 0 && (
-                  <ArrowRight className="text-muted opacity-50 sequence-arrow" size={30} />
-                )}
-                <div className="node node-active shadow-lg">
-                  <span className="node-label text-white-50">Proceso Actual</span>
-                  <div className="node-content text-white fs-5">{process?.name}</div>
-                </div>
-                {process?.after_processes?.length > 0 && (
-                  <ArrowRight className="text-muted opacity-50 sequence-arrow" size={30} />
-                )}
-                {process?.after_processes?.length > 0 && (
-                  <div className="d-flex flex-column gap-2">
-                    {process.after_processes.map((after) => (
-                      <div key={after.id} className="node node-secondary">
-                        <span className="node-label">Proceso Siguiente</span>
-                        <div className="node-content text-truncate">{after.name}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </CCol>
-          <CCol md={12}>
-            <div className="mb-3 mt-3 px-0 px-md-4">
-              <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
                 <BetweenHorizontalStart className="text-kanri-red" size={18} />
                 Configuración de Estructura
               </h6>
@@ -321,7 +270,6 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
                 <div className="p-3">
                   <TableDinamicComponent
                     data={process?.settings?.schema?.dinamic}
-                    ind={'dinamic'}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
                     validated={validated['dinamic']}
@@ -341,7 +289,6 @@ const Settings = ({ process, onChangeView, errors, setting, models }) => {
                 <div className="p-3">
                   <TableStaticComponent
                     data={process?.settings?.schema?.static}
-                    ind={'dinamic'}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
                     validated={validated['static']}

@@ -1,13 +1,5 @@
 import React, { useState } from 'react'
-import {
-  CFormInput,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-} from '@coreui/react'
+import { CFormInput } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import {
   TrendingDown,
@@ -21,8 +13,6 @@ import {
   CircleCheck,
   CircleX,
   Ban as BanIcon,
-  ArrowDownToLine,
-  List,
   TextAlignJustify,
   LoaderCircle,
 } from 'lucide-react'
@@ -41,7 +31,6 @@ export const SummaryMovementSection = ({
 }) => {
   const user_active = useSelector((state) => state.user)
 
-  console.log(user_active)
   const [focusedInput, setFocusedInput] = useState(null)
   const [expandedGroups, setExpandedGroups] = useState([])
   const [editedQuantities, setEditedQuantities] = useState({})
@@ -263,8 +252,6 @@ export const SummaryMovementSection = ({
             icon: 'success',
             title: response.message || 'Traslado rechazado correctamente',
           })
-
-          console.log(item)
         } catch (error) {
           console.error('Error al realizar el traslado:', error)
 
@@ -490,8 +477,6 @@ export const SummaryMovementSection = ({
             icon: 'success',
             title: response.message || 'Traslado cancelado correctamente',
           })
-
-          console.log(item)
         } catch (error) {
           console.error('Error al cancelar el traslado:', error)
 
@@ -550,7 +535,7 @@ export const SummaryMovementSection = ({
 
           for (const item of items) {
             try {
-              const response = await decline({
+              await decline({
                 movement_origin_id: item.movement_id,
                 movement_detail_id: item.id,
                 origin: {
@@ -668,7 +653,7 @@ export const SummaryMovementSection = ({
                   quantity: Number(quantity.quantity || 0),
                 }))
 
-              const response = await approve({
+              await approve({
                 movement_origin_id: item.movement_id,
                 movement_detail_id: item.id,
                 origin: {
@@ -774,7 +759,7 @@ export const SummaryMovementSection = ({
 
           for (const item of items) {
             try {
-              const response = await cancel({
+              await cancel({
                 movement_origin_id: item.model_id,
                 movement_detail_id: item.id,
                 origin: {
@@ -1899,15 +1884,12 @@ export const SummaryMovementSection = ({
                 </tr>
               ) : (
                 orderedOutputGroups.map(({ status, items, key }) => {
-                  console.log(key)
                   const isExpanded = expandedGroups.includes(key)
-                  console.log(isExpanded)
                   const config = getStatusConfig(status)
                   const StatusIcon = config.icon
 
                   const { totalsBySize, total } = getGroupTotals(items)
 
-                  console.log(items)
                   return (
                     <React.Fragment key={key}>
                       <tr

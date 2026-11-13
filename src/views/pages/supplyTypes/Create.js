@@ -8,9 +8,11 @@ import {
   CFormFeedback,
   CFormLabel,
   CFormCheck,
-  CFormSelect,
   CInputGroup,
+  CSpinner,
 } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   Save,
@@ -19,13 +21,22 @@ import {
   BadgeAlert,
   TextInitial,
   ListChecks,
-  FileCheckCorner,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
+import { useSelector } from 'react-redux'
 
 const Create = ({ onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -49,6 +60,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -79,15 +91,13 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-              has_supplies: true,
-              in_technical_sheet: false,
-            })
-            onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
-          }, 2510)
+          setFormData({
+            name: '',
+            description: '',
+            has_supplies: true,
+            in_technical_sheet: false,
+          })
+          onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
           setValidated(true)
         }
@@ -109,6 +119,21 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     }))
   }
 
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  const paragraphOptions = [
+    { label: 'TELA', value: 'fabric' },
+    { label: 'ROLLO', value: 'roll' },
+  ]
+
+  const isInvalidParagraph = !!errorsOf('paragraph')
+  const isValidParagraph =
+    !errorsOf('paragraph') && formData.paragraph !== '' && showValid('paragraph')
+
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
@@ -126,12 +151,12 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -155,12 +180,14 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            invalid={!!errors?.description}
-            valid={!errors?.description && formData.description !== '' && validated}
+            invalid={!!errorsOf('description')}
+            valid={
+              !errorsOf('description') && formData.description !== '' && showValid('description')
+            }
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.description?.map((error, index) => (
+            {errorsOf('description')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -194,7 +221,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
                   Selecciona si el tipo de insumo tendrá insumos
                 </label>
               }
-              valid={formData.has_supplies && validated}
+              valid={formData.has_supplies && showValid('has_supplies')}
             />
           </div>
           <CFormFeedback valid>
@@ -221,7 +248,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
                   in_technical_sheet: e.target.checked,
                 }))
               }}
-              valid={formData.in_technical_sheet && validated}
+              valid={formData.in_technical_sheet && showValid('in_technical_sheet')}
             />
           </div>
           <CFormFeedback valid>
@@ -251,7 +278,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
                   paragraph: '',
                 }))
               }}
-              valid={formData.in_production_order && validated}
+              valid={formData.in_production_order && showValid('in_production_order')}
             />
           </div>
           <CFormFeedback valid>
@@ -266,34 +293,40 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             <ListChecks size={15} /> ¿A que apartado pertenece?
           </CFormLabel>
           <CInputGroup>
-            <CFormSelect
+            <Select
               name="paragraph"
-              value={formData.paragraph}
-              onChange={(e) => {
+              value={
+                paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
+                null
+              }
+              onChange={(selected) => {
                 setFormData((prev) => ({
                   ...prev,
-                  paragraph: e.target.value,
+                  paragraph: selected?.value ?? '',
                 }))
               }}
-              disabled={!formData.in_production_order}
-              options={[
-                { label: 'Seleccione una opción', value: '' },
-                { label: 'TELA', value: 'fabric' },
-                { label: 'ROLLO', value: 'roll' },
-              ]}
-              invalid={!!errors?.paragraph}
-              valid={!errors?.paragraph && formData.paragraph !== '' && validated}
-              className="font-montserrat input-custom rounded"
+              options={paragraphOptions}
+              isDisabled={!formData.in_production_order}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione una opción"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: isInvalidParagraph,
+                isValid: isValidParagraph,
+              })}
             />
-            <CFormFeedback invalid>
-              {errors?.paragraph?.map((error, index) => (
+            <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
+              {errorsOf('paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
-            <CFormFeedback valid>
+            <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
                 <small className="font-inter">Dato Válido</small>
@@ -313,8 +346,9 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

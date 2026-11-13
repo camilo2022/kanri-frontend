@@ -26,7 +26,6 @@ const ManagementCollectionTechnicalSheetBody = ({
         key={sheet.id}
         sheetId={sheet.id}
         sheet={sheet}
-        index={index}
         trademark={trademark}
         category={category}
         subcategory={subcategory}

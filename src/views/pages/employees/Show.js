@@ -23,6 +23,7 @@ import {
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { IoMdArrowDropright } from 'react-icons/io'
+import LoadingImage from '@/components/LoadingImage'
 
 const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
   const [loadingPermissions, setLoadingPermissions] = useState(false)
@@ -79,7 +80,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                     <div className="d-flex flex-column align-items-center mb-4">
                       <div className="rounded-circle d-flex align-items-center justify-content-center shadow-sm avatar-xl rounded-circle overflow-hidden">
                         {employee.person?.photo ? (
-                          <img
+                          <LoadingImage
                             className="w-100 h-100 object-fit-cover"
                             src={employee.person.photo.path}
                             alt="profile"
@@ -416,7 +417,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                                         </div>
                                         <div className="lh-sm">
                                           <div className="fw-bold text-dark mb-1 fs-xs">
-                                            {p.title || formatTitle(p.name)}
+                                            {p.title || p.name}
                                           </div>
                                           <div className="text-muted mb-1 fs-xs font-monospace text-break">
                                             {p.name}

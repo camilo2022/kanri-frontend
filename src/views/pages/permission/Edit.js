@@ -8,17 +8,29 @@ import {
   CFormFeedback,
   CFormLabel,
   CInputGroup,
-  CFormSelect,
+  CSpinner,
 } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
 
 const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
   useEffect(() => {
@@ -48,6 +60,7 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(permission.id, formData)
           setValidated(true)
@@ -55,15 +68,13 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              title: '',
-              description: '',
-              role_id: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Permisos' })
-          }, 2510)
+          setFormData({
+            name: '',
+            title: '',
+            description: '',
+            role_id: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Permisos' })
         } catch (error) {
           setValidated(true)
         }
@@ -85,7 +96,20 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
     }))
   }
 
-  if (!(roles && permission)) {
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  const roleOptions = Array.isArray(roles)
+    ? roles.map((role) => ({ label: role.title, value: role.id }))
+    : []
+
+  const isInvalidRole = !!errorsOf('role_id')
+  const isValidRole = !errorsOf('role_id') && formData.role_id !== '' && showValid('role_id')
+
+  if (!(Array.isArray(roles) && permission)) {
     return (
       <LoadingForm
         title="Cargando formulario"
@@ -111,12 +135,12 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -139,12 +163,12 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
             name="title"
             value={formData.title}
             onChange={handleChange}
-            invalid={!!errors?.title}
-            valid={!errors?.title && formData.title !== '' && validated}
+            invalid={!!errorsOf('title')}
+            valid={!errorsOf('title') && formData.title !== '' && showValid('title')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.title?.map((error, index) => (
+            {errorsOf('title')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -168,12 +192,14 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              invalid={!!errors?.description}
-              valid={!errors?.description && formData.description !== '' && validated}
+              invalid={!!errorsOf('description')}
+              valid={
+                !errorsOf('description') && formData.description !== '' && showValid('description')
+              }
               className="font-montserrat input-custom rounded"
             />
             <CFormFeedback invalid>
-              {errors?.description?.map((error, index) => (
+              {errorsOf('description')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
@@ -193,35 +219,35 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
             <TextInitial size={15} /> Rol
           </CFormLabel>
           <CInputGroup>
-            <CFormSelect
+            <Select
               name="role_id"
-              value={formData.role_id}
-              onChange={handleChange}
-              disabled={!Array.isArray(roles)}
-              options={
-                !Array.isArray(roles)
-                  ? [{ label: 'Cargando roles...', value: '' }]
-                  : [
-                      { label: 'Seleccione un rol', value: '' },
-                      ...roles.map((role) => ({
-                        label: role.title,
-                        value: role.id,
-                      })),
-                    ]
+              value={
+                roleOptions.find((opt) => String(opt.value) === String(formData.role_id)) ?? null
               }
-              invalid={!!errors?.role_id}
-              valid={!errors?.role_id && formData.role_id !== '' && validated}
-              className="font-montserrat input-custom rounded"
+              onChange={(selected) =>
+                handleChange({
+                  target: { name: 'role_id', value: String(selected?.value ?? '') },
+                })
+              }
+              options={roleOptions}
+              isDisabled={!Array.isArray(roles)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione un rol"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({ isInvalid: isInvalidRole, isValid: isValidRole })}
             />
-            <CFormFeedback invalid>
-              {errors?.role_id?.map((error, index) => (
+            <CFormFeedback invalid className={isInvalidRole ? 'd-block' : 'd-none'}>
+              {errorsOf('role_id')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
                 </div>
               ))}
             </CFormFeedback>
-            <CFormFeedback valid>
+            <CFormFeedback valid className={isValidRole ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
                 <small className="font-inter">Dato Válido</small>
@@ -239,8 +265,9 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

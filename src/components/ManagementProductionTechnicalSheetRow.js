@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useMemo, useCallback } from 'react'
 import ProductionOrderRow from './ProductionOrderRow'
 import TechnicalSheetWithoutOrder from './TechnicalSheetWithoutOrder'
 import { CButton } from '@coreui/react'
@@ -10,9 +10,6 @@ const EMPTY_OBJECT = Object.freeze({})
 
 const ManagementProductionTechnicalSheetRow = ({
   technical_sheet,
-  editingOrderId,
-  onEditOrder,
-  onCancelEdit,
   sizes,
   fabrics,
   suppliers,
@@ -24,14 +21,13 @@ const ManagementProductionTechnicalSheetRow = ({
   onReassignmentsChange,
   aux_trademarks,
   production_changes,
-  production_changes_all,
+  getProductionChanges,
   production_reassignments,
   errors_create,
   createProduct,
   getCurveActualized,
   onDeleteReassignment,
   productionOriginReassignments,
-  validated,
   errors,
   opt_status,
   builders,
@@ -41,6 +37,8 @@ const ManagementProductionTechnicalSheetRow = ({
   priority_checks,
   priority_levels,
   priority_rules,
+  unworked_dates,
+  worked_processes,
 }) => {
   const lastOriginalCut = useMemo(() => {
     const productionOrders = technical_sheet.production_orders ?? []
@@ -109,41 +107,44 @@ const ManagementProductionTechnicalSheetRow = ({
     onCreateOrder?.(technical_sheet.id, newOrder)
   }
 
-  const handleDeleteOrder = async (production_order_id) => {
-    const result = await Swal.fire({
-      title: 'Eliminar Orden de Producción',
-      html: `<div style="font-size:14px">
+  const handleDeleteOrder = useCallback(
+    async (production_order_id) => {
+      const result = await Swal.fire({
+        title: 'Eliminar Orden de Producción',
+        html: `<div style="font-size:14px">
                  Se eliminará la order de producción. La información ingresada sera eliminada.<br/>
                  <strong>¿Deseas continuar?</strong>
                </div>`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
-      cancelButtonText: 'Cancelar',
-    })
-
-    if (!result.isConfirmed) {
-      Toast.fire({
-        icon: 'error',
-        title: 'Acción cancelada',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Si, eliminar',
+        cancelButtonText: 'Cancelar',
       })
-      return
-    }
-    const order = auxProductionOrders.find((order) => order.id === production_order_id)
 
-    if (!order) {
-      return
-    }
+      if (!result.isConfirmed) {
+        Toast.fire({
+          icon: 'error',
+          title: 'Acción cancelada',
+        })
+        return
+      }
+      const order = auxProductionOrders.find((order) => order.id === production_order_id)
 
-    onDeleteOrder(technical_sheet.id, order, lastOriginalCut)
+      if (!order) {
+        return
+      }
 
-    Toast.fire({
-      icon: 'success',
-      title: 'Orden de producción eliminada correctamente',
-    })
-  }
+      onDeleteOrder(technical_sheet.id, order, lastOriginalCut)
+
+      Toast.fire({
+        icon: 'success',
+        title: 'Orden de producción eliminada correctamente',
+      })
+    },
+    [auxProductionOrders, onDeleteOrder, technical_sheet.id, lastOriginalCut],
+  )
 
   return (
     <>
@@ -178,9 +179,6 @@ const ManagementProductionTechnicalSheetRow = ({
             }
             technicalSheetRowSpan={auxProductionOrders.length * 4}
             showTechnicalSheetData={index === 0}
-            isEditing={editingOrderId === production_order.id_orden_produccion}
-            onEdit={onEditOrder}
-            onCancelEdit={onCancelEdit}
             sizes={sizes}
             fabrics={fabrics}
             suppliers={suppliers}
@@ -201,17 +199,18 @@ const ManagementProductionTechnicalSheetRow = ({
               production_reassignments.orders?.[production_order.id] ?? EMPTY_OBJECT
             }
             getCurveActualized={getCurveActualized}
-            validated={validated?.[production_order.id]}
             errors={errors?.[production_order.id]}
             opt_status={opt_status}
             processes={processes}
             hasReassignment={hasReassignment}
             setHasReassignment={setHasReassignment}
-            production_changes_all={production_changes_all}
-            production_changes_technical_sheet={production_changes}
+            getProductionChanges={getProductionChanges}
+            product_stara_change={production_changes.product_stara ?? null}
             priority_checks={priority_checks}
             priority_levels={priority_levels}
             priority_rules={priority_rules}
+            unworked_dates={unworked_dates}
+            worked_processes={worked_processes}
             builders={builders}
           />
         ))

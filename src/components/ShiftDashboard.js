@@ -1,0 +1,721 @@
+import { useRef, useState, useEffect } from 'react'
+import { CButton, CPopover } from '@coreui/react'
+import {
+  LayoutDashboard,
+  Layers,
+  Flag,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  CalendarX,
+  Shuffle,
+} from 'lucide-react'
+import AppTooltip from '@/components/AppTooltip'
+import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
+import { buildDashboard, programmedGoal, subprocessTabs } from '@/utils/shiftDashboard'
+import { buildCompliance } from '@/utils/planCompliance'
+import { programsChain } from '@/utils/processWorkstations'
+import { thStyle } from '@/components/StyleManagementCollection'
+
+const formatNumber = (value) =>
+  new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(Number(value) || 0)
+
+const clock = (time) =>
+  new Date(time).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true })
+
+const duration = (minutes) => {
+  const total = Math.round(Number(minutes) || 0)
+  const hours = Math.floor(total / 60)
+  return hours ? `${hours} h ${total % 60} min` : `${total} min`
+}
+
+const percent = (value) =>
+  value === null || value === undefined ? '—' : `${formatNumber(value)} %`
+
+const GoalCard = ({ goal, final }) => {
+  const top = Math.max(goal.total, goal.produced, 1)
+  const reached = goal.total > 0 ? Math.round((goal.produced / goal.total) * 1000) / 10 : null
+  const pace = goal.produced - goal.expected
+  const tone = reached >= 100 ? 'good' : reached >= 90 ? 'near' : 'far'
+  const live = !goal.finished
+  const toneLive = final ? (reached >= 100 ? 'good' : 'near') : pace >= 0 ? 'good' : 'far'
+  const message = live
+    ? final
+      ? reached >= 100
+        ? '¡Ya cumplimos la meta del turno!'
+        : `Faltan ${formatNumber(goal.total - goal.produced)} unidades para la meta del turno`
+      : pace >= 0
+        ? `Vamos ${formatNumber(pace)} por encima ${goal.programmed ? 'de lo programado' : 'del ritmo'}`
+        : `Vamos ${formatNumber(-pace)} por debajo ${goal.programmed ? 'de lo programado' : 'del ritmo'}`
+    : reached >= 100
+      ? `¡Superamos la meta! +${formatNumber(goal.produced - goal.total)} unidades`
+      : reached >= 90
+        ? `¡Casi! Faltaron ${formatNumber(goal.total - goal.produced)} unidades`
+        : `Faltaron ${formatNumber(goal.total - goal.produced)} unidades para la meta`
+  return (
+    <div className="dash-goal font-inter">
+      <div className="dash-goal-title">
+        <Flag size={15} /> META DEL TURNO
+        <span className="dash-goal-hour">
+          {goal.programmed ? 'según la programación' : `${formatNumber(goal.hour)} por hora`}
+        </span>
+      </div>
+      <div className="dash-goal-row">
+        <span className="dash-goal-label">Meta</span>
+        <div className="dash-goal-track">
+          <div
+            className="dash-goal-bar dash-goal-bar-target"
+            style={{ '--dash-goal-width': `${(goal.total / top) * 100}%` }}
+          />
+          {live && !final && (
+            <div
+              className="dash-goal-now"
+              style={{ left: `${(goal.expected / top) * 100}%` }}
+              title={`A esta hora deberíamos llevar ${formatNumber(goal.expected)}`}
+            />
+          )}
+        </div>
+        <span className="dash-goal-value">{formatNumber(goal.total)}</span>
+      </div>
+      <div className="dash-goal-row">
+        <span className="dash-goal-label">Resultado</span>
+        <div className="dash-goal-track">
+          <div
+            className={`dash-goal-bar dash-goal-bar-${live ? toneLive : tone}`}
+            style={{ '--dash-goal-width': `${(goal.produced / top) * 100}%` }}
+          />
+        </div>
+        <span className="dash-goal-value">{formatNumber(goal.produced)}</span>
+      </div>
+    </div>
+  )
+}
+
+const Efficiency = ({ value, inProgress }) => {
+  if (value === null || value === undefined) {
+    return <span className="text-kanri-muted">{inProgress ? 'En curso' : '—'}</span>
+  }
+  const level = efficiencyLevel(value)
+  return (
+    <span className={`dash-efficiency dash-cell-${level}`}>
+      <EfficiencyFace level={level} />
+      {percent(value)}
+    </span>
+  )
+}
+
+const Header = ({ labels }) => (
+  <thead>
+    <tr className="font-poppins">
+      {labels.map((label) => (
+        <th key={label} style={thStyle} className="text-center align-middle">
+          {label}
+        </th>
+      ))}
+    </tr>
+  </thead>
+)
+
+const Section = ({ title, children }) => (
+  <div className="mt-4">
+    <div className="section-strip mb-3">
+      <span>{title}</span>
+    </div>
+    <div className="table-responsive border rounded-3 border-kanri">{children}</div>
+  </div>
+)
+
+const PLAN_SEGMENTS = [
+  { key: 'complete', label: 'Completas', tone: 'good', icon: CheckCircle2 },
+  { key: 'partial', label: 'Parciales', tone: 'near', icon: Clock },
+  { key: 'unworked', label: 'Sin trabajar', tone: 'none', icon: XCircle },
+]
+
+const RING = 2 * Math.PI * 52
+
+const PlanRing = ({ plan }) => {
+  const segments = PLAN_SEGMENTS.filter((segment) => plan[segment.key] > 0).map(
+    (segment, index, list) => ({
+      ...segment,
+      length: (plan[segment.key] / plan.total) * RING,
+      offset: list
+        .slice(0, index)
+        .reduce((total, item) => total + (plan[item.key] / plan.total) * RING, 0),
+    }),
+  )
+  return (
+    <div className="dash-plan-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" className="dash-plan-ring-track" />
+        {segments.map((segment) => (
+          <circle
+            key={segment.key}
+            cx="60"
+            cy="60"
+            r="52"
+            className={`dash-plan-ring-segment dash-plan-ring-${segment.tone}`}
+            strokeDasharray={`${segment.length} ${RING - segment.length}`}
+            strokeDashoffset={-segment.offset}
+          />
+        ))}
+      </svg>
+      <div className="dash-plan-ring-center">
+        <span className="dash-plan-ring-value">
+          {plan.complete}
+          <small>/{plan.total}</small>
+        </span>
+        <span className="dash-plan-ring-label">completas</span>
+      </div>
+    </div>
+  )
+}
+
+const PlanTile = ({ segment, plan }) => {
+  const [open, setOpen] = useState(false)
+  const references = plan.references.filter((item) => item.status === segment.key)
+  const tile = (
+    <button
+      type="button"
+      className={`dash-plan-tile dash-plan-tile-${segment.tone} ${references.length ? '' : 'dash-plan-tile-zero'}`}
+      disabled={!references.length}
+      onClick={() => setOpen((current) => !current)}
+      onBlur={() => setOpen(false)}
+    >
+      <segment.icon size={22} />
+      <span className="dash-plan-tile-value">{plan[segment.key]}</span>
+      <span className="dash-plan-tile-label">{segment.label}</span>
+    </button>
+  )
+  if (!references.length) return tile
+  return (
+    <CPopover
+      trigger={[]}
+      visible={open}
+      placement="top"
+      title={
+        <div
+          className={`d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm dash-plan-reference-${segment.tone}`}
+        >
+          <segment.icon size={15} />
+          <span>{segment.label}</span>
+        </div>
+      }
+      content={
+        <div className="d-flex flex-column gap-1 font-inter fs-sm dash-plan-popover">
+          {references.map((item) => (
+            <span
+              key={item.id}
+              className={`d-flex align-items-center gap-2 dash-plan-reference-${segment.tone}`}
+            >
+              <segment.icon size={14} className="flex-shrink-0" />
+              <span className="fw-semibold text-kanri-strong">{item.reference}</span>
+            </span>
+          ))}
+        </div>
+      }
+    >
+      {tile}
+    </CPopover>
+  )
+}
+
+const JEAN_FACES = {
+  party: {
+    brows: ['M36 25 Q41 21 46 24', 'M54 24 Q59 21 64 25'],
+    mouth: <path d="M43 39 Q50 50 57 39 Z" className="dash-jean-mouth-open" />,
+  },
+  good: {
+    brows: ['M36 26 Q41 23 46 25', 'M54 25 Q59 23 64 26'],
+    mouth: <path d="M44 41 Q50 46 56 41" className="dash-jean-mouth" />,
+  },
+  tired: {
+    brows: ['M36 24 Q41 27 46 28', 'M54 28 Q59 27 64 24'],
+    mouth: <path d="M44 44 Q47 41 50 44 Q53 47 56 44" className="dash-jean-mouth" />,
+  },
+  sit: {
+    brows: ['M36 28 Q41 25 46 24', 'M54 24 Q59 25 64 28'],
+    mouth: <path d="M44 46 Q50 40 56 46" className="dash-jean-mouth" />,
+  },
+}
+
+const JeanConfetti = () =>
+  [10, 24, 76, 90, 38, 62].map((x, index) => (
+    <rect
+      key={x}
+      x={x}
+      y="0"
+      width="5"
+      height="5"
+      rx="1.2"
+      className={`dash-jean-confetti dash-jean-confetti-${index % 3}`}
+      style={{ animationDelay: `${index * 0.22}s` }}
+    />
+  ))
+
+const JeanStitches = () => (
+  <>
+    <path d="M20 21 L80 21" className="dash-jean-stitch" />
+    <path d="M23 26 Q27 39 34 40" className="dash-jean-stitch" />
+    <path d="M77 26 Q73 39 66 40" className="dash-jean-stitch" />
+    <path d="M50 22 L50 58" className="dash-jean-seam" />
+    <rect x="26" y="5" width="4" height="18" rx="1.5" className="dash-jean-loop" />
+    <rect x="70" y="5" width="4" height="18" rx="1.5" className="dash-jean-loop" />
+    <circle cx="50" cy="15" r="3.2" className="dash-jean-button" />
+  </>
+)
+
+const JeanBuddy = ({ mood }) => {
+  const face = JEAN_FACES[mood]
+  const low = mood === 'sit' || mood === 'tired'
+  return (
+    <svg viewBox="0 0 100 130" className={`dash-jean dash-jean-${mood}`} aria-hidden="true">
+      <ellipse cx="50" cy="126" rx="34" ry="3.5" className="dash-jean-shadow" />
+      {mood === 'party' && <JeanConfetti />}
+      <g className="dash-jean-figure">
+        <path d="M19 58 L50 58 L44 120 L16 120 Z" className="dash-jean-cloth dash-jean-leg-left" />
+        <path d="M50 58 L81 58 L84 120 L56 120 Z" className="dash-jean-cloth dash-jean-leg-right" />
+        <path d="M20 22 L80 22 L81.5 60 L18.5 60 Z" className="dash-jean-cloth" />
+        <rect x="18" y="8" width="64" height="14" rx="3" className="dash-jean-cloth" />
+        <path d="M16 114 L44 114" className="dash-jean-stitch" />
+        <path d="M56 114 L84 114" className="dash-jean-stitch" />
+        <JeanStitches />
+        <g className="dash-jean-eyes">
+          <ellipse cx="41" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
+          <ellipse cx="59" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
+          <circle cx="41.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
+          <circle cx="58.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
+          <circle cx="42.6" cy="31" r="1" className="dash-jean-glint" />
+          <circle cx="59.6" cy="31" r="1" className="dash-jean-glint" />
+        </g>
+        {face.brows.map((brow) => (
+          <path key={brow} d={brow} className="dash-jean-brow" />
+        ))}
+        {face.mouth}
+      </g>
+      {mood === 'tired' && (
+        <path d="M72 12 Q69 18 72 20 Q75 18 72 12 Z" className="dash-jean-drop" />
+      )}
+      {mood === 'sit' && (
+        <path d="M38 38 Q36.5 41 38 42.5 Q39.5 41 38 38 Z" className="dash-jean-drop" />
+      )}
+    </svg>
+  )
+}
+
+const UnplannedNote = ({ references }) => {
+  const [open, setOpen] = useState(false)
+  if (!references.length) return null
+  return (
+    <CPopover
+      trigger={[]}
+      visible={open}
+      placement="top"
+      title={
+        <div className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm">
+          <Shuffle size={15} />
+          <span>No programadas</span>
+        </div>
+      }
+      content={
+        <div className="d-flex flex-column gap-1 font-inter fs-sm dash-plan-popover">
+          {references.map((item) => (
+            <span key={item.id} className="fw-semibold text-kanri-strong">
+              {item.reference}
+            </span>
+          ))}
+        </div>
+      }
+    >
+      <button
+        type="button"
+        className="dash-plan-extra"
+        onClick={() => setOpen((current) => !current)}
+        onBlur={() => setOpen(false)}
+      >
+        <Shuffle size={16} className="flex-shrink-0" />
+        <span>
+          Además se {references.length === 1 ? 'trabajó' : 'trabajaron'}{' '}
+          <strong>{references.length}</strong>{' '}
+          {references.length === 1 ? 'referencia no programada' : 'referencias no programadas'}
+        </span>
+      </button>
+    </CPopover>
+  )
+}
+
+const Compliance = ({ shift }) => {
+  if (!(shift.productivity_details ?? []).some((detail) => detail.settings?.scanned_at)) return null
+  const plan = buildCompliance(shift)
+  const day = shift.date === new Date().toLocaleDateString('en-CA') ? 'hoy' : 'ese día'
+  const missing = plan.total - plan.complete
+  const level = plan.complete === plan.total ? 'high' : plan.complete === 0 ? 'low' : 'medium'
+  const missingText = missing === 1 ? 'Faltó 1 referencia' : `Faltaron ${missing} referencias`
+  const mood =
+    plan.complete === plan.total
+      ? 'party'
+      : plan.complete === 0
+        ? 'sit'
+        : plan.complete * 2 >= plan.total
+          ? 'good'
+          : 'tired'
+  const bubble = {
+    party: '¡Cumplimos todo!',
+    good: `¡Vamos bien! ${missingText}`,
+    tired: missingText,
+    sit: 'No terminamos ninguna',
+  }[mood]
+  const status =
+    plan.complete === plan.total
+      ? plan.total === 1
+        ? 'Terminaron la referencia programada'
+        : `Terminaron las ${plan.total}: todo lo programado`
+      : plan.complete === 0
+        ? plan.total === 1
+          ? 'No se terminó la referencia programada'
+          : `No se terminó ninguna de las ${plan.total}`
+        : `Terminaron ${plan.complete} de ${plan.total}: ${
+            plan.complete * 2 === plan.total
+              ? 'la mitad'
+              : plan.complete * 2 > plan.total
+                ? 'más de la mitad'
+                : 'menos de la mitad'
+          }`
+
+  return plan.total === 0 ? (
+    <div className="dash-plan dash-plan-empty font-inter">
+      <CalendarX size={28} />
+      Gestión de Producción no programó referencias para {day}.
+      <UnplannedNote references={plan.unplanned} />
+    </div>
+  ) : (
+    <div className={`dash-plan dash-plan-${level} font-inter`}>
+      <PlanRing plan={plan} />
+      <div className="dash-plan-body">
+        <div className="d-flex flex-column gap-1">
+          <span className="dash-plan-headline">
+            Gestión de Producción programó <strong>{plan.total}</strong>{' '}
+            {plan.total === 1 ? 'referencia' : 'referencias'} para {day}
+          </span>
+          <span className="dash-plan-status">{status}</span>
+        </div>
+        <div className="dash-plan-tiles">
+          {PLAN_SEGMENTS.map((segment) => (
+            <PlanTile key={segment.key} segment={segment} plan={plan} />
+          ))}
+        </div>
+        <UnplannedNote references={plan.unplanned} />
+      </div>
+      <div className="dash-jean-option">
+        <span className="dash-jean-bubble">{bubble}</span>
+        <JeanBuddy mood={mood} />
+      </div>
+    </div>
+  )
+}
+
+const ShiftDashboard = ({ shift, process, updatedAt }) => {
+  const wrapper = useRef(null)
+  const [tv, setTv] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+  const [tab, setTab] = useState('general')
+  const [hovered, setHovered] = useState(null)
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    const onChange = () => setTv(document.fullscreenElement === wrapper.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  const moment = Math.max(now, updatedAt ?? 0)
+  const tabs = subprocessTabs(shift, process)
+  const active = tabs.find((item) => item.key === tab) ?? tabs[0]
+  const board = buildDashboard(
+    { ...shift, productivity_details: active.details },
+    process,
+    new Date(moment),
+  )
+  const total = board.total
+  const level = total.efficiency === null ? 'zero' : efficiencyLevel(total.efficiency)
+  const goal =
+    board.goal ?? (programsChain(process) ? null : programmedGoal(shift, new Date(moment)))
+
+  return (
+    <div ref={wrapper} className={`dash ${tv ? 'dash-tv' : ''}`}>
+      {tabs.length > 1 && (
+        <div className="d-flex flex-wrap gap-2 mb-3">
+          {tabs.map((item) => (
+            <CButton
+              key={item.key}
+              size="sm"
+              color="secondary"
+              variant={item.key === active.key ? undefined : 'outline'}
+              className="font-inter fw-semibold"
+              onClick={() => setTab(item.key)}
+            >
+              {item.name}
+              <span className="ms-2 badge bg-light text-dark">{item.count}</span>
+            </CButton>
+          ))}
+        </div>
+      )}
+      <div className="dash-top">
+        <div className="dash-top-side">
+          <div className={`dash-summary ws-efficiency-${level}`}>
+            <EfficiencyFace level={level} />
+            <div className="d-flex flex-column">
+              <span className="dash-summary-value">{percent(total.efficiency)}</span>
+              <span className="dash-summary-label">Eficiencia · {efficiencyMessages[level]}</span>
+            </div>
+            <div className="dash-summary-stats">
+              <span>
+                Producido <strong>{formatNumber(total.produced)}</strong> de{' '}
+                <strong>{formatNumber(total.lot)}</strong> ({percent(total.compliance)})
+              </span>
+              <span>
+                <strong>{total.references}</strong>{' '}
+                {total.references === 1 ? 'referencia' : 'referencias'} ·{' '}
+                <strong>{total.people}</strong> {total.people === 1 ? 'persona' : 'personas'} ·{' '}
+                <strong>{duration(total.minutes)}</strong>
+              </span>
+            </div>
+          </div>
+          {active.key === 'general' && goal && (
+            <GoalCard
+              key={`${shift.id}-${goal.total}`}
+              goal={goal}
+              final={programsChain(process)}
+            />
+          )}
+        </div>
+        {active.key === 'general' && <Compliance shift={shift} />}
+      </div>
+
+      {board.empty ? (
+        <div className="d-flex flex-column align-items-center gap-2 py-5 font-inter text-kanri-muted">
+          <LayoutDashboard size={32} />
+          Aún no hay trabajos iniciados en este turno.
+        </div>
+      ) : (
+        <>
+          <Section title="HORA A HORA">
+            <table className="table align-middle mb-0 w-100 dash-table font-inter">
+              <Header
+                labels={[
+                  'HORA',
+                  'PUESTO',
+                  'REFERENCIA',
+                  'TIPO DE PRENDA',
+                  'PERSONAS',
+                  'LOTE',
+                  'TIEMPO TRABAJADO',
+                  'TIEMPO PARADAS',
+                  'PRODUCIDO',
+                  'CUMPLIMIENTO',
+                  'EFICIENCIA',
+                ]}
+              />
+              <tbody>
+                {board.hourly
+                  .filter((hour) => hour.rows.length > 0)
+                  .map((hour) => [
+                    ...hour.rows.map((row, index) => (
+                      <tr
+                        key={`${hour.from}-${row.record.id}`}
+                        className={[
+                          moment >= hour.from && moment < hour.to ? 'dash-row-current' : '',
+                          row.tone !== null ? `dash-split dash-split-${row.tone}` : '',
+                          row.tone !== null && hovered === row.record.id ? 'dash-split-hover' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onMouseEnter={
+                          row.tone !== null ? () => setHovered(row.record.id) : undefined
+                        }
+                        onMouseLeave={row.tone !== null ? () => setHovered(null) : undefined}
+                      >
+                        {index === 0 && (
+                          <td
+                            rowSpan={hour.rows.length + 1}
+                            style={thStyle}
+                            className="dash-hour text-center align-middle text-nowrap"
+                          >
+                            {clock(hour.from)} – {clock(hour.to)}
+                          </td>
+                        )}
+                        <td className="text-center">{row.record.workstation}</td>
+                        <td className="text-center">
+                          <span className="d-inline-flex align-items-center gap-1 text-nowrap">
+                            {row.record.reference}
+                            {row.tone !== null && (
+                              <AppTooltip
+                                content={`${clock(row.record.start)} → ${clock(row.record.end)} · ${duration(row.record.clock)} · ${row.parts} horas`}
+                                placement="top"
+                              >
+                                <span className={`dash-split-chip dash-split-chip-${row.tone}`}>
+                                  <Layers size={11} />
+                                  {row.part}/{row.parts}
+                                </span>
+                              </AppTooltip>
+                            )}
+                          </span>
+                        </td>
+                        <td className="text-center">{row.record.garment}</td>
+                        <td className="text-center">{row.record.people}</td>
+                        <td className="text-center">{formatNumber(row.record.lot)}</td>
+                        <td className="text-center text-nowrap">
+                          {clock(row.from)} – {clock(row.to)}
+                          <span className="d-block text-kanri-muted fs-2xs">
+                            {duration(row.clock)}
+                          </span>
+                        </td>
+                        <td className="text-center text-nowrap">
+                          {row.stops.length
+                            ? duration(row.stops.reduce((acc, stop) => acc + stop.minutes, 0))
+                            : '—'}
+                        </td>
+                        <td className="text-center fw-bold">
+                          {formatNumber(Math.round(row.units))}
+                        </td>
+                        <td className="text-center">{percent(row.compliance)}</td>
+                        <td className="text-center">
+                          <Efficiency value={row.efficiency} inProgress={row.record.inProgress} />
+                        </td>
+                      </tr>
+                    )),
+                    <tr key={`${hour.from}-total`} className="dash-row-subtotal">
+                      <td colSpan={3} style={thStyle} className="text-center align-middle">
+                        TOTAL DE LA HORA
+                      </td>
+                      <td className="text-center fw-semibold">{hour.people}</td>
+                      <td colSpan={2} />
+                      <td className="text-center text-nowrap">
+                        {hour.stopMinutes > 0 ? duration(hour.stopMinutes) : '—'}
+                      </td>
+                      <td className="text-center fw-bold">
+                        {formatNumber(Math.round(hour.units))}
+                      </td>
+                      <td />
+                      <td className="text-center">
+                        <Efficiency value={hour.efficiency} />
+                      </td>
+                    </tr>,
+                  ])}
+              </tbody>
+            </table>
+          </Section>
+
+          <Section title="POR REFERENCIA">
+            <table className="table align-middle mb-0 w-100 dash-table font-inter">
+              <Header
+                labels={[
+                  'REFERENCIA',
+                  'TIPO DE PRENDA',
+                  'PUESTOS',
+                  'PERSONAS',
+                  'LOTE',
+                  'INICIO',
+                  'FIN',
+                  'TIEMPO TRABAJADO',
+                  'PRODUCIDO',
+                  'CUMPLIMIENTO',
+                  'EFICIENCIA',
+                ]}
+              />
+              <tbody>
+                {board.references.map((row) => (
+                  <tr key={row.reference}>
+                    <td className="text-center">{row.reference}</td>
+                    <td className="text-center">{row.garment}</td>
+                    <td className="text-center">{row.workstations.join(', ')}</td>
+                    <td className="text-center">{row.people}</td>
+                    <td className="text-center">{formatNumber(row.lot)}</td>
+                    <td className="text-center text-nowrap">{clock(row.start)}</td>
+                    <td className="text-center text-nowrap">
+                      {row.end ? clock(row.end) : <span className="text-success">En curso</span>}
+                    </td>
+                    <td className="text-center text-nowrap">{duration(row.minutes)}</td>
+                    <td className="text-center fw-bold">{formatNumber(row.produced)}</td>
+                    <td className="text-center">{percent(row.compliance)}</td>
+                    <td className="text-center">
+                      <Efficiency value={row.efficiency} inProgress={row.inProgress} />
+                    </td>
+                  </tr>
+                ))}
+                <tr className="dash-row-subtotal">
+                  <td colSpan={3} style={thStyle} className="text-center align-middle">
+                    TOTAL DEL TURNO
+                  </td>
+                  <td className="text-center fw-bold">{total.people}</td>
+                  <td className="text-center fw-bold">{formatNumber(total.lot)}</td>
+                  <td colSpan={2} />
+                  <td className="text-center fw-bold text-nowrap">
+                    {formatNumber(Math.round(total.minutes))} min
+                  </td>
+                  <td className="text-center fw-bold">{formatNumber(total.produced)}</td>
+                  <td className="text-center fw-bold">{percent(total.compliance)}</td>
+                  <td className="text-center">
+                    <Efficiency value={total.efficiency} inProgress={total.inProgress} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </Section>
+
+          <Section title="POR TIPO DE PRENDA">
+            <table className="table align-middle mb-0 w-100 dash-table font-inter">
+              <Header
+                labels={[
+                  'TIPO DE PRENDA',
+                  'REFERENCIAS',
+                  'PERSONAS',
+                  'LOTE',
+                  'PRODUCIDO',
+                  'CUMPLIMIENTO',
+                  'TIEMPO TRABAJADO',
+                  'EFICIENCIA',
+                ]}
+              />
+              <tbody>
+                {board.garments.map((row) => (
+                  <tr key={row.garment}>
+                    <td className="text-center">{row.garment}</td>
+                    <td className="text-center">{row.references}</td>
+                    <td className="text-center">{row.people}</td>
+                    <td className="text-center">{formatNumber(row.lot)}</td>
+                    <td className="text-center fw-bold">{formatNumber(row.produced)}</td>
+                    <td className="text-center">{percent(row.compliance)}</td>
+                    <td className="text-center text-nowrap">{duration(row.minutes)}</td>
+                    <td className="text-center">
+                      <Efficiency value={row.efficiency} inProgress={row.inProgress} />
+                    </td>
+                  </tr>
+                ))}
+                <tr className="dash-row-subtotal">
+                  <td style={thStyle} className="text-center align-middle">
+                    TOTAL
+                  </td>
+                  <td className="text-center fw-bold">{total.references}</td>
+                  <td className="text-center fw-bold">{total.people}</td>
+                  <td className="text-center fw-bold">{formatNumber(total.lot)}</td>
+                  <td className="text-center fw-bold">{formatNumber(total.produced)}</td>
+                  <td className="text-center fw-bold">{percent(total.compliance)}</td>
+                  <td className="text-center fw-bold text-nowrap">{duration(total.minutes)}</td>
+                  <td className="text-center">
+                    <Efficiency value={total.efficiency} inProgress={total.inProgress} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </Section>
+        </>
+      )}
+    </div>
+  )
+}
+
+export default ShiftDashboard

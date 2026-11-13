@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { CRow, CCol, CFormLabel } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
-import { Sheet, ImagePlus, ImageMinus, ZoomIn, X } from 'lucide-react'
+import { ImagePlus, ImageMinus, ZoomIn, X } from 'lucide-react'
+import LoadingImage from '@/components/LoadingImage'
 
 const InformationTechnicalSheetProcess = ({
   product,
@@ -116,7 +117,7 @@ const InformationTechnicalSheetProcess = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoDPreview.preview || photoDPreview.path}
                         alt="Foto Delantera"
                         className="img-fluid rounded border w-100 object-fit-contain"
@@ -195,7 +196,7 @@ const InformationTechnicalSheetProcess = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoTPreview.preview || photoTPreview.path}
                         alt="Foto Trasera"
                         className="img-fluid rounded border w-100 object-fit-contain"
@@ -543,7 +544,7 @@ const InformationTechnicalSheetProcess = ({
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"

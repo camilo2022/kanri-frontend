@@ -627,7 +627,7 @@ export const CollectionManagement = ({
               </div>
               <div className="d-flex flex-column align-items-stretch gap-2 font-inter collection-actions">
                 <CButton
-                  className="d-flex align-items-center gap-2 px-3 font-inter button-change-collection"
+                  className="d-flex align-items-center gap-2 px-3 font-inter button-change-solid"
                   size="sm"
                   onClick={() => {
                     changeCollection()
@@ -933,8 +933,6 @@ export const CollectionManagement = ({
                                     supplies={supplies}
                                     washTones={washTonesMap}
                                     bootTypes={bootTypesMap}
-                                    collections={collections}
-                                    trademarks={auxTrademark}
                                     categories={auxCategories}
                                     subcategories={auxSubcategories}
                                     fetchSubcategories={fetchSubcategories}

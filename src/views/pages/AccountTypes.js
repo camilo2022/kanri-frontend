@@ -4,6 +4,8 @@ import AccountTypesService from '../../services/account_types.service'
 import List from './accountTypes/List'
 import Create from './accountTypes/Create'
 import Edit from './accountTypes/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const AccountTypes = () => {
   const dispatch = useDispatch()
@@ -12,6 +14,7 @@ const AccountTypes = () => {
   const [accountType, setAccountType] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     if (view.name === 'edit' && view.account_type?.id) {
@@ -25,6 +28,7 @@ const AccountTypes = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -94,8 +98,41 @@ const AccountTypes = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/typification/account_types',
+        view.account_type.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Cuenta' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createAccountType} errors={errors} />
 

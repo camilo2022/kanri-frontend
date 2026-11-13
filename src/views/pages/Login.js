@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CButton, CCol, CForm, CFormInput, CInputGroup, CInputGroupText, CRow } from '@coreui/react'
 import AuthService from '../../services/auth.service'
@@ -9,6 +9,8 @@ import { FaRegCircleUser } from 'react-icons/fa6'
 import { GoLock } from 'react-icons/go'
 import login from '../../assets/images/avatars/login.png'
 import { useDispatch } from 'react-redux'
+import { setToken } from '../../utils/token'
+import { homePath } from '../../utils/homePath'
 
 const Login = () => {
   const navigate = useNavigate()
@@ -16,16 +18,22 @@ const Login = () => {
   const [errors, setErrors] = useState([])
   const [showPassword, setShowPassword] = useState(false)
 
+  useEffect(() => {
+    if (!sessionStorage.getItem('logout')) return
+    sessionStorage.removeItem('logout')
+    Toast.fire({ icon: 'success', title: 'Cierre de sesión exitoso' })
+  }, [])
+
   const formik = useFormik({
     initialValues: {
-      email: '',
+      username: '',
       password: '',
     },
     onSubmit: async (values) => {
       try {
         setErrors([])
         const response = await AuthService.login(values)
-        localStorage.setItem('token', response.data.token)
+        setToken(response.data.token)
         const user = await AuthService.user()
         dispatch({
           type: 'set',
@@ -37,16 +45,14 @@ const Login = () => {
           title: response.message,
         })
         setTimeout(() => {
-          navigate('/dashboard')
+          navigate(homePath(user.data.user))
         }, '2520')
       } catch (error) {
         setErrors(error.errors)
-        if (error.errors) {
-          setErrors([...error.errors])
-        } else {
+        if (!error.errors) {
           Toast.fire({
             icon: 'error',
-            title: error.error.message,
+            title: error.message,
           })
         }
       }
@@ -84,21 +90,22 @@ const Login = () => {
             <CForm onSubmit={formik.handleSubmit}>
               <div className="mb-3">
                 <label className="form-label fw-semibold font-inter">Usuario</label>
-                <CInputGroup className={errors?.email?.length > 0 ? 'input-group-error' : ''}>
+                <CInputGroup className={errors?.username?.length > 0 ? 'input-group-error' : ''}>
                   <CInputGroupText
-                    className={`bg-light border-end-0 ${errors?.email?.length > 0 ? 'border-danger' : ''}`}
+                    className={`bg-light border-end-0 ${errors?.username?.length > 0 ? 'border-danger' : ''}`}
                   >
                     <FaRegCircleUser />
                   </CInputGroupText>
                   <CFormInput
-                    name="email"
-                    placeholder="Ingresa el correo"
+                    name="username"
+                    placeholder="Ingresa tu usuario"
+                    autoComplete="username"
                     onChange={formik.handleChange}
-                    value={formik.values.email}
-                    className={`custom-input bg-light border-start-1 py-2 font-inter ${errors?.email?.length > 0 ? 'border-danger' : ''}`}
+                    value={formik.values.username}
+                    className={`custom-input bg-light border-start-1 py-2 font-inter ${errors?.username?.length > 0 ? 'border-danger' : ''}`}
                   />
                 </CInputGroup>
-                {errors?.email?.map((err, index) => (
+                {errors?.username?.map((err, index) => (
                   <div key={index} className="text-danger small mt-1 fw-medium font-inter">
                     {err}
                   </div>

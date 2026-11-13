@@ -72,10 +72,29 @@ const CustomOption = (props) => {
   )
 }
 
+const builderIndexKeys = (trademarkIds, categoryIds, subcategories) =>
+  trademarkIds.flatMap((trademarkId) => {
+    if (!categoryIds.length) return [`${trademarkId}`]
+    return categoryIds.flatMap((categoryId) => {
+      const chosen = subcategories.filter((sub) => String(sub.categoryId) === String(categoryId))
+      return chosen.length
+        ? chosen.map((sub) => `${trademarkId}:${categoryId}:${sub.id}`)
+        : [`${trademarkId}:${categoryId}`]
+    })
+  })
+
+const duplicateMessages = {
+  1: ['trademark_ids', 'Ya existe un constructor para una de las marcas seleccionadas.'],
+  2: [
+    'category_ids',
+    'Ya existe un constructor para una de las combinaciones de marca y categoría seleccionadas.',
+  ],
+  3: ['subcategory_ids', 'Ya existe un constructor para una de las combinaciones seleccionadas.'],
+}
+
 const ModalBuilderCurveProgramationManagement = ({
   trademarks = [],
   categories = [],
-  subcategories = [],
   fetchSubcategories,
   openModalBuilder,
   setOpenModalBuilder,
@@ -96,16 +115,17 @@ const ModalBuilderCurveProgramationManagement = ({
   const [subcategoriesGroup, setSubcategoriesGroup] = useState([])
   const [focusedInput, setFocusedInput] = useState(null)
   const [validated, setValidated] = useState(false)
+  const [duplicateErrors, setDuplicateErrors] = useState({})
+  const builderErrors = { ...errors_builder, ...duplicateErrors }
 
-  const isInvalidTrademark = !!errors_builder?.trademark_ids
+  const isInvalidTrademark = !!builderErrors?.trademark_ids
   const isValidTrademark =
-    !errors_builder?.trademark_ids && selectedTrademarks.length > 0 && validated
-  const isInvalidCategory = !!errors_builder?.category_ids
-  const isValidCategory =
-    !errors_builder?.category_ids && selectedCategories.length > 0 && validated
-  const isInvalidSubcategory = !!errors_builder?.subcategory_ids
+    !builderErrors?.trademark_ids && selectedTrademarks.length > 0 && validated
+  const isInvalidCategory = !!builderErrors?.category_ids
+  const isValidCategory = !builderErrors?.category_ids && selectedCategories.length > 0 && validated
+  const isInvalidSubcategory = !!builderErrors?.subcategory_ids
   const isValidSubcategory =
-    !errors_builder?.subcategory_ids && selectedSubcategories.length > 0 && validated
+    !builderErrors?.subcategory_ids && selectedSubcategories.length > 0 && validated
 
   const getNormalizedSizes = (trademark) => {
     const rawSizes = trademark?.sizes || []
@@ -203,8 +223,11 @@ const ModalBuilderCurveProgramationManagement = ({
               newCategories.map((cat) => fetchSubcategories(cat.value)),
             )
 
-            const allFetchedSubcategories = responses.flatMap((res) => {
-              return Array.isArray(res) ? res : res?.data || []
+            const allFetchedSubcategories = responses.flatMap((res, index) => {
+              return (Array.isArray(res) ? res : res?.data || []).map((sub) => ({
+                ...sub,
+                category_id: newCategories[index].value,
+              }))
             })
 
             const uniqueSubcategories = Array.from(
@@ -275,6 +298,7 @@ const ModalBuilderCurveProgramationManagement = ({
 
   const resetForm = () => {
     setEditingBuilderId(null)
+    setDuplicateErrors({})
     setSelectedTrademarks([])
     setSelectedCategories([])
     setSelectedSubcategories([])
@@ -310,8 +334,11 @@ const ModalBuilderCurveProgramationManagement = ({
           mappedCategories.map((cat) => fetchSubcategories(cat.value)),
         )
 
-        const allFetchedSubcategories = responses.flatMap((res) => {
-          return Array.isArray(res) ? res : res?.data || []
+        const allFetchedSubcategories = responses.flatMap((res, index) => {
+          return (Array.isArray(res) ? res : res?.data || []).map((sub) => ({
+            ...sub,
+            category_id: mappedCategories[index].value,
+          }))
         })
 
         const uniqueSubcategories = Array.from(
@@ -323,7 +350,7 @@ const ModalBuilderCurveProgramationManagement = ({
         const mappedSubcategories = (builder.subcategories || []).map((s) => ({
           value: s.id,
           label: s.name,
-          category_id: s.category_id,
+          category_id: s.category?.[0]?.id,
         }))
         setSelectedSubcategories(mappedSubcategories)
       } catch (error) {
@@ -355,6 +382,31 @@ const ModalBuilderCurveProgramationManagement = ({
       subcategory_id: selectedSubcategories.map((s) => s.value),
       percentages: sizePercentages,
     }
+
+    const takenKeys = new Set(
+      (builders ?? [])
+        .filter((builder) => builder.id !== editingBuilderId)
+        .flatMap((builder) =>
+          builderIndexKeys(
+            builder.trademarks.map((trademark) => trademark.id),
+            builder.categories.map((category) => category.id),
+            builder.subcategories.map((sub) => ({ id: sub.id, categoryId: sub.category?.[0]?.id })),
+          ),
+        ),
+    )
+    const repeatedKey = builderIndexKeys(
+      payload.trademark_id,
+      payload.category_id,
+      selectedSubcategories.map((sub) => ({ id: sub.value, categoryId: sub.category_id })),
+    ).find((key) => takenKeys.has(key))
+
+    if (repeatedKey) {
+      const [field, message] = duplicateMessages[repeatedKey.split(':').length]
+      setDuplicateErrors({ [field]: [message] })
+      setValidated(true)
+      return
+    }
+    setDuplicateErrors({})
 
     setIsSubmitting(true)
     try {
@@ -526,7 +578,7 @@ const ModalBuilderCurveProgramationManagement = ({
                 isClearable={false}
               />
               <CFormFeedback invalid className={isInvalidTrademark ? 'd-block' : 'd-none'}>
-                {errors_builder?.trademark_ids?.map((error, index) => (
+                {builderErrors?.trademark_ids?.map((error, index) => (
                   <div key={index} className="d-flex align-items-center gap-1">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
@@ -556,7 +608,7 @@ const ModalBuilderCurveProgramationManagement = ({
                 isClearable={false}
               />
               <CFormFeedback invalid className={isInvalidCategory ? 'd-block' : 'd-none'}>
-                {errors_builder?.category_ids?.map((error, index) => (
+                {builderErrors?.category_ids?.map((error, index) => (
                   <div key={index} className="d-flex align-items-center gap-1">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
@@ -596,7 +648,7 @@ const ModalBuilderCurveProgramationManagement = ({
                 isClearable={false}
               />
               <CFormFeedback invalid className={isInvalidSubcategory ? 'd-block' : 'd-none'}>
-                {errors_builder?.subcategory_ids?.map((error, index) => (
+                {builderErrors?.subcategory_ids?.map((error, index) => (
                   <div key={index} className="d-flex align-items-center gap-1">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
@@ -808,33 +860,37 @@ const ModalBuilderCurveProgramationManagement = ({
                             </div>
                           </div>
 
-                          <div>
-                            <div className="d-flex align-items-center gap-2">
-                              <Layers size={15} className="text-primary" />
-                              <span className="fw-bold small text-secondary">Categorías:</span>
+                          {item.categories?.length > 0 && (
+                            <div>
+                              <div className="d-flex align-items-center gap-2">
+                                <Layers size={15} className="text-primary" />
+                                <span className="fw-bold small text-secondary">Categorías:</span>
+                              </div>
+                              <div className="d-flex flex-wrap gap-1 mt-1">
+                                {item.categories.map((c) => (
+                                  <CBadge key={c.id} color="secondary">
+                                    {c.name}
+                                  </CBadge>
+                                ))}
+                              </div>
                             </div>
-                            <div className="d-flex flex-wrap gap-1 mt-1">
-                              {item.categories?.map((c) => (
-                                <CBadge key={c.id} color="secondary">
-                                  {c.name}
-                                </CBadge>
-                              ))}
-                            </div>
-                          </div>
+                          )}
 
-                          <div>
-                            <div className="d-flex align-items-center gap-2">
-                              <Grid size={15} className="text-primary" />
-                              <span className="fw-bold small text-secondary">Subcategorías:</span>
+                          {item.subcategories?.length > 0 && (
+                            <div>
+                              <div className="d-flex align-items-center gap-2">
+                                <Grid size={15} className="text-primary" />
+                                <span className="fw-bold small text-secondary">Subcategorías:</span>
+                              </div>
+                              <div className="d-flex flex-wrap gap-1 mt-1">
+                                {item.subcategories.map((s) => (
+                                  <CBadge key={s.id} color="dark">
+                                    {s.name}
+                                  </CBadge>
+                                ))}
+                              </div>
                             </div>
-                            <div className="d-flex flex-wrap gap-1 mt-1">
-                              {item.subcategories?.map((s) => (
-                                <CBadge key={s.id} color="dark">
-                                  {s.name}
-                                </CBadge>
-                              ))}
-                            </div>
-                          </div>
+                          )}
                         </div>
                       </CCol>
 

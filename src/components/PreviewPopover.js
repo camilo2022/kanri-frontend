@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
-import { CButton, CCard, CCardBody } from '@coreui/react'
+import { CButton, CCard } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { Images, ImageUp, ZoomIn, X, ImageMinus } from 'lucide-react'
+import LoadingImage from '@/components/LoadingImage'
 
 const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) => {
   const [open, setOpen] = useState(false)
@@ -192,7 +193,7 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
               >
                 {image || preview ? (
                   <>
-                    <img
+                    <LoadingImage
                       src={preview || image?.path}
                       alt="preview"
                       className="object-fit-contain p-3 w-100 h-100 object-fit-contain"
@@ -272,7 +273,7 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={preview || image?.path}
             alt="preview"

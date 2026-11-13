@@ -1,14 +1,33 @@
 import { useState } from 'react'
-import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
+import {
+  CCard,
+  CFormInput,
+  CCol,
+  CButton,
+  CForm,
+  CFormFeedback,
+  CFormLabel,
+  CSpinner,
+} from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
 
 const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
   useEffect(() => {
@@ -36,6 +55,7 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(account_type.id, { ...formData })
           setValidated(true)
@@ -43,10 +63,8 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({})
-            onChangeView({ name: 'list', title: 'Listar Tipos de Cuenta' })
-          }, 2510)
+          setFormData({})
+          onChangeView({ name: 'list', title: 'Listar Tipos de Cuenta' })
         } catch (error) {
           setValidated(true)
         }
@@ -95,12 +113,12 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -124,12 +142,14 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            invalid={!!errors?.description}
-            valid={!errors?.description && formData.description !== '' && validated}
+            invalid={!!errorsOf('description')}
+            valid={
+              !errorsOf('description') && formData.description !== '' && showValid('description')
+            }
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.description?.map((error, index) => (
+            {errorsOf('description')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -153,8 +173,9 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

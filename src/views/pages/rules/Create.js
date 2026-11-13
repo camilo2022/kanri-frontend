@@ -1,5 +1,3 @@
-import api from '../../../API/api'
-import { getConfig } from '../../../axiosConfig'
 import { useState, useMemo, useEffect } from 'react'
 import {
   CCard,
@@ -10,10 +8,12 @@ import {
   CFormFeedback,
   CFormLabel,
   CRow,
-  CFormSelect,
   CProgressBar,
   CProgress,
+  CSpinner,
 } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   Save,
@@ -27,6 +27,9 @@ import {
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
+import RuleCapacitiesField, { emptyCapacity } from '@/components/RuleCapacitiesField'
+import { useSelector } from 'react-redux'
+import LoadingForm from '@/components/LoadingForm'
 
 const SelectField = ({
   label,
@@ -40,67 +43,99 @@ const SelectField = ({
   disabled,
   placeholder,
   rightElement,
-}) => (
-  <div className="mb-2">
-    <div className="d-flex align-items-center justify-content-between mb-1">
-      <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-0">
-        {Icon && <Icon size={15} />} {label}
-      </CFormLabel>
-      {rightElement}
-    </div>
+}) => {
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
 
-    <CFormSelect
-      name={name}
-      value={value}
-      onChange={onChange}
-      disabled={disabled}
-      invalid={!!error}
-      valid={!error && value !== '' && validated}
-      className="font-montserrat input-custom border-1 rounded-3"
-    >
-      <option value="">{placeholder ?? 'Seleccione una opción'}</option>
-      {options.map((o) => (
-        <option key={o.id} value={o.id}>
-          {o.name}
-        </option>
-      ))}
-    </CFormSelect>
-    <CFormFeedback invalid>
-      {error?.map((msg, i) => (
-        <div key={i} className="d-flex align-items-center gap-1 mt-1">
-          <BadgeAlert size={13} />
-          <small className="font-inter ws-pre-line">{msg}</small>
-        </div>
-      ))}
-    </CFormFeedback>
-    <CFormFeedback valid>
-      <div className="d-flex align-items-center gap-1 mt-1 text-success">
-        <BadgeCheck size={13} />
-        <small className="font-inter">Dato Válido</small>
+  const selectOptions = options.map((o) => ({ value: o.id, label: o.name }))
+  const isInvalid = !!error
+  const isValid = !error && value !== '' && validated
+
+  return (
+    <div className="mb-2">
+      <div className="d-flex align-items-center justify-content-between mb-1">
+        <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-0">
+          {Icon && <Icon size={15} />} {label}
+        </CFormLabel>
+        {rightElement}
       </div>
-    </CFormFeedback>
-  </div>
-)
 
-const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => {
+      <Select
+        name={name}
+        value={selectOptions.find((opt) => String(opt.value) === String(value)) ?? null}
+        onChange={(selected) =>
+          onChange({ target: { name, value: selected ? String(selected.value) : '' } })
+        }
+        options={selectOptions}
+        isDisabled={disabled}
+        isClearable
+        isSearchable
+        filterOption={customFilterOption}
+        className="w-100 font-montserrat"
+        placeholder={placeholder ?? 'Seleccione una opción'}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+        styles={getSelectStyles({ isInvalid, isValid })}
+      />
+      <CFormFeedback invalid className={isInvalid ? 'd-block' : 'd-none'}>
+        {error?.map((msg, i) => (
+          <div key={i} className="d-flex align-items-center gap-1 mt-1">
+            <BadgeAlert size={13} />
+            <small className="font-inter ws-pre-line">{msg}</small>
+          </div>
+        ))}
+      </CFormFeedback>
+      <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
+        <div className="d-flex align-items-center gap-1 mt-1 text-success">
+          <BadgeCheck size={13} />
+          <small className="font-inter">Dato Válido</small>
+        </div>
+      </CFormFeedback>
+    </div>
+  )
+}
+
+const measurementOf = (processes, scope) => {
+  const process = processes?.find((item) => item.id === Number(scope.process || 0))
+  const subprocess = process?.subprocesses?.find(
+    (item) => item.id === Number(scope.subprocess || 0),
+  )
+  const operation = subprocess?.operations?.find((item) => item.id === Number(scope.operation || 0))
+  return (
+    operation?.settings?.productivity_measurement ||
+    subprocess?.settings?.productivity_measurement ||
+    process?.settings?.productivity_measurement
+  )
+}
+
+const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item, models }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     name: '',
     process: '',
     subprocess: '',
     operation: '',
-    people: '',
-    time: '',
-    time_unit: 'seg',
+    capacities: [emptyCapacity],
   })
 
   const [productData, setProductData] = useState({})
   const [catalogs, setCatalogs] = useState({})
+  const [catalogsReady, setCatalogsReady] = useState(false)
   const [lockedBy, setLockedBy] = useState({})
 
-  const isInvalidTime = !!errors?.['settings.time'] || !!errors?.['settings.time_unit']
-  const isValidTime =
-    !isInvalidTime && formData.time !== '' && formData.time_unit !== '' && validated
+  const byLots = measurementOf(processes, formData) === 'lots'
 
   const weights = useMemo(() => item?.settings?.weights ?? {}, [item?.settings?.weights])
 
@@ -153,7 +188,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     try {
       let url = models[key].url
       if (parentValue) url = url.replace(/\{[^}]+\}/, parentValue)
-      const { data } = await api.get(url, { ...getConfig() })
+      const data = await fetchCatalog(url)
       const list = Array.isArray(data.data) ? data.data : Object.values(data.data ?? {})[0]
       setCatalogs((prev) => ({ ...prev, [key]: toOptions(key, list) }))
     } catch (error) {
@@ -182,7 +217,10 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
   }
 
   useEffect(() => {
-    productFields.filter((f) => !f.param).forEach((f) => loadCatalog(f.key))
+    if (!item || !models) return
+    Promise.allSettled(productFields.filter((f) => !f.param).map((f) => loadCatalog(f.key))).then(
+      () => setCatalogsReady(true),
+    )
   }, [productFields])
 
   const handleProductChange = (key) => (e) => {
@@ -248,8 +286,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     return result
   }, [scope_fields, processes, formData])
 
-  console.log(scope_options)
-
   const handleScopeChange = (key) => (e) => {
     const { value } = e.target
     const index = scope_fields.findIndex((f) => f.key === key)
@@ -259,10 +295,10 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
       const next = { ...prev, [key]: value }
       next_keys.forEach((k) => (next[k] = ''))
 
-      if (index === 0) {
-        const selected_row = scope_options[key]?.find((o) => String(o.id) === String(value))
-        next.people = selected_row?.settings?.productivity_measurement === 'units' ? 1 : 0
-      }
+      next.capacities =
+        measurementOf(processes, next) === 'lots'
+          ? prev.capacities
+          : [{ ...(prev.capacities?.[0] ?? emptyCapacity), people: 1 }]
 
       return next
     })
@@ -305,11 +341,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     handleChange(e)
   }
 
-  const handleSelectChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({
@@ -334,6 +365,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const relations = Object.fromEntries(
             Object.entries({
@@ -342,13 +374,13 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
             }).filter(([, value]) => value !== '' && value != null),
           )
 
-          const settings = Object.fromEntries(
-            Object.entries({
-              people: Number(formData.people),
-              time: Number(formData.time),
-              time_unit: formData.time_unit,
-            }).filter(([key, value]) => value !== ''),
-          )
+          const settings = {
+            capacities: formData.capacities.map((capacity) => ({
+              people: byLots ? Number(capacity.people) : 1,
+              time: Number(capacity.time),
+              time_unit: capacity.time_unit,
+            })),
+          }
 
           const inf = {
             name: formData.name,
@@ -361,14 +393,12 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-              code: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
-          }, 2510)
+          setFormData({
+            name: '',
+            description: '',
+            code: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
         } catch (error) {
           setValidated(true)
 
@@ -394,6 +424,16 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
     if (Array.isArray(row?.[key])) return row?.[key].length === 1 ? row?.[key][0]?.id : null
     if (row?.[key] && typeof row?.[key] === 'object') return row?.[key].id
     return row?.[`${key}_id`] ?? null
+  }
+
+  if (!Array.isArray(processes) || !item || !models || !catalogsReady) {
+    return (
+      <LoadingForm
+        title="Cargando formulario"
+        subtitle="Un momento mientras se carga la información..."
+        height="400px"
+      />
+    )
   }
 
   return (
@@ -439,7 +479,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                             ? `Sin ${field.label.toLowerCase()}`
                             : undefined
                       }
-                      error={errors?.[`relations.${field.key}`]}
+                      error={errorsOf(`relations.${field.key}`)}
                       validated={validated}
                       rightElement={
                         !field.required && (
@@ -502,7 +542,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
                       options={catalogs[f.key] ?? []}
                       disabled={waiting || !!lockedFrom}
                       placeholder={waiting ? `Primero elige ${models[f.param]?.label}` : undefined}
-                      error={errors?.[`relations.${f.key}`]}
+                      error={errorsOf(`relations.${f.key}`)}
                       validated={validated}
                       rightElement={
                         <div className="d-flex gap-1">
@@ -531,166 +571,74 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
               <Settings2 size={14} /> ¿CUÁNTO SE NECESITA?
             </div>
             <CRow className="gx-3 gy-3">
-              <CCol md={3}>
-                <div className="mb-2">
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-1">
-                    <Settings2 size={14} /> N.º de personas
-                  </CFormLabel>
-                  <CFormInput
-                    type="number"
-                    min={1}
-                    name="people"
-                    value={formData.people}
-                    onChange={handleSelectChange}
-                    invalid={!!errors?.['settings.people']}
-                    valid={!errors?.['settings.people'] && validated}
-                    className="font-montserrat input-custom border-1 rounded-3"
-                    disabled={
-                      processes?.find((item) => item.id === Number(formData.process || 0))?.settings
-                        ?.productivity_measurement === 'units' || false
-                    }
-                  />
-                  <CFormFeedback invalid>
-                    {errors?.['settings.people']?.map((msg, i) => (
-                      <div key={i} className="d-flex align-items-center gap-1 mt-1">
-                        <BadgeAlert size={13} />
-                        <small className="font-inter ws-pre-line">{msg}</small>
-                      </div>
-                    ))}
-                  </CFormFeedback>
-                  <CFormFeedback valid>
-                    <div className="d-flex align-items-center gap-1 mt-1 text-success">
-                      <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
-                    </div>
-                  </CFormFeedback>
-                </div>
+              <CCol lg={9}>
+                <RuleCapacitiesField
+                  capacities={formData.capacities}
+                  onChange={(capacities) => setFormData((prev) => ({ ...prev, capacities }))}
+                  errors={errors}
+                  byLots={byLots}
+                />
               </CCol>
-              <CCol md={3}>
-                <div className="mb-2">
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-1">
-                    <Settings2 size={14} /> Tiempo de Ciclo
-                  </CFormLabel>
-
+              <CCol lg={3}>
+                <div className="bg-white border rounded-3 overflow-hidden border-kanri h-100">
                   <div
-                    className="d-flex gap-1 rounded-3 rounded-3"
-                    style={{
-                      border: isInvalidTime
-                        ? '1px solid #dc3545'
-                        : isValidTime
-                          ? ' 1px solid #198754'
-                          : '1px solid #dbdfe6',
-                    }}
+                    className="table-card-header px-3 py-2"
+                    style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
                   >
-                    <CFormInput
-                      type="number"
-                      min={0}
-                      step="any"
-                      name="time"
-                      value={formData.time}
-                      onChange={handleSelectChange}
-                      invalid={!!errors?.['settings.time'] || !!errors?.['settings.time_unit']}
-                      valid={
-                        !errors?.['settings.time'] && !errors?.['settings.time_unit'] && validated
-                      }
-                      className="font-montserrat input-custom border-0 bg-transparent shadow-none"
-                      placeholder="0"
-                    />
-                    <div
-                      className="d-flex bg-light rounded-2 p-1 border align-items-center me-1 my-auto rounded-2"
-                      style={{ height: '28px' }}
-                    >
-                      <button
-                        type="button"
-                        className={`fs-2xs rounded-1 h-px-20 btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
-                          formData.time_unit === 'seg'
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-muted bg-transparent'
-                        }`}
-                        onClick={() =>
-                          handleSelectChange({ target: { name: 'time_unit', value: 'seg' } })
-                        }
+                    <div className="d-flex align-items-center gap-2">
+                      <div className="bg-white p-2 rounded shadow-sm">
+                        <Settings2 className="text-kanri-red" size={18} />
+                      </div>
+                      <span
+                        className="fw-semibold font-montserrat text-kanri-strong"
+                        style={{ fontSize: '.88rem' }}
                       >
-                        Seg
-                      </button>
-                      <button
-                        type="button"
-                        className={`fs-2xs rounded-1 h-px-20 btn btn-sm px-2 py-0 font-inter fw-bold border-0 transition-all d-flex align-items-center ${
-                          formData.time_unit === 'min'
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-muted bg-transparent'
-                        }`}
-                        onClick={() =>
-                          handleSelectChange({ target: { name: 'time_unit', value: 'min' } })
-                        }
-                      >
-                        Min
-                      </button>
+                        NOMBRE DE LA REGLA
+                      </span>
                     </div>
                   </div>
-                  {isInvalidTime ? (
-                    <div className="text-danger mt-1">
-                      {[errors?.['settings.time'], errors?.['settings.time_unit']]
-                        .flatMap((error) => (error ? (Array.isArray(error) ? error : [error]) : []))
-                        .map((msg, i) => (
-                          <div key={i} className="d-flex align-items-center gap-1">
-                            <BadgeAlert size={13} />
-                            <span className="font-inter ws-pre-line fs-xs">{msg}</span>
-                          </div>
-                        ))}
-                    </div>
-                  ) : isValidTime ? (
-                    <div className="text-success mt-1 d-flex align-items-center gap-1">
-                      <BadgeCheck size={13} />
-                      <span className="font-inter ws-pre-line fs-xs">Dato válido</span>
-                    </div>
-                  ) : null}
-                </div>
-              </CCol>
-              <CCol md={6}>
-                <div className="mb-2">
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-1">
-                    <Settings2 size={14} /> Nombre generado
-                  </CFormLabel>
+                  <div className="p-3">
+                    <div className="d-flex gap-2">
+                      <CFormInput
+                        name="name"
+                        value={formData.name}
+                        onChange={handleNameChange}
+                        placeholder="-"
+                        invalid={!!errorsOf('name')}
+                        valid={!errorsOf('name') && showValid('name')}
+                        className="font-montserrat input-custom border-1 text-uppercase rounded-3"
+                      />
 
-                  <div className="d-flex gap-2">
-                    <CFormInput
-                      name="name"
-                      value={formData.name}
-                      onChange={handleNameChange}
-                      placeholder="-"
-                      invalid={!!errors?.name}
-                      valid={!errors?.name && validated}
-                      className="font-montserrat input-custom border-1 text-uppercase rounded-3"
-                    />
+                      {nameTouched && (
+                        <CButton
+                          color="light"
+                          className="border d-flex align-items-center rounded-3"
+                          title="Restablecer al nombre sugerido por el sistema"
+                          onClick={() => setNameTouched(false)}
+                        >
+                          <RotateCcw size={15} />
+                        </CButton>
+                      )}
+                    </div>
 
-                    {nameTouched && (
-                      <CButton
-                        color="light"
-                        className="border d-flex align-items-center rounded-3"
-                        title="Restablecer al nombre sugerido por el sistema"
-                        onClick={() => setNameTouched(false)}
-                      >
-                        <RotateCcw size={15} />
-                      </CButton>
-                    )}
+                    {errorsOf('name') ? (
+                      <div className="text-danger mt-1">
+                        {(Array.isArray(errors.name) ? errors.name : [errors.name]).map(
+                          (msg, i) => (
+                            <div key={i} className="d-flex align-items-center gap-1">
+                              <BadgeAlert size={13} />
+                              <span className="font-inter ws-pre-line fs-xs">{msg}</span>
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    ) : validated ? (
+                      <div className="text-success mt-1 d-flex align-items-center gap-1">
+                        <BadgeCheck size={13} />
+                        <span className="font-inter ws-pre-line fs-xs">Dato válido</span>
+                      </div>
+                    ) : null}
                   </div>
-
-                  {errors?.name ? (
-                    <div className="text-danger mt-1">
-                      {(Array.isArray(errors.name) ? errors.name : [errors.name]).map((msg, i) => (
-                        <div key={i} className="d-flex align-items-center gap-1">
-                          <BadgeAlert size={13} />
-                          <span className="font-inter ws-pre-line fs-xs">{msg}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : validated ? (
-                    <div className="text-success mt-1 d-flex align-items-center gap-1">
-                      <BadgeCheck size={13} />
-                      <span className="font-inter ws-pre-line fs-xs">Dato válido</span>
-                    </div>
-                  ) : null}
                 </div>
               </CCol>
             </CRow>
@@ -709,8 +657,9 @@ const Create = ({ onChangeView, onSubmit, errors, processes, item, models }) => 
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CCard>

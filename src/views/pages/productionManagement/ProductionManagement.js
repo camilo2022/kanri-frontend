@@ -1,5 +1,7 @@
-import { useEffect, useState, useMemo, useCallback } from 'react'
-import { CCard, CSpinner, CNav, CNavItem, CNavLink, CButton } from '@coreui/react'
+import { useEffect, useRef, useState, useMemo, useCallback, memo } from 'react'
+import { createPortal } from 'react-dom'
+import useModalPresence from '@/hooks/useModalPresence'
+import { CCard, CSpinner, CNav, CNavItem, CNavLink, CButton, CFormInput } from '@coreui/react'
 import {
   FolderKanban,
   Bookmark,
@@ -7,7 +9,12 @@ import {
   FolderOpen,
   ArrowDownUp,
   Save,
+  Search,
   Settings2,
+  CalendarClock,
+  CalendarX,
+  ChevronDown,
+  X,
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -17,7 +24,139 @@ import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
 import ManagementProductionOrders from '@/components/ManagementProductionOrders'
 import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCurveProgramationManagement'
-import HorizontalScrollTable from '@/components/HorizontalScrollTable'
+
+const ReferencesPanel = memo(
+  ({ icon: Icon, label, title, tone, groups, open, onToggle, search, onPick }) => {
+    const [openProcess, setOpenProcess] = useState(null)
+    const total = groups.reduce((sum, group) => sum + group.items.length, 0)
+
+    if (!total) return null
+
+    return (
+      <>
+        <CButton
+          size="sm"
+          className={`position-relative d-flex align-items-center justify-content-center gap-2 px-3 font-inter button-ready-references ${tone}`}
+          onClick={() => onToggle(!open)}
+        >
+          <Icon size={15} />
+          {label}
+          <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-count">
+            {total}
+          </span>
+        </CButton>
+        {open &&
+          createPortal(
+            <div className="management-toasts">
+              <div
+                className={`management-toast ready-references-toast ${tone} font-inter fs-sm`}
+                role="status"
+              >
+                <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <strong className="d-flex align-items-center gap-2">
+                    <Icon size={16} />
+                    {title}
+                  </strong>
+                  <button
+                    type="button"
+                    className="btn-close btn-sm flex-shrink-0"
+                    aria-label="Cerrar"
+                    onClick={() => onToggle(false)}
+                  />
+                </div>
+                <div className="ready-process-cards">
+                  {groups.map((group) => {
+                    const expanded = openProcess === group.process_id && group.items.length > 0
+                    return (
+                      <div
+                        key={group.process_id}
+                        className={`ready-process-card ${expanded ? 'open' : ''} ${group.items.length ? '' : 'filter-empty'}`}
+                      >
+                        <button
+                          type="button"
+                          className="ready-process-header"
+                          disabled={!group.items.length}
+                          onClick={() => setOpenProcess(expanded ? null : group.process_id)}
+                        >
+                          <span className="fw-semibold">{group.process}</span>
+                          <span className="d-flex align-items-center gap-2">
+                            <span className="ready-process-count">
+                              {group.items.length}{' '}
+                              {group.items.length === 1 ? 'referencia' : 'referencias'}
+                            </span>
+                            <ChevronDown size={16} className="ready-process-chevron" />
+                          </span>
+                        </button>
+                        <div className="ready-process-body">
+                          <div className="ready-process-inner">
+                            <div className="ready-references-list">
+                              {group.items.map((item) => (
+                                <button
+                                  key={item.key}
+                                  type="button"
+                                  className={`ready-reference-item ${search === item.code ? 'active' : ''}`}
+                                  onClick={() => {
+                                    onPick(item.code)
+                                    onToggle(false)
+                                  }}
+                                >
+                                  {item.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )}
+      </>
+    )
+  },
+)
+
+const SearchBar = memo(({ value, onSearch }) => {
+  const [text, setText] = useState(value)
+
+  useEffect(() => {
+    setText(value)
+  }, [value])
+
+  useEffect(() => {
+    if (text.trim() === value.trim()) return undefined
+    const timer = setTimeout(() => onSearch(text.trim()), 350)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  return (
+    <div className="management-search ms-auto">
+      <Search size={16} className="management-search-icon" />
+      <CFormInput
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Buscar por referencia"
+        className="font-inter"
+      />
+      {text && (
+        <button
+          type="button"
+          className="management-search-clear"
+          aria-label="Limpiar búsqueda"
+          onClick={() => {
+            setText('')
+            onSearch('')
+          }}
+        >
+          <X size={14} />
+        </button>
+      )}
+    </div>
+  )
+})
 
 export const ProductionManagement = ({
   collection,
@@ -25,6 +164,7 @@ export const ProductionManagement = ({
   setCollection,
   findCollection,
   trademarks,
+  trademark_tabs,
   fabrics,
   suppliers,
   products,
@@ -35,7 +175,6 @@ export const ProductionManagement = ({
   save,
   opt_status,
   categories,
-  subcategories,
   fetchSubcategories,
   create_builder,
   update_builder,
@@ -47,15 +186,58 @@ export const ProductionManagement = ({
   priority_checks,
   priority_levels,
   priority_rules,
+  unworked_dates,
+  worked_processes,
+  ready_references,
+  refreshReadyReferences,
 }) => {
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [selectedTrademark, setSelectedTrademark] = useState(null)
+  const [search, setSearch] = useState('')
+  const searched = useRef('')
+  const [panel, setPanel] = useState(null)
+  const toggleReady = useCallback((open) => setPanel(open ? 'ready' : null), [])
+  const toggleReprogram = useCallback((open) => setPanel(open ? 'reprogram' : null), [])
+  const readyGroups = useMemo(
+    () =>
+      (ready_references ?? []).map((group) => ({
+        process_id: group.process_id,
+        process: group.process,
+        items: [
+          ...new Set(group.references.map((reference) => reference.code).filter(Boolean)),
+        ].map((code) => ({ key: code, code, label: code })),
+      })),
+    [ready_references],
+  )
+  const reprogramGroups = useMemo(
+    () =>
+      (ready_references ?? []).map((group) => ({
+        process_id: group.process_id,
+        process: group.process,
+        items: (unworked_dates ?? [])
+          .filter((item) => item.status === 'unworked' && item.process_id === group.process_id)
+          .map((item) => ({
+            key: `${item.production_order_id}-${item.process_id}`,
+            code: item.code,
+            label: `${item.reference} · era el ${new Date(
+              `${item.date}T00:00:00`,
+            ).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}`,
+          })),
+      })),
+    [ready_references, unworked_dates],
+  )
+
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [productionChanges, setProductionChanges] = useState({})
+  const productionChangesRef = useRef(productionChanges)
+
+  useEffect(() => {
+    productionChangesRef.current = productionChanges
+  }, [productionChanges])
   const [productionReassignments, setProductionReassignments] = useState({})
   const [productionOriginReassignments, setProductionOriginReassignments] = useState({})
   const [openModalBuilder, setOpenModalBuilder] = useState(false)
-  const [loadingBuilders, setLoadingBuilders] = useState(false)
+  const showModalBuilder = useModalPresence(openModalBuilder)
 
   const [validated, setValidated] = useState({})
   const [errors, setErrors] = useState({})
@@ -405,8 +587,33 @@ export const ProductionManagement = ({
   useEffect(() => {
     if (!selectedCollection) return
 
+    setSearch('')
+    searched.current = ''
     findCollection(selectedCollection.value)
   }, [selectedCollection])
+
+  useEffect(() => {
+    if (!selectedCollection || search === searched.current) return
+
+    searched.current = search
+    findCollection(selectedCollection.value, search ? { search } : undefined)
+  }, [search])
+
+  useEffect(() => {
+    if (!trademarks) return
+    const list = Object.values(trademarks)
+    const trademark = trademarks[selectedTrademark?.id] ?? (searched.current ? list[0] : undefined)
+    if (trademark) {
+      const categories = Object.values(trademark.categories)
+      const category =
+        trademark.categories[selectedCategory?.id] ??
+        (searched.current ? categories[0] : selectedCategory)
+      setSelectedTrademark(trademark)
+      setSelectedCategory(category ?? null)
+    } else if (selectedCategory) {
+      setSelectedCategory({ ...selectedCategory, subcategories: {} })
+    }
+  }, [trademarks])
 
   const changeCollection = async () => {
     const result = await Swal.fire({
@@ -431,16 +638,23 @@ export const ProductionManagement = ({
       return false
     }
 
+    setSearch('')
+    searched.current = ''
+    setPanel(null)
     setCollection(null)
     setSelectedCollection(null)
     setSelectedTrademark(null)
     setSelectedCategory(null)
   }
 
-  const getCurveActualized = (technical_sheet_id, production_order_id) => {
-    const curve = productionChanges?.[technical_sheet_id]?.orders?.[production_order_id]?.curve
-    return curve ?? null
-  }
+  const getCurveActualized = useCallback(
+    (technical_sheet_id, production_order_id) =>
+      productionChangesRef.current?.[technical_sheet_id]?.orders?.[production_order_id]?.curve ??
+      null,
+    [],
+  )
+
+  const getProductionChanges = useCallback(() => productionChangesRef.current, [])
 
   const insertOrderInCategory = (category, technicalSheetId, savedOrder) => {
     if (!category) return category
@@ -732,6 +946,7 @@ export const ProductionManagement = ({
           })
 
           if (result.success) {
+            refreshReadyReferences(selectedCollection.value)
             savedCount++
 
             const savedOrderFromApi = result.data.production_order
@@ -959,8 +1174,30 @@ export const ProductionManagement = ({
                 </div>
               </div>
               <div className="d-flex flex-column align-items-stretch gap-2 font-inter collection-actions">
+                <ReferencesPanel
+                  icon={CalendarClock}
+                  label="Programar"
+                  title="Por programar"
+                  tone=""
+                  groups={readyGroups}
+                  open={panel === 'ready'}
+                  onToggle={toggleReady}
+                  search={search}
+                  onPick={setSearch}
+                />
+                <ReferencesPanel
+                  icon={CalendarX}
+                  label="Reprogramar"
+                  title="Por reprogramar"
+                  tone="reprogram-references"
+                  groups={reprogramGroups}
+                  open={panel === 'reprogram'}
+                  onToggle={toggleReprogram}
+                  search={search}
+                  onPick={setSearch}
+                />
                 <CButton
-                  className="d-flex align-items-center gap-2 px-3 font-inter button-change-collection"
+                  className="d-flex align-items-center gap-2 px-3 font-inter button-change-solid"
                   size="sm"
                   onClick={() => {
                     changeCollection()
@@ -1005,22 +1242,24 @@ export const ProductionManagement = ({
                 variant="pills"
                 className="p-1 bg-white border rounded-3 shadow-sm d-flex gap-1 flex-nowrap overflow-x-auto mb-3 border-kanri"
               >
-                {Object.values(trademarks).length === 0 ? (
+                {Object.values(trademark_tabs).length === 0 ? (
                   <div className="p-2 text-muted font-inter small text-center">
                     No hay marcas disponibles en esta colección.
                   </div>
                 ) : (
-                  Object.values(trademarks).map((trademark) => {
-                    const isSelected = selectedTrademark?.id === trademark.id
+                  Object.values(trademark_tabs).map((trademark) => {
+                    const isEmpty = !trademarks[trademark.id]
+                    const isSelected = selectedTrademark?.id === trademark.id && !isEmpty
                     return (
                       <CNavItem key={trademark.id}>
                         <CNavLink
                           className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 transition-all trademark-link ${
                             isSelected ? 'active-brand' : ''
-                          } `}
+                          } ${isEmpty ? 'filter-empty' : ''}`}
                           active={isSelected}
+                          disabled={isEmpty}
                           onClick={() => {
-                            setSelectedTrademark(trademark)
+                            setSelectedTrademark(trademarks[trademark.id])
                             setSelectedCategory(null)
                           }}
                         >
@@ -1044,20 +1283,30 @@ export const ProductionManagement = ({
                       </span>
                     </div>
                   </div>
-                  <div className="d-flex flex-wrap gap-2 mb-4">
-                    {Object.values(selectedTrademark.categories).map((category) => {
-                      const isCatSelected = selectedCategory?.id === category.id
+                  <div className="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    {Object.values(
+                      trademark_tabs[selectedTrademark.id]?.categories ??
+                        selectedTrademark.categories,
+                    ).map((category) => {
+                      const isEmpty =
+                        !trademarks[selectedTrademark.id]?.categories[category.id] ||
+                        !selectedTrademark.categories[category.id]
+                      const isCatSelected = selectedCategory?.id === category.id && !isEmpty
                       return (
                         <button
                           key={category.id}
+                          type="button"
+                          disabled={isEmpty}
                           onClick={() => {
                             if (isCatSelected) {
                               setSelectedCategory(null)
                             } else {
-                              setSelectedCategory(category)
+                              setSelectedCategory(selectedTrademark.categories[category.id])
                             }
                           }}
-                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold"
+                          className={`border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold ${
+                            isEmpty ? 'filter-empty' : ''
+                          }`}
                           style={{
                             backgroundColor: isCatSelected
                               ? 'var(--kanri-info-soft)'
@@ -1075,6 +1324,9 @@ export const ProductionManagement = ({
                         </button>
                       )
                     })}
+                    {(selectedCategory || search) && (
+                      <SearchBar value={search} onSearch={setSearch} />
+                    )}
                   </div>
                   <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
@@ -1116,15 +1368,14 @@ export const ProductionManagement = ({
                                     fabrics={fabrics}
                                     suppliers={suppliers}
                                     products={products}
-                                    trademarks={trademarks}
                                     fetchProducts={fetchProducts}
                                     aux_trademarks={aux_trademarks}
                                     errors_create={errors_create}
                                     createProduct={createProduct}
                                     getCurveActualized={getCurveActualized}
+                                    getProductionChanges={getProductionChanges}
                                     onDeleteReassignment={handleDeleteReassignment}
                                     productionOriginReassignments={productionOriginReassignments}
-                                    validated={validated}
                                     errors={errors}
                                     opt_status={opt_status}
                                     builders={builders}
@@ -1134,6 +1385,8 @@ export const ProductionManagement = ({
                                     priority_checks={priority_checks}
                                     priority_levels={priority_levels}
                                     priority_rules={priority_rules}
+                                    unworked_dates={unworked_dates}
+                                    worked_processes={worked_processes}
                                   />
                                 </div>
                               </div>
@@ -1171,11 +1424,10 @@ export const ProductionManagement = ({
         )}
       </div>
 
-      {openModalBuilder && (
+      {showModalBuilder && (
         <ModalBuilderCurveProgramationManagement
           trademarks={aux_trademarks}
           categories={categories}
-          subcategories={subcategories}
           fetchSubcategories={fetchSubcategories}
           openModalBuilder={openModalBuilder}
           setOpenModalBuilder={setOpenModalBuilder}

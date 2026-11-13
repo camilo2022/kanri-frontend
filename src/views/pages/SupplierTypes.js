@@ -5,6 +5,8 @@ import List from './supplierTypes/List'
 import Create from './supplierTypes/Create'
 import Edit from './supplierTypes/Edit'
 import Suppliers from './Suppliers'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const SupplierTypes = () => {
   const dispatch = useDispatch()
@@ -13,6 +15,7 @@ const SupplierTypes = () => {
   const [supplierType, setSupplierType] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -29,6 +32,7 @@ const SupplierTypes = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -100,8 +104,41 @@ const SupplierTypes = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/typification/supplier_types',
+        view.supplier_type.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Proveedores' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createSupplierType} errors={errors} />
 

@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import SuppliesService from '../../services/supplies.service'
 import SupplyTypesService from '../../services/supply_types.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './supplyTypes/supplies/List'
 import Create from './supplyTypes/supplies/Create'
 import Edit from './supplyTypes/supplies/Edit'
 import SupplyTypes from './SupplyTypes'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Supplies = ({ supply_type_id }) => {
   const dispatch = useDispatch()
@@ -16,6 +19,7 @@ const Supplies = ({ supply_type_id }) => {
   const [models, setModels] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     if (!supply_type_id) return
@@ -31,6 +35,7 @@ const Supplies = ({ supply_type_id }) => {
   }, [view, supply_type_id])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -111,11 +116,47 @@ const Supplies = ({ supply_type_id }) => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/typification/supply_types/supplies',
+        view.supply.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Insumos' })}
+          />
+        )
       case 'create':
         return (
           <Create
+            fetchCatalog={fetchCatalog}
             supply_type={supplyType}
             models={models}
             onChangeView={changeView}
@@ -127,6 +168,7 @@ const Supplies = ({ supply_type_id }) => {
       case 'edit':
         return (
           <Edit
+            fetchCatalog={fetchCatalog}
             supply_type={supplyType}
             models={models}
             supply={supply}

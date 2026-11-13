@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import RulesService from '../../services/rules.service'
 import ProcessesService from '../../services/processes.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './rules/List'
 import Create from './rules/Create'
 import Edit from './rules/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Rules = () => {
   const dispatch = useDispatch()
@@ -13,6 +16,7 @@ const Rules = () => {
   const [rule, setRule] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [models, setModels] = useState([])
   const [processes, setProcesses] = useState([])
   const [item, setItem] = useState({})
@@ -21,12 +25,16 @@ const Rules = () => {
     setLoading(true)
     setRule('')
     if (view.name === 'create') {
+      setItem(null)
+      setModels(null)
+      setProcesses(null)
       fetchRules()
-      fetchProcesses({ in_productivity: true })
+      fetchProcesses({ in_production_order: true })
     }
     if (view.name === 'edit' && view.rule?.id) {
+      setProcesses(null)
       find(view.rule.id)
-      fetchProcesses({ in_productivity: true })
+      fetchProcesses({ in_production_order: true })
     }
     /*
       if (view.name === 'list') {
@@ -35,6 +43,7 @@ const Rules = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -129,11 +138,43 @@ const Rules = () => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/rules', view.rule.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Reglas' })}
+          />
+        )
       case 'create':
         return (
           <Create
+            fetchCatalog={fetchCatalog}
             onChangeView={changeView}
             onSubmit={store}
             errors={errors}
@@ -146,6 +187,7 @@ const Rules = () => {
       case 'edit':
         return (
           <Edit
+            fetchCatalog={fetchCatalog}
             rule={rule}
             onChangeView={changeView}
             onSubmit={update}
@@ -165,7 +207,6 @@ const Rules = () => {
             onChangeView={changeView}
             destroy={destroy}
             restore={restore}
-            errors={errors}
             item={item}
             models={models}
             setting={setting}

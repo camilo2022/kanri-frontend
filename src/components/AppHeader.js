@@ -18,8 +18,7 @@
  * )
  */
 
-import React, { useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import {
   CContainer,
@@ -35,7 +34,7 @@ import {
   useColorModes,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilBell, cilContrast, cilList, cilMenu, cilMoon, cilSun, cilAvTimer } from '@coreui/icons'
+import { cilBell, cilContrast, cilMenu, cilMoon, cilSun } from '@coreui/icons'
 
 import { AppBreadcrumb } from './index'
 import { AppHeaderDropdown } from './header/index'
@@ -53,11 +52,7 @@ import { AppHeaderDropdown } from './header/index'
  */
 const AppHeader = () => {
   const headerRef = useRef()
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const viewName = searchParams.get('view') || 'list'
   const { colorMode, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
-  const user = useSelector((state) => state.user)
 
   const dispatch = useDispatch()
   const sidebarShow = useSelector((state) => state.sidebarShow)
@@ -110,7 +105,7 @@ const AppHeader = () => {
                 type="button"
                 onClick={() => setColorMode('light')}
               >
-                <CIcon className="me-2" icon={cilSun} size="lg" /> Light
+                <CIcon className="me-2" icon={cilSun} size="lg" /> Normal
               </CDropdownItem>
               <CDropdownItem
                 active={colorMode === 'dark'}
@@ -119,59 +114,12 @@ const AppHeader = () => {
                 type="button"
                 onClick={() => setColorMode('dark')}
               >
-                <CIcon className="me-2" icon={cilMoon} size="lg" /> Dark
-              </CDropdownItem>
-              <CDropdownItem
-                active={colorMode === 'auto'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                onClick={() => setColorMode('auto')}
-              >
-                <CIcon className="me-2" icon={cilContrast} size="lg" /> Auto
+                <CIcon className="me-2" icon={cilMoon} size="lg" /> Oscuro
               </CDropdownItem>
             </CDropdownMenu>
           </CDropdown>
         </CHeaderNav>
         <CHeaderNav>
-          <li className="nav-item py-1">
-            <div className="vr h-100 mx-1 mx-sm-2 text-body text-opacity-75"></div>
-          </li>
-          <CDropdown variant="nav-item" placement="bottom-end">
-            <CDropdownToggle caret={false}>
-              {viewName === 'records' ? (
-                <CIcon icon={cilList} size="lg" />
-              ) : (
-                <CIcon icon={cilAvTimer} size="lg" />
-              )}
-            </CDropdownToggle>
-            <CDropdownMenu>
-              <CDropdownItem
-                active={viewName === 'list'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                disabled={!user?.permissions.some((p) => p.name === 'audits.all')}
-                onClick={() => {
-                  navigate('/audits?view=list')
-                }}
-              >
-                <CIcon className="me-2" icon={cilAvTimer} size="lg" /> Audits
-              </CDropdownItem>
-              <CDropdownItem
-                active={viewName === 'record'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                disabled={!user?.permissions.some((p) => p.name === 'audits.search')}
-                onClick={() => {
-                  navigate('/audits?view=record')
-                }}
-              >
-                <CIcon className="me-2" icon={cilList} size="lg" /> Records
-              </CDropdownItem>
-            </CDropdownMenu>
-          </CDropdown>
           <li className="nav-item py-1">
             <div className="vr h-100 mx-1 mx-sm-2 text-body text-opacity-75"></div>
           </li>

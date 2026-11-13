@@ -1,13 +1,21 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import ManagementCollectionTechnicalSheetBody from './ManegementCollectionTechnicalSheetBody'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
-import { CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter, CButton } from '@coreui/react'
+import {
+  CModal,
+  CModalHeader,
+  CModalTitle,
+  CModalBody,
+  CModalFooter,
+  CButton,
+  CSpinner,
+} from '@coreui/react'
 import Select from 'react-select'
 import { tableSelectStyles } from '@/components/StyleManagementCollection'
 import { Save } from 'lucide-react'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useRef } from 'react'
 
 const ManagementCollectionTechnicalSheet = ({
@@ -31,6 +39,7 @@ const ManagementCollectionTechnicalSheet = ({
   errors,
   typologies,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const dispath = useDispatch()
   const [rechangeModal, setRechangeModal] = useState(false)
   const [selectedSheet, setSelectedSheet] = useState(null)
@@ -542,8 +551,9 @@ const ManagementCollectionTechnicalSheet = ({
             size="sm"
             className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={handleUpdateRow}
+            disabled={saving}
           >
-            <Save size={14} /> Guardar Cambios
+            {saving ? <CSpinner size="sm" /> : <Save size={14} />} Guardar Cambios
           </CButton>
         </CModalFooter>
       </CModal>

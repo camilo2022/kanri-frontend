@@ -1,43 +1,13 @@
 import { useState } from 'react'
-import {
-  CFormInput,
-  CRow,
-  CCol,
-  CFormLabel,
-  CFormTextarea,
-  CFormCheck,
-  CFormFeedback,
-  CTooltip,
-  CButton,
-} from '@coreui/react'
+import { CFormInput, CRow, CCol, CFormLabel, CFormTextarea, CFormCheck } from '@coreui/react'
 import { useEffect } from 'react'
-import {
-  Sheet,
-  ImagePlus,
-  BadgeCheck,
-  BadgeAlert,
-  Images,
-  ImageMinus,
-  ZoomIn,
-  X,
-  Check,
-  UploadCloud,
-  FileText,
-} from 'lucide-react'
+import { BadgeCheck, BadgeAlert, ZoomIn, X, Check, UploadCloud, FileText } from 'lucide-react'
 import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import LoadingImage from '@/components/LoadingImage'
 
-const EditableField = ({
-  label,
-  is_required = true,
-  editing,
-  display,
-  editor,
-  error,
-  valid,
-  validated,
-}) => {
+const EditableField = ({ label, is_required = true, editing, display, editor, error, valid }) => {
   return (
     <>
       <div className="d-flex flex-column gap-1">
@@ -85,8 +55,6 @@ const InformationProductionOrder = ({
   validated,
   formData,
   setFormData,
-  findFabric,
-  findColor,
   setRollsAux,
   trazosFile,
   setTrazosFile,
@@ -136,16 +104,6 @@ const InformationProductionOrder = ({
       }
     }
   }, [editingField])
-
-  useEffect(() => {
-    if (!formData.fabric_id) return
-    findFabric(formData.fabric_id)
-  }, [formData.fabric_id])
-
-  useEffect(() => {
-    if (!formData.color_id) return
-    findColor(formData.color_id)
-  }, [formData.color_id])
 
   useEffect(() => {
     if (Object.values(production_order || {}).length !== 0) {
@@ -280,7 +238,7 @@ const InformationProductionOrder = ({
                           <ZoomIn size={16} />
                         </div>
                       </div>
-                      <img
+                      <LoadingImage
                         src={technical_sheet?.photo_d?.path || ''}
                         alt="Foto Delantera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
@@ -341,7 +299,7 @@ const InformationProductionOrder = ({
                           <ZoomIn size={16} />
                         </div>
                       </div>
-                      <img
+                      <LoadingImage
                         src={technical_sheet?.photo_t?.path || ''}
                         alt="Foto Trasera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
@@ -461,7 +419,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'production_place'}
                 error={errors?.production_place}
                 valid={formData?.production_place !== '' && validated}
-                validated={validated}
                 editor={
                   <Select
                     ref={(el) => (inputRefs.current.production_place = el)}
@@ -499,7 +456,7 @@ const InformationProductionOrder = ({
                     isSearchable
                     filterOption={customFilterOption}
                     className="w-100 font-montserrat"
-                    placeholder={'Seleccione una color'}
+                    placeholder={'Seleccione un lugar de producción'}
                     menuPortalTarget={document.body}
                     menuPosition="fixed"
                     styles={getSelectStyles({
@@ -534,7 +491,6 @@ const InformationProductionOrder = ({
                   editing={editingField === 'supplier_id'}
                   error={errors?.supplier_id}
                   valid={formData?.supplier_id !== '' && validated}
-                  validated={validated}
                   editor={
                     <Select
                       ref={(el) => (inputRefs.current.supplier_id = el)}
@@ -592,7 +548,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'efficiency'}
                 error={errors?.efficiency}
                 valid={formData?.efficiency !== '' && validated}
-                validated={validated}
                 editor={
                   <CFormInput
                     ref={(el) => (inputRefs.current.efficiency = el)}
@@ -627,7 +582,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'width'}
                 error={errors?.width}
                 valid={formData?.width !== '' && validated}
-                validated={validated}
                 editor={
                   <CFormInput
                     ref={(el) => (inputRefs.current.width = el)}
@@ -662,7 +616,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'status'}
                 error={errors?.status}
                 valid={formData?.status !== '' && validated}
-                validated={validated}
                 editor={
                   <Select
                     ref={(el) => (inputRefs.current.status = el)}
@@ -750,7 +703,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'fabric'}
                 error={errors?.fabric_id}
                 valid={formData?.fabric_id !== '' && validated}
-                validated={validated}
                 editor={
                   <Select
                     ref={(el) => (inputRefs.current.fabric = el)}
@@ -800,7 +752,6 @@ const InformationProductionOrder = ({
                 editing={editingField === 'color'}
                 error={errors?.color_id}
                 valid={formData?.color_id !== '' && validated}
-                validated={validated}
                 editor={
                   <Select
                     ref={(el) => (inputRefs.current.color = el)}
@@ -830,7 +781,7 @@ const InformationProductionOrder = ({
                     isSearchable
                     filterOption={customFilterOption}
                     className="w-100 font-montserrat"
-                    placeholder={'Seleccione una color'}
+                    placeholder={'Seleccione un color'}
                     menuPortalTarget={document.body}
                     menuPosition="fixed"
                     styles={getSelectStyles({
@@ -1001,7 +952,7 @@ const InformationProductionOrder = ({
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"

@@ -5,9 +5,12 @@ import GenderService from '../../services/gender.service'
 import BloodTypeService from '../../services/blood_types.service'
 import PersonTypeService from '../../services/person_types.service'
 import DocumentTypeService from '../../services/document_types.service'
+import LocationsService from '../../services/locations.service'
 import List from './people/List'
 import Create from './people/Create'
 import Edit from './people/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const People = () => {
   const dispatch = useDispatch()
@@ -17,21 +20,46 @@ const People = () => {
   const [bloodTypes, setBloodTypes] = useState({})
   const [personTypes, setPersonTypes] = useState({})
   const [documentTypes, setDocumentTypes] = useState()
+  const [countries, setCountries] = useState()
+  const [departments, setDepartments] = useState()
+  const [cities, setCities] = useState()
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [person, setPerson] = useState()
 
   useEffect(() => {
+    if (view.name === 'create' || view.name === 'edit') {
+      setDocumentTypes(null)
+      setCountries(null)
+      setDepartments(null)
+      setCities(null)
+    }
     if (view.name === 'edit' && view.person?.id) {
-      findPerson(view.person.id)
+      findPerson(view.person.id).then((response) => {
+        const found = response.data.person
+        const person_type_id = found.document_type?.person_type?.[0]?.id
+        if (person_type_id) fecthDocumentTypes(person_type_id)
+        const country_id =
+          found.location?.department?.country?.id ??
+          found.location?.country?.id ??
+          (found.location_type === 'country' ? found.location?.id : null)
+        const department_id =
+          found.location?.department?.id ??
+          (found.location_type === 'department' ? found.location?.id : null)
+        if (country_id) fetchDepartments(country_id)
+        if (department_id) fetchCities(department_id)
+      })
       allGender()
       allBloodType()
       allPersonType()
+      fetchCountries()
     }
     if (view.name === 'create') {
       allGender()
       allBloodType()
       allPersonType()
+      fetchCountries()
     }
     setPerson('')
     setLoading(true)
@@ -41,6 +69,7 @@ const People = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
@@ -114,6 +143,68 @@ const People = () => {
     }
   }
 
+  const activeValidations = (settings) =>
+    (settings?.validations ?? []).filter((validation) => !validation.deleted_at && validation.regex)
+
+  const fetchCountries = async () => {
+    try {
+      const response = await LocationsService.countries({ per_page: 1000 })
+      setCountries(
+        response.data.countries.map((country) => ({
+          value: country.id,
+          label: country.name,
+          phoneLabel: `+${country.phone_code} ${country.name}`,
+          phoneCode: country.phone_code,
+          validations: activeValidations(country.settings),
+        })),
+      )
+    } catch (error) {
+      setCountries([])
+      setErrors(error.error)
+    }
+  }
+
+  const fetchDepartments = async (country_id) => {
+    setDepartments(null)
+    setCities(null)
+    if (!country_id) {
+      setDepartments([])
+      return []
+    }
+    try {
+      const response = await LocationsService.departments(country_id, { per_page: 1000 })
+      const options = response.data.departments.map((department) => ({
+        value: department.id,
+        label: department.name,
+        hasCities: department.cities_count > 0,
+      }))
+      setDepartments(options)
+      return options
+    } catch (error) {
+      setDepartments([])
+      setErrors(error.error)
+      return []
+    }
+  }
+
+  const fetchCities = async (department_id) => {
+    setCities(null)
+    if (!department_id) {
+      setCities([])
+      return []
+    }
+    try {
+      const response = await LocationsService.cities(department_id, { per_page: 1000 })
+      const options = response.data.cities.map((city) => ({ value: city.id, label: city.name }))
+      setCities(options)
+      return options
+    } catch (error) {
+      setCities([])
+      setErrors(error.error)
+      return []
+    }
+  }
+
   const editPerson = async (id, data) => {
     try {
       const response = await PeopleService.update(id, data)
@@ -155,8 +246,37 @@ const People = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/people', view.person.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Personas' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -168,6 +288,11 @@ const People = () => {
             personTypes={personTypes}
             fecthDocumentTypes={fecthDocumentTypes}
             documentTypes={documentTypes}
+            countries={countries}
+            departments={departments}
+            cities={cities}
+            fetchDepartments={fetchDepartments}
+            fetchCities={fetchCities}
           />
         )
 
@@ -180,10 +305,13 @@ const People = () => {
             errors={errors}
             genders={genders}
             bloodTypes={bloodTypes}
-            loading={loading}
             personTypes={personTypes}
-            fecthDocumentTypes={fecthDocumentTypes}
             documentTypes={documentTypes}
+            countries={countries}
+            departments={departments}
+            cities={cities}
+            fetchDepartments={fetchDepartments}
+            fetchCities={fetchCities}
           />
         )
 

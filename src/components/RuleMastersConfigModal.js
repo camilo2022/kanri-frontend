@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   CButton,
   CFormInput,
-  CFormSwitch,
   CModal,
   CModalBody,
   CModalFooter,
   CModalHeader,
   CModalTitle,
+  CSpinner,
 } from '@coreui/react'
 import {
   DndContext,
@@ -25,23 +25,15 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { CirclePlus, GripVertical, Layers, Search, X, Save } from 'lucide-react'
+import { useSelector } from 'react-redux'
 
 const PRIMARY = '#24247F'
 
 const getDragId = (zone, key) => `${zone}:${key}`
 
-const getWeight = (index) => 2 ** index
+const getWeight = (index) => index + 1
 
-const SortableMaster = ({
-  item,
-  index,
-  zone,
-  onAdd,
-  onRemove,
-  onToggle,
-  onDependencyChange,
-  configuredItems,
-}) => {
+const SortableMaster = ({ item, index, zone, onAdd, onRemove }) => {
   const dragId = getDragId(zone, item.id)
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -163,7 +155,7 @@ const SortableMaster = ({
   )
 }
 
-const DropZone = ({ id, children, emptyText, isEmpty, style, className }) => {
+const DropZone = ({ id, children, emptyText, isEmpty, className }) => {
   const { setNodeRef, isOver } = useDroppable({ id })
 
   return (
@@ -207,6 +199,7 @@ const normalizeModel = (key, model) => ({
 })
 
 const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onClose, onSave }) => {
+  const saving = useSelector((state) => state.saving)
   const [configItems, setConfigItems] = useState([])
   const [search, setSearch] = useState('')
 
@@ -260,8 +253,6 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
     })
   }, [availableModels, selectedKeys, search])
 
-  console.log(configItems)
-
   const points = useMemo(
     () =>
       configItems.reduce((acc, item, index) => {
@@ -292,12 +283,6 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
 
   const handleRemove = (id) => {
     setConfigItems((previous) => previous.filter((item) => item.id !== id))
-  }
-
-  const handleDependencyChange = (id, depends_on) => {
-    setConfigItems((previous) =>
-      previous.map((item) => (item.id === id ? { ...item, depends_on: depends_on || null } : item)),
-    )
   }
 
   const handleDragEnd = ({ active, over }) => {
@@ -473,7 +458,6 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
             <div className="col-12 col-lg-7">
               <div className="report-panel-header mb-2">
                 <div className="report-panel-title">Orden de prioridad</div>
-                {console.log(points)}
                 <span
                   style={{
                     display: 'inline-flex',
@@ -513,8 +497,6 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
                         index={index}
                         zone="configured"
                         onRemove={handleRemove}
-                        onDependencyChange={handleDependencyChange}
-                        configuredItems={configItems}
                       />
                     </div>
                   ))}
@@ -543,8 +525,9 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
             border: 'none',
           }}
           onClick={handleSave}
+          disabled={saving}
         >
-          <Save size={15} />
+          {saving ? <CSpinner size="sm" /> : <Save size={15} />}
           Guardar
         </CButton>
       </CModalFooter>

@@ -6,53 +6,81 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CForm,
   CPopover,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
-import { X, Plus, BadgeAlert, Save, Layers, ArrowDownRight } from 'lucide-react'
+import { Plus, BadgeAlert, Save, Layers, ArrowDownRight } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
+
+export const getReassignableOrders = (products, product, origin_production_order_id) => {
+  const aux = new Map()
+
+  products?.forEach((item) => {
+    if (!item.technical_sheet) return
+
+    const isOrigin = item.technical_sheet.production_orders.some(
+      (production_order) => production_order.id === origin_production_order_id,
+    )
+
+    if (
+      !isOrigin &&
+      (!item.original ||
+        item.subcategory_id !== product.subcategory_id ||
+        item.trademark.group[0].id !== product.trademark.group[0].id)
+    ) {
+      return
+    }
+
+    item.technical_sheet.production_orders
+      .filter((production_order) => !production_order.in_traceability)
+      .forEach((production_order) => {
+        aux.set(production_order.id, {
+          label: `${item.code}-${production_order.cut}`,
+          value: production_order.id,
+          specification_curve: production_order.production_order_details.filter(
+            (detail) => detail.model_type === 'App\Models\Product',
+          ),
+          sizes: item.trademark?.sizes || [],
+        })
+      })
+  })
+
+  return [...aux.values()]
+}
 
 const ModalAddReassignmentCurve = ({
-  technical_sheet,
   products,
   product,
   sizes,
-  data,
   setData,
   errors,
   modalAddSpecification,
   setModalAddSpecification,
   selectedReference,
   setSelectedReference,
-  dataAux,
-  setDataAux,
   product_stara,
   setModalAddProduct,
-  dataModal,
-  setDataModal,
   dataNew,
   setDataNew,
   selectedReferences,
   setSelectedReferences,
   hasReassignment,
   setHasReassignment,
+  origin_production_order_id,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
   const [openPopover, setOpenPopover] = useState({
     id: null,
   })
   const [optReasigned, setOptReasigned] = useState(null)
-  const [selectedRows, setSelectedRows] = useState({
-    NACIONAL: true,
-    MEDELLIN: true,
-    STARA: true,
-  })
   const [activeReferenceId, setActiveReferenceId] = useState(null)
   const [curvesByReference, setCurvesByReference] = useState({})
   const [destinationDataByReference, setDestinationDataByReference] = useState({})
@@ -85,32 +113,8 @@ const ModalAddReassignmentCurve = ({
   useEffect(() => {
     if (!products || !product) return
 
-    const aux = new Map()
-
-    products?.forEach((item) => {
-      if (
-        !item.original ||
-        !item.technical_sheet ||
-        item.subcategory_id !== product.subcategory_id ||
-        item.trademark.group[0].id !== product.trademark.group[0].id
-      ) {
-        return
-      }
-
-      item.technical_sheet.production_orders.forEach((production_order) => {
-        aux.set(production_order.id, {
-          label: `${item.code}-${production_order.cut}`,
-          value: production_order.id,
-          specification_curve: production_order.production_order_details.filter(
-            (item) => item.model_type === 'App\\Models\\Product',
-          ),
-          sizes: item.trademark?.sizes || [],
-        })
-      })
-    })
-
-    setOptReasigned([...aux.values()])
-  }, [products, product])
+    setOptReasigned(getReassignableOrders(products, product, origin_production_order_id))
+  }, [products, product, origin_production_order_id])
 
   useEffect(() => {
     if (!modalAddSpecification) return
@@ -1585,7 +1589,6 @@ const ModalAddReassignmentCurve = ({
             onClick={() => {
               setModalAddSpecification(false)
               setSelectedReference(null)
-              setDataAux(null)
             }}
           >
             Cancelar
@@ -1594,8 +1597,9 @@ const ModalAddReassignmentCurve = ({
             size="sm"
             className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleSubmit()}
+            disabled={saving}
           >
-            <Save size={16} />
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />}
             Guardar
           </CButton>
         </CModalFooter>

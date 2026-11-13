@@ -9,12 +9,13 @@ import {
   CFormLabel,
   CInputGroup,
   CInputGroupText,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
   UserRound,
-  Mail,
+  AtSign,
   Lock,
   Save,
   ArrowLeftCircle,
@@ -26,14 +27,22 @@ import {
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
-import Select from 'react-select'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
 
-const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
+const Edit = ({ user, onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     employee_id: '',
-    email: '',
     password: '',
     password_confirmation: '',
   })
@@ -42,7 +51,6 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
     if (user) {
       setFormData({
         employee_id: user.employee.id || '',
-        email: user.email || '',
         password: '',
         password_confirmation: '',
       })
@@ -51,8 +59,6 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfir, setShowPasswordConfir] = useState(false)
-  const isInvalid = !!errors?.employee_id
-  const isValid = !errors?.employee_id && formData.employee_id !== '' && validated
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -70,6 +76,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(user.id, formData)
           setValidated(true)
@@ -77,15 +84,12 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              employee_id: '',
-              email: '',
-              password: '',
-              password_confirmation: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
-          }, 2510)
+          setFormData({
+            employee_id: '',
+            password: '',
+            password_confirmation: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
         } catch (error) {
           setValidated(true)
         }
@@ -138,12 +142,14 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
               ` | ${user?.employee?.position?.name ?? 'N/A'}`
             }
             disabled
-            invalid={!!errors?.employee_id}
-            valid={!errors?.employee_id && formData.employee_id !== '' && validated}
+            invalid={!!errorsOf('employee_id')}
+            valid={
+              !errorsOf('employee_id') && formData.employee_id !== '' && showValid('employee_id')
+            }
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.employee_id?.map((error, index) => (
+            {errorsOf('employee_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -159,32 +165,14 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
         </CCol>
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Mail size={15} /> Correo Electrónico
-            <span className="required-mark">*</span>
+            <AtSign size={15} /> Usuario
           </CFormLabel>
           <CFormInput
             type="text"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            invalid={!!errors?.email}
-            valid={!errors?.email && formData.email !== '' && validated}
+            value={user?.username ? `@${user.username}` : ''}
+            disabled
             className="font-montserrat input-custom"
           />
-          <CFormFeedback invalid>
-            {errors?.email?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
-              </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
-            </div>
-          </CFormFeedback>
         </CCol>
         <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
@@ -196,8 +184,8 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              invalid={!!errors?.password}
-              valid={!errors?.password && formData.password !== '' && validated}
+              invalid={!!errorsOf('password')}
+              valid={!errorsOf('password') && formData.password !== '' && showValid('password')}
               className="font-montserrat input-custom"
             />
             <CInputGroupText
@@ -210,7 +198,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </CInputGroupText>
             <CFormFeedback invalid>
-              {errors?.password?.map((error, index) => (
+              {errorsOf('password')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
@@ -235,12 +223,12 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
               name="password_confirmation"
               value={formData.password_confirmation}
               onChange={handleChange}
-              invalid={!!errors?.password_confirmation || !!errors?.password}
+              invalid={!!errorsOf('password_confirmation') || !!errorsOf('password')}
               valid={
-                !errors?.password_confirmation &&
+                !errorsOf('password_confirmation') &&
                 formData.password_confirmation !== '' &&
-                !errors?.password &&
-                validated
+                !errorsOf('password') &&
+                showValid('password_confirmation')
               }
               className="font-montserrat input-custom"
             />
@@ -255,8 +243,8 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
             </CInputGroupText>
             <CFormFeedback invalid>
               {[
-                ...(errors?.password_confirmation || []),
-                ...(errors?.password?.filter(
+                ...(errorsOf('password_confirmation') || []),
+                ...(errorsOf('password')?.filter(
                   (error) => error === 'Las contraseñas no coinciden.',
                 ) || []),
               ].map((error, index) => (
@@ -296,8 +284,9 @@ const Edit = ({ user, onChangeView, onSubmit, errors, employees }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

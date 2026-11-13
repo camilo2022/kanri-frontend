@@ -5,6 +5,8 @@ import RoleService from '../../services/roles.service'
 import List from './permission/List'
 import Create from './permission/Create'
 import Edit from './permission/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Permissions = () => {
   const dispatch = useDispatch()
@@ -13,9 +15,11 @@ const Permissions = () => {
   const [permission, setPermission] = useState('')
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
-  const [roles, setRoles] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [roles, setRoles] = useState(null)
 
   useEffect(() => {
+    setRoles(null)
     if (view.name === 'create') {
       allRoles()
     }
@@ -25,13 +29,13 @@ const Permissions = () => {
     }
     setLoading(true)
     setPermission('')
-    setRoles('')
     if (view.name === 'list') {
       dispatch({ type: 'set', action: 'Listar Permisos' })
     }
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -93,8 +97,41 @@ const Permissions = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/authorization/permissions',
+        view.permission.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Permisos' })}
+          />
+        )
       case 'create':
         return (
           <Create

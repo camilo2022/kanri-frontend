@@ -1,15 +1,10 @@
-import api from '../../../API/api'
-import { getConfig } from '../../../axiosConfig'
 import { useState } from 'react'
 import {
   CCard,
-  CTable,
   CFormInput,
   CPagination,
   CPaginationItem,
   CFormSelect,
-  CRow,
-  CCol,
   CButton,
   CModal,
   CModalHeader,
@@ -18,6 +13,7 @@ import {
   CModalBody,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import {
@@ -29,22 +25,34 @@ import {
   ChevronRight,
   FileText,
   Plus,
-  X,
+  Search,
   RefreshCcw,
   ClipboardList,
   FileDown,
   Recycle,
   ChartNetwork,
+  History,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
-import { tableSelectStyles } from '@/components/StyleManagementCollection'
+import { tableSelectStyles, thStyle } from '@/components/StyleManagementCollection'
+import ModalPhotoPreview from '@/components/ModalPhotoPreview'
 import Select from 'react-select'
-import ProductionOrders from '../ProductionOrders'
 import { createPortal } from 'react-dom'
+import LoadingImage from '@/components/LoadingImage'
 
-export const List = ({ data, processes, loading, fetchProducts, onChangeView, errors, status }) => {
+export const List = ({
+  data,
+  processes,
+  loading,
+  fetchProducts,
+  onChangeView,
+  errors,
+  status,
+  updateTechnicalSheet,
+  openProcessPdf,
+}) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
     search: '',
@@ -55,12 +63,12 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
     with_trashed: true,
   })
   const [searchInput, setSearchInput] = useState('')
-  const [showFullscreen, setShowFullscreen] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState(null)
   const [showEditMenu, setShowEditMenu] = useState(null)
   const [showTransforMenu, setShowTransforMenu] = useState(null)
+  const [showTimelineMenu, setShowTimelineMenu] = useState(null)
   const [changeStatus, setChangeStatus] = useState(null)
   const [selectedStatus, setSelectedStatus] = useState(null)
-  const [selectedDetail, setSelectedDetail] = useState(null)
   const [selectedProduct, setSelectedProduct] = useState(null)
 
   const [showProcessMenu, setShowProcessMenu] = useState(null)
@@ -96,38 +104,26 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
     }
   }, [errors])
 
-  const update_status = async (id, data) => {
+  const handleChangeStatus = async () => {
     try {
-      const response = await api.put(`/technical_sheets/update/${id}`, data, getConfig())
-      return response.data
-    } catch (error) {
-      console.log(error)
-      throw error.response?.data || { message: 'Error desconocido' }
-    }
-  }
-
-  const handleChangeStatus = async (id, status, product) => {
-    try {
-      const aux = {
-        ...product.technical_sheet,
-        status: status,
-        supplies: Object.values(product.technical_sheet.supplies)
+      await updateTechnicalSheet(selectedProduct.technical_sheet.id, {
+        ...selectedProduct.technical_sheet,
+        date: selectedProduct.technical_sheet.date?.slice(0, 10),
+        status: selectedStatus,
+        supplies: Object.values(selectedProduct.technical_sheet.supplies ?? {})
           .map((item) => item?.id)
           .filter(Boolean),
-      }
-
-      const res = await update_status(product.technical_sheet.id, aux)
-
+      })
       setChangeStatus(false)
       setSelectedProduct(null)
       setSelectedStatus(null)
-
       Toast.fire({
         icon: 'success',
         title: 'Estado de la ficha técnica actualizado',
       })
-    } catch (error) {
-      console.log(error)
+      fetchProducts({ ...params, search: searchInput })
+    } catch {
+      return
     }
   }
 
@@ -199,11 +195,16 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                   background: 'var(--kanri-surface)',
                 }}
               >
-                <img
+                <LoadingImage
                   className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={product.technical_sheet?.photo_d?.path}
                   alt="Foto Delantera"
-                  onClick={() => setShowFullscreen(product.technical_sheet?.photo_d?.path)}
+                  onClick={() =>
+                    setPhotoPreview({
+                      src: product.technical_sheet?.photo_d?.path,
+                      title: `${product.code} · Foto delantera`,
+                    })
+                  }
                 />
               </div>
             ) : (
@@ -224,11 +225,16 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                   background: 'var(--kanri-surface)',
                 }}
               >
-                <img
+                <LoadingImage
                   className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={product.technical_sheet?.photo_t?.path}
                   alt="Foto Trasera"
-                  onClick={() => setShowFullscreen(product.technical_sheet?.photo_t?.path)}
+                  onClick={() =>
+                    setPhotoPreview({
+                      src: product.technical_sheet?.photo_t?.path,
+                      title: `${product.code} · Foto trasera`,
+                    })
+                  }
                 />
               </div>
             ) : (
@@ -243,30 +249,81 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <div className="position-relative">
-            <AppTooltip content="Editar" placement="top">
-              <button
-                className="action-btn edit-btn"
-                disabled={
-                  !!product.deleted_at ||
-                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'products.update') ||
-                  !product.original
-                }
-                onClick={() => {
-                  if (showEditMenu === product.id) {
-                    setShowEditMenu(null)
-                    setShowProcessMenu(null)
-                    setProcessMenuPosition(null)
-                  } else {
-                    setShowEditMenu(product.id)
-                    setShowProcessMenu(null)
-                    setProcessMenuPosition(null)
+            <AuditTimelineButton
+              disabled={
+                !product.has_audits && !(product.original && product.technical_sheet_has_audits)
+              }
+              onClick={() =>
+                product.original && product.technical_sheet
+                  ? setShowTimelineMenu(showTimelineMenu === product.id ? null : product.id)
+                  : onChangeView({
+                      name: 'timeline',
+                      title: 'Historial de cambios',
+                      product: product,
+                    })
+              }
+            />
+            {showTimelineMenu === product.id && (
+              <div className="edit-menu">
+                <button
+                  className="edit-menu-item"
+                  disabled={!product.has_audits}
+                  onClick={() => {
+                    setShowTimelineMenu(null)
+                    onChangeView({
+                      name: 'timeline',
+                      title: 'Historial de cambios',
+                      product: product,
+                    })
+                  }}
+                >
+                  <History size={16} />
+                  <span>Historial del producto</span>
+                </button>
+                <button
+                  className="edit-menu-item"
+                  disabled={!product.technical_sheet_has_audits}
+                  onClick={() => {
+                    setShowTimelineMenu(null)
+                    onChangeView({
+                      name: 'timeline',
+                      title: 'Historial de cambios',
+                      product: product,
+                      technical_sheet: product.technical_sheet,
+                    })
+                  }}
+                >
+                  <History size={16} />
+                  <span>Historial de la ficha técnica</span>
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="position-relative">
+            {!product.deleted_at && (
+              <AppTooltip content="Editar" placement="top">
+                <button
+                  className="action-btn edit-btn"
+                  disabled={
+                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
+                    !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
-                }}
-              >
-                <Pencil size={18} strokeWidth={1.5} />
-              </button>
-            </AppTooltip>
+                  onClick={() => {
+                    if (showEditMenu === product.id) {
+                      setShowEditMenu(null)
+                      setShowProcessMenu(null)
+                      setProcessMenuPosition(null)
+                    } else {
+                      setShowEditMenu(product.id)
+                      setShowProcessMenu(null)
+                      setProcessMenuPosition(null)
+                    }
+                  }}
+                >
+                  <Pencil size={18} strokeWidth={1.5} />
+                </button>
+              </AppTooltip>
+            )}
             {showEditMenu === product.id && (
               <div className="edit-menu">
                 <button
@@ -283,7 +340,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                   <Pencil size={16} />
                   <span>Editar producto</span>
                 </button>
-                {!!product.technical_sheet && (
+                {product.original && !!product.technical_sheet && (
                   <>
                     <button
                       className="edit-menu-item"
@@ -355,64 +412,65 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
                 document.body,
               )}
           </div>
-          <AppTooltip content="Agregar Ficha Tecnica" placement="top">
-            <button
-              className="action-btn show-btn"
-              hidden={product.technical_sheet}
-              disabled={
-                !!product.deleted_at ||
-                !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                !user_active?.permissions.some((p) => p.name === 'products.update')
-              }
-              onClick={() =>
-                onChangeView({
-                  name: 'technical_sheet',
-                  title: 'Crear Ficha Técnica',
-                  product: product,
-                  action: 'create_technical_sheet',
-                })
-              }
-            >
-              <Plus size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
-          <AppTooltip content="Cambiar Estado de Ficha Técnica" placement="top">
-            <button
-              className="action-btn gestion-btn"
-              hidden={!product.technical_sheet}
-              disabled={
-                !!product.deleted_at ||
-                !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                !user_active?.permissions.some((p) => p.name === 'products.update') ||
-                !product.original
-              }
-              onClick={() => {
-                setChangeStatus(true)
-                setSelectedStatus(product.technical_sheet.status)
-                setSelectedProduct(product)
-              }}
-            >
-              <RefreshCcw size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          {!product.deleted_at && (
+            <AppTooltip content="Agregar Ficha Tecnica" placement="top">
+              <button
+                className="action-btn show-btn"
+                hidden={product.technical_sheet}
+                disabled={
+                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
+                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                }
+                onClick={() =>
+                  onChangeView({
+                    name: 'technical_sheet',
+                    title: 'Crear Ficha Técnica',
+                    product: product,
+                    action: 'create_technical_sheet',
+                  })
+                }
+              >
+                <Plus size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
+          {!product.deleted_at && product.original && (
+            <AppTooltip content="Cambiar Estado de Ficha Técnica" placement="top">
+              <button
+                className="action-btn gestion-btn"
+                hidden={!product.technical_sheet}
+                disabled={
+                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
+                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                }
+                onClick={() => {
+                  setChangeStatus(true)
+                  setSelectedStatus(product.technical_sheet.status)
+                  setSelectedProduct(product)
+                }}
+              >
+                <RefreshCcw size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
           {!!product.technical_sheet && product.technical_sheet.production_orders?.length > 0 && (
             <div className="position-relative">
-              <AppTooltip content="Transformar" placement="top">
-                <button
-                  className="action-btn btn-teal"
-                  disabled={
-                    !!product.deleted_at ||
-                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                    !user_active?.permissions.some((p) => p.name === 'products.update') ||
-                    !product.original
-                  }
-                  onClick={() =>
-                    setShowTransforMenu(showTransforMenu === product.id ? null : product.id)
-                  }
-                >
-                  <Recycle size={18} strokeWidth={1.5} />
-                </button>
-              </AppTooltip>
+              {!product.deleted_at && product.original && (
+                <AppTooltip content="Transformar" placement="top">
+                  <button
+                    className="action-btn btn-teal"
+                    disabled={
+                      !user_active?.permissions.some((p) => p.name === 'products.find') ||
+                      !user_active?.permissions.some((p) => p.name === 'products.update')
+                    }
+                    onClick={() =>
+                      setShowTransforMenu(showTransforMenu === product.id ? null : product.id)
+                    }
+                  >
+                    <Recycle size={18} strokeWidth={1.5} />
+                  </button>
+                </AppTooltip>
+              )}
               {showTransforMenu === product.id && (
                 <div className="transfor-menu">
                   {product.technical_sheet.production_orders.map((production_order) => {
@@ -440,40 +498,43 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
               )}
             </div>
           )}
-          <AppTooltip content="Listar ordenes de producción" placement="top">
-            <button
-              className="action-btn restore-btn"
-              hidden={!product.technical_sheet}
-              disabled={
-                !!product.deleted_at ||
-                !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                !user_active?.permissions.some((p) => p.name === 'products.update') ||
-                !product.original
-              }
-              onClick={() => {
-                onChangeView({
-                  name: 'technical_sheet',
-                  title: 'Listar ordenes de producción',
-                  product: product,
-                  action: 'list_production_orders',
-                })
-              }}
-            >
-              <ClipboardList size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          {!product.deleted_at && product.original && (
+            <AppTooltip content="Listar ordenes de producción" placement="top">
+              <button
+                className="action-btn restore-btn"
+                hidden={!product.technical_sheet}
+                disabled={
+                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
+                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                }
+                onClick={() => {
+                  onChangeView({
+                    name: 'technical_sheet',
+                    title: 'Listar ordenes de producción',
+                    product: product,
+                    action: 'list_production_orders',
+                  })
+                }}
+              >
+                <ClipboardList size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
+          {!product.deleted_at && product.technical_sheet?.uuid && product.original && (
+            <AppTooltip content="Descargar ficha de procesos" placement="top">
+              <button
+                className="action-btn download-btn"
+                disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                onClick={() => openProcessPdf(product.technical_sheet.uuid)}
+              >
+                <FileDown size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
         </div>
       ),
     }
   })
-
-  const handleSort = (column) => {
-    setParams((prev) => ({
-      ...prev,
-      column: column,
-      dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
-    }))
-  }
 
   const totalPages = data?.meta?.pagination?.total_pages || 1
   const currentPage = params.page
@@ -595,219 +656,203 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
   return (
     <>
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
-        <div className="d-flex align-items-center mb-3">
-          <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Productos</span>
+        <div className="list-header mb-3">
+          <div className="d-flex align-items-center">
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
+            <div className="d-flex flex-column lh-sm">
+              <span className="fw-bold fs-5 font-montserrat">Productos</span>
+            </div>
+          </div>
+          <div className="list-header-controls">
+            <CButton
+              variant="outline"
+              className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
+              disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
+              onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
+            >
+              <CirclePlus size={18} />
+              <span>Agregar Producto</span>
+            </CButton>
+          </div>
         </div>
-        <div className="page-toolbar mb-4">
-          <div className="page-toolbar-search">
+        <div className="list-summary">
+          <div className="list-header-search">
+            <Search size={15} className="list-header-search-icon" />
             <CFormInput
-              className="custom-input font-inter"
+              className="font-inter"
               placeholder="Buscar productos..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
           </div>
-          <CButton
-            variant="outline"
-            className="me-md-2 font-poppins btn-primary-dark"
-            disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
-            onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
-          >
-            <CirclePlus /> Agregar Producto
-          </CButton>
+          <small className="text-muted font-inter">
+            {data?.meta?.pagination?.total
+              ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
+                  currentPage * Number(params.per_page),
+                  data.meta.pagination.total,
+                )} de ${data.meta.pagination.total} productos`
+              : 'Sin registros'}
+          </small>
         </div>
-        <CTable
-          hover
-          responsive
-          align="middle"
-          className="text-center font-inter technical-sheet-table"
-        >
-          <thead>
-            <tr>
-              {headers
-                .filter((header) => header.title)
-                .map((header) => (
-                  <th key={header.title} colSpan={header.columns.length} className="group-header">
-                    {header.title}
-                  </th>
-                ))}
-              <th rowSpan={2} className="group-actions sticky-actions-products">
-                Acciones
-              </th>
-            </tr>
-            <tr>
-              {columns.map((column, index) => (
-                <th key={index} className={index === 5 || index === 14 ? 'group-divider' : ''}>
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading || !formattedData ? (
-              <tr>
-                <td colSpan={columns.length + 1} className="py-5 border-0">
-                  <div className="d-flex flex-column align-items-center justify-content-center">
-                    <div className="data-loader-container mb-3">
-                      <div className="radar-circle"></div>
-                      <div className="radar-scanner"></div>
-                      <FileText size={30} className="text-primary radar-icon" />
-                    </div>
-                    <div className="loader-text-wrapper">
-                      <span className="loader-text">Cargando Datos...</span>
-                    </div>
-                    <div className="loader-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ) : formattedData?.length > 0 ? (
-              formattedData?.map((item, index) => (
-                <tr key={index}>
-                  {dataColumns.map((column, colIndex) => {
-                    const isPhoto = ['photo_d', 'photo_t'].some((suffix) =>
-                      String(column.key).endsWith(suffix),
-                    )
-                    const isProcess = String(column.key).startsWith('technical_sheet_detail')
-                    return (
-                      <td
-                        key={column.key}
-                        className={colIndex === 5 || colIndex === 14 ? 'group-divider' : ''}
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management grid-table-nowrap">
+              <thead>
+                <tr className="font-poppins">
+                  {headers
+                    .filter((header) => header.title)
+                    .map((header, index) => (
+                      <th
+                        key={header.title}
+                        colSpan={header.columns.length}
+                        className={`text-center align-middle text-uppercase ${index < 2 ? 'group-divider' : ''}`}
+                        style={thStyle}
                       >
-                        {isProcess ? (
-                          <div className={`status-badge ${getProcessClass(item[column.key])}`}>
-                            {item[column.key] || 'No asociado'}
-                          </div>
-                        ) : column.key === 'technical_sheet_status' ? (
-                          <div className={`status-badge ${getStatusClass(item[column.key])}`}>
-                            {item[column.key] || 'No asociado'}
-                          </div>
-                        ) : (
-                          item[column.key]
-                        )}
-                      </td>
-                    )
-                  })}
-                  <td className="actions-column sticky-actions-products">{item.acciones}</td>
+                        {header.title}
+                      </th>
+                    ))}
+                  <th
+                    rowSpan={2}
+                    className="text-center align-middle text-uppercase actions-column"
+                    style={thStyle}
+                  >
+                    Acciones
+                  </th>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={columns.length + 1} className="text-muted p-4">
-                  <img src={no_data} className="img-fluid empty-state-img" />
-                  <br />
-                  No hay datos para mostrar
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </CTable>
-
-        <CRow className="align-items-center">
-          <CCol xs={12} md={4}>
-            <div className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-muted small font-poppins">
-              Ver
-              <CFormSelect
-                className="per-page-select"
-                size="sm"
-                value={params.per_page}
-                onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
-              >
-                <option value="10">10</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-              </CFormSelect>
-              registros por página
-            </div>
-          </CCol>
-
-          <CCol
-            xs={12}
-            md={8}
-            className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
-          >
-            <CPagination size="sm" aria-label="Navegación de páginas">
-              <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-              >
-                <ChevronsLeft size={14} />
-              </CPaginationItem>
-              <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-              >
-                <ChevronLeft size={14} />
-              </CPaginationItem>
-              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-              {pages.map((p) => (
-                <CPaginationItem
-                  className="cursor-pointer"
-                  key={p}
-                  active={p === currentPage}
-                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-                >
-                  {p}
-                </CPaginationItem>
-              ))}
-              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-              >
-                <ChevronRight size={14} />
-              </CPaginationItem>
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-              >
-                <ChevronsRight size={14} />
-              </CPaginationItem>
-            </CPagination>
-          </CCol>
-        </CRow>
-      </CCard>
-      {showFullscreen && (
-        <div
-          className="d-flex align-items-center"
-          onClick={() => setShowFullscreen()}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,.9)',
-            zIndex: 99999999,
-            justifyContent: 'center',
-            padding: '40px',
-          }}
-        >
-          <button
-            onClick={() => setShowFullscreen()}
-            style={{
-              position: 'absolute',
-              top: '20px',
-              right: '20px',
-              background: 'rgba(255,255,255,.15)',
-              color: '#fff',
-              width: '42px',
-              height: '42px',
-            }}
-            className="style-btn-action-image border-0 rounded-circle cursor-pointer"
-          >
-            <X size={20} />
-          </button>
-          <img
-            className="object-fit-contain rounded-12"
-            src={showFullscreen}
-            alt="preview"
-            onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: '95vw', maxHeight: '95vh' }}
-          />
+                <tr className="font-poppins">
+                  {columns.map((column, index) => (
+                    <th
+                      key={index}
+                      className={`text-center align-middle text-uppercase ${index === 5 || index === 14 ? 'group-divider' : ''}`}
+                      style={thStyle}
+                    >
+                      {column.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {loading || !formattedData ? (
+                  <tr>
+                    <td colSpan={columns.length + 1} className="py-5 border-0">
+                      <div className="d-flex flex-column align-items-center justify-content-center">
+                        <div className="data-loader-container mb-3">
+                          <div className="radar-circle"></div>
+                          <div className="radar-scanner"></div>
+                          <FileText size={30} className="text-primary radar-icon" />
+                        </div>
+                        <div className="loader-text-wrapper">
+                          <span className="loader-text">Cargando Datos...</span>
+                        </div>
+                        <div className="loader-dots">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ) : formattedData?.length > 0 ? (
+                  formattedData?.map((item, index) => (
+                    <tr
+                      key={item.id}
+                      className="list-row-fade"
+                      style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                    >
+                      {dataColumns.map((column, colIndex) => {
+                        const isProcess = String(column.key).startsWith('technical_sheet_detail')
+                        return (
+                          <td
+                            key={column.key}
+                            className={`table-cell text-center ${colIndex === 5 || colIndex === 14 ? 'group-divider' : ''}`}
+                          >
+                            {isProcess ? (
+                              <div className={`status-badge ${getProcessClass(item[column.key])}`}>
+                                {item[column.key] || 'No asociado'}
+                              </div>
+                            ) : column.key === 'technical_sheet_status' ? (
+                              <div className={`status-badge ${getStatusClass(item[column.key])}`}>
+                                {item[column.key] || 'No asociado'}
+                              </div>
+                            ) : (
+                              item[column.key]
+                            )}
+                          </td>
+                        )
+                      })}
+                      <td className="table-cell text-center actions-column">{item.acciones}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={columns.length + 1} className="text-muted p-4">
+                      <img src={no_data} className="img-fluid empty-state-img" />
+                      <br />
+                      No hay datos para mostrar
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      )}
+
+        <div className="list-footer font-poppins">
+          <div className="d-flex align-items-center gap-2 text-muted small">
+            Ver
+            <CFormSelect
+              className="per-page-select"
+              size="sm"
+              value={params.per_page}
+              onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
+            >
+              <option value="10">10</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </CFormSelect>
+            registros por página
+          </div>
+          <CPagination size="sm" aria-label="Navegación de páginas">
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
+            >
+              <ChevronsLeft size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+            >
+              <ChevronLeft size={14} />
+            </CPaginationItem>
+            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+            {pages.map((p) => (
+              <CPaginationItem
+                className="cursor-pointer"
+                key={p}
+                active={p === currentPage}
+                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+              >
+                {p}
+              </CPaginationItem>
+            ))}
+            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+            >
+              <ChevronRight size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+            >
+              <ChevronsRight size={14} />
+            </CPaginationItem>
+          </CPagination>
+        </div>
+      </CCard>
+      <ModalPhotoPreview photo={photoPreview} onClose={() => setPhotoPreview(null)} />
       <CModal
         visible={changeStatus}
         onClose={() => {
@@ -879,7 +924,7 @@ export const List = ({ data, processes, loading, fetchProducts, onChangeView, er
           <CButton
             size="sm"
             className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-            onClick={() => handleChangeStatus(selectedDetail, selectedStatus, selectedProduct)}
+            onClick={handleChangeStatus}
           >
             <RefreshCcw size={14} />
             Cambiar Estado

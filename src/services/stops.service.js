@@ -3,10 +3,13 @@ import { getConfig } from '../axiosConfig'
 
 const all = async (stop_type_id, params) => {
   try {
-    const response = await api.get(`/typification/stop_types/stops/all/${stop_type_id}`, {
-      ...getConfig(),
-      params: params,
-    })
+    const response = await api.get(
+      `/typification/stop_types/stops/all${stop_type_id ? `/${stop_type_id}` : ''}`,
+      {
+        ...getConfig(),
+        params: params,
+      },
+    )
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {

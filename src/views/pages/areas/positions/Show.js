@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
 import {
   CCard,
-  CTable,
   CRow,
   CCol,
   CButton,
@@ -22,15 +22,72 @@ import {
   ArrowLeftCircle,
   FileText,
   TextInitial,
+  Search,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
+import { thStyle } from '@/components/StyleManagementCollection'
 
 const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) => {
-  const [visibleRole, setVisibleRole] = useState(null)
+  const user_active = useSelector((state) => state.user)
+  const [openRoles, setOpenRoles] = useState([])
+  const [searchInput, setSearchInput] = useState('')
+  const [query, setQuery] = useState('')
+
+  const searchIndex = useMemo(() => {
+    const normalize = (item) =>
+      [item.name, item.title, item.description]
+        .join(' ')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+    return (Array.isArray(roles) ? roles : []).map((role) => ({
+      id: role.id,
+      text: normalize(role),
+      permissions: (role.permissions ?? []).map(normalize),
+    }))
+  }, [roles])
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      const newQuery = searchInput
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+      setQuery(newQuery)
+      setOpenRoles(
+        newQuery
+          ? searchIndex
+              .filter((role) => role.permissions.some((text) => text.includes(newQuery)))
+              .map((role) => role.id)
+          : [],
+      )
+    }, 300)
+    return () => clearTimeout(handler)
+  }, [searchInput, searchIndex])
+
+  const filteredRoles = useMemo(() => {
+    if (!Array.isArray(roles) || !query) return roles
+    const visibleIds = new Set(
+      searchIndex
+        .filter(
+          (role) =>
+            role.text.includes(query) || role.permissions.some((text) => text.includes(query)),
+        )
+        .map((role) => role.id),
+    )
+    return roles.filter((role) => visibleIds.has(role.id))
+  }, [roles, query, searchIndex])
 
   const toggleRole = (roleId) => {
-    setVisibleRole(visibleRole === roleId ? null : roleId)
+    setOpenRoles((prev) =>
+      prev.includes(roleId)
+        ? prev.filter((id) => id !== roleId)
+        : query
+          ? [...prev, roleId]
+          : [roleId],
+    )
   }
 
   useEffect(() => {
@@ -100,9 +157,20 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
           </CCol>
           <CCol md={12}>
             <div className="mb-4 mt-3 px-0 px-md-4">
-              <h6 className="mb-3 fw-bold d-flex align-items-center gap-2 font-poppins">
-                <ShieldCheck className="text-kanri-red" size={18} /> Roles y Permisos Disponibles
-              </h6>
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h6 className="mb-0 fw-bold d-flex align-items-center gap-2 font-poppins">
+                  <ShieldCheck className="text-kanri-red" size={18} /> Roles y Permisos Disponibles
+                </h6>
+                <div className="list-header-search">
+                  <Search size={15} className="list-header-search-icon" />
+                  <CFormInput
+                    className="font-inter"
+                    placeholder="Buscar rol o permiso..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                  />
+                </div>
+              </div>
               {!Array.isArray(roles) ? (
                 <div className="text-center">
                   <div className="d-flex flex-column align-items-center justify-content-center">
@@ -121,16 +189,14 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                     </div>
                   </div>
                 </div>
-              ) : roles.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="text-center">
-                    No hay roles
-                  </td>
-                </tr>
+              ) : filteredRoles.length === 0 ? (
+                <div className="text-center text-muted font-inter py-3">
+                  {roles.length === 0 ? 'No hay roles' : 'No hay roles ni permisos que coincidan'}
+                </div>
               ) : (
-                roles.map((role) => {
+                filteredRoles.map((role) => {
                   const isAssigned = position?.roles?.some((r) => r.id === role.id)
-                  const isOpen = visibleRole === role.id
+                  const isOpen = openRoles.includes(role.id)
 
                   return (
                     <CCard key={role.id} className="mb-2 border-0 shadow-sm overflow-hidden">
@@ -160,75 +226,130 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                         {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                       </div>
                       <CCollapse visible={isOpen}>
-                        <div className="p-3 p-md-4 border-top bg-white">
-                          <div className="d-flex align-items-center gap-2 mb-3 text-secondary small fw-bold font-poppins">
-                            <Key size={14} /> LISTADO DE PERMISOS PARA ESTE ROL
-                          </div>
+                        {isOpen && (
+                          <div className="p-3 p-md-4 border-top bg-white">
+                            <div className="d-flex align-items-center gap-2 mb-3 text-secondary small fw-bold font-poppins">
+                              <Key size={14} /> LISTADO DE PERMISOS PARA ESTE ROL
+                            </div>
 
-                          <CTable hover responsive align="middle" className="small border">
-                            <thead className="table-light font-poppins">
-                              <tr>
-                                <th className="w-25">Nombre (Key)</th>
-                                <th className="w-25">Título</th>
-                                <th className="w-35">Descripción</th>
-                                <th className="text-center w-2">
-                                  <div className="d-flex gap-2 align-items-center justify-content-center">
-                                    <div className="d-flex flex-column align-items-center justify-content-center">
-                                      <CFormSwitch
-                                        className="cursor-pointer scale-120"
-                                        id={`check-all-${role.id}`}
-                                        checked={role.permissions.every((p) =>
-                                          position?.permissions?.some((up) => up.id === p.id),
-                                        )}
-                                        onChange={async () => {
-                                          const areAllActive = role.permissions.every((p) =>
-                                            position?.permissions?.some((up) => up.id === p.id),
-                                          )
-                                          if (areAllActive) {
-                                            for (const permission of role.permissions) {
-                                              await remove(position.id, permission.id)
-                                            }
-                                          } else {
-                                            const missingPermissions = role.permissions.filter(
+                            <div className="bg-white border rounded-3 overflow-hidden border-kanri">
+                              <div className="table-responsive">
+                                <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+                                  <thead>
+                                    <tr className="font-poppins">
+                                      <th
+                                        className="text-center align-middle text-uppercase w-25"
+                                        style={thStyle}
+                                      >
+                                        Nombre (Key)
+                                      </th>
+                                      <th
+                                        className="text-center align-middle text-uppercase w-25"
+                                        style={thStyle}
+                                      >
+                                        Título
+                                      </th>
+                                      <th
+                                        className="text-center align-middle text-uppercase w-35"
+                                        style={thStyle}
+                                      >
+                                        Descripción
+                                      </th>
+                                      <th className="text-center align-middle w-2" style={thStyle}>
+                                        <CFormSwitch
+                                          className="table-switch"
+                                          size="lg"
+                                          disabled={
+                                            !user_active?.permissions.some(
                                               (p) =>
-                                                !position?.permissions?.some(
-                                                  (up) => up.id === p.id,
-                                                ),
+                                                p.name ===
+                                                'organizational_structure.areas.positions.authorization.assign',
+                                            ) ||
+                                            !user_active?.permissions.some(
+                                              (p) =>
+                                                p.name ===
+                                                'organizational_structure.areas.positions.authorization.remove',
                                             )
-                                            for (const permission of missingPermissions) {
-                                              await assign(position.id, permission.id)
-                                            }
                                           }
-                                        }}
-                                      />
-                                    </div>
-                                  </div>
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {role.permissions?.map((perm) => (
-                                <tr key={perm.id} className="font-inter">
-                                  <td className="text-primary">{perm.name}</td>
-                                  <td className="fw-medium">{perm.title}</td>
-                                  <td className="text-muted">{perm.description}</td>
-                                  <td className="text-center">
-                                    <CFormSwitch
-                                      id={`perm-${perm.id}`}
-                                      size="lg"
-                                      checked={position?.permissions?.some((p) => p.id === perm.id)}
-                                      onChange={async () => {
-                                        position?.permissions?.some((p) => p.id === perm.id)
-                                          ? remove(position.id, perm.id)
-                                          : assign(position.id, perm.id)
-                                      }}
-                                    />
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </CTable>
-                        </div>
+                                          id={`check-all-${role.id}`}
+                                          checked={role.permissions.every((p) =>
+                                            position?.permissions?.some((up) => up.id === p.id),
+                                          )}
+                                          onChange={async () => {
+                                            const areAllActive = role.permissions.every((p) =>
+                                              position?.permissions?.some((up) => up.id === p.id),
+                                            )
+                                            if (areAllActive) {
+                                              for (const permission of role.permissions) {
+                                                await remove(position.id, permission.id)
+                                              }
+                                            } else {
+                                              const missingPermissions = role.permissions.filter(
+                                                (p) =>
+                                                  !position?.permissions?.some(
+                                                    (up) => up.id === p.id,
+                                                  ),
+                                              )
+                                              for (const permission of missingPermissions) {
+                                                await assign(position.id, permission.id)
+                                              }
+                                            }
+                                          }}
+                                        />
+                                      </th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {role.permissions?.map((perm, index) => (
+                                      <tr
+                                        key={perm.id}
+                                        className="list-row-fade"
+                                        style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                                      >
+                                        <td className="table-cell text-center text-primary">
+                                          {perm.name}
+                                        </td>
+                                        <td className="table-cell text-center fw-medium">
+                                          {perm.title}
+                                        </td>
+                                        <td className="table-cell text-center text-muted">
+                                          {perm.description}
+                                        </td>
+                                        <td className="table-cell text-center">
+                                          <CFormSwitch
+                                            className="table-switch"
+                                            disabled={
+                                              !user_active?.permissions.some(
+                                                (p) =>
+                                                  p.name ===
+                                                  'organizational_structure.areas.positions.authorization.assign',
+                                              ) ||
+                                              !user_active?.permissions.some(
+                                                (p) =>
+                                                  p.name ===
+                                                  'organizational_structure.areas.positions.authorization.remove',
+                                              )
+                                            }
+                                            id={`perm-${perm.id}`}
+                                            size="lg"
+                                            checked={position?.permissions?.some(
+                                              (p) => p.id === perm.id,
+                                            )}
+                                            onChange={async () => {
+                                              position?.permissions?.some((p) => p.id === perm.id)
+                                                ? remove(position.id, perm.id)
+                                                : assign(position.id, perm.id)
+                                            }}
+                                          />
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </CCollapse>
                     </CCard>
                   )

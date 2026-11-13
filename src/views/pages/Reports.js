@@ -1,16 +1,13 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
 import ReportsService from '../../services/reports.service'
 import Show from './reports/Show'
 
 const Reports = () => {
-  const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'Cronograma de Produccion' })
   const [reports, setReports] = useState()
   const [report, setReport] = useState()
   const [models, setModels] = useState()
   const [errors, setErrors] = useState(null)
-  const [processes, setProcesses] = useState()
   const [loading, setLoading] = useState(false)
   const [loadingExport, setLoadingExport] = useState(false)
   const [statusses, setStatusses] = useState()
@@ -18,6 +15,7 @@ const Reports = () => {
   const [destinations, setDestinations] = useState()
   const [data, setData] = useState([])
   const [dataFields, setDataFields] = useState()
+  const [dataLevels, setDataLevels] = useState()
 
   useEffect(() => {
     if (reports) return
@@ -90,6 +88,7 @@ const Reports = () => {
       const response = await ReportsService.generate(report_id, params)
       setData(response.data.data)
       setDataFields(response.data.fields)
+      setDataLevels(response.data.levels)
     } catch (error) {
       setErrors(error?.errors || error)
       throw error
@@ -120,7 +119,6 @@ const Reports = () => {
             reports={reports}
             loading={loading}
             loading_export={loadingExport}
-            fetchReports={fetchReports}
             errors={errors}
             findReport={findReport}
             report={report}
@@ -135,6 +133,7 @@ const Reports = () => {
             setData={setData}
             data_fields={dataFields}
             setDataFields={setDataFields}
+            data_levels={dataLevels}
           />
         )
     }

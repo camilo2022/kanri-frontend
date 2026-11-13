@@ -7,6 +7,8 @@ import List from './trademarks/List'
 import Create from './trademarks/Create'
 import Edit from './trademarks/Edit'
 import Show from './trademarks/Show'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Trademarks = () => {
   const dispatch = useDispatch()
@@ -18,6 +20,7 @@ const Trademarks = () => {
   const [loading, setLoading] = useState(false)
   const [loadingSizes, setLoadingSizes] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -35,12 +38,16 @@ const Trademarks = () => {
     }
     if (view.name === 'list') {
       dispatch({ type: 'set', action: 'Listar Marcas' })
-      fetchTrademarks()
     }
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
+    if (newView.name === 'list') {
+      setData({})
+      setLoading(true)
+    }
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
   }
@@ -170,8 +177,37 @@ const Trademarks = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/trademarks', view.trademark.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Marcas' })}
+          />
+        )
       case 'create':
         return (
           <Create

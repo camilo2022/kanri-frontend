@@ -406,30 +406,62 @@ export const getStatusClass = (status) => {
   }
 }
 
-export const getSelectStyles = ({ isInvalid = false, isValid = false } = {}) => ({
-  control: (base) => ({
+export const getSelectStyles = ({ isInvalid = false, isValid = false, isMulti = false } = {}) => ({
+  control: (base, state) => ({
     ...base,
     backgroundColor: 'var(--kanri-surface)',
     borderColor: isInvalid
       ? 'var(--kanri-danger)'
       : isValid
         ? 'var(--kanri-success)'
-        : 'var(--kanri-gray-200)',
-    boxShadow: 'none',
+        : state.isFocused
+          ? 'var(--kanri-blue)'
+          : 'var(--kanri-gray-200)',
+    boxShadow: state.isFocused ? '0 0 0 0.2rem rgba(13, 110, 253, 0.25)' : 'none',
     borderRadius: '0.375rem',
     '&:hover': {
-      borderColor: isInvalid
-        ? 'var(--kanri-danger)'
-        : isValid
-          ? 'var(--kanri-success)'
-          : 'var(--kanri-blue)',
-      boxShadow: isInvalid
-        ? '0 0 0 0.2rem rgba(253, 21, 13, 0.25)'
-        : isValid
-          ? '#228719'
-          : '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
+      borderColor: 'var(--kanri-blue)',
+      boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
     },
     cursor: 'pointer',
+    color: 'var(--kanri-gray-900)',
+    ...(isMulti && { minHeight: '38px', maxHeight: '38px', overflow: 'hidden' }),
+  }),
+
+  valueContainer: (base) => ({
+    ...base,
+    ...(isMulti && { flexWrap: 'nowrap', overflowX: 'auto' }),
+  }),
+
+  multiValue: (base) => ({
+    ...base,
+    minWidth: 'max-content',
+  }),
+
+  multiValueLabel: (base) => ({
+    ...base,
+    whiteSpace: 'nowrap',
+  }),
+
+  indicatorsContainer: (base) => ({
+    ...base,
+    ...(isMulti && { height: '38px' }),
+  }),
+
+  placeholder: (base) => ({
+    ...base,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  }),
+
+  input: (base) => ({
+    ...base,
+    color: 'var(--kanri-gray-900)',
+  }),
+
+  singleValue: (base) => ({
+    ...base,
     color: 'var(--kanri-gray-900)',
   }),
 
@@ -537,6 +569,7 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
 export const getSelectStylesInsertUniq = ({ isInvalid = false, isValid = false } = {}) => ({
   dropdownIndicator: (base, state) => ({
     ...base,
+    padding: '0 6px',
     display: !state.isFocused && 'none',
   }),
   indicatorSeparator: (state) => ({

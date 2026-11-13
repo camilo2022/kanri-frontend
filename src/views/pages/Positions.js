@@ -7,6 +7,8 @@ import List from './areas/positions/List'
 import Edit from './areas/positions/Edit'
 import Create from './areas/positions/Create'
 import Show from './areas/positions/Show'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Positions = ({ area }) => {
   const dispatch = useDispatch()
@@ -15,6 +17,7 @@ const Positions = ({ area }) => {
   const [position, setPosition] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [roles, setRoles] = useState({})
 
   useEffect(() => {
@@ -33,6 +36,7 @@ const Positions = ({ area }) => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -136,8 +140,41 @@ const Positions = ({ area }) => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/organizational_structure/areas/positions',
+        view.position.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Cargos' })}
+          />
+        )
       case 'create':
         return (
           <Create

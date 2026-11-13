@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import ProcessesService from '../../services/processes.service'
+import WashTonesService from '../../services/wash_tones.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './processes/List'
 import Create from './processes/Create'
 import Edit from './processes/Edit'
 import Settings from './processes/Settings'
 import Subprocesses from './Subprocesses'
+import Graph from './processes/Graph'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Processes = () => {
   const dispatch = useDispatch()
@@ -14,8 +19,10 @@ const Processes = () => {
   const [models, setModels] = useState({})
   const [process, setProcess] = useState({})
   const [processes, setProcesses] = useState({})
+  const [tones, setTones] = useState([])
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -23,12 +30,15 @@ const Processes = () => {
     if (view.name === 'list') {
       dispatch({ type: 'set', action: 'Listar Procesos' })
     }
+    if (view.name === 'create' || view.name === 'edit') {
+      setProcesses(null)
+    }
     if (view.name === 'create') {
       fetchProcesses()
     }
     if (view.name === 'edit' && view.process?.id) {
       findProcess(view.process?.id)
-      fetchProcesses({ process_id: view.process?.id, only_next: true })
+      fetchProcesses({ process_id: view.process?.id })
     }
     if (view.name === 'show' && view.process?.id) {
       findProcess(view.process?.id)
@@ -36,9 +46,13 @@ const Processes = () => {
     if (view.name === 'settings' && view.process?.id) {
       findProcess(view.process?.id)
     }
+    if (view.name === 'graph') {
+      fetchLines()
+    }
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -54,6 +68,20 @@ const Processes = () => {
       throw error
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchLines = async () => {
+    try {
+      const response = await WashTonesService.all({ with_trashed: false })
+      setTones(response.data.wash_tones ?? [])
+    } catch {
+      setTones([])
+    }
+    try {
+      await fetchProcesses({ with_trashed: false })
+    } catch {
+      setProcesses([])
     }
   }
 
@@ -133,8 +161,39 @@ const Processes = () => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/workflow/processes', view.process.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Procesos' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -159,13 +218,24 @@ const Processes = () => {
       case 'show':
         return <Subprocesses process={process} />
 
+      case 'graph':
+        return (
+          <Graph
+            process={view.process}
+            processes={processes}
+            tones={tones}
+            loading={loading}
+            onChangeView={changeView}
+          />
+        )
+
       case 'settings':
         return (
           <Settings
+            fetchCatalog={fetchCatalog}
             process={process}
             onChangeView={changeView}
             errors={errors}
-            loading={loading}
             setting={setting}
             models={models}
           />

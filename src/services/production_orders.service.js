@@ -111,8 +111,19 @@ const update = async (id, data) => {
   }
 }
 
-const pdf = (uuid, production_order_id) => {
-  return `${api.defaults.baseURL}/technical_sheets/production_orders/pdf/${uuid}`
+const pdf = async (uuid) => {
+  try {
+    const response = await api.get(`/technical_sheets/production_orders/download_pdf/${uuid}`, {
+      ...getConfig(),
+      responseType: 'blob',
+    })
+    return response
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw JSON.parse(await error.response.data.text())
+    }
+    throw { message: 'Error desconocido' }
+  }
 }
 
 const ProductionOrdersService = {

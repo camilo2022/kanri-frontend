@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   CAvatar,
   CDropdown,
@@ -14,27 +13,15 @@ import { FaRegUser } from 'react-icons/fa'
 import { useSelector } from 'react-redux'
 import AuthService from '../../services/auth.service'
 import { Toast } from '@/components/Toast'
-import { useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 
 const AppHeaderDropdown = () => {
   const user = useSelector((state) => state.user)
-  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const handleLogout = async () => {
-    try {
-      await AuthService.logout()
-      Toast.fire({
-        icon: 'success',
-        title: 'Cierre de sesión exitoso',
-      })
-      setTimeout(() => {
-        navigate('/')
-      }, 2520)
-    } catch (error) {
-      throw error
-    }
+    await AuthService.logout().catch(() => null)
+    window.location.assign('/')
   }
 
   const handleReload = async () => {
@@ -62,7 +49,7 @@ const AppHeaderDropdown = () => {
             <span className="fw-semibold font-poppins">
               {user?.employee?.person.names} {user?.employee?.person.last_names}
             </span>
-            <small className="text-medium-emphasis font-inter">{user?.email}</small>
+            <small className="text-medium-emphasis font-inter">@{user?.username}</small>
           </div>
           <CAvatar className="bg-kanri-navy" size="md">
             <FaRegUser className="text-white" />
@@ -76,7 +63,7 @@ const AppHeaderDropdown = () => {
             {user?.employee?.person.names} {user?.employee?.person.last_names}
           </div>
           <small className="text-medium-emphasis font-inter text-truncate d-block">
-            {user?.email}
+            @{user?.username}
           </small>
         </div>
         <CDropdownItem href="/profile">

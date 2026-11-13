@@ -1,4 +1,3 @@
-import api from '../../../../API/api'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import {
@@ -23,6 +22,7 @@ import {
   CPagination,
   CPaginationItem,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -65,11 +65,6 @@ export const Create = ({
   fetchProducts,
   product,
   sizes,
-  fabric,
-  findFabric,
-  color,
-  findColor,
-  supplies,
   onChangeView,
   create,
   errors,
@@ -77,11 +72,11 @@ export const Create = ({
   createProduct,
   product_stara,
   errors_create,
-  edit,
   piecesCutA,
   strokesCutA,
   suppliers,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const getAlphabetConsecutive = (index) => {
     let consecutive = ''
     while (index >= 0) {
@@ -117,7 +112,6 @@ export const Create = ({
   const [searchInputRolls, setSearchInputRolls] = useState('')
   const [selectedRolls, setSelectedRolls] = useState({})
   const [data, setData] = useState(null)
-  const [reasigned, setReasigned] = useState(false)
   const [hasReassignment, setHasReassignment] = useState(false)
   const [selectedReference, setSelectedReference] = useState('')
   const [dataNew, setDataNew] = useState(null)
@@ -410,7 +404,7 @@ export const Create = ({
     return () => clearTimeout(handler)
   }, [searchInputRolls])
 
-  if (!supply_type || !sizes || !product) {
+  if (!supply_type || !sizes || !product || !pieces || !suppliers) {
     return (
       <LoadingForm
         title="Cargando información"
@@ -581,6 +575,13 @@ export const Create = ({
           }, 2510)*/
         } catch (error) {
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title:
+              error?.message === 'Error de validación.'
+                ? 'Error al guardar: revisa los campos y tablas marcados en rojo.'
+                : error?.message || 'Error al guardar la orden de producción.',
+          })
         }
       } else {
         Toast.fire({
@@ -590,6 +591,13 @@ export const Create = ({
       }
     })
   }
+
+  const groupingErrors = Object.entries(errors ?? {}).filter(
+    ([key]) =>
+      key.startsWith('production_order_details.App\\Models\\Supply') ||
+      key.startsWith('production_order_details.fabric') ||
+      /^production_order_details\.\d+\.rows/.test(key),
+  )
 
   return (
     <CCard className="mb-3 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -614,8 +622,9 @@ export const Create = ({
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
             onClick={() => handleSubmit()}
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </div>
@@ -628,8 +637,6 @@ export const Create = ({
         validated={validated}
         formData={formData}
         setFormData={setFormData}
-        findFabric={findFabric}
-        findColor={findColor}
         setRollsAux={setRollsAux}
         trazosFile={trazosFile}
         setTrazosFile={setTrazosFile}
@@ -640,7 +647,6 @@ export const Create = ({
         pieces={pieces}
         piecesAux={piecesAux}
         setPiecesAux={setPiecesAux}
-        modalPaste={modalPaste}
         setModalPaste={setModalPaste}
         errors={
           !!errors
@@ -681,7 +687,6 @@ export const Create = ({
         sizes={sizes}
         data={data}
         setData={setData}
-        errors={errors}
         trademarks={trademarks}
         createProduct={createProduct}
         product_stara={product_stara}
@@ -696,7 +701,6 @@ export const Create = ({
             : null
         }
         errors_create={errors_create}
-        setReasigned={setReasigned}
         selectedReference={selectedReference}
         setSelectedReference={setSelectedReference}
         dataNew={dataNew}
@@ -726,31 +730,30 @@ export const Create = ({
                        }`
               : null
         }
-        errors={
-          errors
-            ? Object.entries(errors)
-                .filter(([key]) => key.startsWith('production_order_details.App\\Models\\Supply'))
-                .flatMap(([, value]) => value)
-            : null
-        }
+        errors={groupingErrors.flatMap(([, value]) => value)}
+        rowErrors={groupingErrors
+          .map(([key]) => key.match(/rows\.(\d+)/)?.[1])
+          .filter((index) => index !== undefined)
+          .map(Number)}
       />
       <CRow className="g-3 mt-3">
         <CCol md={8}>
           <TableLengthCurveGroup
-            sizes={sizes}
             rows={rows}
             aux={aux}
             setAux={setAux}
             errors={
               !!errors
                 ? Object.entries(errors)
-                    .filter(([key]) => key.startsWith('settings'))
+                    .filter(([key]) => key.startsWith('settings.'))
                     .reduce((acc, [key, value]) => {
-                      acc[key.split('.')[1]] = { [key.split('.')[2]]: value }
+                      const [, index, field] = key.split('.')
+                      acc[index] = { ...acc[index], [field]: value }
                       return acc
                     }, {})
                 : null
             }
+            generalErrors={errors?.settings ?? []}
           />
         </CCol>
         <CCol md={4} className="d-flex flex-column gap-3">

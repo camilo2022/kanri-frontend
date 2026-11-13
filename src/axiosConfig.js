@@ -1,5 +1,7 @@
+import { getToken } from './utils/token'
+
 export const getConfig = () => {
-  const token = localStorage.getItem('token')
+  const token = getToken()
   return {
     headers: {
       Authorization: `Bearer ${token ?? ''}`,

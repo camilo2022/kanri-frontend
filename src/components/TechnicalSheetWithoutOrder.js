@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { X } from 'lucide-react'
+import LoadingImage from '@/components/LoadingImage'
 
 const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
   const [showFullscreen, setShowFullscreen] = useState(false)
@@ -68,7 +69,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
                   padding: '3px',
                 }}
               >
-                <img
+                <LoadingImage
                   className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={technical_sheet.photo_d.path}
                   alt="Foto delantera"
@@ -97,7 +98,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
                   padding: '3px',
                 }}
               >
-                <img
+                <LoadingImage
                   className="w-100 h-100 object-fit-contain cursor-pointer"
                   src={technical_sheet.photo_t.path}
                   alt="Foto delantera"
@@ -149,7 +150,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="Vista ampliada"

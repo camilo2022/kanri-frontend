@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   CButton,
   CModal,
@@ -31,11 +31,6 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
   }
 
   const hasDisplayOptions = field.display?.options?.length > 0
-  const selectedDisplay = field.display?.options?.find(
-    (option) => option.value === (field.displayValue ?? field.display.default ?? ''),
-  )
-
-  const nestedDisplay = selectedDisplay?.display
 
   return (
     <div ref={setNodeRef} style={style} className="report-sortable-field">
@@ -247,10 +242,6 @@ const ReportColumnsModal = ({
         .filter(([, group]) => Object.keys(group.fields).length > 0),
     )
   }, [availableFields, search])
-
-  const formatGroupTitle = (key) => {
-    return key.replace(/_/g, ' ').toUpperCase()
-  }
 
   const handleAddField = (field, groupKey, groupLabel) => {
     const exists = fields.some((item) => item.data_key === field.data_key)

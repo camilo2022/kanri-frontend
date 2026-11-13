@@ -1,5 +1,6 @@
 import api from '../API/api'
 import { getConfig } from '../axiosConfig'
+import { clearToken } from '../utils/token'
 
 const login = async (auth) => {
   try {
@@ -30,13 +31,15 @@ const user = async () => {
 const logout = async () => {
   try {
     const response = await api.post(`/auth/logout`, {}, getConfig())
-    localStorage.removeItem('token')
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
       throw error.response.data
     }
     throw { message: 'Error desconocido' }
+  } finally {
+    clearToken()
+    sessionStorage.setItem('logout', '1')
   }
 }
 

@@ -1,16 +1,16 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react'
-import { CFormInput, CFormTextarea, CPopover, CButton } from '@coreui/react'
+import { CFormInput, CFormTextarea, CPopover } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import { inheritStatus } from '@/utils/technicalSheetStatus'
 import Select from 'react-select'
 import {
-  tableSelectStyles,
   tableSelectStylesCorrect,
   optionsProcess,
   optionsStatus,
   getProcessClass,
   getStatusClass,
 } from '@/components/StyleManagementCollection'
-import { Trash2, RefreshCw, BadgeCheck, BadgeAlert, XCircle } from 'lucide-react'
+import { Trash2, RefreshCw, BadgeAlert } from 'lucide-react'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useDispatch, useSelector } from 'react-redux'
@@ -240,10 +240,10 @@ const ManagementCollectionTechnicalSheetRow = ({
           const currentStatus = details[currentProcess.id].status
 
           if (isMainProcess) {
-            details[currentProcess.id].status = value
+            Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
           } else {
             if (!currentStatus || statusLevel[value] > statusLevel[currentStatus]) {
-              details[currentProcess.id].status = value
+              Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
             }
           }
 
@@ -264,8 +264,8 @@ const ManagementCollectionTechnicalSheetRow = ({
 
         let technicalSheetStatus = 'Pendiente'
 
-        if (statuses.some((status) => status === 'En revisión')) {
-          technicalSheetStatus = 'En revisión'
+        if (statuses.some((status) => status === 'En revision')) {
+          technicalSheetStatus = 'En revision'
         } else if (statuses.length > 0 && statuses.every((status) => status === 'Aprobado')) {
           technicalSheetStatus = 'Aprobado'
         } else if (statuses.length > 0 && statuses.every((status) => status === 'Pendiente')) {
@@ -274,7 +274,9 @@ const ManagementCollectionTechnicalSheetRow = ({
           technicalSheetStatus = 'En revision'
         }
 
-        sheetData.status = technicalSheetStatus
+        if (technicalSheetStatus !== 'Pendiente') {
+          sheetData.status = technicalSheetStatus
+        }
 
         dispath({
           type: 'ADD_TECHNICAL_SHEET',
@@ -295,7 +297,7 @@ const ManagementCollectionTechnicalSheetRow = ({
         },
       }))
     },
-    [sheetId, trademark.id, category.id, subcategory.id, setData, setModified, dispath],
+    [sheetId, trademark.id, category.id, subcategory.id, processes, setData, setModified, dispath],
   )
 
   const updateProcessTypology = useCallback(
@@ -474,6 +476,10 @@ const ManagementCollectionTechnicalSheetRow = ({
   }
 
   const isLocked = sheet?.status === 'Aprobado' || sheet?.status === 'Cancelado'
+  const isReferenceLocked =
+    sheet?.status === 'Cancelado' ||
+    (['Aprobado', 'En revision'].includes(sheet?.status) && !modified?.status)
+  const isProcessLocked = isLocked || sheet?.status === 'Pendiente'
 
   return (
     <>
@@ -524,7 +530,7 @@ const ManagementCollectionTechnicalSheetRow = ({
             <div
               className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100"
               onClick={() => {
-                if (isLocked || sheet?.status === 'En Revision') return
+                if (isReferenceLocked) return
                 setEditingField('code')
               }}
             >
@@ -576,7 +582,7 @@ const ManagementCollectionTechnicalSheetRow = ({
             {editingField === 'product' ? (
               <CFormInput
                 ref={(el) => (inputRefs.current.product = el)}
-                disabled={isLocked || sheet?.status === 'En Revision'}
+                disabled={isReferenceLocked}
                 type="text"
                 value={sheet?.product?.code || ''}
                 placeholder={sheet?.product?.code === '' ? 'Ingresar...' : ''}
@@ -587,7 +593,7 @@ const ManagementCollectionTechnicalSheetRow = ({
               <div
                 className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100"
                 onClick={() => {
-                  if (isLocked || sheet?.status === 'En Revision') return
+                  if (isReferenceLocked) return
                   setEditingField('product')
                 }}
               >
@@ -1283,7 +1289,7 @@ const ManagementCollectionTechnicalSheetRow = ({
               {editingField === 'status' ? (
                 <Select
                   ref={(el) => (inputRefs.current.status = el)}
-                  isDisabled={sheet?.status === 'Aprobado' || sheet?.status === 'En revisión'}
+                  isDisabled={sheet?.status === 'Aprobado' || sheet?.status === 'En revision'}
                   options={
                     String(sheetId).startsWith('temp-')
                       ? optionsStatus
@@ -1376,7 +1382,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                       <Select
                         ref={(el) => (inputRefs.current[`process-${process.id}`] = el)}
                         isDisabled={
-                          isLocked ||
+                          isProcessLocked ||
                           sheet?.technical_sheet_details?.[process.id]?.status === 'Aprobado'
                         }
                         options={optionsProcess}
@@ -1395,7 +1401,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                         className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
                         onClick={() => {
                           if (
-                            isLocked ||
+                            isProcessLocked ||
                             sheet?.technical_sheet_details?.[process.id]?.status === 'Aprobado'
                           ) {
                             return

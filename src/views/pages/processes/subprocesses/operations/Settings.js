@@ -1,5 +1,3 @@
-import api from '../../../../../API/api'
-import { getConfig } from '../../../../../axiosConfig'
 import { useState, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -16,20 +14,15 @@ import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import TableStaticComponent from '@/components/TableStaticComponent'
 
-const Settings = ({ operation, onChangeView, errors, setting, models, subprocess }) => {
+const Settings = ({ fetchCatalog, operation, onChangeView, errors, setting, models }) => {
   const [catalogsData, setCatalogsData] = useState({})
   const [validated, setValidated] = useState({})
 
   const getCatalog = async (key, params = {}) => {
     try {
-      const response = await api.get(`${models[key].url}`, {
-        ...getConfig(),
-        params,
-      })
-
-      return response.data
+      return await fetchCatalog(models[key].url, params)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -137,13 +130,7 @@ const Settings = ({ operation, onChangeView, errors, setting, models, subprocess
   }
 
   if (!operation) {
-    return (
-      <LoadingForm
-        title="Cargando información"
-        operationtitle="Un momento mientras se carga la información..."
-        height="400px"
-      />
-    )
+    return <LoadingForm title="Cargando información" height="400px" />
   }
 
   return (
@@ -228,7 +215,6 @@ const Settings = ({ operation, onChangeView, errors, setting, models, subprocess
                 <div className="p-3">
                   <TableStaticComponent
                     data={operation?.settings?.schema?.static}
-                    ind={'static'}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
                     validated={validated['static']}

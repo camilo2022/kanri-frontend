@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import SubprocessesService from '../../services/subprocesses.service'
+import WashTonesService from '../../services/wash_tones.service'
+import CatalogsService from '../../services/catalogs.service'
 import List from './processes/subprocesses/List'
 import Create from './processes/subprocesses/Create'
 import Edit from './processes/subprocesses/Edit'
 import Processes from './Processes'
 import Operations from './Operations'
 import Settings from './processes/subprocesses/Settings'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Subprocesses = ({ process }) => {
   const dispatch = useDispatch()
@@ -16,6 +20,9 @@ const Subprocesses = ({ process }) => {
   const [subprocess, setSubprocess] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [siblings, setSiblings] = useState(null)
+  const [tones, setTones] = useState(null)
 
   useEffect(() => {
     setLoading(true)
@@ -26,6 +33,9 @@ const Subprocesses = ({ process }) => {
     if (view.name === 'edit' && view.subprocess?.id) {
       findSubprocess(view.subprocess?.id)
     }
+    if (view.name === 'create' || view.name === 'edit') {
+      fetchSiblings()
+    }
     if (view.name === 'show' && view.subprocess?.id) {
       findSubprocess(view.subprocess?.id)
     }
@@ -35,6 +45,7 @@ const Subprocesses = ({ process }) => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -50,6 +61,19 @@ const Subprocesses = ({ process }) => {
     } finally {
       setLoading(false)
     }
+  }
+
+  const fetchSiblings = async () => {
+    setSiblings(null)
+    setTones(null)
+    await Promise.all([
+      SubprocessesService.all(process.id)
+        .then((response) => setSiblings(response.data.subprocesses))
+        .catch(() => setSiblings([])),
+      WashTonesService.all({ with_trashed: false, per_page: 1000 })
+        .then((response) => setTones(response.data.wash_tones ?? []))
+        .catch(() => setTones([])),
+    ])
   }
 
   const createSubprocess = async (data) => {
@@ -128,8 +152,43 @@ const Subprocesses = ({ process }) => {
     }
   }
 
+  const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
+
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/workflow/processes/subprocesses',
+        view.subprocess.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Subprocesos' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -137,6 +196,8 @@ const Subprocesses = ({ process }) => {
             onSubmit={createSubprocess}
             errors={errors}
             process={process}
+            siblings={siblings}
+            tones={tones}
           />
         )
 
@@ -148,6 +209,8 @@ const Subprocesses = ({ process }) => {
             onChangeView={changeView}
             onSubmit={editSubprocess}
             errors={errors}
+            siblings={siblings}
+            tones={tones}
           />
         )
 
@@ -160,10 +223,10 @@ const Subprocesses = ({ process }) => {
       case 'settings':
         return (
           <Settings
+            fetchCatalog={fetchCatalog}
             subprocess={subprocess}
             onChangeView={changeView}
             errors={errors}
-            loading={loading}
             setting={setting}
             models={models}
           />

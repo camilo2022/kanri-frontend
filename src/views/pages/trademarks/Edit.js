@@ -1,16 +1,42 @@
 import { useState } from 'react'
-import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
+import {
+  CCard,
+  CFormInput,
+  CCol,
+  CButton,
+  CForm,
+  CFormFeedback,
+  CFormLabel,
+  CSpinner,
+} from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
+import LoadingImage from '@/components/LoadingImage'
+
+const ERROR_KEYS = {
+  logo: ['logo', 'logo.file'],
+  cover: ['cover', 'cover.file'],
+  code: ['code', 'settings.code'],
+}
 
 const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
+  const saving = useSelector((state) => state.saving)
   const [previews, setPreviews] = useState({ logo: null, cover: null })
   const [validated, setValidated] = useState(false)
+  const [changed, setChanged] = useState({})
+  const markChanged = (field) => setChanged((prev) => ({ ...prev, [field]: true }))
+  const errorsOf = (field) =>
+    changed[field]
+      ? undefined
+      : (ERROR_KEYS[field] ?? [field]).map((key) => errors?.[key]).find(Boolean)
+  const checked = (field) => validated && !changed[field]
   const [formData, setFormData] = useState({})
 
   useEffect(() => {
@@ -28,23 +54,16 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
     }
   }, [trademark])
 
-  const isInvalid = !!errors?.group_id
-  const isValid = !errors?.group_id && formData.group_id !== '' && validated
+  const isInvalid = !!errorsOf('group_id')
+  const isValid = !errorsOf('group_id') && formData.group_id !== '' && checked('group_id')
 
-  const isInvalidLogo = !!errors?.logo
-  const isValidLogo = !errors?.logo && formData.logo !== '' && validated
+  const logoErrors = errorsOf('logo')
+  const isInvalidLogo = !!logoErrors
+  const isValidLogo = !logoErrors && formData.logo !== '' && checked('logo')
 
-  const isInvalidCover = !!errors?.cover
-  const isValidCover = !errors?.cover && formData.cover !== '' && validated
-
-  const handleFileChange = (e) => {
-    const { name, files } = e.target
-    if (files && files[0]) {
-      const file = files[0]
-      setFormData((prev) => ({ ...prev, [name]: file }))
-      setPreviews((prev) => ({ ...prev, [name]: URL.createObjectURL(file) }))
-    }
-  }
+  const coverErrors = errorsOf('cover')
+  const isInvalidCover = !!coverErrors
+  const isValidCover = !coverErrors && formData.cover !== '' && checked('cover')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -62,6 +81,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setChanged({})
         try {
           const response = await onSubmit(trademark.id, {
             ...formData,
@@ -75,10 +95,8 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({})
-            onChangeView({ name: 'list', title: 'Listar Marcas' })
-          }, 2510)
+          setFormData({})
+          onChangeView({ name: 'list', title: 'Listar Marcas' })
         } catch (error) {
           setValidated(true)
         }
@@ -93,6 +111,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target
+    markChanged(name)
 
     setFormData((prev) => ({
       ...prev,
@@ -145,7 +164,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               }}
             >
               {previews.cover ? (
-                <img
+                <LoadingImage
                   src={previews.cover}
                   className="w-100 h-100 object-fit-contain p-1"
                   alt="Cover"
@@ -164,6 +183,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 name="cover"
                 onChange={(e) => {
                   const file = e.target.files[0]
+                  markChanged('cover')
                   setFormData((prev) => ({
                     ...prev,
                     cover: {
@@ -183,7 +203,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
               />
             </div>
             <CFormFeedback invalid className={isInvalidCover ? 'd-block' : 'd-none'}>
-              {errors?.cover?.map((error, index) => (
+              {coverErrors?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter">{error}</small>
@@ -219,7 +239,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     }}
                   >
                     {previews.logo ? (
-                      <img
+                      <LoadingImage
                         src={previews.logo}
                         className="w-100 h-100 object-fit-contain p-1"
                         alt="Logo"
@@ -232,6 +252,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                       name="logo"
                       onChange={(e) => {
                         const file = e.target.files[0]
+                        markChanged('logo')
                         setFormData((prev) => ({
                           ...prev,
                           logo: {
@@ -261,7 +282,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   </div>
                 </div>
                 <CFormFeedback invalid className={isInvalidLogo ? 'd-block' : 'd-none'}>
-                  {errors?.logo?.map((error, index) => (
+                  {logoErrors?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
                       <BadgeAlert size={13} />
                       <small className="font-inter">{error}</small>
@@ -285,12 +306,12 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  invalid={!!errors?.name}
-                  valid={!errors?.name && formData.name !== '' && validated}
+                  invalid={!!errorsOf('name')}
+                  valid={!errorsOf('name') && formData.name !== '' && checked('name')}
                   className="font-montserrat input-custom"
                 />
                 <CFormFeedback invalid>
-                  {errors?.name?.map((error, index) => (
+                  {errorsOf('name')?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
                       <BadgeAlert size={13} />
                       <small className="font-inter">{error}</small>
@@ -314,12 +335,16 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  invalid={!!errors?.description}
-                  valid={!errors?.description && formData.description !== '' && validated}
+                  invalid={!!errorsOf('description')}
+                  valid={
+                    !errorsOf('description') &&
+                    formData.description !== '' &&
+                    checked('description')
+                  }
                   className="font-montserrat input-custom"
                 />
                 <CFormFeedback invalid>
-                  {errors?.description?.map((error, index) => (
+                  {errorsOf('description')?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
                       <BadgeAlert size={13} />
                       <small className="font-inter">{error}</small>
@@ -350,14 +375,15 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                           .find((opt) => opt.value === formData.group_id) ?? null)
                       : null
                   }
-                  onChange={(selected) =>
+                  onChange={(selected) => {
+                    markChanged('group_id')
                     setFormData((prev) => ({
                       ...prev,
                       ['group_id']: selected?.value,
                     }))
-                  }
-                  invalid={!!errors?.group_id}
-                  valid={!errors?.group_id && formData.group_id !== '' && validated}
+                  }}
+                  invalid={!!errorsOf('group_id')}
+                  valid={!errorsOf('group_id') && formData.group_id !== '' && checked('group_id')}
                   options={
                     Array.isArray(groups)
                       ? groups.map((group) => ({
@@ -370,56 +396,13 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   isSearchable
                   filterOption={customFilterOption}
                   className="w-100 font-montserrat"
-                  placeholder={'Seleccione una categoría'}
+                  placeholder={'Seleccione un grupo'}
                   menuPortalTarget={document.body}
                   menuPosition="fixed"
-                  styles={{
-                    control: (base) => ({
-                      ...base,
-                      backgroundColor: 'var(--kanri-surface)',
-                      borderColor: isInvalid
-                        ? 'var(--kanri-danger)'
-                        : isValid
-                          ? 'var(--kanri-success)'
-                          : 'var(--kanri-gray-200)',
-                      boxShadow: 'none',
-                      borderRadius: '0.375rem',
-                      '&:hover': {
-                        borderColor: 'var(--kanri-blue)',
-                        boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                      },
-                    }),
-                    singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
-                    input: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
-                    menuPortal: (base) => ({
-                      ...base,
-                      zIndex: 9999,
-                      fontFamily: 'Montserrat, sans-serif',
-                    }),
-                    menu: (base) => ({
-                      ...base,
-                      backgroundColor: 'var(--kanri-surface)',
-                      zIndex: 9999,
-                      borderRadius: '0.375rem',
-                      overflow: 'hidden',
-                    }),
-                    menuList: (base) => ({
-                      ...base,
-                      padding: 0,
-                    }),
-                    option: (base, state) => ({
-                      ...base,
-                      backgroundColor: state.isFocused
-                        ? 'var(--kanri-gray-100)'
-                        : 'var(--kanri-surface)',
-                      color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
-                      fontWeight: state.isSelected ? 'bold' : '',
-                      borderRadius: '0px',
-                    }),
-                  }}
+                  styles={getSelectStyles({ isInvalid: isInvalid, isValid: isValid })}
                 />
                 <CFormFeedback invalid className={isInvalid ? 'd-block' : 'd-none'}>
-                  {errors?.group_id?.map((error, index) => (
+                  {errorsOf('group_id')?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
                       <BadgeAlert size={13} />
                       <small className="font-inter">{error}</small>
@@ -443,12 +426,12 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                   name="code"
                   value={formData.code}
                   onChange={handleChange}
-                  invalid={!!errors?.code}
-                  valid={!errors?.code && formData.code !== '' && validated}
+                  invalid={!!errorsOf('code')}
+                  valid={!errorsOf('code') && formData.code !== '' && checked('code')}
                   className="font-montserrat input-custom"
                 />
                 <CFormFeedback invalid>
-                  {errors?.code?.map((error, index) => (
+                  {errorsOf('code')?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
                       <BadgeAlert size={13} />
                       <small className="font-inter">{error}</small>
@@ -475,8 +458,9 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

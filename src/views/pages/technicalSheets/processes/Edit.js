@@ -1,22 +1,21 @@
-import api from '../../../../API/api'
-import { getConfig } from '../../../../axiosConfig'
 import { useState } from 'react'
-import { CCard, CButton, CPopover, CFormSelect } from '@coreui/react'
+import { CCard, CButton, CSpinner } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
-import { ArrowLeftCircle, CheckCircle2, Clock, AlertCircle, Save, BadgeAlert } from 'lucide-react'
+import { ArrowLeftCircle, Save } from 'lucide-react'
 import LoadingForm from '@/components/LoadingForm'
 import { useRef } from 'react'
 import InformationTechnicalSheetProcess from '@/components/InformationTechnicalSheetProcess'
-import TechnicalSheetDetailProcess from '@/components/TechnicalSheetDetailProcess'
+import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { useSelector } from 'react-redux'
 
 export const EditProcess = ({
+  fetchCatalog,
   product,
   technical_sheet,
   processes,
-  supplies,
   onChangeView,
   edit,
   errors,
@@ -25,6 +24,7 @@ export const EditProcess = ({
   process,
   typologies,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
   const [formData, setFormData] = useState({
@@ -56,13 +56,10 @@ export const EditProcess = ({
   const [tecSupplies, setTecSupplies] = useState({})
   const [validated, setValidated] = useState(false)
   const [catalogsData, setCatalogsData] = useState({})
+  const [catalogsReady, setCatalogsReady] = useState(false)
   const [dependentFields, setDependentFields] = useState({})
   const [dinamicValues, setDinamicValues] = useState({})
   const [staticValues, setStaticValues] = useState({})
-  const [openPopoverSupply, setOpenPopoverSupply] = useState({
-    id: null,
-  })
-  const [editingSupplies, setEditingSupplies] = useState(null)
 
   useEffect(() => {
     if (!processes || !technical_sheet?.technical_sheet_details) return
@@ -240,9 +237,37 @@ export const EditProcess = ({
         }
       })
 
-      for (const model of modelsToLoad) {
-        await loadCatalog(model)
-      }
+      if (!Object.keys(details).length) return
+
+      const knownDependencies = catalogsReady
+        ? []
+        : Object.values(details).flatMap((detail) => {
+            const settings = detail?.settings || {}
+            const fields = [
+              ...(settings.dinamic?.body || []),
+              ...(settings.static?.body || []).flat(),
+            ]
+            const rows = [
+              ...Object.values(settings.dinamic?.values || {}),
+              settings.static?.values || {},
+            ]
+            return fields
+              .filter((field) => field.type === 'selectdinamic' && field.param)
+              .flatMap((field) => {
+                const modelParam = Object.values(models).find(
+                  (model) => model.model === field.param,
+                )?.field
+                return rows
+                  .filter((row) => row?.[modelParam])
+                  .map((row) => [field.model, modelParam, row[modelParam]])
+              })
+          })
+
+      await Promise.allSettled([
+        ...[...modelsToLoad].map((model) => loadCatalog(model)),
+        ...knownDependencies.map((args) => loadCatalog(...args)),
+      ])
+      setCatalogsReady(true)
 
       setDependentFields(dependentFieldsAux)
     }
@@ -258,14 +283,9 @@ export const EditProcess = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      const response = await api.get(url, {
-        ...getConfig(),
-      })
-
-      return response.data
+      return await fetchCatalog(url)
     } catch (error) {
-      console.log(error)
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -377,7 +397,7 @@ export const EditProcess = ({
                 },
               }
 
-              if (detail.model_type !== 'App\\Models\\Operations') {
+              if (detail.model_type !== 'App\\Models\\Operation') {
                 settings.dinamic = {
                   ...detail.settings.dinamic,
                   values: Object.values(dinamicValues[detail.model_id] ?? {}),
@@ -399,9 +419,7 @@ export const EditProcess = ({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            onChangeView({ name: 'back', title: 'Listar Productos' })
-          }, 2510)
+          onChangeView({ name: 'back', title: 'Listar Productos' })
         } catch (error) {
           console.log(error)
           setValidated(true)
@@ -421,20 +439,7 @@ export const EditProcess = ({
     setTecSupplies({ ...technical_sheet.supplies })
   }, [technical_sheet])
 
-  const handleSupplyChange = async (supply_type, data) => {
-    try {
-      setTecSupplies((prev) => ({
-        ...prev,
-        [supply_type]: {
-          ...data,
-        },
-      }))
-    } catch (error) {
-      setValidated(true)
-    }
-  }
-
-  if (!product || !technical_sheet || !process) {
+  if (!product || !technical_sheet || !process || !catalogsReady) {
     return (
       <LoadingForm
         title="Cargando Información"
@@ -456,8 +461,9 @@ export const EditProcess = ({
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
             onClick={() => handleSubmit(formData)}
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -473,8 +479,6 @@ export const EditProcess = ({
         <InformationTechnicalSheetProcess
           product={product}
           technical_sheet={technical_sheet}
-          errors={errors}
-          validated={validated}
           formData={formData}
           setFormData={setFormData}
           photoDPreview={photoDPreview}
@@ -483,8 +487,7 @@ export const EditProcess = ({
           setPhotoTPreview={setPhotoTPreview}
         />
       </div>
-      <TechnicalSheetDetailProcess
-        product={product}
+      <TechnicalSheetDetail
         technical_sheet={technical_sheet}
         processes={processes}
         errors={errors}
@@ -500,8 +503,9 @@ export const EditProcess = ({
         catalogsData={catalogsData}
         dataGet={dataGet}
         loadCatalog={loadCatalog}
-        process={process}
+        process_edit={process}
         typologies={typologies}
+        removable={false}
       />
     </CCard>
   )

@@ -19,21 +19,14 @@
  * <Route path="*" element={<DefaultLayout />} />
  */
 
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
-import {
-  CButton,
-  CCard,
-  CCardBody,
-  CCardImage,
-  CCardText,
-  CCardTitle,
-  CSpinner,
-} from '@coreui/react'
-import AuthService from '../services/auth.service'
+import FloatingScrollbar from '../components/FloatingScrollbar'
+import { CButton, CCard, CCardBody, CCardText, CCardTitle } from '@coreui/react'
 import { useLocation } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import setupInterceptors from '../API/interceptors'
+import { Toast } from '@/components/Toast'
 import routes from '../routes'
 
 /**
@@ -50,32 +43,34 @@ import routes from '../routes'
  * @returns {React.ReactElement} Complete application layout
  */
 const DefaultLayout = () => {
-  const [valid, setValid] = useState(null)
+  const user = useSelector((state) => state.user)
   const location = useLocation()
   const currentPath = location.pathname
   const navegation = useSelector((state) => state.navegation)
+  const kiosk = useSelector((state) => state.kiosk)
   const [serverError, setServerError] = useState(false)
   const [error, setError] = useState(false)
+  const saving = useSelector((state) => state.saving)
+  const dispatch = useDispatch()
 
   const hasAccess = navegation?.some((n) =>
     n.submodules?.some((s) => currentPath.startsWith(s.url.startsWith('/') ? s.url : `/${s.url}`)),
   )
 
-  useEffect(() => {
-    const checkToken = async () => {
-      try {
-        await AuthService.user()
-        setValid(true)
-      } catch (err) {
-        setValid(false)
-      }
-    }
-    checkToken()
-  }, [])
-
-  useEffect(() => {
-    setupInterceptors(setServerError)
-  }, [])
+  useEffect(
+    () =>
+      setupInterceptors(
+        setServerError,
+        (value) => dispatch({ type: 'set', saving: value }),
+        () =>
+          Toast.fire({
+            icon: 'error',
+            title:
+              'No se pudo guardar por un error del servidor. Intenta de nuevo y, si continúa, avisa a sistemas.',
+          }),
+      ),
+    [dispatch],
+  )
 
   useEffect(() => {
     if (serverError) {
@@ -83,37 +78,41 @@ const DefaultLayout = () => {
     }
   }, [serverError])
 
-  if (error) {
-    return (
-      <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
-        <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
-          <CCardBody>
-            <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
-              500
-            </CCardTitle>
-            <CCardText className="fs-5 fw-bold font-poppins">Error en el Sistema</CCardText>
+  const serverErrorCard = (
+    <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
+      <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
+        <CCardBody>
+          <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
+            500
+          </CCardTitle>
+          <CCardText className="fs-5 fw-bold font-poppins">Error en el Sistema</CCardText>
+          <div className="d-flex flex-column gap-2">
             <CButton
               style={{ background: '#24247F', color: 'white' }}
-              href="/dashboard"
               className="font-poppins"
+              onClick={() => window.location.reload()}
             >
+              Recargar
+            </CButton>
+            <CButton color="secondary" variant="outline" href="/dashboard" className="font-poppins">
               Ir al inicio
             </CButton>
-          </CCardBody>
-        </CCard>
-      </div>
-    )
+          </div>
+        </CCardBody>
+      </CCard>
+    </div>
+  )
+
+  const showsContent =
+    !!user &&
+    (hasAccess || currentPath === '/dashboard' || currentPath === '/profile') &&
+    !!routes.find((route) => route.path === currentPath)
+
+  if (error && !showsContent) {
+    return serverErrorCard
   }
 
-  if (valid === null) {
-    return (
-      <div className="min-vh-100 d-flex justify-content-center align-items-center">
-        <CSpinner />
-      </div>
-    )
-  }
-
-  if (!valid) {
+  if (!user) {
     return (
       <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
         <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
@@ -138,12 +137,7 @@ const DefaultLayout = () => {
     )
   }
 
-  if (
-    !hasAccess &&
-    currentPath !== '/dashboard' &&
-    currentPath !== '/profile' &&
-    currentPath !== '/audits'
-  ) {
+  if (!hasAccess && currentPath !== '/dashboard' && currentPath !== '/profile') {
     return (
       <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
         <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
@@ -194,16 +188,21 @@ const DefaultLayout = () => {
   }
 
   return (
-    <div>
-      <AppSidebar />
-      <div className="wrapper d-flex flex-column min-vh-100">
-        <AppHeader />
-        <div className="body flex-grow-1">
-          <AppContent />
+    <>
+      {error && serverErrorCard}
+      <div className={error ? 'd-none' : undefined}>
+        {!kiosk && <AppSidebar />}
+        <div className="wrapper d-flex flex-column min-vh-100">
+          {!kiosk && <AppHeader />}
+          <div className={`body flex-grow-1${kiosk ? ' pt-3' : ''}`}>
+            <AppContent />
+          </div>
+          {!kiosk && <AppFooter />}
         </div>
-        <AppFooter />
+        <FloatingScrollbar />
       </div>
-    </div>
+      {saving && <div className="saving-overlay" />}
+    </>
   )
 }
 

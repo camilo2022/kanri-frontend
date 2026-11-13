@@ -1,10 +1,10 @@
-import api from '../../../../../API/api'
-import { getConfig } from '../../../../../axiosConfig'
 import { useState } from 'react'
-import { CCard, CButton, CPopover, CFormSelect } from '@coreui/react'
+import { CCard, CButton, CPopover, CSpinner } from '@coreui/react'
+import Select from 'react-select'
+import { getSelectStyles, thStyle } from '@/components/StyleManagementCollection'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
-import { ArrowLeftCircle, CheckCircle2, Clock, AlertCircle, Save, BadgeAlert } from 'lucide-react'
+import { ArrowLeftCircle, Save, BadgeAlert } from 'lucide-react'
 import LoadingForm from '@/components/LoadingForm'
 import { useRef } from 'react'
 import InformationTransformation from '@/components/InformationTransformation'
@@ -12,13 +12,13 @@ import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import TransformationReassignmentCurve from '../../../../../components/TransformationReassignmentCurve'
+import { useSelector } from 'react-redux'
 
 export const Create = ({
-  product,
+  fetchCatalog,
   technical_sheet,
   production_order,
   create,
-
   fetchCollections,
   collections,
   fetchSubgroups,
@@ -43,21 +43,19 @@ export const Create = ({
   supply_types,
   supplies,
   onChangeView,
-  edit,
   errors,
   models,
   statusCollection,
   statusTechnical,
-
-  sizes,
   trademarks,
-  createProduct,
-  errors_create,
   categories,
   fetchCategories,
   subcategories,
   fetchSubcategories,
+  products,
+  fetchProducts,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
   const [formData, setFormData] = useState({})
@@ -65,6 +63,7 @@ export const Create = ({
   const [tecSupplies, setTecSupplies] = useState({})
   const [validated, setValidated] = useState(false)
   const [catalogsData, setCatalogsData] = useState({})
+  const [catalogsReady, setCatalogsReady] = useState(false)
   const [dependentFields, setDependentFields] = useState({})
   const [dinamicValues, setDinamicValues] = useState({})
   const [staticValues, setStaticValues] = useState({})
@@ -72,10 +71,9 @@ export const Create = ({
     id: null,
   })
   const [editingSupplies, setEditingSupplies] = useState(null)
-  const [dataOrigin, setDataOrigin] = useState(null)
   const [dataNew, setDataNew] = useState(null)
   const [data, setData] = useState([])
-  const [reasigned, setReasigned] = useState(false)
+  const [hasReassignment, setHasReassignment] = useState(false)
   const [productStara, setProductStara] = useState(null)
   const [formDataStara, setFormDataStara] = useState({})
 
@@ -255,9 +253,37 @@ export const Create = ({
         }
       })
 
-      for (const model of modelsToLoad) {
-        await loadCatalog(model)
-      }
+      if (!Object.keys(details).length) return
+
+      const knownDependencies = catalogsReady
+        ? []
+        : Object.values(details).flatMap((detail) => {
+            const settings = detail?.settings || {}
+            const fields = [
+              ...(settings.dinamic?.body || []),
+              ...(settings.static?.body || []).flat(),
+            ]
+            const rows = [
+              ...Object.values(settings.dinamic?.values || {}),
+              settings.static?.values || {},
+            ]
+            return fields
+              .filter((field) => field.type === 'selectdinamic' && field.param)
+              .flatMap((field) => {
+                const modelParam = Object.values(models).find(
+                  (model) => model.model === field.param,
+                )?.field
+                return rows
+                  .filter((row) => row?.[modelParam])
+                  .map((row) => [field.model, modelParam, row[modelParam]])
+              })
+          })
+
+      await Promise.allSettled([
+        ...[...modelsToLoad].map((model) => loadCatalog(model)),
+        ...knownDependencies.map((args) => loadCatalog(...args)),
+      ])
+      setCatalogsReady(true)
 
       setDependentFields(dependentFieldsAux)
     }
@@ -266,52 +292,16 @@ export const Create = ({
   }, [details])
 
   useEffect(() => {
-    if (!production_order || !sizes) return
+    if (!production_order) return
 
-    const data = production_order.production_order_details
-      .filter((item) => item.model_type === 'App\\Models\\Product')
-      .map((item) => ({
-        location: item.destination,
-        reference: item.model.code,
-        product_id: item.model_id,
-        sizes: sizes.reduce((acc, size) => {
-          const quantity = item.production_order_detail_quantities.find(
-            (aux) => aux.size_id === size.id,
-          )
-
-          acc[size.id] = {
-            id: quantity?.id ?? null,
-            size_id: size.id,
-            name: size.name,
-            quantity: quantity?.quantity ?? 0,
-          }
-
-          return acc
-        }, {}),
-      }))
-
-    ;['NACIONAL', 'MEDELLIN', 'STARA'].forEach((location) => {
-      if (!data.some((item) => item.location === location)) {
-        data.push({
-          location,
-          reference: null,
-          product_id: null,
-          sizes: sizes.reduce((acc, size) => {
-            acc[size.id] = {
-              id: null,
-              size_id: size.id,
-              name: size.name,
-              quantity: 0,
-            }
-
-            return acc
-          }, {}),
-        })
-      }
-    })
-
-    setDataOrigin(data)
-  }, [production_order, sizes])
+    setDataNew([
+      {
+        production_order_id: production_order.id,
+        reassigned_details: [],
+        selected_rows: ['NACIONAL', 'MEDELLIN', 'STARA'],
+      },
+    ])
+  }, [production_order])
 
   useEffect(() => {
     if (!formData.sizes) return
@@ -354,14 +344,9 @@ export const Create = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      const response = await api.get(url, {
-        ...getConfig(),
-      })
-
-      return response.data
+      return await fetchCatalog(url)
     } catch (error) {
-      console.log(error)
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -466,34 +451,25 @@ export const Create = ({
     }
   }, [errors])*/
 
-  const calculateCascadeStockForSize = (sizeId, dataAux, dataModal) => {
-    const locationOrder = ['NACIONAL', 'MEDELLIN', 'STARA']
-
-    let pendingDemand = dataModal.reduce((total, row) => {
-      return total + Number(row.sizes?.[sizeId]?.quantity || 0)
-    }, 0)
-
-    const finalBalances = {}
-
-    locationOrder.forEach((loc) => {
-      const auxRow = dataAux.find((r) => r.location === loc)
-      const availableStock = Number(auxRow?.sizes?.[sizeId]?.quantity || 0)
-
-      if (pendingDemand > 0) {
-        if (availableStock >= pendingDemand) {
-          finalBalances[loc] = availableStock - pendingDemand
-          pendingDemand = 0
-        } else {
-          finalBalances[loc] = 0
-          pendingDemand -= availableStock
-        }
-      } else {
-        finalBalances[loc] = availableStock
-      }
-    })
-
-    return finalBalances
-  }
+  const buildReassignedOrigins = () =>
+    (hasReassignment ? dataNew || [] : [])
+      .map((origin) => ({
+        production_order_id: origin.production_order_id,
+        selected_rows: origin.selected_rows,
+        reassigned_details: origin.reassigned_details
+          .map((row) => ({
+            location: row.location,
+            sizes: Object.values(row.sizes)
+              .filter(
+                (size) =>
+                  Number(size.quantity) > 0 &&
+                  formData.sizes.some((item) => item.id === size.size_id),
+              )
+              .map((size) => ({ size_id: size.size_id, quantity: size.quantity })),
+          }))
+          .filter((row) => row.sizes.length > 0),
+      }))
+      .filter((origin) => origin.reassigned_details.length > 0)
 
   const handleSubmit = async () => {
     Swal.fire({
@@ -511,6 +487,8 @@ export const Create = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const reassignedOrigins = buildReassignedOrigins()
+
           const data_send = {
             technical_sheet_id: technical_sheet.id,
             product: {
@@ -532,7 +510,7 @@ export const Create = ({
                   },
                 }
 
-                if (detail.model_type !== 'App\\Models\\Operations') {
+                if (detail.model_type !== 'App\\Models\\Operation') {
                   settings.dinamic = {
                     ...detail.settings.dinamic,
                     values: Object.values(dinamicValues[detail.model_id] ?? {}),
@@ -548,8 +526,6 @@ export const Create = ({
             production_order: {
               cut: 'A',
               status: 'Pendiente',
-              reasigned_curve: reasigned,
-              production_order_id: production_order.id,
               production_order_details: [
                 ...data
                   .filter((item) => item.product_id !== null)
@@ -576,77 +552,10 @@ export const Create = ({
                   },
                 }
               : {}),
-            ...(reasigned
-              ? {
-                  reasigned_curve: true,
-                  production_order_id: production_order.id,
-                }
-              : {}),
+            reasigned_curve: reassignedOrigins.length > 0,
+            reassigned_origins: reassignedOrigins,
           }
 
-          if (reasigned) {
-            const updatedDataAux = dataOrigin.map((row) => {
-              const updatedSizes = {}
-
-              sizes?.forEach((size) => {
-                const sizeBalances = calculateCascadeStockForSize(size.id, dataOrigin, data)
-                const remainingQty =
-                  sizeBalances[row.location] ?? (row.sizes[size.id]?.quantity || 0)
-
-                updatedSizes[size.id] = {
-                  ...row.sizes[size.id],
-                  quantity: remainingQty,
-                }
-              })
-
-              return {
-                ...row,
-                sizes: updatedSizes,
-              }
-            })
-
-            const response = await edit(production_order.id, {
-              ...production_order,
-              fabric_id: production_order.fabric.model_id,
-              color_id: production_order.color[0].id,
-              reasigned_curve: false,
-              production_order_id: null,
-              production_order_details: [
-                {
-                  model_id: production_order.production_order_details.find(
-                    (item) => item.model_type === 'App\\Models\\Supply',
-                  ).model_id,
-                  model_type: 'App\\Models\\Supply',
-                  destination: null,
-                  rows: [
-                    {
-                      sizes: production_order.production_order_details
-                        .find((item) => item.model_type === 'App\\Models\\Supply')
-                        .production_order_detail_quantities.map((size) => ({
-                          id: size.id,
-                          size_id: size.size_id,
-                          quantity: size.quantity,
-                        })),
-                    },
-                  ],
-                },
-                ...updatedDataAux
-                  .filter((item) => item.product_id !== null)
-                  .map((item) => ({
-                    destination: item.location,
-                    model_id: item.product_id,
-                    model_type: 'App\\Models\\Product',
-                    sizes: Object.values(item.sizes)
-                      .filter((size) => size.id !== null)
-                      .map((size) => ({
-                        id: size.id,
-                        size_id: size.size_id,
-                        quantity: size.quantity,
-                      })),
-                  })),
-              ],
-            })
-          }
           const response = await create(data_send)
           setValidated(true)
           Toast.fire({
@@ -688,7 +597,13 @@ export const Create = ({
     }
   }
 
-  if (!technical_sheet || !production_order) {
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  if (!technical_sheet || !production_order || !catalogsReady) {
     return (
       <LoadingForm
         title="Cargando Información"
@@ -710,8 +625,9 @@ export const Create = ({
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
             onClick={() => handleSubmit(formData)}
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -746,7 +662,6 @@ export const Create = ({
           waistband_types={waistband_types}
           fetchEmployees={fetchEmployees}
           employees={employees}
-          handleSubmit={handleSubmit}
           errors={errors}
           validated={validated}
           formData={formData}
@@ -785,126 +700,139 @@ export const Create = ({
           técnica.
         </p>
 
-        <div className="custom-table-responsive font-inter">
-          <table className="table align-middle custom-corporate-table mb-0">
-            <thead>
-              <tr>
-                <th
-                  scope="col"
-                  className="text-dark fw-bold font-montserrat fs-base"
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  Tipo de Insumo
-                </th>
-                <th scope="col" className="text-dark fw-bold font-montserrat fs-base">
-                  Descripción
-                </th>
-                <th
-                  scope="col"
-                  className="text-dark fw-bold font-montserrat fs-base"
-                  style={{ minWidth: 220 }}
-                >
-                  Insumo
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {supply_types?.map((supply_type) => {
-                const hasError = !!errors?.[`supply.${supply_type.id}`]
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri">
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+              <thead>
+                <tr className="font-poppins">
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase text-nowrap"
+                    style={thStyle}
+                  >
+                    Tipo de Insumo
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase"
+                    style={thStyle}
+                  >
+                    Descripción
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-center align-middle text-uppercase"
+                    style={{ ...thStyle, minWidth: 220 }}
+                  >
+                    Insumo
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {supply_types?.map((supply_type) => {
+                  const hasError = !!errors?.[`supply.${supply_type.id}`]
 
-                return (
-                  <tr key={supply_type.id} className={hasError ? 'table-row-error' : ''}>
-                    <td className="text-slate font-inter">{supply_type.name}</td>
-                    <td className="text-slate font-inter">{supply_type.description}</td>
-                    <td
-                      className="d-flex gap-2 align-items-center justify-content-between position-relative"
-                      style={{ minHeight: '53px' }}
-                    >
-                      {editingSupplies === supply_type.id ? (
-                        <CFormSelect
-                          autoFocus
-                          className="custom-table-select"
-                          value={
-                            supplies[supply_type.id][tecSupplies?.[supply_type.id]?.id]?.value || ''
-                          }
-                          onChange={(e) => {
-                            handleSupplyChange(
-                              supply_type.id,
-                              supplies[supply_type.id][e.target.value].data,
-                            )
-                            setEditingSupplies(null)
-                          }}
-                          onBlur={() => setEditingSupplies(null)}
-                          placeholder="Seleccione..."
-                        >
-                          <option value={''}>Seleccione...</option>
-                          {Object.values(supplies[supply_type.id]).map((v) => (
-                            <option key={v.value} value={v.value}>
-                              {v.label}
-                            </option>
-                          ))}
-                        </CFormSelect>
-                      ) : (
-                        <span
-                          className="text-slate editable-span-trigger font-inter"
-                          onClick={() => setEditingSupplies(supply_type.id)}
-                        >
-                          {tecSupplies?.[supply_type.id]?.name || 'Seleccione...'}
-                        </span>
-                      )}
-                      {hasError && (
-                        <CPopover
-                          visible={openPopoverSupply?.id === supply_type.id}
-                          placement="left"
-                          onHide={() => setOpenPopoverSupply(null)}
-                          title={
-                            <div
-                              className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
-                              style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
+                  return (
+                    <tr key={supply_type.id} className={hasError ? 'table-row-error' : ''}>
+                      <td className="table-cell text-center fw-semibold">{supply_type.name}</td>
+                      <td className="table-cell text-center text-muted">
+                        {supply_type.description}
+                      </td>
+                      <td className="table-cell">
+                        <div className="d-flex gap-2 align-items-center justify-content-between position-relative">
+                          {editingSupplies === supply_type.id ? (
+                            <Select
+                              autoFocus
+                              value={
+                                Object.values(supplies[supply_type.id]).find(
+                                  (opt) =>
+                                    String(opt.value) ===
+                                    String(
+                                      supplies[supply_type.id][tecSupplies?.[supply_type.id]?.id]
+                                        ?.value || '',
+                                    ),
+                                ) ?? null
+                              }
+                              onChange={(selected) => {
+                                handleSupplyChange(
+                                  supply_type.id,
+                                  supplies[supply_type.id][selected.value].data,
+                                )
+                                setEditingSupplies(null)
+                              }}
+                              onBlur={() => setEditingSupplies(null)}
+                              options={Object.values(supplies[supply_type.id])}
+                              isSearchable
+                              filterOption={customFilterOption}
+                              className="w-100 font-montserrat"
+                              placeholder="Seleccione..."
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              styles={getSelectStyles()}
+                            />
+                          ) : (
+                            <span
+                              className="text-slate editable-span-trigger font-inter"
+                              onClick={() => setEditingSupplies(supply_type.id)}
                             >
-                              <BadgeAlert size={15} className="text-danger" />
-                              <span>Errores de validación</span>
-                            </div>
-                          }
-                          content={
-                            <div
-                              className="font-inter custom-popover-error fs-sm"
-                              style={{ maxWidth: '260px' }}
-                            >
-                              {errors?.[`supply.${supply_type.id}`].map((err, i) => (
+                              {tecSupplies?.[supply_type.id]?.name || 'Seleccione...'}
+                            </span>
+                          )}
+                          {hasError && (
+                            <CPopover
+                              visible={openPopoverSupply?.id === supply_type.id}
+                              placement="left"
+                              onHide={() => setOpenPopoverSupply(null)}
+                              title={
                                 <div
-                                  key={i}
-                                  className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                  className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                                  style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
                                 >
-                                  <span className="ws-pre-line">{err}</span>
+                                  <BadgeAlert size={15} className="text-danger" />
+                                  <span>Errores de validación</span>
                                 </div>
-                              ))}
-                            </div>
-                          }
-                        >
-                          <span
-                            className="d-flex align-items-center cursor-pointer"
-                            style={{ color: '#ef4444', paddingLeft: '4px' }}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setOpenPopoverSupply((prev) => {
-                                if (prev?.id === supply_type.id) {
-                                  return null
-                                }
-                                return { id: supply_type.id }
-                              })
-                            }}
-                          >
-                            <BadgeAlert size={16} />
-                          </span>
-                        </CPopover>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                              }
+                              content={
+                                <div
+                                  className="font-inter custom-popover-error fs-sm"
+                                  style={{ maxWidth: '260px' }}
+                                >
+                                  {errors?.[`supply.${supply_type.id}`].map((err, i) => (
+                                    <div
+                                      key={i}
+                                      className="d-flex align-items-start gap-2 p-1 rounded-2"
+                                    >
+                                      <span className="ws-pre-line">{err}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              }
+                            >
+                              <span
+                                className="d-flex align-items-center cursor-pointer"
+                                style={{ color: '#ef4444', paddingLeft: '4px' }}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setOpenPopoverSupply((prev) => {
+                                    if (prev?.id === supply_type.id) {
+                                      return null
+                                    }
+                                    return { id: supply_type.id }
+                                  })
+                                }}
+                              >
+                                <BadgeAlert size={16} />
+                              </span>
+                            </CPopover>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -928,19 +856,14 @@ export const Create = ({
         </div>
 
         <p className="text-muted mt-2 mb-3 font-poppins fs-sm">
-          Especifique las unidades de cada talla de la curva original que se utilizarán en esta
-          transformación.
+          Reasigne la curva del lote elegido o de otras referencias, o ingrese una curva propia.
         </p>
 
         <TransformationReassignmentCurve
           production_order={production_order}
           technical_sheet={technical_sheet}
-          sizes={sizes}
           sizes_now={formData?.sizes}
-          dataOrigin={dataOrigin}
-          setDataOrigin={setDataOrigin}
           trademarks={trademarks}
-          createProduct={createProduct}
           errors={
             !!errors
               ? Object.entries(errors)
@@ -953,20 +876,19 @@ export const Create = ({
                   }, {})
               : null
           }
-          errors_create={errors_create}
           dataNew={dataNew}
           setDataNew={setDataNew}
           data={data}
           setData={setData}
           formData={formData}
-          reasigned={reasigned}
-          setReasigned={setReasigned}
+          hasReassignment={hasReassignment}
+          setHasReassignment={setHasReassignment}
+          products={products}
+          fetchProducts={fetchProducts}
           productStara={productStara}
           setProductStara={setProductStara}
           formDataStara={formDataStara}
           setFormDataStara={setFormDataStara}
-          validated={validated}
-          findTrademarkByCode={findTrademarkByCode}
         />
       </div>
 

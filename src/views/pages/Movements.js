@@ -2,31 +2,28 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import MovementsService from '../../services/movements.service'
 import ProductionOrderDetailsService from '../../services/production_order_details.service'
+import ProductivityDetailsService from '../../services/productivity_details.service'
 import List from './movements/List'
 import Show from './movements/Show'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
-// Ingresos del primer proceso (Corte): su origen (model) no es el movimiento de otro proceso sino el turno de
-// productividad donde se registró el trabajo. Se completan como un traslado más (mismo destino del movimiento y
-// el proceso del turno) y se nombran "PRODUCTIVIDAD · TURNO dd/mm/aaaa", para que la tabla de ingresos, las
-// confirmaciones y aprobar o rechazar funcionen igual que con un traslado.
-const PRODUCTIVITY = 'App\\Models\\Productivity'
+const PRODUCTIVITY_DETAIL = 'App\\Models\\ProductivityDetail'
 
 const withProductivityOrigins = (movement) => ({
   ...movement,
   movement_details_input: (movement?.movement_details_input ?? []).map((detail) => {
-    if (detail.model_type !== PRODUCTIVITY || !detail.model) return detail
-    const date = String(detail.model.date ?? '')
-      .slice(0, 10)
-      .split('-')
-      .reverse()
-      .join('/')
+    if (detail.model_type !== PRODUCTIVITY_DETAIL || !detail.model) return detail
+    const shift = detail.model.productivity
     return {
       ...detail,
       model: {
         ...detail.model,
+        model_type: PRODUCTIVITY_DETAIL,
+        model_id: detail.model.id,
         production_order_detail_id: movement.production_order_detail_id,
         production_order_detail: movement.production_order_detail,
-        model: { ...detail.model.model, name: `PRODUCTIVIDAD · TURNO ${date}` },
+        model: { ...shift?.model, name: 'PRODUCTIVIDAD' },
       },
     }
   }),
@@ -39,6 +36,7 @@ const Movements = () => {
   const [movement, setMovement] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [statusesDetails, setStatusesDetails] = useState()
   const [optionDetails, setOptionDetails] = useState()
 
@@ -46,7 +44,6 @@ const Movements = () => {
   const [curveOriginal, setCurveOriginal] = useState()
 
   useEffect(() => {
-    console.log(view)
     if (view.name === 'show' && view.movement?.id) {
       findMovement(view.movement.id)
     }
@@ -58,7 +55,7 @@ const Movements = () => {
   }, [view])
 
   const changeView = (newView) => {
-    console.log(newView)
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -81,7 +78,6 @@ const Movements = () => {
       const response = await MovementsService.find(movement_id)
       setMovement(withProductivityOrigins(response.data.movement))
       setSizes(response.data.movement.production_order_detail.model.trademark.sizes || [])
-      console.log(response.data.movement.production_order_detail.production_order_detail_quantities)
       setCurveOriginal(
         response.data.movement.production_order_detail.production_order_detail_quantities.reduce(
           (acc, item) => {
@@ -173,13 +169,6 @@ const Movements = () => {
   const fethProductionOrderDetails = async (param) => {
     try {
       const response = await ProductionOrderDetailsService.all(param)
-      console.log(response)
-      console.log(
-        response.data.production_order_details.map((item) => ({
-          label: `${item.model.code}-${item.production_order.cut} | ${item.destination}`,
-          value: item.id,
-        })),
-      )
       setOptionDetails([
         ...response.data.production_order_details.map((item) => ({
           label: `${item.model.code}-${item.production_order.cut} | ${item.destination}`,
@@ -193,13 +182,41 @@ const Movements = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/movements', view.movement.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Movimientos' })}
+          />
+        )
       case 'show':
         return (
           <Show
             movement={movement}
-            errors={errors}
             sizes={sizes}
             curve_original={curveOriginal}
             save={save}
@@ -210,6 +227,7 @@ const Movements = () => {
             status_details={statusesDetails}
             fethProductionOrderDetails={fethProductionOrderDetails}
             opt_details={optionDetails}
+            productivity={ProductivityDetailsService.movement}
           />
         )
 

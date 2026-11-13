@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react'
-import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
+import {
+  CCard,
+  CFormInput,
+  CCol,
+  CButton,
+  CForm,
+  CFormFeedback,
+  CFormLabel,
+  CSpinner,
+} from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   UserRound,
@@ -13,12 +22,67 @@ import {
   Hospital,
   BanknoteArrowDown,
   CalendarRange,
-  Settings,
+  Workflow,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
+
+const workstationOptions = (processes) =>
+  (Array.isArray(processes) ? processes : []).flatMap((process) => {
+    const subprocesses = process.subprocesses ?? []
+    if (!subprocesses.length) {
+      return [
+        {
+          label: process.name,
+          level: 'process',
+          options: [{ value: process.id, label: process.name }],
+        },
+      ]
+    }
+    const leaves = subprocesses.filter((subprocess) => !subprocess.operations?.length)
+    const withOperations = subprocesses.filter((subprocess) => subprocess.operations?.length)
+    return [
+      ...(leaves.length
+        ? [
+            {
+              label: process.name,
+              level: 'process',
+              options: leaves.map((subprocess) => ({
+                value: subprocess.id,
+                label: subprocess.name,
+              })),
+            },
+          ]
+        : []),
+      ...withOperations.map((subprocess, index) => ({
+        label: subprocess.name,
+        level: 'subprocess',
+        parent: !leaves.length && index === 0 ? process.name : null,
+        options: subprocess.operations.map((operation) => ({
+          value: operation.id,
+          label: operation.name,
+          nested: true,
+        })),
+      })),
+    ]
+  })
+
+const formatWorkstationGroup = (group) =>
+  group.level === 'subprocess' ? (
+    <div>
+      {group.parent && <div className="mb-1">{group.parent}</div>}
+      <div className="ps-3">{group.label}</div>
+    </div>
+  ) : (
+    group.label
+  )
+
+const formatWorkstationOption = (option, { context }) =>
+  context === 'menu' && option.nested ? <span className="ps-3">{option.label}</span> : option.label
 
 const Create = ({
   onChangeView,
@@ -32,8 +96,18 @@ const Create = ({
   pension_funds,
   compensation_funds,
   areas,
+  processes,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     person_id: '',
     operation_center: '',
@@ -45,6 +119,7 @@ const Create = ({
     area_id: '',
     start_date: '',
     end_date: '',
+    workstation_id: '',
   })
 
   useEffect(() => {
@@ -68,28 +143,30 @@ const Create = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
-          const response = await onSubmit(formData)
+          const response = await onSubmit({
+            ...formData,
+            workstation_id: formData.workstation_id || null,
+          })
           setValidated(true)
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              person_id: '',
-              operation_center: '',
-              position_id: '',
-              risk_manager_id: '',
-              health_entity_id: '',
-              pension_fund_id: '',
-              compensation_fund_id: '',
-              area_id: '',
-              start_date: '',
-              end_date: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Empleados' })
-          }, 2510)
+          setFormData({
+            person_id: '',
+            operation_center: '',
+            position_id: '',
+            risk_manager_id: '',
+            health_entity_id: '',
+            pension_fund_id: '',
+            compensation_fund_id: '',
+            area_id: '',
+            start_date: '',
+            end_date: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Empleados' })
         } catch (error) {
           setValidated(true)
         }
@@ -111,6 +188,8 @@ const Create = ({
     }))
   }
 
+  const workstationErrors = [...(errorsOf('workstation_id') ?? [])]
+
   const customFilterOption = (option, rawInput) => {
     const words = rawInput.toLowerCase().split(' ')
     const label = option.label.toLowerCase()
@@ -124,7 +203,8 @@ const Create = ({
       Array.isArray(risk_managers) &&
       Array.isArray(health_entities) &&
       Array.isArray(pension_funds) &&
-      Array.isArray(compensation_funds)
+      Array.isArray(compensation_funds) &&
+      Array.isArray(processes)
     )
   ) {
     return (
@@ -184,47 +264,14 @@ const Create = ({
             placeholder={'Seleccione una persona'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.person_id
-                  ? '#dc3545'
-                  : !errors?.person_id && formData.person_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('person_id'),
+              isValid:
+                !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.person_id ? 'd-block' : 'd-none'}>
-            {errors?.person_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('person_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('person_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -234,7 +281,9 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.person_id && formData.person_id !== '' && validated ? 'd-block' : 'd-none'
+              !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id')
+                ? 'd-block'
+                : 'd-none'
             }
           >
             <div className="d-flex align-items-center gap-1">
@@ -253,12 +302,12 @@ const Create = ({
             name="start_date"
             value={formData.start_date}
             onChange={handleChange}
-            invalid={!!errors?.start_date}
-            valid={!errors?.start_date && formData.start_date !== '' && validated}
+            invalid={!!errorsOf('start_date')}
+            valid={!errorsOf('start_date') && formData.start_date !== '' && showValid('start_date')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.start_date?.map((error, index) => (
+            {errorsOf('start_date')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -293,12 +342,12 @@ const Create = ({
             }
             value={formData.end_date}
             onChange={handleChange}
-            invalid={!!errors?.end_date}
-            valid={!errors?.end_date && formData.end_date !== '' && validated}
+            invalid={!!errorsOf('end_date')}
+            valid={!errorsOf('end_date') && formData.end_date !== '' && showValid('end_date')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.end_date?.map((error, index) => (
+            {errorsOf('end_date')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -312,7 +361,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={5} sm={4}>
+        <CCol md={4} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <MapPinHouse size={15} /> Área
             <span className="required-mark">*</span>
@@ -353,45 +402,10 @@ const Create = ({
             placeholder={'Seleccione un área'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor:
-                  formData.area_id === '' && errors.position_id
-                    ? '#dc3545'
-                    : formData.area_id !== '' && validated
-                      ? '#198754'
-                      : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: formData.area_id === '' && errors.position_id,
+              isValid: formData.area_id !== '' && showValid('area_id'),
+            })}
           />
           <CFormFeedback
             invalid
@@ -404,7 +418,7 @@ const Create = ({
           </CFormFeedback>
           <CFormFeedback
             valid
-            className={formData.area_id !== '' && validated ? 'd-block' : 'd-none'}
+            className={formData.area_id !== '' && showValid('area_id') ? 'd-block' : 'd-none'}
           >
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
@@ -412,7 +426,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={7} sm={4}>
+        <CCol md={4} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Briefcase size={15} /> Cargo
             <span className="required-mark">*</span>
@@ -453,47 +467,14 @@ const Create = ({
             placeholder={'Seleccione un cargo'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.position_id
-                  ? '#dc3545'
-                  : !errors?.position_id && formData.position_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('position_id'),
+              isValid:
+                !errorsOf('position_id') && formData.position_id !== '' && showValid('position_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.position_id ? 'd-block' : 'd-none'}>
-            {errors?.position_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('position_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('position_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -503,7 +484,7 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.position_id && formData.position_id !== '' && validated
+              !errorsOf('position_id') && formData.position_id !== '' && showValid('position_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -514,7 +495,66 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={3} sm={4}>
+        <CCol md={4} sm={4}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Workflow size={15} /> Puesto de Trabajo
+          </CFormLabel>
+          <Select
+            classNamePrefix="react-select"
+            name="workstation_id"
+            value={
+              workstationOptions(processes)
+                .flatMap((group) => group.options)
+                .find((opt) => opt.value === Number(formData.workstation_id)) ?? null
+            }
+            onChange={(selected) =>
+              handleChange({
+                target: {
+                  name: 'workstation_id',
+                  value: selected?.value || '',
+                },
+              })
+            }
+            options={workstationOptions(processes)}
+            formatGroupLabel={formatWorkstationGroup}
+            formatOptionLabel={formatWorkstationOption}
+            isClearable
+            isSearchable
+            filterOption={customFilterOption}
+            className="w-100 font-montserrat"
+            placeholder={'Seleccione el puesto (opcional)'}
+            menuPortalTarget={document.body}
+            menuPosition="fixed"
+            styles={getSelectStyles({
+              isInvalid: workstationErrors.length,
+              isValid: formData.workstation_id !== '' && showValid('workstation_id'),
+            })}
+          />
+          <CFormFeedback invalid className={workstationErrors.length ? 'd-block' : 'd-none'}>
+            {workstationErrors.map((error, index) => (
+              <div key={index} className="d-flex align-items-center gap-1">
+                <BadgeAlert size={13} />
+                <small className="font-inter">{error}</small>
+              </div>
+            ))}
+          </CFormFeedback>
+          <CFormFeedback
+            valid
+            className={
+              !workstationErrors.length &&
+              formData.workstation_id !== '' &&
+              showValid('workstation_id')
+                ? 'd-block'
+                : 'd-none'
+            }
+          >
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato Válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={4} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Factory size={15} /> Centro de Operación
           </CFormLabel>
@@ -523,12 +563,16 @@ const Create = ({
             name="operation_center"
             value={formData.operation_center}
             onChange={handleChange}
-            invalid={!!errors?.operation_center}
-            valid={!errors?.operation_center && formData.operation_center !== '' && validated}
+            invalid={!!errorsOf('operation_center')}
+            valid={
+              !errorsOf('operation_center') &&
+              formData.operation_center !== '' &&
+              showValid('operation_center')
+            }
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.operation_center?.map((error, index) => (
+            {errorsOf('operation_center')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -542,7 +586,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={3} sm={4}>
+        <CCol md={4} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Administradora de Riesgos
             <span className="required-mark">*</span>
@@ -568,8 +612,12 @@ const Create = ({
                 },
               })
             }
-            invalid={!!errors?.risk_manager_id}
-            valid={!errors?.risk_manager_id && formData.risk_manager_id !== '' && validated}
+            invalid={!!errorsOf('risk_manager_id')}
+            valid={
+              !errorsOf('risk_manager_id') &&
+              formData.risk_manager_id !== '' &&
+              showValid('risk_manager_id')
+            }
             options={
               Array.isArray(risk_managers)
                 ? risk_managers.map((a) => ({
@@ -585,47 +633,16 @@ const Create = ({
             placeholder={'Seleccione una administradora'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.risk_manager_id
-                  ? '#dc3545'
-                  : !errors?.risk_manager_id && formData.risk_manager_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('risk_manager_id'),
+              isValid:
+                !errorsOf('risk_manager_id') &&
+                formData.risk_manager_id !== '' &&
+                showValid('risk_manager_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.risk_manager_id ? 'd-block' : 'd-none'}>
-            {errors?.risk_manager_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('risk_manager_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('risk_manager_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -635,7 +652,9 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.risk_manager_id && formData.risk_manager_id !== '' && validated
+              !errorsOf('risk_manager_id') &&
+              formData.risk_manager_id !== '' &&
+              showValid('risk_manager_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -646,7 +665,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6} sm={6}>
+        <CCol md={4} sm={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Hospital size={15} /> Entidad de Salud
             <span className="required-mark">*</span>
@@ -672,8 +691,12 @@ const Create = ({
                 },
               })
             }
-            invalid={!!errors?.health_entity_id}
-            valid={!errors?.health_entity_id && formData.health_entity_id !== '' && validated}
+            invalid={!!errorsOf('health_entity_id')}
+            valid={
+              !errorsOf('health_entity_id') &&
+              formData.health_entity_id !== '' &&
+              showValid('health_entity_id')
+            }
             options={
               Array.isArray(health_entities)
                 ? health_entities.map((e) => ({
@@ -689,47 +712,16 @@ const Create = ({
             placeholder={'Seleccione una entidad'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.health_entity_id
-                  ? '#dc3545'
-                  : !errors?.health_entity_id && formData.health_entity_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('health_entity_id'),
+              isValid:
+                !errorsOf('health_entity_id') &&
+                formData.health_entity_id !== '' &&
+                showValid('health_entity_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.health_entity_id ? 'd-block' : 'd-none'}>
-            {errors?.health_entity_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('health_entity_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('health_entity_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -739,7 +731,9 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.health_entity_id && formData.health_entity_id !== '' && validated
+              !errorsOf('health_entity_id') &&
+              formData.health_entity_id !== '' &&
+              showValid('health_entity_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -776,8 +770,12 @@ const Create = ({
                 },
               })
             }
-            invalid={!!errors?.pension_fund_id}
-            valid={!errors?.pension_fund_id && formData.pension_fund_id !== '' && validated}
+            invalid={!!errorsOf('pension_fund_id')}
+            valid={
+              !errorsOf('pension_fund_id') &&
+              formData.pension_fund_id !== '' &&
+              showValid('pension_fund_id')
+            }
             options={
               Array.isArray(pension_funds)
                 ? pension_funds.map((p) => ({
@@ -793,47 +791,16 @@ const Create = ({
             placeholder={'Seleccione un fondo de pensión'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.pension_fund_id
-                  ? '#dc3545'
-                  : !errors?.pension_fund_id && formData.pension_fund_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('pension_fund_id'),
+              isValid:
+                !errorsOf('pension_fund_id') &&
+                formData.pension_fund_id !== '' &&
+                showValid('pension_fund_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.pension_fund_id ? 'd-block' : 'd-none'}>
-            {errors?.pension_fund_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('pension_fund_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('pension_fund_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -843,7 +810,9 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.pension_fund_id && formData.pension_fund_id !== '' && validated
+              !errorsOf('pension_fund_id') &&
+              formData.pension_fund_id !== '' &&
+              showValid('pension_fund_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -880,9 +849,11 @@ const Create = ({
                 },
               })
             }
-            invalid={!!errors?.compensation_fund_id}
+            invalid={!!errorsOf('compensation_fund_id')}
             valid={
-              !errors?.compensation_fund_id && formData.compensation_fund_id !== '' && validated
+              !errorsOf('compensation_fund_id') &&
+              formData.compensation_fund_id !== '' &&
+              showValid('compensation_fund_id')
             }
             options={
               Array.isArray(compensation_funds)
@@ -899,32 +870,19 @@ const Create = ({
             placeholder={'Seleccione una caja de compensación'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.compensation_fund_id
-                  ? '#dc3545'
-                  : !errors?.compensation_fund_id &&
-                      formData.compensation_fund_id !== '' &&
-                      validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('compensation_fund_id'),
+              isValid:
+                !errorsOf('compensation_fund_id') &&
+                formData.compensation_fund_id !== '' &&
+                showValid('compensation_fund_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.compensation_fund_id ? 'd-block' : 'd-none'}>
-            {errors?.compensation_fund_id?.map((error, index) => (
+          <CFormFeedback
+            invalid
+            className={!!errorsOf('compensation_fund_id') ? 'd-block' : 'd-none'}
+          >
+            {errorsOf('compensation_fund_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -934,7 +892,9 @@ const Create = ({
           <CFormFeedback
             valid
             className={
-              !errors?.compensation_fund_id && formData.compensation_fund_id !== '' && validated
+              !errorsOf('compensation_fund_id') &&
+              formData.compensation_fund_id !== '' &&
+              showValid('compensation_fund_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -957,8 +917,9 @@ const Create = ({
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

@@ -1,12 +1,23 @@
 import { useState } from 'react'
-import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
+import {
+  CCard,
+  CFormInput,
+  CCol,
+  CButton,
+  CForm,
+  CFormFeedback,
+  CFormLabel,
+  CSpinner,
+} from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import { useSelector } from 'react-redux'
 
 const Edit = ({
   product,
@@ -18,8 +29,17 @@ const Edit = ({
   onSubmit,
   errors,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [categorySelected, setCategorySelected] = useState(null)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
   useEffect(() => {
@@ -34,14 +54,16 @@ const Edit = ({
     }
   }, [product])
 
-  const isInvalidTrademark = !!errors?.trademark_id
-  const isValidTrademark = !errors?.trademark_id && formData.trademark_id !== '' && validated
+  const isInvalidTrademark = !!errorsOf('trademark_id')
+  const isValidTrademark =
+    !errorsOf('trademark_id') && formData.trademark_id !== '' && showValid('trademark_id')
 
   const isInvalidCategory = validated && !categorySelected
   const isValidCategory = validated && !!categorySelected
 
-  const isInvalidSubcategory = !!errors?.subcategory_id
-  const isValidSubcategory = !errors?.subcategory_id && formData.subcategory_id !== '' && validated
+  const isInvalidSubcategory = !!errorsOf('subcategory_id')
+  const isValidSubcategory =
+    !errorsOf('subcategory_id') && formData.subcategory_id !== '' && showValid('subcategory_id')
 
   useEffect(() => {
     if (!categorySelected) return
@@ -64,6 +86,7 @@ const Edit = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(product.id, formData)
           setValidated(true)
@@ -71,10 +94,8 @@ const Edit = ({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({})
-            onChangeView({ name: 'list', title: 'Listar Productos' })
-          }, 2510)
+          setFormData({})
+          onChangeView({ name: 'list', title: 'Listar Productos' })
         } catch (error) {
           setValidated(true)
         }
@@ -135,12 +156,12 @@ const Edit = ({
             disabled={true}
             value={formData.code}
             onChange={handleChange}
-            invalid={!!errors?.code}
-            valid={!errors?.code && formData.code !== '' && validated}
+            invalid={!!errorsOf('code')}
+            valid={!errorsOf('code') && formData.code !== '' && showValid('code')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.code?.map((error, index) => (
+            {errorsOf('code')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter ws-pre-line">{error}</small>
@@ -165,11 +186,13 @@ const Edit = ({
             value={product?.trademark.name}
             disabled
             className="font-montserrat custom-input"
-            invalid={!!errors?.trademark_id}
-            valid={!errors?.trademark_id && formData.trademark_id !== '' && validated}
+            invalid={!!errorsOf('trademark_id')}
+            valid={
+              !errorsOf('trademark_id') && formData.trademark_id !== '' && showValid('trademark_id')
+            }
           />
           <CFormFeedback invalid>
-            {errors?.trademark_id?.map((error, index) => (
+            {errorsOf('trademark_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter ws-pre-line">{error}</small>
@@ -194,11 +217,13 @@ const Edit = ({
             value={trademarks.find((trademark) => trademark.value === formData.trademark_id)?.group}
             disabled
             className="font-montserrat custom-input"
-            invalid={!!errors?.trademark_id}
-            valid={!errors?.trademark_id && formData.trademark_id !== '' && validated}
+            invalid={!!errorsOf('trademark_id')}
+            valid={
+              !errorsOf('trademark_id') && formData.trademark_id !== '' && showValid('trademark_id')
+            }
           />
           <CFormFeedback invalid>
-            {errors?.trademark_id?.map((error, index) => (
+            {errorsOf('trademark_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter ws-pre-line">{error}</small>
@@ -241,47 +266,10 @@ const Edit = ({
             placeholder={'Seleccione una categoría'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: isInvalidCategory
-                  ? 'var(--kanri-danger)'
-                  : isValidCategory
-                    ? 'var(--kanri-success)'
-                    : 'var(--kanri-gray-200)',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: 'var(--kanri-blue)',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
-                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({ isInvalid: isInvalidCategory, isValid: isValidCategory })}
           />
           <CFormFeedback invalid className={isInvalidCategory ? 'd-block' : 'd-none'}>
-            {errors?.subcategory_id?.map((error, index) => (
+            {errorsOf('subcategory_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -313,8 +301,12 @@ const Edit = ({
                 ['subcategory_id']: selected?.value,
               }))
             }
-            invalid={!!errors?.subcategory_id}
-            valid={!errors?.subcategory_id && formData.subcategory_id !== '' && validated}
+            invalid={!!errorsOf('subcategory_id')}
+            valid={
+              !errorsOf('subcategory_id') &&
+              formData.subcategory_id !== '' &&
+              showValid('subcategory_id')
+            }
             options={subcategories}
             isDisabled={!Array.isArray(subcategories)}
             isSearchable
@@ -323,47 +315,10 @@ const Edit = ({
             placeholder={'Seleccione una subcategoría'}
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: isInvalidTrademark
-                  ? 'var(--kanri-danger)'
-                  : isValidTrademark
-                    ? 'var(--kanri-success)'
-                    : 'var(--kanri-gray-200)',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: 'var(--kanri-blue)',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? 'var(--kanri-gray-100)' : 'var(--kanri-surface)',
-                color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({ isInvalid: isInvalidTrademark, isValid: isValidTrademark })}
           />
           <CFormFeedback invalid className={isInvalidSubcategory ? 'd-block' : 'd-none'}>
-            {errors?.subcategory_id?.map((error, index) => (
+            {errorsOf('subcategory_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -389,8 +344,9 @@ const Edit = ({
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

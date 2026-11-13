@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
 import ProductionOrdersService from '../../services/production_orders.service'
 import ProcessesService from '../../services/processes.service'
 import Show from './productionSchedule/Show'
 
 const ProductionSchedules = () => {
-  const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'Cronograma de Produccion' })
   const [data, setData] = useState()
   const [errors, setErrors] = useState(null)
@@ -14,7 +12,7 @@ const ProductionSchedules = () => {
 
   useEffect(() => {
     if (processes) return
-    fetchProcesses({ in_production_order: true })
+    fetchProcesses({ in_production_order: true, with_typologies: 1 })
   }, [processes])
 
   const fetchProductionOrders = async (technical_sheet_id = null, params) => {
@@ -33,15 +31,46 @@ const ProductionSchedules = () => {
   const fetchProcesses = async (params) => {
     try {
       const response = await ProcessesService.all(params)
+      const rows = Array.isArray(response.data.processes) ? response.data.processes : []
+      const typologies = [
+        ...new Map(
+          rows.flatMap((type) => type.typologies).map((typology) => [typology.id, typology]),
+        ).values(),
+      ]
+        .sort(
+          (a, b) =>
+            String(a.settings?.code ?? '').localeCompare(
+              String(b.settings?.code ?? ''),
+              undefined,
+              { numeric: true },
+            ) || a.id - b.id,
+        )
+        .map((typology, position) => ({ ...typology, position }))
+
       setProcesses(
-        Array.isArray(response.data.processes)
-          ? response.data.processes.map((type) => ({
+        rows.map((type) => {
+          const own = typologies.filter((typology) =>
+            type.typologies.some((item) => item.id === typology.id),
+          )
+
+          return {
+            label: type.name,
+            value: type.id,
+            id: type.id,
+            name: type.name,
+            typologies: own,
+            typologyOptions: {
               label: type.name,
-              value: type.id,
-              id: type.id,
-              name: type.name,
-            }))
-          : [],
+              options: own.map((typology) => ({
+                ...typology,
+                label: typology.name,
+                value: `${type.id}_${typology.id}`,
+                process_id: type.id,
+                process_name: type.name,
+              })),
+            },
+          }
+        }),
       )
     } catch (error) {
       setErrors(error?.error || error)

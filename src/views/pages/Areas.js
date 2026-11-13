@@ -5,6 +5,8 @@ import List from './areas/List'
 import Create from './areas/Create'
 import Edit from './areas/Edit'
 import Positions from './Positions'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Areas = () => {
   const dispatch = useDispatch()
@@ -13,6 +15,7 @@ const Areas = () => {
   const [area, setArea] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -26,6 +29,7 @@ const Areas = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -95,8 +99,41 @@ const Areas = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline(
+        '/organizational_structure/areas',
+        view.area.id,
+        {
+          page,
+          per_page: 20,
+        },
+      )
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Áreas' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createArea} errors={errors} />
 
@@ -117,7 +154,6 @@ const Areas = () => {
             onChangeView={changeView}
             deleteArea={deleteArea}
             restore={restore}
-            errors={errors}
           />
         )
     }

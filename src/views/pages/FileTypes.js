@@ -5,6 +5,8 @@ import List from './fileTypes/List'
 import Create from './fileTypes/Create'
 import Edit from './fileTypes/Edit'
 import FileSubtypes from './FileSubtypes'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const FileTypes = () => {
   const dispatch = useDispatch()
@@ -13,6 +15,7 @@ const FileTypes = () => {
   const [fileType, setFileType] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
@@ -29,6 +32,7 @@ const FileTypes = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -98,8 +102,37 @@ const FileTypes = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/typification/file_types', view.file_type.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Archivo' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createFileType} errors={errors} />
 
@@ -125,7 +158,6 @@ const FileTypes = () => {
             onChangeView={changeView}
             deleteFileType={deleteFileType}
             restore={restore}
-            errors={errors}
           />
         )
     }

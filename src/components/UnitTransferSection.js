@@ -7,13 +7,14 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CFormSelect,
+  CSpinner,
 } from '@coreui/react'
 import { Group, AlertTriangle, Save, ArrowRight, RefreshCcw, X } from 'lucide-react'
 import { thStyle, thStyleGroup, tableSelectStyles } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
+import { useSelector } from 'react-redux'
 
 export const UnitTransferSection = ({
   movement,
@@ -24,7 +25,9 @@ export const UnitTransferSection = ({
   after_processes,
   save,
   opt_details,
+  transferable,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
   const [transferQuantities, setTransferQuantities] = useState({})
   const [movementDetailSizeId, setMovementDetailSizeId] = useState(null)
@@ -41,10 +44,17 @@ export const UnitTransferSection = ({
     return acc
   }, {})
 
-  const availableTotal = Object.values(availableBySize).reduce(
+  const curveTotal = Object.values(availableBySize).reduce(
     (total, quantity) => total + Number(quantity || 0),
     0,
   )
+
+  const transferCap =
+    !isReassignmentMode && transferable !== null && transferable !== undefined
+      ? Number(transferable)
+      : null
+
+  const availableTotal = transferCap === null ? curveTotal : Math.min(curveTotal, transferCap)
 
   const requestedTotal = Object.values(transferQuantities).reduce(
     (total, quantity) => total + Number(quantity || 0),
@@ -245,25 +255,18 @@ export const UnitTransferSection = ({
     if (!/^\d*$/.test(value)) {
       return
     }
-    console.log(sizeId, value)
 
     const currentValue = Number(transferQuantities[sizeId] || 0)
     const numericValue = value === '' ? 0 : Number(value)
 
     const otherRequestedTotal = requestedTotal - currentValue
 
-    console.log(numericValue, availableTotal, requestedTotal, currentValue, otherRequestedTotal)
-
     const limitedValue = Math.min(numericValue, Math.max(0, availableTotal - otherRequestedTotal))
-
-    console.log(limitedValue)
 
     const nextQuantities = {
       ...transferQuantities,
       [sizeId]: limitedValue,
     }
-
-    console.log(nextQuantities)
 
     setTransferQuantities(nextQuantities)
 
@@ -574,7 +577,6 @@ export const UnitTransferSection = ({
 
   const canTransferProcesses = isReassignmentMode ? canTransferInReassignment : canTransferNormally
 
-  console.log(transferQuantities)
   return (
     <>
       <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
@@ -1050,6 +1052,37 @@ export const UnitTransferSection = ({
           </table>
         </div>
 
+        {transferCap !== null && transferCap < curveTotal && (
+          <div
+            className="px-3 py-2 d-flex align-items-center"
+            style={{
+              borderTop: '1px solid var(--kanri-gray-200)',
+              backgroundColor: 'var(--kanri-amber-wash)',
+              gap: '8px',
+            }}
+          >
+            <AlertTriangle
+              className="flex-shrink-0"
+              size={17}
+              strokeWidth={2}
+              style={{ color: '#D97706' }}
+            />
+            <span className="font-poppins fs-xs" style={{ color: 'var(--kanri-warning-dark)' }}>
+              {transferCap > 0 ? (
+                <>
+                  Solo puedes trasladar <strong>{transferCap}</strong> unidades a otro proceso: las
+                  que ya pasaron por todos los puestos que exige la ficha técnica.
+                </>
+              ) : (
+                <>
+                  Aún no hay unidades para trasladar a otro proceso: el lote no ha pasado por todos
+                  los puestos que exige la ficha técnica.
+                </>
+              )}
+            </span>
+          </div>
+        )}
+
         {pendingDistributionTargets.length > 0 && (
           <div
             className="px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2"
@@ -1507,10 +1540,10 @@ export const UnitTransferSection = ({
           <CButton
             size="sm"
             className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-            disabled={distributionPending !== 0}
+            disabled={saving || distributionPending !== 0}
             onClick={saveDistribution}
           >
-            <Save size={16} />
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />}
             Guardar
           </CButton>
         </CModalFooter>

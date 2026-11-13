@@ -13,7 +13,7 @@
  * @module routes
  */
 
-import React, { useState } from 'react'
+import React from 'react'
 
 const Dashboard = React.lazy(() => import('./views/pages/Dashboard'))
 const Profile = React.lazy(() => import('./views/pages/Profile'))
@@ -41,7 +41,6 @@ const BackTypes = React.lazy(() => import('./views/pages/BackTypes'))
 const WaistbandTypes = React.lazy(() => import('./views/pages/WaistbandTypes'))
 const Categories = React.lazy(() => import('./views/pages/Categories'))
 const Subcategories = React.lazy(() => import('./views/pages/Subcategories'))
-const Audits = React.lazy(() => import('./views/pages/Audits'))
 const Processes = React.lazy(() => import('./views/pages/Processes'))
 const WashTones = React.lazy(() => import('./views/pages/WashTones'))
 const Colors = React.lazy(() => import('./views/pages/Colors'))
@@ -53,9 +52,8 @@ const ManagementCollection = React.lazy(() => import('./views/pages/ManagementCo
 const Products = React.lazy(() => import('./views/pages/Products'))
 const ManagementProduction = React.lazy(() => import('./views/pages/ManagementProduction'))
 const FileTypes = React.lazy(() => import('./views/pages/FileTypes'))
-const FileSubtypes = React.lazy(() => import('./views/pages/FileSubtypes'))
 const PersonTypes = React.lazy(() => import('./views/pages/PersonTypes'))
-const DocumentTypes = React.lazy(() => import('./views/pages/DocumentTypes'))
+const Countries = React.lazy(() => import('./views/pages/Countries'))
 const Banks = React.lazy(() => import('./views/pages/Banks'))
 const AccountTypes = React.lazy(() => import('./views/pages/AccountTypes'))
 const ProductionSchedules = React.lazy(() => import('./views/pages/ProductionSchedules'))
@@ -63,6 +61,7 @@ const Reports = React.lazy(() => import('./views/pages/Reports'))
 const Typologies = React.lazy(() => import('./views/pages/Typologies'))
 const Movements = React.lazy(() => import('./views/pages/Movements'))
 const Productivity = React.lazy(() => import('./views/pages/Productivity'))
+const Dashboards = React.lazy(() => import('./views/pages/Dashboards'))
 const StopTypes = React.lazy(() => import('./views/pages/StopTypes'))
 const Rules = React.lazy(() => import('./views/pages/Rules'))
 /**
@@ -77,16 +76,11 @@ const Rules = React.lazy(() => import('./views/pages/Rules'))
  * @example
  * // Route renders when URL matches '/dashboard'
  * { path: '/dashboard', name: 'Dashboard', element: Dashboard }
- *
- * @example
- * // Route with exact match required
- * { path: '/base', name: 'Base', element: Cards, exact: true }
  */
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/account_types', name: 'Tipos de Cuenta', element: AccountTypes },
   { path: '/areas', name: 'Áreas', element: Areas },
-  { path: '/audits', name: 'Auditoría', element: Audits },
   { path: '/back_types', name: 'Tipos de Trasero', element: BackTypes },
   { path: '/banks', name: 'Bancos', element: Banks },
   { path: '/blood_types', name: 'Tipos de Sangre', element: BloodTypes },
@@ -118,10 +112,12 @@ const routes = [
   { path: '/people', name: 'Personas', element: People },
   { path: '/permissions', name: 'Permisos', element: Permissions },
   { path: '/person_types', name: 'Tipos de Personas', element: PersonTypes },
+  { path: '/countries', name: 'Países', element: Countries },
   { path: '/pieces', name: 'Piezas', element: Pieces },
   { path: '/processes', name: 'Procesos', element: Processes },
   { path: '/production_schedule', name: 'Cronograma de Producción', element: ProductionSchedules },
   { path: '/productivity', name: 'Productividad', element: Productivity },
+  { path: '/dashboards', name: 'Tableros', element: Dashboards },
   { path: '/products', name: 'Productos', element: Products },
   { path: '/profile', name: 'Perfil', element: Profile },
   { path: '/reports', name: 'Reportes', element: Reports },

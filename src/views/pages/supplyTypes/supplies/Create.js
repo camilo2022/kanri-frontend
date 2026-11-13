@@ -1,15 +1,34 @@
-import api from '../../../../API/api'
-import { getConfig } from '../../../../axiosConfig'
 import { useState, useEffect } from 'react'
-import { CCard, CFormInput, CCol, CButton, CForm, CFormFeedback, CFormLabel } from '@coreui/react'
-import { IoIosReturnRight, IoMdArrowDropright } from 'react-icons/io'
+import {
+  CCard,
+  CFormInput,
+  CCol,
+  CButton,
+  CForm,
+  CFormFeedback,
+  CFormLabel,
+  CSpinner,
+} from '@coreui/react'
+import { IoMdArrowDropright } from 'react-icons/io'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
+import LoadingForm from '@/components/LoadingForm'
 
-const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
+const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, models }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -18,36 +37,41 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
     class: {},
   })
   const [catalogsData, setCatalogsData] = useState({})
+  const [catalogsReady, setCatalogsReady] = useState(false)
 
   useEffect(() => {
-    if (!supply_type?.settings) return
+    if (!supply_type?.settings) {
+      setCatalogsReady(true)
+      return
+    }
 
     const loadAllCatalogs = async () => {
       const modelsToLoad = new Set()
       const dependentFieldsAux = []
       const settings = supply_type?.settings || []
 
-      for (const field of settings?.form) {
-        if (field.type === 'selectdinamic' && !field.param && !catalogsData[field.model]) {
+      for (const field of settings?.form || []) {
+        const param =
+          field.param || Object.values(models).find((item) => item.model === field.model)?.param
+
+        if (field.type === 'selectdinamic' && !param && !catalogsData[field.model]) {
           modelsToLoad.add(field.model)
         }
 
-        if (field.type === 'selectdinamic' && field.param && !catalogsData[field.model]) {
-          const aux = Object.values(models).find((item) => item.model === field.param)
+        if (field.type === 'selectdinamic' && param && !catalogsData[field.model]) {
+          const aux = Object.values(models).find((item) => item.model === param)
           dependentFieldsAux.push({
             model: field.model,
-            dependency: { model: field.param, param: field[aux.field] },
+            dependency: { model: param, param: field[aux.field] },
           })
         }
       }
 
-      for (const model of modelsToLoad) {
-        await loadCatalog(model)
-      }
-
-      for (const depent of dependentFieldsAux) {
-        await loadCatalog(depent.model, depent.dependency)
-      }
+      await Promise.allSettled([
+        ...[...modelsToLoad].map((model) => loadCatalog(model)),
+        ...dependentFieldsAux.map((depent) => loadCatalog(depent.model, depent.dependency)),
+      ])
+      setCatalogsReady(true)
     }
 
     loadAllCatalogs()
@@ -62,13 +86,9 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
         url = url.replace(`{${aux.field}}`, dependencyValue.param)
       }
 
-      const response = await api.get(url, {
-        ...getConfig(),
-      })
-
-      return response.data
+      return await fetchCatalog(url)
     } catch (error) {
-      throw error.response?.data || { message: 'Error desconocido' }
+      throw error
     }
   }
 
@@ -140,6 +160,7 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit({
             ...formData,
@@ -152,14 +173,12 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              description: '',
-              supply_type_id: supply_type.id,
-            })
-            onChangeView({ name: 'list', title: 'Listar Insumos' })
-          }, 2510)
+          setFormData({
+            name: '',
+            description: '',
+            supply_type_id: supply_type.id,
+          })
+          onChangeView({ name: 'list', title: 'Listar Insumos' })
         } catch (error) {
           setValidated(true)
         }
@@ -202,6 +221,16 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
     return words.every((word) => label.includes(word))
   }
 
+  if (!catalogsReady) {
+    return (
+      <LoadingForm
+        title="Cargando formulario"
+        subtitle="Un momento mientras se carga la información..."
+        height="400px"
+      />
+    )
+  }
+
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
@@ -219,12 +248,12 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -248,12 +277,14 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            invalid={!!errors?.description}
-            valid={!errors?.description && formData.description !== '' && validated}
+            invalid={!!errorsOf('description')}
+            valid={
+              !errorsOf('description') && formData.description !== '' && showValid('description')
+            }
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.description?.map((error, index) => (
+            {errorsOf('description')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -283,12 +314,13 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
                     label: dataGet(optionPath, opt, ''),
                   }
                 })
-          const isInvalid =
-            !!errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`]
+          const isInvalid = !!errorsOf(
+            !input.model ? `values.${input.field}` : `class.${input.field}`,
+          )
           const isValid =
-            !errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`] &&
+            !errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`) &&
             formData[!input.model ? `values` : `class`][input.field] &&
-            validated
+            showValid(!input.model ? `values.${input.field}` : `class.${input.field}`)
           return (
             <CCol md={6} key={input.id}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
@@ -303,12 +335,12 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
                     value={formData?.[`${input.field}`]}
                     onChange={(e) => handleChange(e, input.cardinality, input.type)}
                     invalid={
-                      !!errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`]
+                      !!errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`)
                     }
                     valid={
-                      !errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`] &&
+                      !errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`) &&
                       formData[!input.model ? `values` : `class`][input.field] &&
-                      validated
+                      showValid(!input.model ? `values.${input.field}` : `class.${input.field}`)
                     }
                     placeholder="Ingrese..."
                     className="font-montserrat custom-input"
@@ -328,12 +360,12 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
                     value={formData?.[`${input.field}`]}
                     onChange={(e) => handleChange(e, input.cardinality, input.type)}
                     invalid={
-                      !!errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`]
+                      !!errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`)
                     }
                     valid={
-                      !errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`] &&
+                      !errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`) &&
                       formData[!input.model ? `values` : `class`][input.field] &&
-                      validated
+                      showValid(!input.model ? `values.${input.field}` : `class.${input.field}`)
                     }
                     placeholder="Ingrese..."
                     className="font-montserrat custom-input"
@@ -363,81 +395,23 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
                   isSearchable
                   filterOption={customFilterOption}
                   className="font-montserrat"
-                  placeholder={'Selecciona uno o varios...'}
+                  placeholder={
+                    input.cardinality === 'multiple'
+                      ? 'Selecciona uno o varios...'
+                      : 'Seleccione una opción'
+                  }
                   menuPortalTarget={document.body}
                   menuPosition="fixed"
-                  styles={{
-                    control: (base, state) => ({
-                      ...base,
-                      backgroundColor: 'var(--kanri-surface)',
-                      borderColor: isInvalid
-                        ? 'var(--kanri-danger)'
-                        : isValid
-                          ? 'var(--kanri-success)'
-                          : 'var(--kanri-gray-200)',
-                      boxShadow: 'none',
-                      borderRadius: '0.375rem',
-                      minHeight: '38px',
-                      maxHeight: '38px',
-                      overflow: 'hidden',
-                      '&:hover': {
-                        borderColor: 'var(--kanri-blue)',
-                        boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                      },
-                    }),
-                    valueContainer: (base) => ({
-                      ...base,
-                      flexWrap: 'nowrap',
-                      overflowX: 'auto',
-                    }),
-                    multiValue: (base) => ({
-                      ...base,
-                      minWidth: 'max-content',
-                    }),
-                    multiValueLabel: (base) => ({
-                      ...base,
-                      whiteSpace: 'nowrap',
-                    }),
-                    input: (base) => ({
-                      ...base,
-                      color: 'var(--kanri-gray-900)',
-                      margin: 0,
-                    }),
-                    indicatorsContainer: (base) => ({
-                      ...base,
-                      height: '38px',
-                    }),
-                    singleValue: (base) => ({ ...base, color: 'var(--kanri-gray-900)' }),
-                    menuPortal: (base) => ({
-                      ...base,
-                      zIndex: 9999,
-                      fontFamily: 'Montserrat, sans-serif',
-                    }),
-                    menu: (base) => ({
-                      ...base,
-                      backgroundColor: 'var(--kanri-surface)',
-                      zIndex: 9999,
-                      borderRadius: '0.375rem',
-                      overflow: 'hidden',
-                    }),
-                    menuList: (base) => ({
-                      ...base,
-                      padding: 0,
-                    }),
-                    option: (base, state) => ({
-                      ...base,
-                      backgroundColor: state.isFocused
-                        ? 'var(--kanri-gray-100)'
-                        : 'var(--kanri-surface)',
-                      color: state.isSelected ? 'var(--kanri-blue-dark)' : 'var(--kanri-gray-900)',
-                      fontWeight: state.isSelected ? 'bold' : '',
-                    }),
-                  }}
+                  styles={getSelectStyles({
+                    isInvalid: isInvalid,
+                    isValid: isValid,
+                    isMulti: true,
+                  })}
                 />
               )}
-              {errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`] && (
+              {errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`) && (
                 <div className="invalid-feedback d-block">
-                  {errors[!input.model ? `values.${input.field}` : `class.${input.field}`].map(
+                  {errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`).map(
                     (error, index) => (
                       <div key={index} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />
@@ -447,9 +421,9 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
                   )}
                 </div>
               )}
-              {!errors?.[!input.model ? `values.${input.field}` : `class.${input.field}`] &&
+              {!errorsOf(!input.model ? `values.${input.field}` : `class.${input.field}`) &&
                 formData[!input.model ? `values` : `class`][input.field] &&
-                validated && (
+                showValid(!input.model ? `values.${input.field}` : `class.${input.field}`) && (
                   <div className="valid-feedback d-block">
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
@@ -472,8 +446,9 @@ const Create = ({ supply_type, onChangeView, onSubmit, errors, models }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

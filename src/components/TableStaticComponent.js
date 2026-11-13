@@ -1,7 +1,6 @@
 import {
   CFormInput,
   CButton,
-  CFormSelect,
   CFormFeedback,
   CFormTextarea,
   CFormCheck,
@@ -13,6 +12,7 @@ import { useState } from 'react'
 import FieldRules from '@/components/FieldRules'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 
 const TableStaticComponent = ({
   data,
@@ -813,6 +813,17 @@ const TableStaticComponent = ({
     ) || [1]),
   )
 
+  const fieldTypeOptions = fieldTypes.map((group) => ({
+    label: group.name,
+    options: group.options,
+  }))
+
+  const fieldTypeValues = fieldTypes.flatMap((group) => group.options)
+
+  const isInvalidType = !!errors?.errors?.[`settings.schema.static.body.type`] && validated
+  const isValidType =
+    !errors?.errors?.[`settings.schema.static.body.type`] && auxTd.type !== '' && validated
+
   return (
     <>
       <div
@@ -935,9 +946,7 @@ const TableStaticComponent = ({
                           style={{ height: '30px' }}
                           value={auxHeader.rowspan}
                           onChange={(e) => {
-                            structure?.body?.forEach((row) => {
-                              const usedCols = row.reduce((acc, cell) => acc + cell.colspan, 0)
-                            })
+                            structure?.body?.forEach((row) => {})
                             let value = e.target.value
                             if (value === '') {
                               setAuxHeader({
@@ -1340,18 +1349,13 @@ const TableStaticComponent = ({
                 </div>
                 <div className="d-flex flex-column gap-1">
                   <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
-                  <CFormSelect
-                    size="sm"
-                    className="font-inter shadow-sm custom-input fs-xs"
-                    value={auxTd.type}
-                    invalid={!!errors?.errors?.[`settings.schema.static.body.type`] && validated}
-                    valid={
-                      !errors?.errors?.[`settings.schema.static.body.type`] &&
-                      auxTd.type !== '' &&
-                      validated
+                  <Select
+                    value={
+                      fieldTypeValues.find((opt) => String(opt.value) === String(auxTd.type)) ??
+                      null
                     }
-                    onChange={(e) => {
-                      const type = e.target.value
+                    onChange={(selected) => {
+                      const type = selected.value
                       const defaultRules = {
                         text: ['string'],
                         textarea: ['string'],
@@ -1369,25 +1373,16 @@ const TableStaticComponent = ({
                         rules: defaultRules[type] || [],
                       })
                     }}
-                  >
-                    {Array.isArray(fieldTypes) ? (
-                      <>
-                        <option value="">Seleccione un tipo de dato</option>
-                        {fieldTypes.map((option) => (
-                          <optgroup key={option.name} label={option.name}>
-                            {option.options?.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </>
-                    ) : (
-                      <option disabled>Cargando tipos de dato...</option>
-                    )}
-                  </CFormSelect>
-                  <CFormFeedback invalid>
+                    options={fieldTypeOptions}
+                    isSearchable
+                    filterOption={customFilterOption}
+                    className="w-100 font-montserrat fs-xs"
+                    placeholder="Seleccione un tipo de dato"
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={getSelectStyles({ isInvalid: isInvalidType, isValid: isValidType })}
+                  />
+                  <CFormFeedback invalid className={isInvalidType ? 'd-block' : 'd-none'}>
                     {errors?.errors?.[`settings.schema.static.body.type`]?.map((error, i) => (
                       <div key={i} className="d-flex align-items-center gap-1">
                         <BadgeAlert size={13} />

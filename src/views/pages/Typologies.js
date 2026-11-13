@@ -5,6 +5,8 @@ import ProcessesService from '../../services/processes.service'
 import List from './typologies/List'
 import Create from './typologies/Create'
 import Edit from './typologies/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Typologies = () => {
   const dispatch = useDispatch()
@@ -13,11 +15,13 @@ const Typologies = () => {
   const [typology, setTypology] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [processes, setProcesses] = useState()
 
   useEffect(() => {
     setLoading(true)
     setTypology('')
+    setProcesses(null)
     fetchProcesses()
     if (view.name === 'list') {
       dispatch({ type: 'set', action: 'Listar Tipologias' })
@@ -28,6 +32,7 @@ const Typologies = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -107,8 +112,37 @@ const Typologies = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/typification/typologies', view.typology.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipologias' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -139,7 +173,6 @@ const Typologies = () => {
             onChangeView={changeView}
             deleteTypology={deleteTypology}
             restore={restore}
-            errors={errors}
           />
         )
     }

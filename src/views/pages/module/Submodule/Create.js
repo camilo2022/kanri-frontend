@@ -12,7 +12,7 @@ import {
   CDropdown,
   CDropdownToggle,
   CDropdownMenu,
-  CFormSelect,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
@@ -32,9 +32,20 @@ import Swal from 'sweetalert2'
 import * as FaIcons from 'react-icons/fa'
 import LoadingForm from '@/components/LoadingForm'
 import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
 
 const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [searchTerm, setSearchTerm] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const iconsPerPage = 80
@@ -62,6 +73,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit(formData)
           setValidated(true)
@@ -69,15 +81,13 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({
-              name: '',
-              icon: '',
-              url: '',
-              permission_id: '',
-            })
-            onChangeView({ name: 'list', title: 'Listar Submódulos' })
-          }, 2510)
+          setFormData({
+            name: '',
+            icon: '',
+            url: '',
+            permission_id: '',
+          })
+          onChangeView({ name: 'list', title: 'Listar Submódulos' })
         } catch (error) {
           setValidated(true)
         }
@@ -147,12 +157,12 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -174,14 +184,14 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           </CFormLabel>
           <CDropdown className="w-100" autoClose="outside">
             <CInputGroup
-              className={`${errors?.icon ? 'is-invalid' : ''}
-                          ${!errors?.icon && formData.icon && validated ? 'is-valid' : ''}`}
+              className={`${errorsOf('icon') ? 'is-invalid' : ''}
+                          ${!errorsOf('icon') && formData.icon && showValid('icon') ? 'is-valid' : ''}`}
             >
               <CInputGroupText
                 className={`
                   bg-white
-                  ${errors?.icon ? 'border-danger text-danger' : ''}
-                  ${!errors?.icon && formData.icon && validated ? 'border-success text-success' : ''}
+                  ${errorsOf('icon') ? 'border-danger text-danger' : ''}
+                  ${!errorsOf('icon') && formData.icon && showValid('icon') ? 'border-success text-success' : ''}
                 `}
               >
                 {formData.icon ? (
@@ -198,8 +208,8 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
                 caret={false}
                 className={`
                   form-control text-start font-montserrat d-flex align-items-center justify-content-between input-custom
-                  ${errors?.icon ? 'is-invalid' : ''}
-                  ${!errors?.icon && formData.icon && validated ? 'is-valid' : ''}
+                  ${errorsOf('icon') ? 'is-invalid' : ''}
+                  ${!errorsOf('icon') && formData.icon && showValid('icon') ? 'is-valid' : ''}
                 `}
                 variant="outline"
               >
@@ -265,7 +275,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
               )}
             </CDropdownMenu>
           </CDropdown>
-          {errors?.icon && (
+          {errorsOf('icon') && (
             <div className="invalid-feedback d-block">
               {errors.icon.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
@@ -275,7 +285,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
               ))}
             </div>
           )}
-          {!errors?.icon && formData.icon && validated && (
+          {!errorsOf('icon') && formData.icon && showValid('icon') && (
             <div className="valid-feedback d-block">
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
@@ -305,12 +315,12 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
                 },
               })
             }}
-            invalid={!!errors?.url}
-            valid={!errors?.url && formData.url !== '' && validated}
+            invalid={!!errorsOf('url')}
+            valid={!errorsOf('url') && formData.url !== '' && showValid('url')}
             className="font-montserrat input-custom"
           />
           <CFormFeedback invalid>
-            {errors?.url?.map((error, index) => (
+            {errorsOf('url')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -368,47 +378,16 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
             classNamePrefix="react-select"
             menuPortalTarget={document.body}
             menuPosition="fixed"
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: !!errors?.permission_id
-                  ? '#dc3545'
-                  : !errors?.permission_id && formData.permission_id !== '' && validated
-                    ? '#198754'
-                    : '#dbdfe6',
-                boxShadow: 'none',
-                borderRadius: '0.375rem',
-                '&:hover': {
-                  borderColor: '#1857b6',
-                  boxShadow: '0 0 0 0.2rem rgba(13, 110, 253, 0.25)',
-                },
-              }),
-              menuPortal: (base) => ({
-                ...base,
-                zIndex: 9999,
-                fontFamily: 'Montserrat, sans-serif',
-              }),
-              menu: (base) => ({
-                ...base,
-                zIndex: 9999,
-                borderRadius: '0.375rem',
-                overflow: 'hidden',
-              }),
-              menuList: (base) => ({
-                ...base,
-                padding: 0,
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? '#f1f3f5' : 'white',
-                color: state.isSelected ? '#1b3761' : '#212529',
-                fontWeight: state.isSelected ? 'bold' : '',
-                borderRadius: '0px',
-              }),
-            }}
+            styles={getSelectStyles({
+              isInvalid: !!errorsOf('permission_id'),
+              isValid:
+                !errorsOf('permission_id') &&
+                formData.permission_id !== '' &&
+                showValid('permission_id'),
+            })}
           />
-          <CFormFeedback invalid className={!!errors?.permission_id ? 'd-block' : 'd-none'}>
-            {errors?.permission_id?.map((error, index) => (
+          <CFormFeedback invalid className={!!errorsOf('permission_id') ? 'd-block' : 'd-none'}>
+            {errorsOf('permission_id')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -418,7 +397,9 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           <CFormFeedback
             valid
             className={
-              !errors?.permission_id && formData.permission_id !== '' && validated
+              !errorsOf('permission_id') &&
+              formData.permission_id !== '' &&
+              showValid('permission_id')
                 ? 'd-block'
                 : 'd-none'
             }
@@ -441,8 +422,9 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

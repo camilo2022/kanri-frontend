@@ -3,7 +3,6 @@ import { CFormInput, CRow, CCol, CFormLabel, CFormTextarea, CFormCheck } from '@
 import AppTooltip from '@/components/AppTooltip'
 import { useEffect } from 'react'
 import {
-  Sheet,
   ImagePlus,
   BadgeCheck,
   BadgeAlert,
@@ -16,6 +15,7 @@ import {
 import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import LoadingImage from '@/components/LoadingImage'
 
 const EditableField = ({
   label,
@@ -144,10 +144,12 @@ const InformationTransformation = ({
   const isInvalidEmployee = !!errors?.['technical_sheet.pattern_maker_id']
   const isValidEmployee =
     !errors?.['technical_sheet.pattern_maker_id'] && formData?.pattern_maker_id !== '' && validated
-  const isInvalidPhotoD = !!errors?.['photo_d.file']
-  const isValidPhotoD = !errors?.['photo_d.file'] && photoDPreview !== '' && validated
-  const isInvalidPhotoT = !!errors?.['photo_t.file']
-  const isValidPhotoT = !errors?.['photo_t.file'] && photoTPreview !== '' && validated
+  const isInvalidPhotoD = !!errors?.['technical_sheet.photo_d.file']
+  const isValidPhotoD =
+    !errors?.['technical_sheet.photo_d.file'] && photoDPreview !== '' && validated
+  const isInvalidPhotoT = !!errors?.['technical_sheet.photo_t.file']
+  const isValidPhotoT =
+    !errors?.['technical_sheet.photo_t.file'] && photoTPreview !== '' && validated
 
   const STATUS_BADGE_STYLES = {
     Pendiente: 'badge-status-pending',
@@ -431,7 +433,7 @@ const InformationTransformation = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoDPreview.preview || photoDPreview.path}
                         alt="Foto Delantera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoD ? 'image-valid' : isInvalidPhotoD ? 'image-invalid' : 'border'}`}
@@ -458,9 +460,9 @@ const InformationTransformation = ({
                     </div>
                   )}
                 </label>
-                {errors?.['photo_d.file'] && (
+                {errors?.['technical_sheet.photo_d.file'] && (
                   <div className="invalid-feedback d-block">
-                    {errors?.['photo_d.file'].map((message, index) => (
+                    {errors?.['technical_sheet.photo_d.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
                         <small className="font-inter ws-pre-line">{message}</small>
@@ -468,7 +470,7 @@ const InformationTransformation = ({
                     ))}
                   </div>
                 )}
-                {!errors?.['photo_d.file'] && validated && (
+                {!errors?.['technical_sheet.photo_d.file'] && validated && (
                   <div className="valid-feedback d-block">
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
@@ -540,7 +542,7 @@ const InformationTransformation = ({
                           </div>
                         )}
                       </div>
-                      <img
+                      <LoadingImage
                         src={photoTPreview.preview || photoTPreview.path}
                         alt="Foto Trasera"
                         className={`w-100 object-fit-contain img-fluid rounded ${isValidPhotoT ? 'image-valid' : isInvalidPhotoT ? 'image-invalid' : 'border'}`}
@@ -567,9 +569,9 @@ const InformationTransformation = ({
                     </div>
                   )}
                 </label>
-                {errors?.['photo_t.file'] && (
+                {errors?.['technical_sheet.photo_t.file'] && (
                   <div className="invalid-feedback d-block">
-                    {errors?.['photo_t.file'].map((message, index) => (
+                    {errors?.['technical_sheet.photo_t.file'].map((message, index) => (
                       <div key={index} className="d-flex gap-1 align-items-start">
                         <BadgeAlert size={13} className="flex-shrink-0 mt-1" />
                         <small className="font-inter ws-pre-line">{message}</small>
@@ -577,7 +579,7 @@ const InformationTransformation = ({
                     ))}
                   </div>
                 )}
-                {!errors?.['photo_t.file'] && validated && (
+                {!errors?.['technical_sheet.photo_t.file'] && validated && (
                   <div className="valid-feedback d-block">
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
@@ -595,7 +597,7 @@ const InformationTransformation = ({
               <EditableField
                 label={'Código'}
                 editing={editingField === 'code'}
-                error={errors?.code}
+                error={errors?.['technical_sheet.code']}
                 valid={formData?.code !== '' && validated}
                 validated={validated}
                 editor={
@@ -603,10 +605,11 @@ const InformationTransformation = ({
                     ref={(el) => (inputRefs.current.code = el)}
                     type="text"
                     name="code"
+                    maxLength={11}
                     value={formData?.code}
                     onChange={(e) => handleChange('code', e.target.value)}
-                    invalid={!!errors?.code}
-                    valid={!errors?.code && formData?.code !== '' && validated}
+                    invalid={!!errors?.['technical_sheet.code']}
+                    valid={!errors?.['technical_sheet.code'] && formData?.code !== '' && validated}
                     className="font-montserrat input-custom"
                     placeholder="Ingrese un código"
                     onBlur={() => setEditingField(null)}
@@ -616,7 +619,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.code ? 'placeholder' : ''
-                    } ${validated ? (errors?.code ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.code'] ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('code')}
                   >
                     {!!formData?.code
@@ -1579,7 +1582,7 @@ const InformationTransformation = ({
             <X size={20} />
           </button>
 
-          <img
+          <LoadingImage
             className="object-fit-contain rounded-12"
             src={showFullscreen}
             alt="preview"

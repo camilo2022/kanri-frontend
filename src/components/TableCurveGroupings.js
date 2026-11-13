@@ -19,7 +19,16 @@ import {
   thStyleSpcf,
 } from '@/components/StyleManagementCollection'
 
-const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors }) => {
+const TableCurveGroupings = ({
+  sizes,
+  data,
+  fabric,
+  rows,
+  setRows,
+  color,
+  errors,
+  rowErrors = [],
+}) => {
   const [info, setInfo] = useState(null)
   const [focusedInput, setFocusedInput] = useState(null)
   const [limits, setLimits] = useState(null)
@@ -137,7 +146,6 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
         </div>
       )
     } else if (diferencia < 0) {
-      const unidadesFaltantes = Math.abs(diferencia)
       return (
         <div className="d-flex align-items-center justify-content-center gap-1 cursor-pointer">
           <span className="fw-bold text-danger fs-sm">{diferencia}</span>
@@ -205,7 +213,7 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
             </span>
             {errors?.length > 0 && (
               <CPopover
-                visible={openPopover?.table === 'gorup'}
+                visible={openPopover?.table === 'group'}
                 placement="top"
                 onHide={() => setOpenPopover(null)}
                 title={
@@ -380,7 +388,7 @@ const TableCurveGroupings = ({ sizes, data, fabric, rows, setRows, color, errors
                   {sizes.map((size) => (
                     <td
                       key={size.id}
-                      className="py-2 px-2 text-muted text-center border-end border-light align-middle"
+                      className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${rowErrors.includes(rowIndex) ? 'table-cell-have-errors' : ''}`}
                     >
                       <CFormInput
                         type="number"

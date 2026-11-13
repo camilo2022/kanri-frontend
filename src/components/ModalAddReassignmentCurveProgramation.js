@@ -8,6 +8,7 @@ import {
   CModalFooter,
   CPopover,
   CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import { Plus, BadgeAlert, Save, Layers, ArrowDownRight } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
@@ -16,6 +17,7 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
+import { useSelector } from 'react-redux'
 
 const ModalAddReassignmentCurveProgramation = ({
   products,
@@ -27,12 +29,9 @@ const ModalAddReassignmentCurveProgramation = ({
   onReassignmentsChange,
   onOrderChange,
   technical_sheet,
-  dataModal,
   production_changes,
-  selectedReference,
   production_reassignments,
   sizes,
-  data,
   errors,
   openModalReasigned,
   setOpenModalReasigned,
@@ -42,6 +41,7 @@ const ModalAddReassignmentCurveProgramation = ({
   hasReassignment,
   setHasReassignment,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [optReasigned, setOptReasigned] = useState([])
   const [activeReferenceId, setActiveReferenceId] = useState(null)
   const [curvesByReference, setCurvesByReference] = useState({})
@@ -87,6 +87,8 @@ const ModalAddReassignmentCurveProgramation = ({
       .forEach((item) => {
         item.technical_sheet?.production_orders
           ?.filter((production_order) => {
+            if (production_order.in_traceability) return false
+
             const hasCurve =
               production_changes?.[item.technical_sheet.id]?.orders?.[production_order.id]?.curve
 
@@ -1697,8 +1699,9 @@ const ModalAddReassignmentCurveProgramation = ({
             size="sm"
             className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleSubmit()}
+            disabled={saving}
           >
-            <Save size={16} />
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />}
             Guardar
           </CButton>
         </CModalFooter>

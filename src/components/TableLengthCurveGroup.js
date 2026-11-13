@@ -3,7 +3,7 @@ import { RulerDimensionLine, BadgeAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { thStyle } from '@/components/StyleManagementCollection'
 
-const TableLengthCurveGroup = ({ sizes, rows, aux, setAux, errors, larges }) => {
+const TableLengthCurveGroup = ({ rows, aux, setAux, errors, generalErrors, larges }) => {
   const [focusedInput, setFocusedInput] = useState(null)
   const [openPopover, setOpenPopover] = useState({})
 
@@ -53,7 +53,7 @@ const TableLengthCurveGroup = ({ sizes, rows, aux, setAux, errors, larges }) => 
     <>
       <div className="bg-white border rounded-3 overflow-hidden border-kanri">
         <div
-          className="d-flex align-items-center justify-content-between px-3 py-2"
+          className={`d-flex align-items-center justify-content-between px-3 py-2 ${generalErrors?.length > 0 ? 'header-switch-container-error' : ''}`}
           style={{ borderBottom: '1px solid var(--kanri-gray-200)' }}
         >
           <div className="d-flex align-items-center text-center gap-2">
@@ -66,6 +66,47 @@ const TableLengthCurveGroup = ({ sizes, rows, aux, setAux, errors, larges }) => 
             >
               LARGO POR AGRUPACIÓN DE CURVA
             </span>
+            {generalErrors?.length > 0 && (
+              <CPopover
+                visible={openPopover?.table === 'length'}
+                placement="top"
+                onHide={() => setOpenPopover(null)}
+                title={
+                  <div
+                    className="d-flex align-items-center gap-2 font-montserrat fw-bold fs-sm"
+                    style={{ color: 'var(--kanri-danger-dark)', padding: '2px 0' }}
+                  >
+                    <BadgeAlert size={15} className="text-danger" />
+                    <span>Errores de validación</span>
+                  </div>
+                }
+                content={
+                  <div
+                    className="font-inter custom-popover-error fs-sm"
+                    style={{ maxWidth: '260px' }}
+                  >
+                    {generalErrors.map((err, i) => (
+                      <div key={i} className="d-flex align-items-start gap-2 p-1 rounded-2">
+                        <span className="ws-pre-line">{err}</span>
+                      </div>
+                    ))}
+                  </div>
+                }
+              >
+                <span
+                  className="d-flex align-items-center cursor-pointer"
+                  style={{ color: '#ef4444' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setOpenPopover((prev) =>
+                      prev?.table === 'length' ? null : { table: 'length' },
+                    )
+                  }}
+                >
+                  <BadgeAlert size={16} />
+                </span>
+              </CPopover>
+            )}
           </div>
         </div>
         <div className="table-responsive" style={{ maxHeight: '250px', overflowY: 'auto' }}>

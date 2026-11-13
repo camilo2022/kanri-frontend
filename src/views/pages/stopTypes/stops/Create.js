@@ -7,7 +7,7 @@ import {
   CForm,
   CFormFeedback,
   CFormLabel,
-  CFormCheck,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
@@ -20,9 +20,19 @@ import {
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
+import { useSelector } from 'react-redux'
 
 const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
+  const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
+  const [sentData, setSentData] = useState(null)
+  const isChanged = (key) =>
+    !!sentData &&
+    String(key)
+      .split('.')
+      .some((part) => part in formData && formData[part] !== sentData[part])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
+  const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -46,6 +56,7 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSentData(formData)
         try {
           const response = await onSubmit({
             stop_type_id: formData.stop_type_id,
@@ -105,12 +116,12 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errors?.name}
-            valid={!errors?.name && formData.name !== '' && validated}
+            invalid={!!errorsOf('name')}
+            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.name?.map((error, index) => (
+            {errorsOf('name')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -134,12 +145,14 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            invalid={!!errors?.description}
-            valid={!errors?.description && formData.description !== '' && validated}
+            invalid={!!errorsOf('description')}
+            valid={
+              !errorsOf('description') && formData.description !== '' && showValid('description')
+            }
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>
-            {errors?.description?.map((error, index) => (
+            {errorsOf('description')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>
@@ -164,8 +177,10 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
               name="range_time"
               value={formData.range_time}
               onChange={handleChange}
-              invalid={!!errors?.range_time}
-              valid={!errors?.range_time && formData.range_time !== '' && validated}
+              invalid={!!errorsOf('range_time')}
+              valid={
+                !errorsOf('range_time') && formData.range_time !== '' && showValid('range_time')
+              }
               className="font-montserrat custom-input"
             />
             <CFormFeedback valid>
@@ -188,8 +203,9 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add "
             type="submit"
+            disabled={saving}
           >
-            <Save size={16} /> Guardar
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
           </CButton>
         </div>
       </CForm>

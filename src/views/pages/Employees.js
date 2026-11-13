@@ -9,10 +9,13 @@ import PensionFundsService from '../../services/pension_funds.service'
 import CompensationFundsService from '../../services/compensation_funds.service'
 import AreasService from '../../services/areas.service'
 import RolesService from '../../services/roles.service'
+import ProcessesService from '../../services/processes.service'
 import List from './employees/List'
 import Create from './employees/Create'
 import Edit from './employees/Edit'
 import Show from './employees/Show'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Employees = () => {
   const dispatch = useDispatch()
@@ -27,24 +30,32 @@ const Employees = () => {
   const [areas, setAreas] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [employee, setEmployee] = useState()
   const [role, setRole] = useState()
   const [permissions, setPermissions] = useState()
+  const [processes, setProcesses] = useState()
 
   useEffect(() => {
     if (view.name === 'show' && view.employee?.id) {
       findEmployee(view.employee.id)
       if (view.employee.user?.roles.length > 0) findRole(view.employee.user?.roles[0].id)
     }
+    if (view.name === 'create' || view.name === 'edit') {
+      setPositions(null)
+    }
     if (view.name === 'edit' && view.employee?.id) {
-      findEmployee(view.employee.id)
+      findEmployee(view.employee.id).then((response) => {
+        const area_id = response.data.employee.position?.area?.[0]?.id
+        if (area_id) allPositions(area_id)
+      })
       allPeople()
-      allPositions()
       allRiskManagers()
       allHealthEntities()
       allPensiondFunds()
       allCompensationFunds()
       allAreas()
+      allProcesses()
     }
     if (view.name === 'create') {
       allPeople({ with_employee: false })
@@ -53,6 +64,7 @@ const Employees = () => {
       allPensiondFunds()
       allCompensationFunds()
       allAreas()
+      allProcesses()
     }
     setEmployee('')
     setLoading(true)
@@ -62,6 +74,7 @@ const Employees = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
@@ -190,6 +203,15 @@ const Employees = () => {
     }
   }
 
+  const allProcesses = async () => {
+    try {
+      const response = await ProcessesService.all()
+      setProcesses(response.data.processes)
+    } catch (error) {
+      setErrors(error.error)
+    }
+  }
+
   const deleteEmployee = async (id) => {
     try {
       const response = await EmployeesService.destroy(id)
@@ -221,8 +243,37 @@ const Employees = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/employees', view.employee.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Empleados' })}
+          />
+        )
       case 'create':
         return (
           <Create
@@ -237,6 +288,7 @@ const Employees = () => {
             pension_funds={pensiondFunds}
             compensation_funds={compensationFunds}
             areas={areas}
+            processes={processes}
           />
         )
 
@@ -255,7 +307,7 @@ const Employees = () => {
             pension_funds={pensiondFunds}
             compensation_funds={compensationFunds}
             areas={areas}
-            loading={loading}
+            processes={processes}
           />
         )
 
@@ -267,7 +319,6 @@ const Employees = () => {
             findRole={findRole}
             permissions={permissions}
             onChangeView={changeView}
-            loading={loading}
           />
         )
 

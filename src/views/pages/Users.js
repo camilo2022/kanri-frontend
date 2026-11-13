@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import AuditService from '../../services/audits.service'
 import UserService from '../../services/users.service'
 import RoleService from '../../services/roles.service'
 import EmployeesService from '../../services/employees.service'
@@ -7,8 +8,9 @@ import ProcessesService from '../../services/processes.service'
 import List from './user/List'
 import Create from './user/Create'
 import Edit from './user/Edit'
+import AuditTimeline from '@/components/AuditTimeline'
 import ManagementPermissions from './user/ManagementPermissions'
-import ManagementProcesses from './user/ManagementProcesses'
+import ManagementWorkflow from './user/ManagementWorkflow'
 
 const Users = () => {
   const dispatch = useDispatch()
@@ -20,10 +22,12 @@ const Users = () => {
   const [user, setUser] = useState()
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     setLoading(true)
     setUser('')
+    setTimeline({ audits: [], pagination: null })
     if (view.name === 'management_permissions' && view.user?.id) {
       findUser(view.user.id)
       allRoles()
@@ -190,8 +194,38 @@ const Users = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/users', view.user.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Usuarios' })}
+          />
+        )
+
       case 'create':
         return (
           <Create
@@ -219,7 +253,7 @@ const Users = () => {
 
       case 'management_processes':
         return (
-          <ManagementProcesses
+          <ManagementWorkflow
             user={user}
             onChangeView={changeView}
             errors={errors}

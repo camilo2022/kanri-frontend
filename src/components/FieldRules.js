@@ -1,7 +1,8 @@
-import { cibVisualStudioCode } from '@coreui/icons'
-import { CFormInput, CFormFeedback, CFormCheck, CButton, CFormSelect } from '@coreui/react'
+import { CFormInput, CFormFeedback, CFormCheck, CButton } from '@coreui/react'
 import { BadgeCheck, BadgeAlert, Plus, Trash2 } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 
 const FIELD_RULES = {
   text: {
@@ -41,6 +42,9 @@ const FIELD_RULES = {
   },
 }
 
+const RuleBlock = ({ inline, children }) =>
+  inline ? <div className="col d-flex flex-column gap-2">{children}</div> : children
+
 function FieldRules({
   type,
   element,
@@ -58,10 +62,10 @@ function FieldRules({
   basePath,
   structure,
   setStructure,
-  setStructureAux,
   setAuxTd,
   clave,
   itemRequired = true,
+  inline = false,
 }) {
   const [options, setOptions] = useState([''])
 
@@ -120,10 +124,40 @@ function FieldRules({
       : updateFieldStatic('options', newOptions.join(','))
   }
 
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
+  }
+
+  const modelSelected =
+    Object.entries(models || {}).find(([_, value]) => value?.model === element?.model)?.[0] || ''
+
+  const isInvalidModel = !!errors?.[`${basePath}.rules.model`] && validated
+  const isValidModel =
+    !errors?.[`${basePath}.rules.model`] &&
+    Object.entries(models || {}).find(([_, value]) => value?.model === element?.model)?.[0] !==
+      '' &&
+    validated &&
+    (ind === 'static' || editingIndex === index)
+
+  const modelOptions = Object.entries(models || {}).map(([key, value]) => ({
+    value: key,
+    label: value.label,
+  }))
+
+  const dependOptions = Object.values(structure?.body || {})
+    .filter((val) => val.field !== element?.field)
+    .map((value) => ({ value: value.field, label: value.label }))
+
+  const columnOptions = Object.entries(
+    Object.values(models || {}).find((model) => model.field === element?.depend)?.columns || {},
+  ).map(([key, value]) => ({ value: key, label: value }))
+
   return (
-    <div className="d-flex flex-column gap-2 mt-2">
+    <div className={inline ? 'row g-2 mt-0' : 'd-flex flex-column gap-2 mt-2'}>
       {config.rules.includes('min') && (
-        <>
+        <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">
             {type === 'number' ? 'INICIO DE RANGO' : 'MINIMO DE CARACTERES'}
           </label>
@@ -161,11 +195,11 @@ function FieldRules({
               <small className="font-inter fw-lighter">Dato Válido</small>
             </div>
           </CFormFeedback>
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('max') && (
-        <>
+        <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">
             {type === 'number' ? 'FIN DE RANGO' : 'MÁXIMO DE CARACTERES'}
           </label>
@@ -203,11 +237,11 @@ function FieldRules({
               <small className="font-inter fw-lighter">Dato Válido</small>
             </div>
           </CFormFeedback>
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('regex') && (
-        <>
+        <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">EXPRESIÓN REGULAR (REGEX)</label>
           <CFormInput
             size="sm"
@@ -246,11 +280,11 @@ function FieldRules({
                 </div>
               </CFormFeedback>
             )}
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('after') && (
-        <>
+        <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">FECHA INICIO LIMITE</label>
           <CFormInput
             size="sm"
@@ -285,11 +319,11 @@ function FieldRules({
               <small className="font-inter fw-lighter">Dato Válido</small>
             </div>
           </CFormFeedback>
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('before') && (
-        <>
+        <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">FECHA FIN LIMITE</label>
           <CFormInput
             size="sm"
@@ -330,11 +364,11 @@ function FieldRules({
                 </div>
               </CFormFeedback>
             )}
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('options') && (
-        <div className="d-flex flex-column gap-2 mt-2">
+        <div className={`${inline ? 'col-12 ' : ''}d-flex flex-column gap-2 mt-2`}>
           <label className="text-muted fw-bold fs-2xs">OPCIONES</label>
           <div
             className={`d-flex flex-column gap-2 p-2 rounded-3 border ${
@@ -402,48 +436,36 @@ function FieldRules({
       )}
 
       {config.rules.includes('select') && (
-        <>
+        <RuleBlock inline={inline}>
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR MODELO</label>
-            <CFormSelect
-              size="sm"
-              className="font-inter shadow-sm custom-input fs-xs"
+            <Select
               value={
-                Object.entries(models).find(([_, value]) => value?.model === element?.model)?.[0] ||
-                ''
+                modelOptions.find((opt) => String(opt.value) === String(modelSelected)) ?? null
               }
-              invalid={!!errors?.[`${basePath}.rules.model`] && validated}
-              valid={
-                !errors?.[`${basePath}.rules.model`] &&
-                Object.entries(models).find(
-                  ([_, value]) => value?.model === element?.model,
-                )?.[0] !== '' &&
-                validated &&
-                (ind === 'static' || editingIndex === index)
-              }
-              onChange={(e) => {
+              onChange={(selected) => {
                 if (!clave) {
                   if (ind === 'static') {
                     setAuxTd((prev) => {
-                      prev.field = models[e.target.value].field || ''
+                      prev.field = models[selected.value].field || ''
                       return prev
                     })
                   } else {
                     setStructure((prev) => {
-                      prev.body[index].field = models[e.target.value].field || ''
-                      prev.body[index].param = models[e.target.value].param || ''
+                      prev.body[index].field = models[selected.value].field || ''
+                      prev.body[index].param = models[selected.value].param || ''
                       return prev
                     })
                   }
                 } else {
-                  updateField(index, 'field', models[e.target.value].field)
+                  updateField(index, 'field', models[selected.value].field)
                 }
 
                 const cleanedRules = (field || []).filter(
                   (rule) => !rule.startsWith('exists') && !rule.startsWith('unique'),
                 )
                 let newRules = []
-                if (models[e.target.value].field === 'employee_id') {
+                if (models[selected.value].field === 'employee_id') {
                   newRules = [
                     ...cleanedRules,
                     'exists:employees,id,deleted_at,NULL',
@@ -452,21 +474,28 @@ function FieldRules({
                 } else {
                   newRules = [
                     ...cleanedRules,
-                    `exists:subitems,id,item_id,${models[e.target.value].model}::ITEM_ID`,
+                    `exists:subitems,id,item_id,${models[selected.value].model}::ITEM_ID`,
                   ]
                 }
 
                 ind !== 'static'
-                  ? updateRules(index, newRules, e.target.value)
-                  : updateRulesStatic(newRules, e.target.value)
+                  ? updateRules(index, newRules, selected.value)
+                  : updateRulesStatic(newRules, selected.value)
               }}
+              options={modelOptions}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat fs-xs"
+              placeholder="Seleccione un modelo"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({ isInvalid: isInvalidModel, isValid: isValidModel })}
+            />
+            <CFormFeedback
+              invalid
+              className={isInvalidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
             >
-              <option value="">Seleccione un modelo</option>
-              {Object.entries(models).map(([key, value]) => (
-                <option value={key}>{value.label}</option>
-              ))}
-            </CFormSelect>
-            <CFormFeedback invalid style={{ marginTop: '-0.35rem' }}>
               {errors?.[`${basePath}.rules.model`]?.map((error, i) => (
                 <div key={i} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
@@ -474,55 +503,50 @@ function FieldRules({
                 </div>
               ))}
             </CFormFeedback>
-            {!errors?.[`${basePath}.rules.model`] &&
-              Object.entries(models).find(([_, value]) => value?.model === element?.model)?.[0] !==
-                '' &&
-              validated &&
-              (ind === 'static' || editingIndex === index) && (
-                <CFormFeedback valid style={{ marginTop: '-0.35rem' }}>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter fw-lighter">Dato Válido</small>
-                  </div>
-                </CFormFeedback>
-              )}
+            <CFormFeedback
+              valid
+              className={isValidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter fw-lighter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
           </div>
-        </>
+        </RuleBlock>
       )}
 
       {config.rules.includes('derived') && (
-        <>
+        <RuleBlock inline={inline}>
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR COLUMNA</label>
-            <CFormSelect
-              size="sm"
-              className="font-inter shadow-sm custom-input fs-xs"
-              value={element?.depend || ''}
-              invalid={!!errors?.[`${basePath}.rules.model`] && validated}
-              valid={
-                !errors?.[`${basePath}.rules.model`] &&
-                Object.entries(models).find(
-                  ([_, value]) => value?.model === element?.model,
-                )?.[0] !== '' &&
-                validated &&
-                (ind === 'static' || editingIndex === index)
+            <Select
+              value={
+                dependOptions.find((opt) => String(opt.value) === String(element?.depend || '')) ??
+                null
               }
-              onChange={(e) => {
-                updateField(index, 'depend', e.target.value)
+              onChange={(selected) => {
+                updateField(index, 'depend', selected.value)
 
                 /*ind !== 'static'
                   ? updateField(index, 'options', newOptions.join(','))
                   : updateFieldStatic('options', newOptions.join(','))*/
               }}
+              options={dependOptions}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat fs-xs"
+              placeholder="Seleccione una columna"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({ isInvalid: isInvalidModel, isValid: isValidModel })}
+            />
+            <CFormFeedback
+              invalid
+              className={isInvalidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
             >
-              <option value="">Seleccione una columna</option>
-              {Object.values(structure?.body)
-                .filter((val) => val.field !== element?.field)
-                .map((value) => (
-                  <option value={value.field}>{value.label}</option>
-                ))}
-            </CFormSelect>
-            <CFormFeedback invalid style={{ marginTop: '-0.35rem' }}>
               {errors?.[`${basePath}.rules.model`]?.map((error, i) => (
                 <div key={i} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
@@ -530,56 +554,48 @@ function FieldRules({
                 </div>
               ))}
             </CFormFeedback>
-            {!errors?.[`${basePath}.rules.model`] &&
-              Object.entries(models).find(([_, value]) => value?.model === element?.model)?.[0] !==
-                '' &&
-              validated &&
-              (ind === 'static' || editingIndex === index) && (
-                <CFormFeedback valid style={{ marginTop: '-0.35rem' }}>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter fw-lighter">Dato Válido</small>
-                  </div>
-                </CFormFeedback>
-              )}
+            <CFormFeedback
+              valid
+              className={isValidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter fw-lighter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
           </div>
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR PROPIEDAD</label>
-            <CFormSelect
-              size="sm"
-              className="font-inter shadow-sm custom-input fs-xs"
-              value={element?.column || ''}
-              invalid={!!errors?.[`${basePath}.rules.model`] && validated}
-              valid={
-                !errors?.[`${basePath}.rules.model`] &&
-                Object.entries(models).find(
-                  ([_, value]) => value?.model === element?.model,
-                )?.[0] !== '' &&
-                validated &&
-                (ind === 'static' || editingIndex === index)
+            <Select
+              value={
+                columnOptions.find((opt) => String(opt.value) === String(element?.column || '')) ??
+                null
               }
-              onChange={(e) => {
+              onChange={(selected) => {
                 const newSchema = [...structure.body]
-                newSchema[index].field = e.target.value
+                newSchema[index].field = selected.value
                 setStructure({ ...structure, body: newSchema })
-                updateField(index, 'column', e.target.value)
+                updateField(index, 'column', selected.value)
 
                 /*ind !== 'static'
                   ? updateField(index, 'options', newOptions.join(','))
                   : updateFieldStatic('options', newOptions.join(','))*/
               }}
+              options={columnOptions}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat fs-xs"
+              placeholder="Seleccione un modelo"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({ isInvalid: isInvalidModel, isValid: isValidModel })}
+            />
+            <CFormFeedback
+              invalid
+              className={isInvalidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
             >
-              <option value="">Seleccione un modelo</option>
-              {Object.entries(
-                Object.values(models).find((model) => model.field === element.depend)?.columns ||
-                  {},
-              ).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value}
-                </option>
-              ))}
-            </CFormSelect>
-            <CFormFeedback invalid style={{ marginTop: '-0.35rem' }}>
               {errors?.[`${basePath}.rules.model`]?.map((error, i) => (
                 <div key={i} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
@@ -587,20 +603,18 @@ function FieldRules({
                 </div>
               ))}
             </CFormFeedback>
-            {!errors?.[`${basePath}.rules.model`] &&
-              Object.entries(models).find(([_, value]) => value?.model === element?.model)?.[0] !==
-                '' &&
-              validated &&
-              (ind === 'static' || editingIndex === index) && (
-                <CFormFeedback valid style={{ marginTop: '-0.35rem' }}>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter fw-lighter">Dato Válido</small>
-                  </div>
-                </CFormFeedback>
-              )}
+            <CFormFeedback
+              valid
+              className={isValidModel ? 'd-block' : 'd-none'}
+              style={{ marginTop: '-0.35rem' }}
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter fw-lighter">Dato Válido</small>
+              </div>
+            </CFormFeedback>
           </div>
-        </>
+        </RuleBlock>
       )}
 
       {element.type !== 'derived' && itemRequired && (

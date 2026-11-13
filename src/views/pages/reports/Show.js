@@ -8,11 +8,11 @@ import {
   Filter,
   FileCog,
   Settings2,
-  Info,
   SlidersHorizontal,
   AlertCircle,
   X,
   Plus,
+  Minus,
   FileSpreadsheet,
   Download,
   LoaderCircle,
@@ -36,7 +36,6 @@ registerLocale('es', es)
 
 export const Show = ({
   reports,
-  fetchReports,
   loading,
   loading_export,
   errors,
@@ -53,6 +52,7 @@ export const Show = ({
   setData,
   data_fields,
   setDataFields,
+  data_levels,
 }) => {
   const user_active = useSelector((state) => state.user)
 
@@ -68,6 +68,7 @@ export const Show = ({
   const [context, setContext] = useState(null)
   const [contextSelections, setContextSelections] = useState([])
   const [contextLevel, setContextLevel] = useState(0)
+  const [openRows, setOpenRows] = useState([])
 
   const filterMenuRef = useRef(null)
 
@@ -357,6 +358,7 @@ export const Show = ({
         }, {}),
       }
 
+      setOpenRows([])
       await generateReport(selectedReport.value, payload)
 
       Toast.fire({
@@ -865,6 +867,36 @@ export const Show = ({
     return getCatalogOptions(item, key)
   }
 
+  const toggleRow = (index) =>
+    setOpenRows((prev) =>
+      prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index],
+    )
+
+  const buildRows = () => {
+    if (!data_levels) return (data ?? []).map((row, index) => ({ row, index }))
+
+    const rows = []
+    let details = []
+
+    data.forEach((row, index) => {
+      if (data_levels[index] === 2) {
+        details.push({ row, index })
+        return
+      }
+
+      if (data_levels[index] === 1) {
+        rows.push({ row, index, details })
+        if (openRows.includes(index)) rows.push(...details)
+      } else {
+        rows.push(...details, { row, index })
+      }
+
+      details = []
+    })
+
+    return [...rows, ...details]
+  }
+
   const changeReport = async () => {
     const result = await Swal.fire({
       title: 'Cambiar Reporte',
@@ -1002,7 +1034,7 @@ export const Show = ({
                 </div>
                 <div className="d-flex flex-column align-items-stretch gap-2 font-inter collection-actions">
                   <CButton
-                    className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-change-collection"
+                    className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-change-solid"
                     size="sm"
                     onClick={() => {
                       changeReport()
@@ -1295,64 +1327,80 @@ export const Show = ({
                     </CButton>
                   </div>
 
-                  <div className="d-flex flex-wrap align-items-center gap-2 font-inter">
-                    {selectedFields?.length > 0 ? (
-                      selectedFields.map((field) => {
-                        const isNew = newFieldLabels.has(field.label) && !!data_fields
-                        return (
-                          <div
-                            key={field.data_key}
-                            className="d-inline-flex align-items-center gap-1 px-2 py-2 rounded-pill border"
-                            style={{
-                              borderColor: isNew ? '#22C55E' : 'var(--kanri-gray-200)',
-                              backgroundColor: isNew
-                                ? 'var(--kanri-success-soft)'
-                                : 'var(--kanri-gray-50)',
-                              boxShadow: isNew ? '0 0 0 1px rgba(34, 197, 94, 0.08)' : 'none',
-                            }}
-                            title={
-                              isNew
-                                ? 'Nueva columna. Haz clic en "Filtrar" para actualizar el reporte.'
-                                : ''
-                            }
-                          >
+                  {selectedFields?.length > 0 ? (
+                    <div
+                      className="rounded-3 border overflow-hidden font-inter"
+                      style={{ borderColor: 'var(--kanri-gray-200)' }}
+                    >
+                      {Object.values(
+                        selectedFields.reduce((groups, field) => {
+                          const key = field.groupLabel ?? ''
+                          groups[key] = groups[key] ?? { label: key, fields: [] }
+                          groups[key].fields.push(field)
+                          return groups
+                        }, {}),
+                      ).map((group, index) => (
+                        <div
+                          key={group.label}
+                          className="px-3 py-2"
+                          style={{
+                            borderTop: index > 0 ? '1px solid var(--kanri-gray-200)' : 'none',
+                            backgroundColor: 'var(--kanri-gray-50)',
+                          }}
+                        >
+                          <div className="d-flex align-items-center gap-2 mb-1">
                             <span
-                              className="fs-2xs"
+                              className="fw-bold font-montserrat"
+                              style={{ fontSize: '0.8rem', color: 'var(--kanri-gray-600)' }}
+                            >
+                              {group.label}
+                            </span>
+                            <span
+                              className="fw-semibold px-2 rounded-pill fs-2xs"
                               style={{
-                                color: isNew ? 'var(--kanri-success)' : 'var(--kanri-gray-400)',
-                                fontWeight: 500,
+                                backgroundColor: 'var(--kanri-info-soft)',
+                                color: 'var(--kanri-blue-dark)',
                               }}
                             >
-                              {field.groupLabel}
-                            </span>
-
-                            <span
-                              className="fs-xs"
-                              style={{ color: isNew ? '#86EFAC' : 'var(--kanri-gray-300)' }}
-                            >
-                              /
-                            </span>
-
-                            <span
-                              className="fw-semibold"
-                              style={{
-                                fontSize: '0.72rem',
-                                color: isNew
-                                  ? 'var(--kanri-success-dark)'
-                                  : 'var(--kanri-gray-600)',
-                              }}
-                            >
-                              {field.label}
+                              {group.fields.length}
                             </span>
                           </div>
-                        )
-                      })
-                    ) : (
-                      <span className="font-inter text-muted fs-xs">
-                        No hay columnas configuradas.
-                      </span>
-                    )}
-                  </div>
+                          <div style={{ fontSize: '0.74rem', lineHeight: 1.6 }}>
+                            {group.fields.map((field, fieldIndex) => {
+                              const isNew = newFieldLabels.has(field.label) && !!data_fields
+                              return (
+                                <span
+                                  key={field.data_key}
+                                  title={
+                                    isNew
+                                      ? 'Nueva columna. Haz clic en "Filtrar" para actualizar el reporte.'
+                                      : ''
+                                  }
+                                  style={{
+                                    color: isNew
+                                      ? 'var(--kanri-success-dark)'
+                                      : 'var(--kanri-gray-600)',
+                                    fontWeight: isNew ? 700 : 400,
+                                  }}
+                                >
+                                  {fieldIndex > 0 && (
+                                    <span style={{ color: 'var(--kanri-gray-300)' }}>
+                                      {'  ·  '}
+                                    </span>
+                                  )}
+                                  {field.label}
+                                </span>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="font-inter text-muted fs-xs">
+                      No hay columnas configuradas.
+                    </span>
+                  )}
                 </div>
 
                 <div
@@ -2036,9 +2084,9 @@ export const Show = ({
                             </tr>
                           </thead>
                           <tbody>
-                            {data.map((row, index) => (
+                            {buildRows().map(({ row, index, details }) => (
                               <tr key={index}>
-                                {data_fields.map((field) => {
+                                {data_fields.map((field, fieldIndex) => {
                                   const cell = row[field] ?? {}
                                   const value = cell.value ?? '-'
                                   const styles = cell.style ?? {}
@@ -2061,8 +2109,32 @@ export const Show = ({
                                         borderLeft: styles.borderLeft,
                                       }}
                                     >
-                                      <div className="d-flex align-items-center justify-content-center h-100">
-                                        <span className="font-inter text-center table-input">
+                                      <div className="d-flex align-items-center justify-content-center gap-2 h-100">
+                                        {fieldIndex === 0 && details?.length > 0 && (
+                                          <button
+                                            type="button"
+                                            className="border-0 d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0 cursor-pointer"
+                                            style={{
+                                              backgroundColor: 'var(--kanri-info-soft)',
+                                              color: 'var(--kanri-navy-text)',
+                                            }}
+                                            title={
+                                              openRows.includes(index)
+                                                ? 'Ocultar detalle'
+                                                : 'Ver detalle'
+                                            }
+                                            onClick={() => toggleRow(index)}
+                                          >
+                                            {openRows.includes(index) ? (
+                                              <Minus size={12} strokeWidth={2.5} />
+                                            ) : (
+                                              <Plus size={12} strokeWidth={2.5} />
+                                            )}
+                                          </button>
+                                        )}
+                                        <span
+                                          className={`font-inter text-center ${styles.color ? 'fs-sm' : 'table-input'}`}
+                                        >
                                           {isProcess && typeof value === 'string'
                                             ? value.toUpperCase()
                                             : value}

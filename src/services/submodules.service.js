@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { API_URL } from '../base'
 import api from '../API/api'
 import { getConfig } from '../axiosConfig'
@@ -16,7 +15,7 @@ const all = async (module_id, params) => {
 }
 const store = async (data) => {
   try {
-    const response = await axios.post(
+    const response = await api.post(
       `${API_URL}/navegation/modules/submodules/store`,
       data,
       getConfig(),
@@ -32,7 +31,7 @@ const store = async (data) => {
 
 const update = async (id, data) => {
   try {
-    const response = await axios.put(
+    const response = await api.put(
       `${API_URL}/navegation/modules/submodules/update/${id}`,
       data,
       getConfig(),
@@ -48,7 +47,7 @@ const update = async (id, data) => {
 
 const find = async (id) => {
   try {
-    const response = await axios.get(
+    const response = await api.get(
       `${API_URL}/navegation/modules/submodules/find/${id}`,
       getConfig(),
     )
@@ -63,7 +62,7 @@ const find = async (id) => {
 
 const destroy = async (id) => {
   try {
-    const response = await axios.delete(
+    const response = await api.delete(
       `${API_URL}/navegation/modules/submodules/delete/${id}`,
       getConfig(),
     )
@@ -78,7 +77,7 @@ const destroy = async (id) => {
 
 const restore = async (id) => {
   try {
-    const response = await axios.patch(
+    const response = await api.patch(
       `${API_URL}/navegation/modules/submodules/restore/${id}`,
       {},
       getConfig(),

@@ -48,7 +48,6 @@ const generate = async (report_id, params) => {
 
 const export_report = async (report_id, params, name) => {
   try {
-    console.log(name)
     const response = await api.post(`/reports/${report_id}/export`, params, {
       ...getConfig(),
       responseType: 'blob',

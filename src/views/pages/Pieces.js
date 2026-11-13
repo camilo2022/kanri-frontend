@@ -4,6 +4,8 @@ import PiecesService from '../../services/pieces.service'
 import List from './pieces/List'
 import Create from './pieces/Create'
 import Edit from './pieces/Edit'
+import AuditService from '../../services/audits.service'
+import AuditTimeline from '@/components/AuditTimeline'
 
 const Pieces = () => {
   const dispatch = useDispatch()
@@ -12,6 +14,7 @@ const Pieces = () => {
   const [piece, setPiece] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   useEffect(() => {
     if (view.name === 'edit' && view.piece?.id) {
@@ -25,6 +28,7 @@ const Pieces = () => {
   }, [view])
 
   const changeView = (newView) => {
+    setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -94,8 +98,37 @@ const Pieces = () => {
     }
   }
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/pieces', view.piece.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const renderView = () => {
     switch (view.name) {
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={() => changeView({ name: 'list', title: 'Listar Piezas' })}
+          />
+        )
       case 'create':
         return <Create onChangeView={changeView} onSubmit={createPiece} errors={errors} />
 

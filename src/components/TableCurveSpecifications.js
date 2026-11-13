@@ -11,6 +11,7 @@ import {
   CFormLabel,
   CFormFeedback,
   CPopover,
+  CSpinner,
 } from '@coreui/react'
 import {
   ChartSpline,
@@ -23,12 +24,14 @@ import {
   Edit,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import useModalPresence from '@/hooks/useModalPresence'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
 import ModalAddReassignmentCurve from '@/components/ModalAddReassignmentCurve'
+import { useSelector } from 'react-redux'
 
 const TableCurveSpecifications = ({
   technical_sheet,
@@ -39,7 +42,6 @@ const TableCurveSpecifications = ({
   data,
   setData,
   errors,
-  validated,
   trademarks,
   createProduct,
   product_stara,
@@ -53,28 +55,34 @@ const TableCurveSpecifications = ({
   hasReassignment,
   setHasReassignment,
 }) => {
+  const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
   const [modalAddProduct, setModalAddProduct] = useState(false)
   const [modalAddSpecification, setModalAddSpecification] = useState(false)
-  const [formData, setFormData] = useState({
+  const showModalAddSpecification = useModalPresence(modalAddSpecification)
+  const initialFormData = () => ({
     code: '',
     reference_relation: true,
+    trademark_id: trademarks?.find((trademark) => trademark.name === 'STARA DENIM')?.id ?? null,
+    subcategory_id: product?.subcategory_id,
+    category_id: product?.subcategory?.category?.[0]?.id,
+    technical_sheet_id: technical_sheet?.id,
   })
-  const [validatedAdd, setValidatedAdd] = useState(false)
+  const [formData, setFormData] = useState(initialFormData)
+  const [validatedAdd, setValidatedAdd] = useState(null)
   const [openPopover, setOpenPopover] = useState({
     id: null,
   })
-  const [dataAux, setDataAux] = useState(null)
-  const [dataModal, setDataModal] = useState(null)
   const [selectedReferences, setSelectedReferences] = useState([])
 
-  const isInvalidTrademark = !!errors?.trademark_id
-  const isValidTrademark = !errors?.trademark_id && formData.trademark_id !== '' && validatedAdd
+  const createErrors = validatedAdd ? errors_create : null
+  const isInvalidTrademark = !!createErrors?.trademark_id
+  const isValidTrademark = !createErrors?.trademark_id && !!formData.trademark_id && validatedAdd
   const isInvalidCategory = validatedAdd
   const isValidCategory = validatedAdd
-  const isInvalidSubcategory = !!errors?.subcategory_id
+  const isInvalidSubcategory = !!createErrors?.subcategory_id
   const isValidSubcategory =
-    !errors?.subcategory_id && formData.subcategory_id !== '' && validatedAdd
+    !createErrors?.subcategory_id && !!formData.subcategory_id && validatedAdd
 
   const loadReferences = async () => {
     if (products) return
@@ -85,47 +93,44 @@ const TableCurveSpecifications = ({
     }
   }
 
-  const findTrademarkByCode = (code) => {
-    if (!code || !trademarks) return null
+  const getCodeErrors = (code) => {
+    if (!code) {
+      return []
+    }
 
-    code = code.toUpperCase()
+    const trademark = trademarks?.find((item) => item.id === formData.trademark_id)
 
-    const matches = trademarks.filter((trademark) => {
-      const validations = trademark.settings?.validations ?? []
+    if (!trademark) {
+      return ['No se encontró la marca STARA DENIM.']
+    }
 
-      return validations.some((validation) => {
-        const match = validation.regex.match(/\/\^([A-Z0-9]+)\[0-9/)
+    const validations = trademark.settings?.validations ?? []
+    const isValid = validations.some((validation) =>
+      new RegExp(validation.regex.slice(1, validation.regex.lastIndexOf('/'))).test(code),
+    )
 
-        if (!match) return false
-
-        const prefix = match[1]
-
-        return prefix.startsWith(code) || code.startsWith(prefix)
-      })
-    })
-
-    return matches.length === 1 ? matches[0] : null
+    return isValid
+      ? []
+      : [
+          `No cumple con ninguna de las validaciones:\n• ${validations
+            .map((validation) => validation.message)
+            .join('\n• ')}`,
+        ]
   }
 
-  useEffect(() => {
-    if (!formData.code && product && technical_sheet) {
-      setFormData((prev) => {
-        return { ...prev, trademark_id: null }
-      })
-      return
-    }
+  const codeErrors = validatedAdd ? getCodeErrors(formData.code) : []
 
-    const trademark = findTrademarkByCode(formData.code)
+  const openModalAddProduct = () => {
+    setFormData(initialFormData())
+    setValidatedAdd(null)
+    setModalAddProduct(true)
+  }
 
-    if (trademark) {
-      setFormData((prev) => ({
-        ...prev,
-        trademark_id: trademark.id,
-        technical_sheet_id: technical_sheet.id,
-        subcategory_id: product.subcategory_id,
-      }))
-    }
-  }, [formData.code, trademarks])
+  const closeModalAddProduct = () => {
+    setModalAddProduct(false)
+    setFormData(initialFormData())
+    setValidatedAdd(null)
+  }
 
   useEffect(() => {
     if (!selectedReference) return
@@ -171,12 +176,9 @@ const TableCurveSpecifications = ({
         })
       }
     })
-
-    setDataAux(data)
   }, [selectedReference])
 
   const handleChange = (rowIndex, sizeId, value) => {
-    const quantity = value === '' ? 0 : Number(value)
     setData((prev) =>
       prev.map((row, index) => {
         if (index !== rowIndex) return row
@@ -218,6 +220,11 @@ const TableCurveSpecifications = ({
   }
 
   const handleSubmit = async () => {
+    if (getCodeErrors(formData.code).length > 0) {
+      setValidatedAdd(true)
+      return
+    }
+
     Swal.fire({
       title: 'Crear Producto',
       html: `<div style="font-size:14px">
@@ -234,15 +241,11 @@ const TableCurveSpecifications = ({
       if (result.isConfirmed) {
         try {
           const response = await createProduct(formData)
-          setValidatedAdd(true)
+          closeModalAddProduct()
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setFormData({})
-            setModalAddProduct(false)
-          }, 2510)
         } catch (error) {
           setValidatedAdd(true)
         }
@@ -493,9 +496,7 @@ const TableCurveSpecifications = ({
                           fontWeight: '500',
                           borderStyle: 'dashed',
                         }}
-                        onClick={() => {
-                          setModalAddProduct(true)
-                        }}
+                        onClick={openModalAddProduct}
                       >
                         <Plus size={14} />
                         <span>Agregar producto</span>
@@ -583,10 +584,7 @@ const TableCurveSpecifications = ({
       </div>
       <CModal
         visible={modalAddProduct}
-        onClose={() => {
-          setModalAddProduct(false)
-          setFormData({})
-        }}
+        onClose={closeModalAddProduct}
         alignment="center"
         className="font-montserrat"
       >
@@ -605,20 +603,25 @@ const TableCurveSpecifications = ({
                 name="code"
                 value={formData.code}
                 onChange={handleChangeData}
-                invalid={!!errors_create?.code}
-                valid={!errors_create?.code && formData.code !== '' && validatedAdd}
+                invalid={codeErrors.length > 0 || !!createErrors?.code}
+                valid={
+                  codeErrors.length === 0 &&
+                  !createErrors?.code &&
+                  formData.code !== '' &&
+                  validatedAdd
+                }
                 className="font-montserrat input-custom"
               />
               <CFormFeedback invalid>
-                {errors_create?.code?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                {(codeErrors.length > 0 ? codeErrors : createErrors?.code)?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter ws-pre-line">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -632,26 +635,22 @@ const TableCurveSpecifications = ({
               <CFormInput
                 type="text"
                 name="trademark_id"
-                value={
-                  !!trademarks && formData.code
-                    ? trademarks.find((opt) => opt.id === formData.trademark_id)?.name
-                    : ''
-                }
+                value={trademarks?.find((opt) => opt.id === formData.trademark_id)?.name ?? ''}
                 disabled
                 className="font-montserrat custom-input"
-                invalid={!!errors?.trademark_id}
-                valid={!errors?.trademark_id && formData.trademark_id !== '' && validated}
+                invalid={!!createErrors?.trademark_id}
+                valid={!createErrors?.trademark_id && !!formData.trademark_id && validatedAdd}
               />
               <CFormFeedback invalid className={isInvalidTrademark ? 'd-block' : 'd-none'}>
-                {errors?.trademark_id?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                {createErrors?.trademark_id?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidTrademark ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -666,25 +665,24 @@ const TableCurveSpecifications = ({
                 type="text"
                 name="group"
                 value={
-                  !!trademarks && formData.code
-                    ? trademarks.find((opt) => opt.id === formData.trademark_id)?.group[0]?.name
-                    : ''
+                  trademarks?.find((opt) => opt.id === formData.trademark_id)?.group?.[0]?.name ??
+                  ''
                 }
                 disabled
                 className="font-montserrat custom-input"
-                invalid={!!errors?.trademark_id}
-                valid={!errors?.trademark_id && formData.trademark_id !== '' && validated}
+                invalid={!!createErrors?.trademark_id}
+                valid={!createErrors?.trademark_id && !!formData.trademark_id && validatedAdd}
               />
               <CFormFeedback invalid>
-                {errors?.trademark_id?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                {createErrors?.trademark_id?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter ws-pre-line">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -698,22 +696,22 @@ const TableCurveSpecifications = ({
               <CFormInput
                 type="text"
                 name="trademark_id"
-                value={product && formData.trademark_id ? product.subcategory.category[0].name : ''}
+                value={product?.subcategory?.category?.[0]?.name ?? ''}
                 disabled
                 className="font-montserrat custom-input"
-                invalid={!!errors?.subcategory_id}
-                valid={!errors?.subcategory_id && formData.subcategory_id !== '' && validated}
+                invalid={!!createErrors?.subcategory_id}
+                valid={!createErrors?.subcategory_id && !!formData.subcategory_id && validatedAdd}
               />
               <CFormFeedback invalid className={isInvalidCategory ? 'd-block' : 'd-none'}>
-                {errors?.subcategory_id?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                {createErrors?.subcategory_id?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidCategory ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -727,22 +725,22 @@ const TableCurveSpecifications = ({
               <CFormInput
                 type="text"
                 name="trademark_id"
-                value={product && formData.trademark_id ? product?.subcategory.name : ''}
+                value={product?.subcategory?.name ?? ''}
                 disabled
                 className="font-montserrat custom-input"
-                invalid={!!errors?.subcategory_id}
-                valid={!errors?.subcategory_id && formData.subcategory_id !== '' && validated}
+                invalid={!!createErrors?.subcategory_id}
+                valid={!createErrors?.subcategory_id && !!formData.subcategory_id && validatedAdd}
               />
               <CFormFeedback invalid className={isInvalidSubcategory ? 'd-block' : 'd-none'}>
-                {errors?.subcategory_id?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
+                {createErrors?.subcategory_id?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1 error-message">
                     <BadgeAlert size={13} />
                     <small className="font-inter">{error}</small>
                   </div>
                 ))}
               </CFormFeedback>
               <CFormFeedback valid className={isValidSubcategory ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
+                <div className="d-flex align-items-center gap-1 error-message">
                   <BadgeCheck size={13} />
                   <small className="font-inter">Dato Válido</small>
                 </div>
@@ -751,42 +749,31 @@ const TableCurveSpecifications = ({
           </CForm>
         </CModalBody>
         <CModalFooter className="mt-2">
-          <CButton
-            color="secondary"
-            size="sm"
-            onClick={() => {
-              setModalAddProduct(false)
-              setFormData({})
-            }}
-          >
+          <CButton color="secondary" size="sm" onClick={closeModalAddProduct}>
             Cancelar
           </CButton>
           <CButton
             size="sm"
             className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
             onClick={() => handleSubmit()}
+            disabled={saving}
           >
-            <Save size={16} />
+            {saving ? <CSpinner size="sm" /> : <Save size={16} />}
             Guardar
           </CButton>
         </CModalFooter>
       </CModal>
-      {modalAddSpecification && (
+      {showModalAddSpecification && (
         <ModalAddReassignmentCurve
           modalAddSpecification={modalAddSpecification}
           setModalAddSpecification={setModalAddSpecification}
           setModalAddProduct={setModalAddProduct}
           selectedReference={selectedReference}
           setSelectedReference={setSelectedReference}
-          dataAux={dataAux}
-          setDataAux={setDataAux}
-          dataModal={dataModal}
-          setDataModal={setDataModal}
           sizes={sizes}
           product={product}
           products={products}
           product_stara={product_stara}
-          data={data}
           setData={setData}
           dataNew={dataNew}
           setDataNew={setDataNew}
