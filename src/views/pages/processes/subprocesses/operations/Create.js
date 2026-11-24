@@ -32,6 +32,7 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
+import noOptions from '@/utils/noOptions'
 
 const customFilterOption = (option, rawInput) => {
   const words = rawInput.toLowerCase().split(' ')
@@ -102,7 +103,6 @@ const Create = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -138,11 +138,12 @@ const Create = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Operaciones' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -305,6 +306,7 @@ const Create = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('medidas de productividad')}
               value={
                 productivityMeasurementOptions.find(
                   (opt) => String(opt.value) === String(formData.productivity_measurement ?? ''),
@@ -354,6 +356,7 @@ const Create = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 unitsEntryOptions.find(
                   (opt) => String(opt.value) === String(formData.units_entry ?? ''),
@@ -397,6 +400,7 @@ const Create = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 scheduleUnitsOptions.find(
                   (opt) => String(opt.value) === String(formData.schedule_units ?? ''),
@@ -440,6 +444,7 @@ const Create = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 timeMultiplierOptions.find(
                   (opt) => String(opt.value) === String(formData.time_multiplier ?? ''),

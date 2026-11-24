@@ -18,6 +18,7 @@ import Transformation from './Transformation'
 const Products = () => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'list', title: 'Listar Productos' })
+  const [generatingPdf, setGeneratingPdf] = useState(null)
   const [data, setData] = useState({})
   const [processes, setProcesses] = useState({})
   const [trademarks, setTrademarks] = useState({})
@@ -88,6 +89,7 @@ const Products = () => {
               label: process.name.charAt(0).toUpperCase() + process.name.slice(1).toLowerCase(),
               key: `technical_sheet_detail_${process.id}`,
               id: process.id,
+              sortable: true,
             }))
           : [],
       )
@@ -275,7 +277,11 @@ const Products = () => {
 
       case 'technical_sheet':
         return (
-          <TechnicalSheets product_id={product.id} action={view.action} process_id={process.id} />
+          <TechnicalSheets
+            product_id={view.product?.id ?? product.id}
+            action={view.action}
+            process_id={view.process?.id ?? process.id}
+          />
         )
 
       case 'transformation':
@@ -298,9 +304,13 @@ const Products = () => {
             errors={errors}
             status={status}
             updateTechnicalSheet={updateTechnicalSheet}
-            openProcessPdf={(uuid) =>
-              openPdf(() => TechnicalSheetsService.process_pdf(uuid)).catch(setErrors)
-            }
+            generatingPdf={generatingPdf}
+            openProcessPdf={(uuid) => {
+              setGeneratingPdf(`process-${uuid}`)
+              openPdf(() => TechnicalSheetsService.process_pdf(uuid))
+                .catch(setErrors)
+                .finally(() => setGeneratingPdf(null))
+            }}
           />
         )
     }

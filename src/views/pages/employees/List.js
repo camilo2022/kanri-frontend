@@ -6,6 +6,7 @@ import {
   CPaginationItem,
   CFormSelect,
   CButton,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -21,7 +22,6 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Eye,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
@@ -33,6 +33,9 @@ import ModalPhotoPreview from '@/components/ModalPhotoPreview'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import LoadingImage from '@/components/LoadingImage'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
 
 dayjs.extend(utc)
 
@@ -54,14 +57,18 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
   const [photoPreview, setPhotoPreview] = useState(null)
   const [formattedData, setFormattedData] = useState([])
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      fetchEmployees(currentParams)
+      Promise.resolve(fetchEmployees(currentParams)).finally(() =>
+        setSearched(currentParams.search),
+      )
     }, 500)
 
     return () => clearTimeout(handler)
@@ -124,7 +131,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -167,7 +174,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -275,6 +282,14 @@ export const List = ({
     setFormattedData(mapped)
   }, [data])
 
+  const handleSort = (column) => {
+    setParams((prev) => ({
+      ...prev,
+      column: column,
+      dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
+    }))
+  }
+
   const columns = [
     {
       key: 'photo',
@@ -282,23 +297,57 @@ export const List = ({
     },
     {
       key: 'document',
-      label: <div className="sortable-header text-center">Documento</div>,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('document')}
+        >
+          Documento
+          <SortArrows active={params.column === 'document'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'name',
-      label: <div className="sortable-header text-center">Nombre Completo</div>,
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
+          Nombre Completo
+          <SortArrows active={params.column === 'name'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'area',
-      label: <div className="sortable-header text-center">Área</div>,
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('area')}>
+          Área
+          <SortArrows active={params.column === 'area'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'position',
-      label: <div className="sortable-header text-center">Cargo</div>,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('position')}
+        >
+          Cargo
+          <SortArrows active={params.column === 'position'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'workstation',
-      label: <div className="sortable-header text-center">Puesto de Trabajo</div>,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('workstation')}
+        >
+          Puesto de Trabajo
+          <SortArrows active={params.column === 'workstation'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'acciones',
@@ -355,8 +404,11 @@ export const List = ({
             className="font-inter"
             placeholder="Buscar empleado..."
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
           />
+          {searchInput !== searched && (
+            <CSpinner size="sm" className="list-header-search-spinner" />
+          )}
         </div>
         <small className="text-muted font-inter">
           {data?.meta?.pagination?.total
@@ -387,21 +439,7 @@ export const List = ({
               {loading || !Array.isArray(formattedData) ? (
                 <tr>
                   <td colSpan={columns.length} className="py-5 border-0">
-                    <div className="d-flex flex-column align-items-center justify-content-center">
-                      <div className="data-loader-container mb-3">
-                        <div className="radar-circle"></div>
-                        <div className="radar-scanner"></div>
-                        <FileText size={30} className="text-primary radar-icon" />
-                      </div>
-                      <div className="loader-text-wrapper">
-                        <span className="loader-text">Cargando Datos...</span>
-                      </div>
-                      <div className="loader-dots">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                      </div>
-                    </div>
+                    <DataLoader />
                   </td>
                 </tr>
               ) : data?.employees?.length > 0 ? (
@@ -449,44 +487,51 @@ export const List = ({
           </CFormSelect>
           registros por página
         </div>
-        <CPagination size="sm" aria-label="Navegación de páginas">
-          <CPaginationItem
-            disabled={currentPage === 1}
-            onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-          >
-            <ChevronsLeft size={14} />
-          </CPaginationItem>
-          <CPaginationItem
-            disabled={currentPage === 1}
-            onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-          >
-            <ChevronLeft size={14} />
-          </CPaginationItem>
-          {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-          {pages.map((p) => (
+        <div className="d-flex align-items-center gap-2">
+          {data?.meta?.pagination &&
+            (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+              Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+              <CSpinner size="sm" className="list-footer-spinner" />
+            )}
+          <CPagination size="sm" aria-label="Navegación de páginas">
             <CPaginationItem
-              className="cursor-pointer"
-              key={p}
-              active={p === currentPage}
-              onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
             >
-              {p}
+              <ChevronsLeft size={14} />
             </CPaginationItem>
-          ))}
-          {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-          <CPaginationItem
-            disabled={currentPage === totalPages}
-            onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-          >
-            <ChevronRight size={14} />
-          </CPaginationItem>
-          <CPaginationItem
-            disabled={currentPage === totalPages}
-            onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-          >
-            <ChevronsRight size={14} />
-          </CPaginationItem>
-        </CPagination>
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+            >
+              <ChevronLeft size={14} />
+            </CPaginationItem>
+            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+            {pages.map((p) => (
+              <CPaginationItem
+                className="cursor-pointer"
+                key={p}
+                active={p === currentPage}
+                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+              >
+                {p}
+              </CPaginationItem>
+            ))}
+            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+            >
+              <ChevronRight size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+            >
+              <ChevronsRight size={14} />
+            </CPaginationItem>
+          </CPagination>
+        </div>
       </div>
     </CCard>
   )

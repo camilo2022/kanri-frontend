@@ -6,6 +6,7 @@ import {
   CPaginationItem,
   CFormSelect,
   CButton,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -18,19 +19,21 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
-  ChevronUp,
   ArrowLeftCircle,
   FileBox,
   SquareBottomDashedScissors,
   Activity,
   Search,
+  Hourglass,
 } from 'lucide-react'
 import no_data from '../../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import { thStyle } from '@/components/StyleManagementCollection'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
 
 export const List = ({
   data,
@@ -41,6 +44,7 @@ export const List = ({
   technical_sheet,
   pdf_production_order,
   pdf_technical_sheet,
+  generatingPdf,
 }) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
@@ -51,13 +55,18 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
 
   useEffect(() => {
     if (!technical_sheet) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      technical_sheet && fetchProductionOrders(technical_sheet?.id, currentParams)
+      technical_sheet &&
+        Promise.resolve(fetchProductionOrders(technical_sheet?.id, currentParams)).finally(() =>
+          setSearched(currentParams.search),
+        )
     }, 200)
 
     return () => clearTimeout(handler)
@@ -126,7 +135,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            disabled={!production_order.has_audits}
+            disabled={!!generatingPdf || !production_order.has_audits}
             onClick={() =>
               onChangeView({
                 name: 'timeline',
@@ -141,6 +150,7 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
+                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
@@ -159,32 +169,56 @@ export const List = ({
           </div>
           <div className="position-relative">
             {!production_order.deleted_at && production_order.uuid && (
-              <AppTooltip content="Descargar PDF Orden de Producción" placement="top">
+              <AppTooltip
+                content={
+                  generatingPdf === `production_order-${production_order.uuid}`
+                    ? 'Generando orden de producción…'
+                    : 'Descargar orden de producción'
+                }
+                placement="top"
+              >
                 <button
-                  className="action-btn download-btn"
+                  className={`action-btn download-btn ${generatingPdf === `production_order-${production_order.uuid}` ? 'action-btn-processing' : ''}`}
                   disabled={
+                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
                   onClick={() => pdf_production_order(production_order.uuid)}
                 >
-                  <SquareBottomDashedScissors size={18} strokeWidth={1.5} />
+                  {generatingPdf === `production_order-${production_order.uuid}` ? (
+                    <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
+                  ) : (
+                    <SquareBottomDashedScissors size={18} strokeWidth={1.5} />
+                  )}
                 </button>
               </AppTooltip>
             )}
           </div>
           <div className="position-relative">
             {!production_order.deleted_at && production_order.uuid && (
-              <AppTooltip content="Descargar PDF Ficha Técnica" placement="top">
+              <AppTooltip
+                content={
+                  generatingPdf === `technical_sheet-${production_order.uuid}`
+                    ? 'Generando ficha técnica…'
+                    : 'Descargar ficha técnica'
+                }
+                placement="top"
+              >
                 <button
-                  className="action-btn download-btn"
+                  className={`action-btn sheet-pdf-btn ${generatingPdf === `technical_sheet-${production_order.uuid}` ? 'action-btn-processing' : ''}`}
                   disabled={
+                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
                   onClick={() => pdf_technical_sheet(production_order.uuid)}
                 >
-                  <FileBox size={18} strokeWidth={1.5} />
+                  {generatingPdf === `technical_sheet-${production_order.uuid}` ? (
+                    <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
+                  ) : (
+                    <FileBox size={18} strokeWidth={1.5} />
+                  )}
                 </button>
               </AppTooltip>
             )}
@@ -194,7 +228,10 @@ export const List = ({
               <AppTooltip content="Ver productividad" placement="top">
                 <button
                   className="action-btn dashboard-btn"
-                  disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                  disabled={
+                    !!generatingPdf ||
+                    !user_active?.permissions.some((p) => p.name === 'products.find')
+                  }
                   onClick={() =>
                     onChangeView({
                       name: 'productivity',
@@ -249,20 +286,31 @@ export const List = ({
     {
       key: 'id',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('id')}>
-          #
-          {params.column === 'id' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('id')}>
+          #<SortArrows active={params.column === 'id'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'consecutive',
-      label: <div className="text-center">Código</div>,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('consecutive')}
+        >
+          Código
+          <SortArrows active={params.column === 'consecutive'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'cut',
-      label: <div className="text-center">Lote</div>,
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('cut')}>
+          Lote
+          <SortArrows active={params.column === 'cut'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'references',
@@ -274,7 +322,15 @@ export const List = ({
     },
     {
       key: 'status',
-      label: <div className="text-center">Estado</div>,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('status')}
+        >
+          Estado
+          <SortArrows active={params.column === 'status'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'acciones',
@@ -283,13 +339,7 @@ export const List = ({
   ]
 
   if (!technical_sheet || !data) {
-    return (
-      <LoadingForm
-        title="Cargando ordenes de producción"
-        subtitle="Un momento mientras se carga la información..."
-        height="400px"
-      />
-    )
+    return <PageSkeleton />
   }
 
   return (
@@ -305,6 +355,7 @@ export const List = ({
           <div className="list-header-controls">
             <CButton
               className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve"
+              disabled={!!generatingPdf}
               onClick={() => {
                 onChangeView({ name: 'back', title: 'Listar Productos' })
               }}
@@ -315,6 +366,7 @@ export const List = ({
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
               disabled={
+                !!generatingPdf ||
                 !user_active?.permissions.some(
                   (p) => p.name === 'technical_sheets.production_orders.store',
                 )
@@ -335,6 +387,9 @@ export const List = ({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
+            {searchInput !== searched && (
+              <CSpinner size="sm" className="list-header-search-spinner" />
+            )}
           </div>
           <small className="text-muted font-inter">
             {data?.meta?.pagination?.total
@@ -365,21 +420,7 @@ export const List = ({
                 {!data?.production_orders?.length && loading ? (
                   <tr>
                     <td colSpan={columns.length} className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
+                      <DataLoader />
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
@@ -425,44 +466,51 @@ export const List = ({
             </CFormSelect>
             registros por página
           </div>
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
               >
-                {p}
+                <ChevronsLeft size={14} />
               </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </div>
       </CCard>
     </>

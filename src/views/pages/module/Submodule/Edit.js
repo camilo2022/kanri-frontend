@@ -35,6 +35,7 @@ import LoadingForm from '@/components/LoadingForm'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) => {
   const saving = useSelector((state) => state.saving)
@@ -86,7 +87,6 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(submodule.id, formData)
           setValidated(true)
@@ -102,11 +102,12 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           })
           onChangeView({ name: 'list', title: 'Listar Submódulos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -350,6 +351,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('permisos')}
             name="permission_id"
             placeholder="Seleccione un permiso"
             options={

@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import {
   CCard,
   CSpinner,
@@ -23,16 +23,167 @@ import {
   Save,
   RefreshCcw,
   BadgeAlert,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import LoadingForm from '@/components/LoadingForm'
+import ManagementSkeleton from '@/components/ManagementSkeleton'
+import CollectionSkeleton from '@/components/CollectionSkeleton'
+import { updateSheets } from '@/utils/collectionData'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { tableSelectStyles, selectStyles } from '@/components/StyleManagementCollection'
 import CollectionManagementService from '../../../services/collection_management.service'
 import ManagementCollectionTechnicalSheet from '@/components/ManegementCollectionTechnicalSheet'
 import { useSelector, useDispatch } from 'react-redux'
+import noOptions from '@/utils/noOptions'
+
+const trademarkHasErrors = (trademark, errors) =>
+  Object.values(trademark.categories ?? {}).some((category) =>
+    Object.values(category.subcategories ?? {}).some((subcategory) =>
+      Object.values(subcategory.technical_sheets ?? {}).some((sheet) => errors[sheet.id]),
+    ),
+  )
+
+const BrandRow = ({ trademarks, selectedBrand, errors, onSelect }) => {
+  const scrollerRef = useRef(null)
+  const trackRef = useRef(null)
+  const [position, setPosition] = useState({ start: true, end: true })
+
+  const measure = useCallback(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const { scrollLeft, scrollWidth, clientWidth } = scroller
+    setPosition({
+      start: scrollLeft <= 1,
+      end: scrollLeft + clientWidth >= scrollWidth - 1,
+    })
+  }, [])
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => measure())
+    if (scrollerRef.current) observer.observe(scrollerRef.current)
+    if (trackRef.current) observer.observe(trackRef.current)
+    return () => observer.disconnect()
+  }, [measure])
+
+  const move = (direction) => {
+    const scroller = scrollerRef.current
+    if (!scroller || !trackRef.current) return
+    const bounds = scroller.getBoundingClientRect()
+    const items = Array.from(trackRef.current.children).map((item) => {
+      const rect = item.getBoundingClientRect()
+      return {
+        left: scroller.scrollLeft + rect.left - bounds.left,
+        right: scroller.scrollLeft + rect.right - bounds.left,
+      }
+    })
+    const view_start = scroller.scrollLeft
+    const view_end = view_start + scroller.clientWidth
+    let target = 0
+
+    if (direction > 0) {
+      const cut = items.find((item) => item.right > view_end + 1)
+      target = cut ? cut.left : view_end
+    } else {
+      const first = items.find((item) => item.left >= view_start - 1)
+      const limit = (first ? first.left : view_start) - scroller.clientWidth
+      const start = items.find((item) => item.left >= limit - 1)
+      target = start ? start.left : 0
+    }
+
+    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+  }
+
+  const withErrors = trademarks.filter((trademark) => trademarkHasErrors(trademark, errors)).length
+
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-1">
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <Bookmark className="text-kanri-navy" size={18} />
+          <span className="font-montserrat fw-bold text-dark" style={{ fontSize: '0.95rem' }}>
+            Marcas asociadas a la colección
+          </span>
+          {trademarks.length > 0 && (
+            <span className="brand-row-range font-inter">
+              {trademarks.length} {trademarks.length === 1 ? 'marca' : 'marcas'}
+            </span>
+          )}
+        </div>
+        {withErrors > 0 && (
+          <span className="brand-errors-alert font-inter">
+            <BadgeAlert size={15} />
+            {withErrors} {withErrors === 1 ? 'marca con errores' : 'marcas con errores'}
+          </span>
+        )}
+      </div>
+      {trademarks.length > 0 ? (
+        <div className="brand-row p-1 bg-white border rounded-3 shadow-sm mb-3 border-kanri">
+          {!position.start && (
+            <button
+              type="button"
+              className="brand-row-arrow brand-row-arrow-left"
+              aria-label="Marcas anteriores"
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          )}
+          <div ref={scrollerRef} className="brand-scroller" onScroll={measure}>
+            <CNav variant="pills" className="brand-track gap-1" ref={trackRef}>
+              {trademarks.map((trademark) => {
+                const isSelected = selectedBrand?.id === trademark.id
+                const hasErrors = trademarkHasErrors(trademark, errors)
+                return (
+                  <CNavItem key={trademark.id}>
+                    <CNavLink
+                      className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 text-nowrap transition-all ${hasErrors ? 'trademark-link-error' : 'trademark-link'} ${
+                        isSelected ? (hasErrors ? 'active-brand-error' : 'active-brand') : ''
+                      } `}
+                      active={isSelected}
+                      onClick={() => onSelect(trademark)}
+                    >
+                      {trademark.name}
+                      {hasErrors && (
+                        <AppTooltip
+                          className="font-inter"
+                          content="Esta marca tiene fichas tecnicas con errores pendientes por corregir"
+                        >
+                          <span
+                            className="cursor-pointer"
+                            style={{ color: '#ef4444', marginLeft: '2px' }}
+                          >
+                            <BadgeAlert size={17} className="style-badge-alerts" />
+                          </span>
+                        </AppTooltip>
+                      )}
+                    </CNavLink>
+                  </CNavItem>
+                )
+              })}
+            </CNav>
+          </div>
+          {!position.end && (
+            <button
+              type="button"
+              className="brand-row-arrow brand-row-arrow-right"
+              aria-label="Más marcas"
+              onClick={() => move(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="p-2 mb-3 bg-white border rounded-3 shadow-sm border-kanri text-muted font-inter small text-center">
+          No hay marcas disponibles en esta colección.
+        </div>
+      )}
+    </>
+  )
+}
 
 export const CollectionManagement = ({
   collections,
@@ -241,8 +392,6 @@ export const CollectionManagement = ({
             })
 
             setData((prev) => {
-              const newData = structuredClone(prev)
-
               const suppliesBySupplyType = result.data?.technical_sheet?.supplies?.reduce(
                 (suppliesAcc, supply) => {
                   suppliesAcc[supply.supply_type[0].id] = supply
@@ -263,34 +412,21 @@ export const CollectionManagement = ({
               const subcategoryId = sheet?.product?.subcategory?.id
               const categoryId = sheet?.product?.subcategory?.category[0]?.id
 
-              const trademarkAux = newData[selectedBrand.id]
-              const categoryAux = trademarkAux.categories[categoryId]
-              const subcategoryAux = categoryAux.subcategories[subcategoryId]
-              const technicalSheetsAux = subcategoryAux.technical_sheets
-              const { [sheet.id]: deleted, ...restTechnicalSheets } = technicalSheetsAux
+              return updateSheets(prev, selectedBrand.id, categoryId, subcategoryId, (sheets) => {
+                const rest = { ...sheets }
+                delete rest[sheet.id]
 
-              newData[selectedBrand.id].categories[categoryId].subcategories[
-                subcategoryId
-              ].technical_sheets = restTechnicalSheets
-
-              newData[selectedBrand.id].categories[categoryId] ??= {}
-              newData[selectedBrand.id].categories[categoryId].subcategories ??= {}
-              newData[selectedBrand.id].categories[categoryId].subcategories[subcategoryId] ??= {}
-              newData[selectedBrand.id].categories[categoryId].subcategories[
-                subcategoryId
-              ].technical_sheets ??= {}
-
-              newData[selectedBrand.id].categories[categoryId].subcategories[
-                subcategoryId
-              ].technical_sheets[result.data.technical_sheet.id] = {
-                ...result.data.technical_sheet,
-                photo_d_original: result.data.technical_sheet.photo_d,
-                photo_t_original: result.data.technical_sheet.photo_t,
-                supplies: suppliesBySupplyType,
-                technical_sheet_details: processesByDetails,
-              }
-
-              return newData
+                return {
+                  ...rest,
+                  [result.data.technical_sheet.id]: {
+                    ...result.data.technical_sheet,
+                    photo_d_original: result.data.technical_sheet.photo_d,
+                    photo_t_original: result.data.technical_sheet.photo_t,
+                    supplies: suppliesBySupplyType,
+                    technical_sheet_details: processesByDetails,
+                  },
+                }
+              })
             })
             total += 1
           } else {
@@ -329,7 +465,7 @@ export const CollectionManagement = ({
       })
     } else {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
     }
@@ -368,7 +504,7 @@ export const CollectionManagement = ({
     })
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -489,12 +625,7 @@ export const CollectionManagement = ({
   }, [selectedNewSubcategory, selectedBrand, selectedCategory, collection, processes])
 
   if (!Array.isArray(collections)) {
-    return (
-      <LoadingForm
-        title="Cargando Información"
-        subtitle="Un momento mientras se cargan las colecciones..."
-      />
-    )
+    return <ManagementSkeleton />
   }
 
   return (
@@ -544,6 +675,7 @@ export const CollectionManagement = ({
           <>
             <div className="mb-3 animate-fade-in">
               <Select
+                noOptionsMessage={noOptions('colecciones')}
                 options={collections}
                 value={selected}
                 onChange={setSelected}
@@ -564,21 +696,7 @@ export const CollectionManagement = ({
             </div>
           </>
         ) : loadingCollection || !collection ? (
-          <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
-            <CSpinner
-              className="size-24 text-kanri-navy"
-              size="sm"
-              style={{ borderWidth: '3px' }}
-            />
-            <div className="d-flex flex-column text-start mt-4">
-              <span
-                className="font-montserrat small fw-bold text-kanri-navy"
-                style={{ letterSpacing: '0.3px' }}
-              >
-                Cargando colección...
-              </span>
-            </div>
-          </div>
+          <CollectionSkeleton />
         ) : (
           <div className="animate-fade-in">
             <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 p-md-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden border-kanri bg-kanri-gray-50">
@@ -662,62 +780,15 @@ export const CollectionManagement = ({
               />
             </div>
             <div className="mt-3">
-              <div className="d-flex align-items-center gap-2 mb-2 px-1">
-                <Bookmark className="text-kanri-navy" size={18} />
-                <span className="font-montserrat fw-bold text-dark" style={{ fontSize: '0.95rem' }}>
-                  Marcas asociadas a la colección
-                </span>
-              </div>
-              <CNav
-                variant="pills"
-                className="p-1 bg-white border rounded-3 shadow-sm d-flex gap-1 flex-nowrap overflow-x-auto mb-3 border-kanri"
-              >
-                {Array.isArray(trademarks) && trademarks.length > 0 ? (
-                  trademarks.map((trademark) => {
-                    const isSelected = selectedBrand?.id === trademark.id
-                    const hasErrors = Object.values(trademark.categories ?? {}).some((category) =>
-                      Object.values(category.subcategories ?? {}).some((subcategory) =>
-                        Object.values(subcategory.technical_sheets ?? {}).some(
-                          (sheet) => errors[sheet.id],
-                        ),
-                      ),
-                    )
-                    return (
-                      <CNavItem key={trademark.id}>
-                        <CNavLink
-                          className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 transition-all ${hasErrors ? 'trademark-link-error' : 'trademark-link'} ${
-                            isSelected ? 'active-brand' : ''
-                          } `}
-                          active={isSelected}
-                          onClick={() => {
-                            setSelectedBrand(trademark)
-                            setSelectedCategory(null)
-                          }}
-                        >
-                          {trademark.name}
-                          {hasErrors && (
-                            <AppTooltip
-                              className="font-inter"
-                              content="Esta marca tiene fichas tecnicas con errores pendientes por corregir"
-                            >
-                              <span
-                                className="cursor-pointer"
-                                style={{ color: '#ef4444', marginLeft: '2px' }}
-                              >
-                                <BadgeAlert size={17} className="style-badge-alerts" />
-                              </span>
-                            </AppTooltip>
-                          )}
-                        </CNavLink>
-                      </CNavItem>
-                    )
-                  })
-                ) : (
-                  <div className="p-2 text-muted font-inter small text-center">
-                    No hay marcas disponibles en esta colección.
-                  </div>
-                )}
-              </CNav>
+              <BrandRow
+                trademarks={Array.isArray(trademarks) ? trademarks : []}
+                selectedBrand={selectedBrand}
+                errors={errors}
+                onSelect={(trademark) => {
+                  setSelectedBrand(trademark)
+                  setSelectedCategory(null)
+                }}
+              />
               {selectedBrand ? (
                 <>
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
@@ -732,6 +803,7 @@ export const CollectionManagement = ({
                     </div>
                     <CButton
                       color="primary"
+                      variant="outline"
                       size="sm"
                       className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
                       onClick={() => setCategoryModalOpen(true)}
@@ -740,8 +812,8 @@ export const CollectionManagement = ({
                       Agregar Categoría
                     </CButton>
                   </div>
-                  <div className="d-flex flex-wrap gap-2 mb-4">
-                    {categories.map((category) => {
+                  <div key={selectedBrand.id} className="d-flex flex-wrap gap-2 mb-4">
+                    {categories.map((category, index) => {
                       const isCatSelected = selectedCategory?.id === category.id
                       const hasErrors = Object.values(category.subcategories ?? {}).some(
                         (subcategory) =>
@@ -759,19 +831,25 @@ export const CollectionManagement = ({
                               setSelectedCategory(category)
                             }
                           }}
-                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold"
+                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold category-pill-in"
                           style={{
-                            backgroundColor: isCatSelected
-                              ? 'var(--kanri-info-soft)'
-                              : hasErrors
-                                ? 'var(--kanri-danger-soft)'
+                            animationDelay: `${index * 45}ms`,
+                            backgroundColor: hasErrors
+                              ? 'var(--kanri-danger-soft)'
+                              : isCatSelected
+                                ? 'var(--kanri-info-soft)'
                                 : 'var(--kanri-gray-50)',
-                            color: isCatSelected
-                              ? 'var(--kanri-navy-text)'
-                              : 'var(--kanri-gray-600)',
-                            border: isCatSelected
-                              ? '1px solid var(--kanri-gray-300)'
-                              : '1px solid var(--kanri-gray-200)',
+                            color: hasErrors
+                              ? '#b42318'
+                              : isCatSelected
+                                ? 'var(--kanri-navy-text)'
+                                : 'var(--kanri-gray-600)',
+                            border:
+                              hasErrors && isCatSelected
+                                ? '1px solid #f87171'
+                                : isCatSelected
+                                  ? '1px solid var(--kanri-gray-300)'
+                                  : '1px solid var(--kanri-gray-200)',
                           }}
                         >
                           {isCatSelected ? <FolderOpen size={16} /> : <Folder size={16} />}
@@ -795,11 +873,15 @@ export const CollectionManagement = ({
                   </div>
                   <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
-                      <div className="animate-fade-in d-flex flex-column gap-5">
+                      <div
+                        key={selectedCategory.id}
+                        className="smooth-transition d-flex flex-column gap-5"
+                      >
                         {subcategories && Object.values(subcategories)?.length > 0 ? (
-                          <div className="d-flex flex-column gap-4 animate-fade-in">
+                          <div className="d-flex flex-column gap-4">
                             <CButton
                               color="primary"
+                              variant="outline"
                               size="sm"
                               className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
                               style={{ width: '214px' }}
@@ -808,10 +890,11 @@ export const CollectionManagement = ({
                               <Plus size={16} />
                               Agregar Subcategoría
                             </CButton>
-                            {Object.values(subcategories).map((subcategory) => (
+                            {Object.values(subcategories).map((subcategory, index) => (
                               <div
                                 key={subcategory.id}
-                                className="bg-white border rounded-3 overflow-hidden border-kanri"
+                                className="bg-white border rounded-3 overflow-hidden border-kanri subcategory-card-in"
+                                style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
                               >
                                 <div
                                   className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
@@ -847,78 +930,80 @@ export const CollectionManagement = ({
                                       )}
                                     </span>
                                   </div>
-                                  <CButton
-                                    color="primary"
-                                    size="sm"
-                                    className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                                    onClick={() => {
-                                      const tempId = `temp-${Date.now()}`
-                                      const newTechnical = {
-                                        id: tempId,
-                                        collection_id: collection.id,
-                                        collection: collection,
-                                        status: 'Pendiente',
-                                        product: {
-                                          subcategory_id: subcategory.id,
-                                          trademark_id: selectedBrand.id,
-                                          subcategory,
-                                          trademark: selectedBrand,
-                                        },
-                                        technical_sheet_details: processes.reduce(
-                                          (acc, process) => {
-                                            acc[process.id] = {
-                                              model_id: process.id,
-                                              model_type: 'App\\Models\\Process',
-                                              status: 'Pendiente',
-                                              settings: process.settings.schema || null,
-                                            }
-                                            return acc
+                                  <AppTooltip className="font-inter" content="Agregar fila">
+                                    <CButton
+                                      color="info"
+                                      size="sm"
+                                      className="d-flex align-items-center justify-content-center px-2 font-inter text-white"
+                                      aria-label="Agregar fila"
+                                      onClick={() => {
+                                        const tempId = `temp-${Date.now()}`
+                                        const newTechnical = {
+                                          id: tempId,
+                                          collection_id: collection.id,
+                                          collection: collection,
+                                          status: 'Pendiente',
+                                          product: {
+                                            subcategory_id: subcategory.id,
+                                            trademark_id: selectedBrand.id,
+                                            subcategory,
+                                            trademark: selectedBrand,
                                           },
-                                          {},
-                                        ),
-                                        supplies: {},
-                                      }
-                                      setData((prev) => {
-                                        const brand = prev[selectedBrand.id]
-                                        const category = brand.categories[selectedCategory.id]
-                                        const subcategoryAux =
-                                          category.subcategories[subcategory.id]
+                                          technical_sheet_details: processes.reduce(
+                                            (acc, process) => {
+                                              acc[process.id] = {
+                                                model_id: process.id,
+                                                model_type: 'App\\Models\\Process',
+                                                status: 'Pendiente',
+                                                settings: process.settings.schema || null,
+                                              }
+                                              return acc
+                                            },
+                                            {},
+                                          ),
+                                          supplies: {},
+                                        }
+                                        setData((prev) => {
+                                          const brand = prev[selectedBrand.id]
+                                          const category = brand.categories[selectedCategory.id]
+                                          const subcategoryAux =
+                                            category.subcategories[subcategory.id]
 
-                                        return {
-                                          ...prev,
-                                          [selectedBrand.id]: {
-                                            ...brand,
-                                            categories: {
-                                              ...brand.categories,
-                                              [selectedCategory.id]: {
-                                                ...category,
-                                                subcategories: {
-                                                  ...category.subcategories,
-                                                  [subcategoryAux.id]: {
-                                                    ...subcategoryAux,
-                                                    technical_sheets: {
-                                                      ...subcategoryAux.technical_sheets,
-                                                      [tempId]: newTechnical,
+                                          return {
+                                            ...prev,
+                                            [selectedBrand.id]: {
+                                              ...brand,
+                                              categories: {
+                                                ...brand.categories,
+                                                [selectedCategory.id]: {
+                                                  ...category,
+                                                  subcategories: {
+                                                    ...category.subcategories,
+                                                    [subcategoryAux.id]: {
+                                                      ...subcategoryAux,
+                                                      technical_sheets: {
+                                                        ...subcategoryAux.technical_sheets,
+                                                        [tempId]: newTechnical,
+                                                      },
                                                     },
                                                   },
                                                 },
                                               },
                                             },
+                                          }
+                                        })
+                                        dispath({
+                                          type: 'ADD_TECHNICAL_SHEET',
+                                          payload: {
+                                            id: tempId,
+                                            technicalSheet: newTechnical,
                                           },
-                                        }
-                                      })
-                                      dispath({
-                                        type: 'ADD_TECHNICAL_SHEET',
-                                        payload: {
-                                          id: tempId,
-                                          technicalSheet: newTechnical,
-                                        },
-                                      })
-                                    }}
-                                  >
-                                    <Plus size={16} strokeWidth={2.5} />
-                                    Agregar Fila
-                                  </CButton>
+                                        })
+                                      }}
+                                    >
+                                      <Plus size={16} strokeWidth={2.5} />
+                                    </CButton>
+                                  </AppTooltip>
                                 </div>
                                 <div className="table-responsive">
                                   <ManagementCollectionTechnicalSheet
@@ -955,6 +1040,7 @@ export const CollectionManagement = ({
 
                             <CButton
                               color="primary"
+                              variant="outline"
                               size="sm"
                               className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
                               onClick={() => setSubcategoryModalOpen(true)}
@@ -1004,6 +1090,7 @@ export const CollectionManagement = ({
               Selecciona una marca disponible en el sistema:
             </label>
             <Select
+              noOptionsMessage={noOptions('marcas')}
               options={
                 Array.isArray(auxTrademark)
                   ? auxTrademark.filter((item) => !trademarks.some((aux) => aux.id === item.id))
@@ -1072,6 +1159,7 @@ export const CollectionManagement = ({
               Selecciona una categoría disponible en el sistema:
             </label>
             <Select
+              noOptionsMessage={noOptions('categorías')}
               options={
                 Array.isArray(auxCategories)
                   ? auxCategories.filter((item) => !categories.some((aux) => aux.id === item.id))
@@ -1140,6 +1228,7 @@ export const CollectionManagement = ({
               Selecciona una subcategoría disponible en el sistema:
             </label>
             <Select
+              noOptionsMessage={noOptions('subcategorías')}
               options={
                 Array.isArray(auxSubcategories)
                   ? auxSubcategories.filter(

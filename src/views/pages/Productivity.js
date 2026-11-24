@@ -7,7 +7,7 @@ import MyWorkstations from './productivity/productivityDetails/MyWorkstations'
 import ScheduleProductivity from './productivity/productivityDetails/ScheduleProductivity'
 import RecordsProductivity from './productivity/productivityDetails/RecordsProductivity'
 import DashboardProductivity from './productivity/productivityDetails/DashboardProductivity'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import { Toast } from '@/components/Toast'
 import AuthService from '../../services/auth.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
@@ -337,9 +337,7 @@ const Productivity = () => {
 
   const backToList = () => changeView({ name: 'list' })
 
-  const loadingShift = (
-    <LoadingForm title="Cargando Información" subtitle="Un momento mientras se carga el turno..." />
-  )
+  const loadingShift = <PageSkeleton />
 
   const renderView = () => {
     switch (workstationToken ? 'workstation' : myStation ? 'myWorkstations' : view.name) {
@@ -351,7 +349,7 @@ const Productivity = () => {
             onLogout={logout}
           />
         ) : (
-          <LoadingForm title="Cargando tu puesto" subtitle="Un momento..." />
+          <PageSkeleton />
         )
 
       case 'workstation':

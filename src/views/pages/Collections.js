@@ -57,6 +57,17 @@ const Collections = () => {
     }
   }
 
+  const settingCollections = async (id, data) => {
+    try {
+      const response = await CollectionsService.setting(id, data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
   const editCollection = async (id, data) => {
     try {
       const response = await CollectionsService.update(id, data)
@@ -151,6 +162,7 @@ const Collections = () => {
             onChangeView={changeView}
             deleteCollection={deleteCollection}
             restore={restore}
+            settingCollections={settingCollections}
             errors={errors}
           />
         )

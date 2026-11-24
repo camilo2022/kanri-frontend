@@ -38,16 +38,21 @@ import isEqual from 'lodash.isequal'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { tableSelectStyles } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const hasDynamicTable = (structure) => (structure?.body?.length ?? 0) > 0
 
 const hasStaticTable = (structure) =>
   (structure?.body?.length ?? 0) > 0 || Object.keys(structure?.header || {}).length > 0
 
-const SheetAccordionHeader = ({ empty, children }) =>
+const SheetAccordionHeader = ({ empty, noArrow, children }) =>
   empty ? (
     <div className="accordion-header font-inter">
-      <button type="button" className="accordion-button collapsed accordion-button-empty" disabled>
+      <button
+        type="button"
+        className={`accordion-button collapsed accordion-button-empty ${noArrow ? 'accordion-button-no-arrow' : ''}`}
+        disabled
+      >
         {children}
       </button>
     </div>
@@ -73,6 +78,7 @@ export const TechnicalSheetDetail = ({
   loadCatalog,
   process_edit = null,
   typologies,
+  fetchTypologies,
   removedDetails = [],
   onRemoveDetail,
   removable = true,
@@ -165,6 +171,8 @@ export const TechnicalSheetDetail = ({
       })
     })
   }
+
+  const isApproved = (id) => details?.[id]?.status === 'Aprobado'
 
   const removeButton = (model, modelType, parentId) => (
     <span
@@ -268,7 +276,7 @@ export const TechnicalSheetDetail = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -322,7 +330,7 @@ export const TechnicalSheetDetail = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -377,7 +385,7 @@ export const TechnicalSheetDetail = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -507,7 +515,10 @@ export const TechnicalSheetDetail = ({
 
                 const typology = details?.[process.id]?.typology?.[0]
 
-                const hasSubprocessCatalog = Object.keys(process.subprocesses || {}).length > 0
+                const hasSubprocessCatalog =
+                  Object.keys(process.subprocesses || {}).length > 0 &&
+                  (!isApproved(process.id) ||
+                    Object.keys(process.subprocesses || {}).some((id) => details?.[id]))
                 const isEmptyProcess =
                   !hasDynamicTable(
                     details?.[process.id]?.settings?.dinamic ||
@@ -601,9 +612,11 @@ export const TechnicalSheetDetail = ({
                               color: 'var(--kanri-gray-600)',
                               border: '1px solid var(--kanri-gray-300)',
                             }}
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation()
+                              if (isApproved(process.id)) return
 
+                              await fetchTypologies?.()
                               setChangeTypology(true)
                               setSelectedTypology(status.label)
                               setSelectedDetail(process.id)
@@ -735,11 +748,12 @@ export const TechnicalSheetDetail = ({
                                   disabled={
                                     (!details?.[process?.id]?.settings?.dinamic?.body?.length &&
                                       !details?.[process?.id]?.settings?.dinamic?.header?.length) ||
-                                    details?.[process.id]?.status === 'Pendiente'
+                                    details?.[process.id]?.status === 'Pendiente' ||
+                                    isApproved(process.id)
                                   }
                                 />
                               </div>
-                              {technical_sheet && (
+                              {technical_sheet && !isApproved(process.id) && (
                                 <>
                                   <div className="border-start h-px-20 border-kanri"></div>
                                   {!equalDinamic ? (
@@ -799,7 +813,11 @@ export const TechnicalSheetDetail = ({
                               catalogsData={catalogsData}
                               models={models}
                               dataGet={dataGet}
-                              status={details?.[process?.id]?.settings?.dinamic?.insert_values}
+                              status={
+                                details?.[process?.id]?.settings?.dinamic?.insert_values &&
+                                !isApproved(process.id)
+                              }
+                              locked={isApproved(process.id)}
                               setDinamicValues={setDinamicValues}
                               errors={Object.fromEntries(
                                 Object.entries(errors || {}).filter(([key]) =>
@@ -926,11 +944,12 @@ export const TechnicalSheetDetail = ({
                                   disabled={
                                     (!details?.[process?.id]?.settings?.static?.body?.length &&
                                       !details?.[process?.id]?.settings?.static?.header?.length) ||
-                                    details?.[process.id]?.status === 'Pendiente'
+                                    details?.[process.id]?.status === 'Pendiente' ||
+                                    isApproved(process.id)
                                   }
                                 />
                               </div>
-                              {technical_sheet && (
+                              {technical_sheet && !isApproved(process.id) && (
                                 <>
                                   <div className="border-start h-px-20 border-kanri"></div>
                                   {!equalStatic ? (
@@ -990,7 +1009,10 @@ export const TechnicalSheetDetail = ({
                               catalogsData={catalogsData}
                               models={models}
                               dataGet={dataGet}
-                              status={details?.[process?.id]?.settings?.static?.insert_values}
+                              status={
+                                details?.[process?.id]?.settings?.static?.insert_values &&
+                                !isApproved(process.id)
+                              }
                               setStaticValues={setStaticValues}
                               errors={Object.fromEntries(
                                 Object.entries(errors || {}).filter(([key]) =>
@@ -1015,20 +1037,22 @@ export const TechnicalSheetDetail = ({
                                 backgroundColor: 'var(--kanri-gray-200)',
                               }}
                             />
-                            <div className="d-flex align-items-center gap-2">
-                              <CButton
-                                color="primary"
-                                size="sm"
-                                className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                                onClick={() => {
-                                  setSubprocesses(process.subprocesses || {})
-                                  setAddSubprocess(true)
-                                }}
-                                disabled={details?.[process.id]?.status === 'Pendiente'}
-                              >
-                                <Plus size={16} /> Agregar Subproceso
-                              </CButton>
-                            </div>
+                            {details?.[process.id]?.status !== 'Aprobado' && (
+                              <div className="d-flex align-items-center gap-2">
+                                <CButton
+                                  color="primary"
+                                  size="sm"
+                                  className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                                  onClick={() => {
+                                    setSubprocesses(process.subprocesses || {})
+                                    setAddSubprocess(true)
+                                  }}
+                                  disabled={details?.[process.id]?.status === 'Pendiente'}
+                                >
+                                  <Plus size={16} /> Agregar Subproceso
+                                </CButton>
+                              </div>
+                            )}
                           </div>
                           <div className="subprocess-wrapper">
                             {Object.values(process.subprocesses || {}).filter((subprocess) =>
@@ -1056,7 +1080,11 @@ export const TechnicalSheetDetail = ({
                                       STATUS_CONFIG['Pendiente']
 
                                     const hasOperationCatalog =
-                                      Object.keys(subprocess.operations || {}).length > 0
+                                      Object.keys(subprocess.operations || {}).length > 0 &&
+                                      (!isApproved(subprocess.id) ||
+                                        Object.keys(subprocess.operations || {}).some(
+                                          (id) => details?.[id],
+                                        ))
                                     const isEmptySubprocess =
                                       !hasDynamicTable(
                                         details?.[subprocess.id]?.settings?.dinamic ||
@@ -1138,6 +1166,7 @@ export const TechnicalSheetDetail = ({
                                               </span>
                                               {removable &&
                                                 !isAutomatic(subprocess) &&
+                                                details?.[subprocess.id]?.status !== 'Aprobado' &&
                                                 removeButton(
                                                   subprocess,
                                                   'App\\Models\\Subprocess',
@@ -1275,32 +1304,52 @@ export const TechnicalSheetDetail = ({
                                                         }))
                                                       }
                                                       disabled={
-                                                        !details?.[subprocess?.id]?.settings
+                                                        (!details?.[subprocess?.id]?.settings
                                                           ?.dinamic?.body?.length &&
-                                                        !details?.[subprocess?.id]?.settings
-                                                          ?.dinamic?.header?.length
+                                                          !details?.[subprocess?.id]?.settings
+                                                            ?.dinamic?.header?.length) ||
+                                                        isApproved(subprocess.id)
                                                       }
                                                     />
                                                   </div>
-                                                  {technical_sheet && (
-                                                    <>
-                                                      <div className="border-start h-px-20 border-kanri"></div>
-                                                      {!equalDinamic ? (
-                                                        <AppTooltip
-                                                          className="tooltip-technical_sheet font-inter"
-                                                          content="Existe una versión más reciente de la estructura."
-                                                          placement="top"
-                                                        >
+                                                  {technical_sheet &&
+                                                    !isApproved(subprocess.id) && (
+                                                      <>
+                                                        <div className="border-start h-px-20 border-kanri"></div>
+                                                        {!equalDinamic ? (
+                                                          <AppTooltip
+                                                            className="tooltip-technical_sheet font-inter"
+                                                            content="Existe una versión más reciente de la estructura."
+                                                            placement="top"
+                                                          >
+                                                            <span>
+                                                              <CButton
+                                                                type="button"
+                                                                className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                                onClick={() =>
+                                                                  handleChangeStructure(
+                                                                    subprocess.id,
+                                                                    'dinamic',
+                                                                  )
+                                                                }
+                                                                disabled={equalDinamic}
+                                                              >
+                                                                <RefreshCcw
+                                                                  size={15}
+                                                                  className="icon-load"
+                                                                />
+                                                                <span className="small fw-semibold">
+                                                                  Actualizar estructura
+                                                                </span>
+                                                              </CButton>
+                                                            </span>
+                                                          </AppTooltip>
+                                                        ) : (
                                                           <span>
                                                             <CButton
                                                               type="button"
                                                               className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                              onClick={() =>
-                                                                handleChangeStructure(
-                                                                  subprocess.id,
-                                                                  'dinamic',
-                                                                )
-                                                              }
+                                                              onClick={() => {}}
                                                               disabled={equalDinamic}
                                                             >
                                                               <RefreshCcw
@@ -1312,27 +1361,9 @@ export const TechnicalSheetDetail = ({
                                                               </span>
                                                             </CButton>
                                                           </span>
-                                                        </AppTooltip>
-                                                      ) : (
-                                                        <span>
-                                                          <CButton
-                                                            type="button"
-                                                            className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                            onClick={() => {}}
-                                                            disabled={equalDinamic}
-                                                          >
-                                                            <RefreshCcw
-                                                              size={15}
-                                                              className="icon-load"
-                                                            />
-                                                            <span className="small fw-semibold">
-                                                              Actualizar estructura
-                                                            </span>
-                                                          </CButton>
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
+                                                        )}
+                                                      </>
+                                                    )}
                                                 </div>
                                               </div>
                                               <div className="p-3">
@@ -1350,8 +1381,9 @@ export const TechnicalSheetDetail = ({
                                                   dataGet={dataGet}
                                                   status={
                                                     details?.[subprocess?.id]?.settings?.dinamic
-                                                      ?.insert_values
+                                                      ?.insert_values && !isApproved(subprocess.id)
                                                   }
+                                                  locked={isApproved(subprocess.id)}
                                                   setDinamicValues={setDinamicValues}
                                                   errors={Object.fromEntries(
                                                     Object.entries(errors || {}).filter(([key]) =>
@@ -1506,33 +1538,52 @@ export const TechnicalSheetDetail = ({
                                                         }))
                                                       }
                                                       disabled={
-                                                        !details?.[subprocess?.id]?.settings?.static
-                                                          ?.body?.length &&
-                                                        !details?.[subprocess?.id]?.settings?.static
-                                                          ?.header?.length
+                                                        (!details?.[subprocess?.id]?.settings
+                                                          ?.static?.body?.length &&
+                                                          !details?.[subprocess?.id]?.settings
+                                                            ?.static?.header?.length) ||
+                                                        isApproved(subprocess.id)
                                                       }
                                                     />
                                                   </div>
-                                                  {technical_sheet && (
-                                                    <>
-                                                      <div className="border-start h-px-20 border-kanri"></div>
-                                                      {!equalStaticSubprocess ? (
-                                                        <AppTooltip
-                                                          className="tooltip-technical_sheet font-inter"
-                                                          content="Existe una versión más reciente de la estructura."
-                                                          placement="top"
-                                                        >
+                                                  {technical_sheet &&
+                                                    !isApproved(subprocess.id) && (
+                                                      <>
+                                                        <div className="border-start h-px-20 border-kanri"></div>
+                                                        {!equalStaticSubprocess ? (
+                                                          <AppTooltip
+                                                            className="tooltip-technical_sheet font-inter"
+                                                            content="Existe una versión más reciente de la estructura."
+                                                            placement="top"
+                                                          >
+                                                            <span>
+                                                              <CButton
+                                                                type="button"
+                                                                className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                                onClick={() =>
+                                                                  handleChangeStructureSubprocess(
+                                                                    process.id,
+                                                                    subprocess.id,
+                                                                    'static',
+                                                                  )
+                                                                }
+                                                                disabled={equalStaticSubprocess}
+                                                              >
+                                                                <RefreshCcw
+                                                                  size={15}
+                                                                  className="icon-load"
+                                                                />
+                                                                <span className="small fw-semibold">
+                                                                  Actualizar estructura
+                                                                </span>
+                                                              </CButton>
+                                                            </span>
+                                                          </AppTooltip>
+                                                        ) : (
                                                           <span>
                                                             <CButton
                                                               type="button"
                                                               className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                              onClick={() =>
-                                                                handleChangeStructureSubprocess(
-                                                                  process.id,
-                                                                  subprocess.id,
-                                                                  'static',
-                                                                )
-                                                              }
                                                               disabled={equalStaticSubprocess}
                                                             >
                                                               <RefreshCcw
@@ -1544,26 +1595,9 @@ export const TechnicalSheetDetail = ({
                                                               </span>
                                                             </CButton>
                                                           </span>
-                                                        </AppTooltip>
-                                                      ) : (
-                                                        <span>
-                                                          <CButton
-                                                            type="button"
-                                                            className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                            disabled={equalStaticSubprocess}
-                                                          >
-                                                            <RefreshCcw
-                                                              size={15}
-                                                              className="icon-load"
-                                                            />
-                                                            <span className="small fw-semibold">
-                                                              Actualizar estructura
-                                                            </span>
-                                                          </CButton>
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
+                                                        )}
+                                                      </>
+                                                    )}
                                                 </div>
                                               </div>
                                               <div className="p-3">
@@ -1581,7 +1615,7 @@ export const TechnicalSheetDetail = ({
                                                   dataGet={dataGet}
                                                   status={
                                                     details?.[subprocess?.id]?.settings?.static
-                                                      ?.insert_values
+                                                      ?.insert_values && !isApproved(subprocess.id)
                                                   }
                                                   setStaticValues={setStaticValues}
                                                   errors={Object.fromEntries(
@@ -1608,19 +1642,22 @@ export const TechnicalSheetDetail = ({
                                                     backgroundColor: 'var(--kanri-gray-200)',
                                                   }}
                                                 />
-                                                <div className="d-flex align-items-center gap-2">
-                                                  <CButton
-                                                    color="primary"
-                                                    size="sm"
-                                                    className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                                                    onClick={() => {
-                                                      setOperations(subprocess.operations || {})
-                                                      setAddOperation(true)
-                                                    }}
-                                                  >
-                                                    <Plus size={16} /> Agregar Operaciones
-                                                  </CButton>
-                                                </div>
+                                                {details?.[subprocess.id]?.status !==
+                                                  'Aprobado' && (
+                                                  <div className="d-flex align-items-center gap-2">
+                                                    <CButton
+                                                      color="primary"
+                                                      size="sm"
+                                                      className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                                                      onClick={() => {
+                                                        setOperations(subprocess.operations || {})
+                                                        setAddOperation(true)
+                                                      }}
+                                                    >
+                                                      <Plus size={16} /> Agregar Operaciones
+                                                    </CButton>
+                                                  </div>
+                                                )}
                                               </div>
                                               <div className="subprocess-wrapper">
                                                 {Object.values(subprocess.operations || {}).filter(
@@ -1697,6 +1734,7 @@ export const TechnicalSheetDetail = ({
                                                           >
                                                             <SheetAccordionHeader
                                                               empty={isEmptyOperation}
+                                                              noArrow
                                                             >
                                                               <div className="accordion-head-row w-100 pe-3">
                                                                 <span className="subprocess-title">
@@ -1740,6 +1778,8 @@ export const TechnicalSheetDetail = ({
                                                                     {subStatus.label}
                                                                   </span>
                                                                   {removable &&
+                                                                    details?.[operation.id]
+                                                                      ?.status !== 'Aprobado' &&
                                                                     removeButton(
                                                                       operation,
                                                                       'App\\Models\\Operation',
@@ -1914,38 +1954,62 @@ export const TechnicalSheetDetail = ({
                                                                             }))
                                                                           }
                                                                           disabled={
-                                                                            !details?.[
+                                                                            (!details?.[
                                                                               operation?.id
                                                                             ]?.settings?.static
                                                                               ?.body?.length &&
-                                                                            !details?.[
-                                                                              operation?.id
-                                                                            ]?.settings?.static
-                                                                              ?.header?.length
+                                                                              !details?.[
+                                                                                operation?.id
+                                                                              ]?.settings?.static
+                                                                                ?.header?.length) ||
+                                                                            isApproved(operation.id)
                                                                           }
                                                                         />
                                                                       </div>
-                                                                      {technical_sheet && (
-                                                                        <>
-                                                                          <div className="border-start h-px-20 border-kanri"></div>
-                                                                          {!equalStatic ? (
-                                                                            <AppTooltip
-                                                                              className="tooltip-technical_sheet font-inter"
-                                                                              content="Existe una versión más reciente de la estructura."
-                                                                              placement="top"
-                                                                            >
+                                                                      {technical_sheet &&
+                                                                        !isApproved(
+                                                                          operation.id,
+                                                                        ) && (
+                                                                          <>
+                                                                            <div className="border-start h-px-20 border-kanri"></div>
+                                                                            {!equalStatic ? (
+                                                                              <AppTooltip
+                                                                                className="tooltip-technical_sheet font-inter"
+                                                                                content="Existe una versión más reciente de la estructura."
+                                                                                placement="top"
+                                                                              >
+                                                                                <span>
+                                                                                  <CButton
+                                                                                    type="button"
+                                                                                    className="btn-update-structure font-inter d-flex align-items-center gap-2"
+                                                                                    onClick={() =>
+                                                                                      handleChangeStructureOperation(
+                                                                                        process.id,
+                                                                                        subprocess.id,
+                                                                                        operation.id,
+                                                                                        'static',
+                                                                                      )
+                                                                                    }
+                                                                                    disabled={
+                                                                                      equalStaticOperation
+                                                                                    }
+                                                                                  >
+                                                                                    <RefreshCcw
+                                                                                      size={15}
+                                                                                      className="icon-load"
+                                                                                    />
+                                                                                    <span className="small fw-semibold">
+                                                                                      Actualizar
+                                                                                      estructura
+                                                                                    </span>
+                                                                                  </CButton>
+                                                                                </span>
+                                                                              </AppTooltip>
+                                                                            ) : (
                                                                               <span>
                                                                                 <CButton
                                                                                   type="button"
                                                                                   className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                                                  onClick={() =>
-                                                                                    handleChangeStructureOperation(
-                                                                                      process.id,
-                                                                                      subprocess.id,
-                                                                                      operation.id,
-                                                                                      'static',
-                                                                                    )
-                                                                                  }
                                                                                   disabled={
                                                                                     equalStaticOperation
                                                                                   }
@@ -1960,29 +2024,9 @@ export const TechnicalSheetDetail = ({
                                                                                   </span>
                                                                                 </CButton>
                                                                               </span>
-                                                                            </AppTooltip>
-                                                                          ) : (
-                                                                            <span>
-                                                                              <CButton
-                                                                                type="button"
-                                                                                className="btn-update-structure font-inter d-flex align-items-center gap-2"
-                                                                                disabled={
-                                                                                  equalStaticOperation
-                                                                                }
-                                                                              >
-                                                                                <RefreshCcw
-                                                                                  size={15}
-                                                                                  className="icon-load"
-                                                                                />
-                                                                                <span className="small fw-semibold">
-                                                                                  Actualizar
-                                                                                  estructura
-                                                                                </span>
-                                                                              </CButton>
-                                                                            </span>
-                                                                          )}
-                                                                        </>
-                                                                      )}
+                                                                            )}
+                                                                          </>
+                                                                        )}
                                                                     </div>
                                                                   </div>
                                                                   <div className="p-3">
@@ -2006,7 +2050,8 @@ export const TechnicalSheetDetail = ({
                                                                       status={
                                                                         details?.[operation?.id]
                                                                           ?.settings?.static
-                                                                          ?.insert_values
+                                                                          ?.insert_values &&
+                                                                        !isApproved(operation.id)
                                                                       }
                                                                       setStaticValues={
                                                                         setStaticValues
@@ -2084,6 +2129,7 @@ export const TechnicalSheetDetail = ({
               Selecciona el nuevo estado del detalle de la ficha técnica:
             </label>
             <Select
+              noOptionsMessage={noOptions('estados')}
               options={
                 Array.isArray(statusCollection)
                   ? statusCollection.map((item) => ({
@@ -2162,6 +2208,7 @@ export const TechnicalSheetDetail = ({
               Selecciona la nueva tipología del detalle de la ficha técnica:
             </label>
             <Select
+              noOptionsMessage={noOptions('tipologías')}
               options={typologies?.filter((item) => item.processes.includes(selectedDetail))}
               value={
                 Array.isArray(typologies)
@@ -2229,15 +2276,22 @@ export const TechnicalSheetDetail = ({
               Elija el subproceso que desea incorporar a la estructura actual:
             </label>
             <Select
+              noOptionsMessage={noOptions('subprocesos')}
               options={Object.values(subprocesses)
-                .filter((subprocess) => !details[subprocess.id] && !isAutomatic(subprocess))
+                .filter(
+                  (subprocess) =>
+                    !details[subprocess.id] && !isAutomatic(subprocess) && !subprocess.deleted_at,
+                )
                 .map((subprocess) => ({
                   value: subprocess.id,
                   label: subprocess.name,
                   data: subprocess,
                 }))}
               value={Object.values(subprocesses)
-                .filter((subprocess) => !details[subprocess.id] && !isAutomatic(subprocess))
+                .filter(
+                  (subprocess) =>
+                    !details[subprocess.id] && !isAutomatic(subprocess) && !subprocess.deleted_at,
+                )
                 .map((subprocess) => ({
                   value: subprocess.id,
                   label: subprocess.name,
@@ -2306,15 +2360,16 @@ export const TechnicalSheetDetail = ({
               Elija la operación que desea incorporar a la estructura actual:
             </label>
             <Select
+              noOptionsMessage={noOptions('operaciones')}
               options={Object.values(operations)
-                .filter((operation) => !details[operation.id])
+                .filter((operation) => !details[operation.id] && !operation.deleted_at)
                 .map((operation) => ({
                   value: operation.id,
                   label: operation.name,
                   data: operation,
                 }))}
               value={Object.values(operations)
-                .filter((operation) => !details[operation.id])
+                .filter((operation) => !details[operation.id] && !operation.deleted_at)
                 .map((operation) => ({
                   value: operation.id,
                   label: operation.name,

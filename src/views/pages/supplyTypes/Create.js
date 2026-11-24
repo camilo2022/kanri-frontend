@@ -25,6 +25,7 @@ import {
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Create = ({ onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -60,7 +61,6 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -99,11 +99,16 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title: 'La acción no se pudo realizar',
+          })
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -130,9 +135,9 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     { label: 'ROLLO', value: 'roll' },
   ]
 
-  const isInvalidParagraph = !!errorsOf('paragraph')
+  const isInvalidParagraph = !!errorsOf('settings.paragraph')
   const isValidParagraph =
-    !errorsOf('paragraph') && formData.paragraph !== '' && showValid('paragraph')
+    !errorsOf('settings.paragraph') && formData.paragraph !== '' && showValid('settings.paragraph')
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -294,6 +299,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={
                 paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
@@ -319,7 +325,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
               })}
             />
             <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('paragraph')?.map((error, index) => (
+              {errorsOf('settings.paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>

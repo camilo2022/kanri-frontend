@@ -398,20 +398,18 @@ body {
   min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
 }
 
-.colored-toast.swal2-icon-info {
-  background-color: #3fc3ee !important;
-}
-
-.colored-toast.swal2-icon-question {
-  background-color: #87adbd !important;
-}
-
 .colored-toast .swal2-title {
   color: var(--kanri-gray-700);
-  font-weight: bold;
+  font-weight: 600;
   font-size: 14px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Montserrat', sans-serif;
+  line-height: 1.4;
   text-align: center;
+}
+
+.colored-toast .swal2-icon.swal2-info {
+  border-color: var(--kanri-blue);
+  color: var(--kanri-blue);
 }
 
 .colored-toast .swal2-close {
@@ -420,6 +418,52 @@ body {
 
 .colored-toast .swal2-html-container {
   color: red;
+}
+
+// Prueba (asignar y quitar permisos): texto en Poppins negrita, centrado verticalmente con el ícono
+.colored-toast.toast-bold {
+  align-items: center;
+
+  .swal2-icon {
+    align-self: center;
+    margin: 0 0.75rem 0 0;
+  }
+
+  // El ícono ocupa todas las filas de la cuadrícula del toast; el título también, para quedar centrado con él
+  .swal2-title {
+    grid-row: 1 / 99;
+    align-self: center;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+  }
+}
+
+// Indicativo y número del teléfono (personas y proveedores) se ven y se enfocan como un solo campo
+.phone-prefix-select {
+  flex: 0 0 4.75rem;
+}
+
+.phone-input-group {
+  border-radius: 0.375rem;
+  transition: box-shadow 0.2s ease;
+
+  .input-custom:hover,
+  .input-custom:focus {
+    box-shadow: none;
+  }
+
+  &:hover,
+  &:focus-within {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  }
+
+  &:hover .phone-prefix__control,
+  &:focus-within .phone-prefix__control,
+  &:hover .form-control:not(.is-invalid):not(.is-valid),
+  &:focus-within .form-control:not(.is-invalid):not(.is-valid) {
+    border-color: var(--kanri-blue) !important;
+  }
 }
 
 .custom-input {
@@ -468,6 +512,30 @@ body {
 .download-btn:hover:not(:disabled) {
   background-color: #bae6fd;
   color: #0369a1;
+}
+
+// Rosa: PDF de la ficha técnica (al lado del PDF de la orden, que es celeste)
+.sheet-pdf-btn {
+  background-color: #ffe4e6;
+  color: #e11d48;
+}
+
+.sheet-pdf-btn:hover:not(:disabled) {
+  background-color: #fecdd3;
+  color: #be123c;
+}
+
+// Botón que está generando su PDF: deshabilitado como los demás, pero conserva su color mientras gira el reloj de arena
+.download-btn.action-btn-processing:disabled {
+  background-color: #e0f2fe !important;
+  color: #0284c7 !important;
+  cursor: progress;
+}
+
+.sheet-pdf-btn.action-btn-processing:disabled {
+  background-color: #ffe4e6 !important;
+  color: #e11d48 !important;
+  cursor: progress;
 }
 
 .edit-btn {
@@ -766,6 +834,28 @@ body {
   filter: grayscale(1);
 }
 
+.category-pill-in {
+  animation: category-pill-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes category-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.subcategory-card-in {
+  animation: subcategory-card-in 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes subcategory-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 // Aviso flotante de Gestión de Producción
 .management-toast {
   padding: 12px 14px;
@@ -916,6 +1006,41 @@ body {
 }
 .sortable-header:hover {
   background-color: var(--kanri-gray-50);
+}
+
+.sortable-header-arrows {
+  position: relative;
+  display: block;
+  min-width: 96px;
+  padding: 0 28px;
+  text-align: center;
+}
+
+.sort-arrows {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--kanri-gray-300);
+  transform: translateY(-50%);
+
+  svg + svg {
+    margin-left: -3px;
+  }
+
+  .sort-arrow-on {
+    color: var(--kanri-blue);
+  }
+}
+
+.sortable-header-arrows:hover .sort-arrows {
+  color: var(--kanri-gray-400);
+}
+
+.sortable-header-arrows:hover .sort-arrows .sort-arrow-on {
+  color: var(--kanri-blue);
 }
 
 .btn-primary-dark {
@@ -1140,8 +1265,236 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border-top: 2px solid #0934a8;
+  border: 3px solid transparent;
+  border-top-color: var(--kanri-blue);
+  border-right-color: var(--kanri-blue);
   animation: radar-spin 1.2s linear infinite;
+}
+
+// Marca de Bless: solo la B de logo-b.png (el recorte oculta la palabra KANRI); azul por defecto, blanca en el menú
+.bless-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+.bless-mark-white img {
+  filter: brightness(0) invert(1);
+}
+
+.bless-pulse {
+  animation: bless-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes bless-pulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Cargador de formularios: una hoja con la B que se va llenando de datos, movida por un engranaje a cada lado
+.form-loader {
+  position: relative;
+  width: 180px;
+  height: 116px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-loader-cog {
+  position: absolute;
+}
+
+.form-loader-cog-left {
+  left: 18px;
+  bottom: 6px;
+  color: var(--kanri-blue);
+  animation: loader-spin-ccw 4s linear infinite;
+}
+
+.form-loader-cog-right {
+  right: 22px;
+  top: 6px;
+  color: #5b8def;
+  animation: loader-spin 2.9s linear infinite;
+}
+
+.form-loader-sheet {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 104px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 10px;
+  background-color: var(--cui-body-bg);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  animation: form-loader-float 3s ease-in-out infinite;
+}
+
+.form-loader-line {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--kanri-gray-100);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5b8def, var(--kanri-blue));
+    animation: form-loader-fill 2.4s ease-in-out infinite;
+  }
+
+  &:nth-of-type(3)::after {
+    animation-delay: 0.35s;
+  }
+
+  &:nth-of-type(4)::after {
+    animation-delay: 0.7s;
+  }
+}
+
+.form-loader-line-short {
+  width: 60%;
+  align-self: flex-start;
+}
+
+@keyframes form-loader-fill {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  45%,
+  80% {
+    width: 100%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes form-loader-float {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+// Cargador de tablas: la B con un pulso y una sola línea girando a su alrededor
+.data-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.data-loader-orb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-loader-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: var(--kanri-blue);
+  border-radius: 50%;
+  animation: loader-spin 1s linear infinite;
+}
+
+.data-loader-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--kanri-gray-500);
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-spin-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+// Esqueleto de la página mientras se descarga su código (antes de mostrar título, buscador y tabla)
+.skeleton {
+  display: block;
+  border-radius: 0.375rem;
+  background: linear-gradient(
+    90deg,
+    var(--kanri-gray-100) 25%,
+    var(--kanri-gray-200) 37%,
+    var(--kanri-gray-100) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.95rem 1.25rem;
+  border-top: 1px solid var(--kanri-gray-100);
+
+  .skeleton {
+    justify-self: center;
+    width: 60%;
+  }
+}
+
+.skeleton-row-head {
+  border-top: 0;
+  background-color: var(--kanri-gray-50);
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
 }
 
 .radar-icon {
@@ -1499,9 +1852,131 @@ json-container pre {
   background-color: #fee4e2;
 }
 
+// Marcas de la colección en un solo renglón: lo que no cabe se ve con las flechas, que avanzan de a una sección
+.brand-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.brand-scroller {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.brand-track {
+  flex-wrap: nowrap;
+  width: max-content;
+
+  .nav-item {
+    scroll-snap-align: start;
+  }
+}
+
+// Flechas sobre los extremos del renglón: salen al pasar el mouse (en pantallas táctiles siempre)
+.brand-row-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 64px;
+  padding: 0 6px;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  color: var(--kanri-navy-text);
+
+  svg {
+    box-sizing: content-box;
+    padding: 6px;
+    border-radius: 50%;
+    background-color: var(--kanri-surface, #fff);
+    border: 1px solid var(--kanri-gray-200);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+
+  &:hover svg {
+    background-color: var(--kanri-info-soft);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: none;
+
+    svg {
+      box-shadow: 0 0 0 3px rgba(36, 36, 127, 0.25);
+    }
+  }
+}
+
+.brand-row-arrow-left {
+  left: 0;
+  justify-content: flex-start;
+  border-radius: 0.5rem 0 0 0.5rem;
+  background: linear-gradient(90deg, var(--kanri-surface, #fff) 35%, transparent);
+}
+
+.brand-row-arrow-right {
+  right: 0;
+  justify-content: flex-end;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: linear-gradient(270deg, var(--kanri-surface, #fff) 35%, transparent);
+}
+
+.brand-row-arrow:hover {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .brand-row-arrow {
+    opacity: 1;
+  }
+}
+
+.brand-row-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--kanri-gray-500);
+  white-space: nowrap;
+}
+
+.brand-errors-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #fecaca;
+  background-color: #fef3f2;
+  color: #b42318;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .active-brand {
   background-color: #24247f !important;
   color: white !important;
+}
+
+// Marca seleccionada con fichas con errores: el rojo gana al azul de seleccionada
+.active-brand-error {
+  background-color: #b42318 !important;
+  color: white !important;
+
+  .style-badge-alerts {
+    color: white;
+  }
 }
 
 .table-cell {
@@ -1511,8 +1986,10 @@ json-container pre {
 
 // Las tablas van dentro de un contenedor con borde: la primera y la última columna no repiten ese borde (si no, se
 // ve una línea más gruesa al inicio y al final). Solo la primera fila del encabezado pierde el borde derecho de su
-// última celda: en encabezados de dos filas (TALLAS / 04, 08…) la última talla conserva la línea que la separa de TOTAL
-.table-cell:first-child {
+// última celda: en encabezados de dos filas (TALLAS / 04, 08…) la última talla conserva la línea que la separa de TOTAL.
+// Las celdas de estado (process-*, status-*) conservan su borde izquierdo de color aunque sean la primera de su fila (en
+// Gestión de colecciones el estado de CORTE abre la segunda fila de cada ficha)
+.table-cell:first-child:not([class*='process-']):not([class*='status-']) {
   border-left: 0;
 }
 
@@ -1527,6 +2004,16 @@ json-container pre {
 // queda una sola, también con filas combinadas (rowSpan)
 .border-kanri.overflow-hidden .table-responsive {
   margin-bottom: -1px;
+}
+
+.table-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table-sticky-head > tr > th {
+  box-shadow: inset 0 -1px 0 var(--kanri-gray-200);
 }
 
 .grid-table-management > tbody > tr > td {
@@ -1579,6 +2066,11 @@ json-container pre {
 
 .accordion-button.accordion-button-empty::after {
   opacity: 0.35;
+}
+
+// Operación sin tabla: ni la flecha gris, se ve como una fila simple
+.accordion-button.accordion-button-no-arrow::after {
+  display: none;
 }
 
 // Tablas anchas (Productos): el texto no se parte y la tabla se recorre con la barra horizontal
@@ -1640,6 +2132,17 @@ json-container pre {
   transform: translateY(-50%);
   color: var(--kanri-gray-500);
   pointer-events: none;
+}
+
+.list-header-search-spinner {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-width: 2px;
+  color: var(--kanri-gray-500);
 }
 
 .list-header-action {
@@ -1729,6 +2232,14 @@ json-container pre {
   margin-bottom: 0;
 }
 
+// Al lado del paginador mientras llega la página pedida
+.list-footer-spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  color: var(--kanri-gray-500);
+}
+
 .list-row-fade {
   animation: list-row-fade-in 0.3s ease both;
 }
@@ -1748,6 +2259,34 @@ json-container pre {
 .photo-preview-img {
   max-height: 70vh;
   object-fit: contain;
+}
+
+.pdf-processing-icon {
+  animation: pdf-processing 1.4s ease-in-out infinite;
+}
+
+@keyframes pdf-processing {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+
+  50%,
+  70% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.roll-row-new {
+  --cui-table-bg: color-mix(in srgb, var(--kanri-gray-100), var(--kanri-gray-200));
+}
+
+.roll-row-new > td:first-child {
+  box-shadow: inset 3px 0 0 var(--kanri-gray-400);
 }
 
 .table-cell-row-modified {
@@ -1789,6 +2328,12 @@ json-container pre {
 
 .cell-width-160 {
   width: 160px;
+}
+
+// Observación de Gestión de colecciones: fija, el texto baja a una segunda línea
+.cell-width-observation {
+  width: 300px;
+  max-width: 300px;
 }
 
 .cell-width-200 {
@@ -1944,6 +2489,105 @@ json-container pre {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+// Texto de celda en hasta tres líneas, con «…» si es más largo
+.table-cell-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+// Texto de celda en hasta dos líneas, con «…» si es más largo
+.table-cell-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+// Gestión de colecciones: las celdas llevan la línea a la derecha, como el encabezado (con la línea a la izquierda se
+// corrían 1 px); la columna de acciones fija lleva la suya, así no se pierde al desplazar la tabla. La celda de estado (la
+// última) no la repite: el contenedor ya tiene borde
+.collection-sheets-table
+  > tbody
+  > tr
+  > td.table-cell:not(.table-cell-modified):not([class*='process-']):not([class*='status-']) {
+  border-left: 0;
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell {
+  border-right: 1px solid var(--kanri-gray-200);
+}
+
+.collection-sheets-table .sticky-actions {
+  border-right: 1px solid var(--kanri-gray-200);
+}
+
+.collection-sheets-table > tbody > tr > td.cell-width-125:last-child {
+  border-right: 0;
+}
+
+// Ficha con errores: el contorno de sus dos filas es rojo (el fondo rojo sigue solo en las celdas con error). Arriba se
+// recolorea la línea inferior de la ficha anterior (o la del encabezado si es la primera) para que sea una sola línea
+.collection-sheets-table > tbody > tr.sheet-row-error-top > td[rowspan],
+.collection-sheets-table > tbody > tr.sheet-row-error-bottom > td,
+.collection-sheets-table > tbody > tr:has(+ tr.sheet-row-error-top) > td,
+.collection-sheets-table > tbody > tr:has(+ tr + tr.sheet-row-error-top) > td[rowspan] {
+  border-bottom-color: var(--kanri-danger) !important;
+}
+
+.collection-sheets-table:has(> tbody > tr.sheet-row-error-top:first-child)
+  > thead
+  > tr:first-child
+  > th[rowspan],
+.collection-sheets-table:has(> tbody > tr.sheet-row-error-top:first-child)
+  > thead
+  > tr:last-child
+  > th {
+  border-bottom-color: var(--kanri-danger) !important;
+}
+
+// Celdas con error en esta tabla: solo el fondo rojo, con las mismas líneas sencillas del resto (.table-cell-error pone
+// borde en los cuatro lados y se sumaba a la línea vecina). Los costados de la fila quedan con el borde del contenedor:
+// una celda no puede pintar encima de él, así que una línea roja ahí se vería doble
+.collection-sheets-table > tbody > tr > td.table-cell-error {
+  border-top: 0;
+  border-left: 0;
+  border-right: 1px solid var(--kanri-gray-200);
+  border-bottom-color: var(--kanri-gray-200);
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.process-pending {
+  border-left: 3px solid #eab308;
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.process-approved,
+.collection-sheets-table > tbody > tr > td.table-cell-error.status-approved {
+  border-left: 3px solid var(--kanri-success);
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.process-declined,
+.collection-sheets-table > tbody > tr > td.table-cell-error.status-rechazed {
+  border-left: 3px solid var(--kanri-danger);
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.process-canceled {
+  border-left: 3px solid #f97316;
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.process-rejected,
+.collection-sheets-table > tbody > tr > td.table-cell-error.status-rejected {
+  border-left: 3px solid #2563eb;
+}
+
+.collection-sheets-table > tbody > tr > td.table-cell-error.status-pending {
+  border-left: 3px solid #d97706;
 }
 
 .process-pending {
@@ -2124,7 +2768,21 @@ json-container pre {
   transform: scale(1.1);
 }
 
+// Con las variables de CoreUI el azul se mantiene en foco, al presionar y deshabilitado (si no, esos estados quedan transparentes)
 .button-change-filter {
+  --cui-btn-color: #ffffff;
+  --cui-btn-bg: #24247f;
+  --cui-btn-border-color: #24247f;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-bg: #1b1b63;
+  --cui-btn-hover-border-color: #1b1b63;
+  --cui-btn-active-color: #ffffff;
+  --cui-btn-active-bg: #1b1b63;
+  --cui-btn-active-border-color: #1b1b63;
+  --cui-btn-disabled-color: #ffffff;
+  --cui-btn-disabled-bg: #24247f;
+  --cui-btn-disabled-border-color: #24247f;
+  --cui-btn-focus-shadow-rgb: 36, 36, 127;
   background-color: #24247f;
   color: #ffffff;
   font-size: 0.82rem;
@@ -2428,6 +3086,26 @@ th.sticky-actions {
   margin-bottom: 3px;
 }
 
+.form-check.editable-field-check-input {
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.form-check-input:checked {
+  background-color: var(--kanri-blue);
+  border-color: var(--kanri-blue);
+}
+
+.form-check-input:focus {
+  border-color: rgba(24, 87, 182, 0.5);
+  box-shadow: 0 0 0 0.2rem rgba(24, 87, 182, 0.25);
+}
+
+.form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--kanri-blue);
+  border-color: var(--kanri-blue);
+}
+
 .editable-field-check {
   position: absolute;
   right: 12px;
@@ -2464,73 +3142,45 @@ th.sticky-actions {
   z-index: 2;
 }
 
-.edit-menu {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 8px);
-  left: auto;
-  transform: translateY(-50%);
+// Menús flotantes (FloatingMenu): se dibujan sobre la página junto al botón que los abre (nunca los recorta la tabla) y
+// aparecen con una animación corta
+.floating-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1060;
+  visibility: hidden;
+}
+
+.floating-menu-open {
+  visibility: visible;
+  animation: floating-menu-in 0.12s ease-out;
+}
+
+@keyframes floating-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-menu-open {
+    animation: none;
+  }
+}
+
+.floating-menu-panel {
   min-width: 200px;
-  background: var(--kanri-surface);
-  border: 1px solid var(--kanri-gray-200);
-  border-radius: 10px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-  z-index: 9999;
-  overflow: hidden;
-  padding: 6px;
-}
-
-.transfor-menu {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 8px);
-  transform: translateY(-50%);
-  gap: 4px;
-  width: fit-content;
-  min-width: unset;
   padding: 6px;
   background: var(--kanri-surface);
   border: 1px solid var(--kanri-gray-200);
   border-radius: 10px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-  z-index: 9999;
-}
-
-.edit-menu-item {
-  width: 100%;
-  border: none;
-  background: transparent;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  text-align: left;
-}
-
-.transfor-menu-item {
-  border: none;
-  background: transparent;
-  padding: 3px 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-  z-index: 9999 !important;
-}
-
-.transfor-menu-item:hover {
-  background: var(--kanri-gray-50);
-}
-
-.edit-menu-item:hover {
-  background: var(--kanri-gray-50);
 }
 
 .edit-menu-item:disabled {
@@ -4476,7 +5126,9 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .edit-menu-item,
+.transfor-menu-item,
 .process-submenu-item {
+  white-space: nowrap;
   width: 100%;
   border: none;
   background: transparent;
@@ -4493,6 +5145,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .edit-menu-item:hover,
+.transfor-menu-item:hover,
 .process-submenu-item:hover {
   background-color: var(--kanri-gray-100);
 }
@@ -4739,6 +5392,17 @@ input[type='number']::-webkit-inner-spin-button {
   }
 }
 
+// Ficha del empleado: filas de etiqueta y valor separadas por una línea punteada; la etiqueta tiene ancho fijo desde sm
+.employee-detail-row {
+  border-bottom: 1px dashed var(--kanri-gray-200);
+}
+
+.employee-detail-label {
+  @media (min-width: 576px) {
+    width: 170px;
+  }
+}
+
 // Columna de etiquetas de las fichas de detalle (ancho fijo solo en pantallas medianas o más)
 .detail-label-col {
   @media (min-width: 768px) {
@@ -4942,31 +5606,315 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 // ----------------------------------------------------------------------------
-// Login (estilos sacados de línea el 2026-10-22)
+// Login (opción E de kanri-ai/propuestas/propuesta_inicio_sesion_v2, 2026-11-24): fondo azul marino con luces y puntos
+// suaves, la B de Bless grande y completa abajo a la izquierda y las ondas de la opción F; mensaje a la izquierda y
+// tarjeta del formulario a la derecha (en pantallas pequeñas, solo la tarjeta con el logo azul dentro y la B grande
+// detrás de ella); el © va al pie de la pantalla. Los campos tienen su propia animación de foco (solo aquí)
 // ----------------------------------------------------------------------------
-.login-aside {
-  background-color: var(--kanri-gray-100);
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    #17175a 0%,
+    var(--kanri-navy) 45%,
+    var(--kanri-blue-dark) 100%
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &::before {
+    background:
+      radial-gradient(circle at 78% 18%, rgba(93, 135, 255, 0.28), transparent 38%),
+      radial-gradient(circle at 12% 30%, rgba(255, 255, 255, 0.07), transparent 35%),
+      radial-gradient(circle at 60% 95%, rgba(24, 87, 182, 0.45), transparent 45%);
+  }
+
+  &::after {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(115deg, transparent 35%, #000 70%, transparent 100%);
+  }
 }
 
-.login-illustration {
-  max-height: min(500px, 80vh);
+.login-monogram {
+  position: absolute;
+  left: 2vw;
+  bottom: -6vh;
+  width: min(620px, 46vw);
+  opacity: 0.05;
+  filter: brightness(0) invert(1);
+  clip-path: inset(0 0 17% 0);
+  pointer-events: none;
+  user-select: none;
 }
 
-.login-illustration-mobile {
-  max-height: min(180px, 25vh);
+.login-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  path {
+    fill: rgba(255, 255, 255, 0.035);
+  }
 }
 
-.login-form-wrapper {
-  max-width: 480px;
+.login-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem 4.5rem;
+}
+
+.login-brand {
+  flex-direction: column;
+  max-width: 560px;
+  color: var(--kanri-white);
+
+  h1 {
+    margin: 0 0 1.1rem;
+    font-size: 2.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+  }
+
+  p {
+    margin: 0;
+    max-width: 470px;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.75);
+  }
+}
+
+.login-brand-logo {
+  width: 200px;
+  margin-bottom: 3rem;
+}
+
+.login-brand-line {
+  display: block;
+  width: 70px;
+  height: 4px;
+  margin-top: 2.1rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--kanri-white), rgba(255, 255, 255, 0.2));
+}
+
+.login-card-wrapper {
+  width: 100%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-card {
+  width: 100%;
+  padding: 2.6rem 2.75rem 2.25rem;
+  border-radius: 18px;
+  background: var(--kanri-white);
+  box-shadow: 0 30px 60px rgba(7, 10, 40, 0.45);
+
+  h2 {
+    font-size: 1.75rem;
+    color: var(--kanri-gray-900);
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+    color: var(--kanri-gray-700);
+  }
+}
+
+.login-card-logo {
+  display: block;
+  width: 150px;
+  margin: 0 auto 1.75rem;
+}
+
+.login-copy {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.login-link {
+  font-weight: 500;
+  color: var(--kanri-blue);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.login-field .form-label {
+  transition: color 0.25s ease;
+}
+
+.login-field:focus-within .form-label {
+  color: var(--kanri-blue);
+}
+
+// Al enfocar, todo el campo (borde azul, fondo blanco y halo) se llena de inicio a fin; al salir se recoge de fin a
+// inicio. La capa va debajo del ícono y del texto, que son transparentes
+.login-input {
+  position: relative;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 8px;
+  background: var(--kanri-gray-50);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 0;
+    border: 1.5px solid var(--kanri-blue);
+    border-radius: 8px;
+    background: var(--kanri-white);
+    box-shadow: 0 0 0 4px rgba(24, 87, 182, 0.12);
+    clip-path: inset(-6px calc(100% + 6px) -6px -6px round 12px);
+    transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+    pointer-events: none;
+  }
+
+  &:focus-within::before {
+    clip-path: inset(-6px -6px -6px -6px round 12px);
+  }
+
+  .input-group-text,
+  .form-control {
+    position: relative;
+    z-index: 1;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .input-group-text {
+    color: var(--kanri-gray-500);
+    transition: color 0.35s ease;
+  }
+
+  .form-control {
+    font-size: 0.9rem;
+  }
+
+  .input-group-text:last-child {
+    color: var(--kanri-gray-400);
+  }
+
+  &:focus-within .input-group-text:first-child {
+    color: var(--kanri-blue);
+  }
+
+  // La @ del usuario aparece al enfocar el campo y se queda mientras tenga texto
+  .login-at {
+    max-width: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-weight: 600;
+    color: var(--kanri-blue);
+    transition:
+      max-width 0.35s ease,
+      opacity 0.35s ease;
+  }
+
+  &:focus-within .login-at,
+  &.has-value .login-at {
+    max-width: 1.2rem;
+    opacity: 1;
+  }
+
+  &:focus-within .login-at + .form-control,
+  &.has-value .login-at + .form-control {
+    padding-left: 0.2rem;
+  }
+
+  &.input-group-error {
+    border-color: var(--kanri-danger);
+  }
 }
 
 .btn-login {
-  --cui-btn-bg: #5d87ff;
-  --cui-btn-border-color: #5d87ff;
-  --cui-btn-hover-bg: #4a76f0;
-  --cui-btn-hover-border-color: #4a76f0;
-  --cui-btn-active-bg: #3d68e0;
-  --cui-btn-active-border-color: #3d68e0;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 16px rgba(36, 36, 127, 0.28);
+  --cui-btn-color: var(--kanri-white);
+  --cui-btn-bg: var(--kanri-navy);
+  --cui-btn-border-color: var(--kanri-navy);
+  --cui-btn-hover-color: var(--kanri-white);
+  --cui-btn-hover-bg: #1d1d6b;
+  --cui-btn-hover-border-color: #1d1d6b;
+  --cui-btn-active-color: var(--kanri-white);
+  --cui-btn-active-bg: #17175a;
+  --cui-btn-active-border-color: #17175a;
+  --cui-btn-disabled-color: var(--kanri-white);
+  --cui-btn-disabled-bg: var(--kanri-navy);
+  --cui-btn-disabled-border-color: var(--kanri-navy);
+  --cui-btn-disabled-opacity: 0.8;
+}
+
+@media (max-width: 991.98px) {
+  .login-content {
+    justify-content: center;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .login-monogram {
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    width: max(1400px, 175vw);
+    transform: translate(-50%, -42%);
+    opacity: 0.08;
+  }
+
+  .login-card {
+    padding: 2.75rem 2.25rem 2.5rem;
+  }
+
+  .login-card-head {
+    text-align: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .login-card {
+    padding: 2.5rem 1.5rem 2.25rem;
+  }
 }
 
 // Grupo de input con error (borde y halo rojo)
@@ -7385,6 +8333,155 @@ input[type='number']::-webkit-inner-spin-button {
   width: 32px;
   height: 32px;
 }
+.size-72 {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+.assoc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+}
+.assoc-card {
+  min-width: 0;
+  border: 1px solid var(--cui-border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--kanri-surface);
+
+  &.is-invalid {
+    border-color: var(--kanri-danger);
+  }
+}
+.assoc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--kanri-gray-50);
+  border-bottom: 1px solid var(--cui-border-color);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  min-width: 0;
+}
+.assoc-card-count {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-weight: 500;
+  font-size: 0.72rem;
+  color: var(--cui-secondary-color);
+}
+.assoc-card-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px 14px;
+
+  > * {
+    min-width: 0;
+  }
+}
+.assoc-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cui-secondary-color);
+}
+.assoc-empty {
+  padding: 14px;
+  border: 1px dashed var(--cui-border-color);
+  border-radius: 10px;
+  color: var(--cui-secondary-color);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.chip-inactive {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.cursor-zoom-in {
+  cursor: zoom-in;
+}
+.photo-viewer-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: var(--kanri-gray-50);
+  border-radius: 10px;
+}
+.photo-viewer-img {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+.check-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--kanri-body, inherit);
+  background-color: var(--kanri-surface);
+
+  &.is-focused {
+    background-color: var(--kanri-gray-50);
+  }
+}
+.check-select-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--kanri-gray-300);
+  border-radius: 3px;
+  background-color: var(--kanri-surface);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+
+  &.is-checked {
+    border-color: var(--kanri-navy-text);
+    background-color: var(--kanri-navy);
+  }
+}
+.check-select-value {
+  white-space: nowrap;
+  margin-right: 4px;
+}
+input[id^='react-select-'] {
+  text-transform: uppercase;
+}
+.check-select-values {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo-picker-add {
+  border: 1px dashed var(--cui-border-color);
+  background: var(--kanri-gray-50);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: var(--kanri-blue);
+    color: var(--kanri-blue) !important;
+  }
+}
 .w-5 {
   width: 5% !important;
 }
@@ -7568,6 +8665,18 @@ input[type='number']::-webkit-inner-spin-button {
   }
 }
 
+// Tooltip propio (AppTooltip): se dibuja en el <body> con coordenadas de la pantalla y no recibe el mouse, para no
+// parpadear si queda encima del elemento
+.tooltip.app-tooltip-popup {
+  position: fixed;
+  pointer-events: none;
+
+  // CoreUI deja a Popper ubicar la flecha; aquí la ubicamos nosotros (el borde del lado lo da bs-tooltip-*)
+  .tooltip-arrow {
+    position: absolute;
+  }
+}
+
 // Tooltips y popovers: CoreUI los agrega al final del <body> y solo después calcula su posición. Mientras tanto
 // ocupaban espacio debajo de la página y hacían aparecer (y desaparecer) la barra de scroll vertical.
 // Con esto nacen fuera del flujo, en la esquina superior; Popper luego los mueve a su sitio.
@@ -7673,6 +8782,14 @@ input[type='number']::-webkit-inner-spin-button {
     background-color: rgba(2, 132, 199, 0.3);
   }
 
+  .sheet-pdf-btn {
+    background-color: rgba(225, 29, 72, 0.2);
+    color: #fda4af;
+  }
+  .sheet-pdf-btn:hover:not(:disabled) {
+    background-color: rgba(225, 29, 72, 0.3);
+  }
+
   .schedule-btn {
     background-color: rgba(202, 138, 4, 0.2);
     color: #fde047;
@@ -7701,12 +8818,83 @@ input[type='number']::-webkit-inner-spin-button {
 }
 .swal-body-text {
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.4;
   color: var(--kanri-gray-600);
 }
 .swal-emphasis {
   font-weight: 600;
   color: var(--kanri-gray-900);
+}
+
+// Todas las ventanas de confirmación con las fuentes y botones del sistema, aunque la llamada no traiga clases propias:
+// título en Montserrat, texto en Inter (interlineado 1,4) y botones en Poppins. Los colores escritos en cada llamada
+// (confirmButtonColor / cancelButtonColor) se reemplazan: confirmar en azul, o en rojo si la ventana es de advertencia
+// (eliminar); cancelar en gris claro y siempre a la izquierda. Los avisos pequeños (toast) tienen su propio estilo abajo
+.swal2-popup:not(.swal2-toast) {
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem rgba(15, 23, 42, 0.18);
+  font-family: 'Inter', sans-serif;
+
+  .swal2-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: var(--kanri-gray-800);
+  }
+
+  .swal2-html-container {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--kanri-gray-600);
+  }
+
+  .swal2-html-container strong {
+    color: var(--kanri-gray-900);
+  }
+
+  .swal2-icon.swal2-warning {
+    border-color: #f0dc2b;
+    color: #f0dc2b;
+  }
+
+  .swal2-actions .swal2-cancel {
+    order: -1;
+  }
+
+  .swal2-styled {
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.375rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    box-shadow: 0 0.125rem 0.25rem rgba(15, 23, 42, 0.08);
+  }
+
+  .swal2-styled.swal2-confirm {
+    background-color: var(--kanri-blue) !important;
+    color: #fff;
+  }
+
+  .swal2-styled.swal2-cancel {
+    background-color: var(--kanri-gray-100) !important;
+    color: var(--kanri-gray-800);
+  }
+
+  .swal2-styled:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(24, 87, 182, 0.25);
+  }
+}
+
+.swal2-popup.swal2-icon-warning:not(.swal2-toast) .swal2-styled.swal2-confirm {
+  background-color: var(--kanri-danger) !important;
+}
+
+.swal2-container.swal2-backdrop-show:not(.swal2-top-end) {
+  background: rgba(0, 0, 10, 0.4);
+}
+
+.colored-toast .swal2-html-container {
+  font-family: 'Inter', sans-serif;
+  line-height: 1.4;
 }
 
 // Modo oscuro: las ventanas siguen el tema de la aplicación
@@ -9312,4 +10500,166 @@ input[type='number']::-webkit-inner-spin-button {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.error-screen {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(160deg, #2b2b92 0%, var(--kanri-navy) 45%, #15154f 100%);
+}
+
+.error-ruler {
+  position: relative;
+  flex-shrink: 0;
+  height: 62px;
+  background-color: #f1f5f9;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--kanri-navy) 0,
+      var(--kanri-navy) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--kanri-navy) 0,
+      var(--kanri-navy) 3px,
+      transparent 3px,
+      transparent 80px
+    );
+  background-size:
+    100% 16px,
+    100% 30px;
+  background-repeat: no-repeat;
+}
+
+.error-ruler-top {
+  margin-top: 36px;
+  background-position: 0 0;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.error-ruler-bottom {
+  background-position: 0 100%;
+  box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.error-ruler-numbers {
+  position: absolute;
+  top: 32px;
+  left: 6px;
+  display: flex;
+  font-family: var(--font-poppins);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--kanri-navy);
+
+  span {
+    flex: 0 0 80px;
+  }
+}
+
+.error-ruler-marker {
+  position: absolute;
+  top: 0;
+  left: min(1000px, 78%);
+  width: 3px;
+  height: 62px;
+  background: var(--kanri-red);
+}
+
+.error-screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+}
+
+.error-screen-logo {
+  width: 200px;
+  height: auto;
+  margin-bottom: 22px;
+}
+
+.error-screen-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.error-screen-code {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: clamp(96px, 20vw, 176px);
+  line-height: 1;
+  letter-spacing: -6px;
+
+  span {
+    color: #ff5a5a;
+  }
+}
+
+.error-screen-title {
+  margin: 14px 0 0;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.15;
+}
+
+.error-screen-text {
+  margin: 10px 0 0;
+  max-width: 620px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #dbe3f5;
+}
+
+.error-screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.error-screen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 30px;
+  border-radius: 12px;
+  border: 2px solid #ffffff;
+  font-weight: 600;
+  font-size: 16px;
+  color: #ffffff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover {
+    color: #ffffff;
+    opacity: 0.88;
+  }
+}
+
+.error-screen-button-primary {
+  background: var(--kanri-red);
+  border-color: var(--kanri-red);
+}
+
+.error-screen-button-outline {
+  background: transparent;
 }

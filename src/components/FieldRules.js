@@ -3,6 +3,7 @@ import { BadgeCheck, BadgeAlert, Plus, Trash2 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const FIELD_RULES = {
   text: {
@@ -440,6 +441,7 @@ function FieldRules({
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR MODELO</label>
             <Select
+              noOptionsMessage={noOptions('modelos')}
               value={
                 modelOptions.find((opt) => String(opt.value) === String(modelSelected)) ?? null
               }
@@ -458,7 +460,9 @@ function FieldRules({
                     })
                   }
                 } else {
-                  updateField(index, 'field', models[selected.value].field)
+                  if (models[selected.value].field) {
+                    updateField(index, 'field', models[selected.value].field)
+                  }
                 }
 
                 const cleanedRules = (field || []).filter(
@@ -522,6 +526,7 @@ function FieldRules({
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR COLUMNA</label>
             <Select
+              noOptionsMessage={noOptions('columnas')}
               value={
                 dependOptions.find((opt) => String(opt.value) === String(element?.depend || '')) ??
                 null
@@ -568,6 +573,7 @@ function FieldRules({
           <div className="d-flex flex-column gap-2 mt-2">
             <label className="text-muted fw-bold fs-2xs">SELECCIONAR PROPIEDAD</label>
             <Select
+              noOptionsMessage={noOptions('propiedades')}
               value={
                 columnOptions.find((opt) => String(opt.value) === String(element?.column || '')) ??
                 null

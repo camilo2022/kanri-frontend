@@ -17,9 +17,43 @@ const all = async (supply_type_id, params) => {
   }
 }
 
+const appendFormData = (formData, data, parentKey = '') => {
+  Object.entries(data).forEach(([key, value]) => {
+    const formKey = parentKey ? `${parentKey}[${key}]` : key
+
+    if (value === null || value === undefined || (Array.isArray(value) && value.length === 0)) {
+      formData.append(formKey, '')
+      return
+    }
+
+    if (value instanceof File) {
+      formData.append(formKey, value)
+      return
+    }
+
+    if (typeof value === 'boolean') {
+      formData.append(formKey, value ? '1' : '0')
+      return
+    }
+
+    if (typeof value === 'object') {
+      appendFormData(formData, value, formKey)
+      return
+    }
+
+    formData.append(formKey, value)
+  })
+}
+
 const store = async (data) => {
   try {
-    const response = await api.post(`/typification/supply_types/supplies/store`, data, getConfig())
+    const formData = new FormData()
+    appendFormData(formData, data)
+    const response = await api.post(
+      `/typification/supply_types/supplies/store`,
+      formData,
+      getConfig(),
+    )
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -31,9 +65,12 @@ const store = async (data) => {
 
 const update = async (id, data) => {
   try {
-    const response = await api.put(
+    const formData = new FormData()
+    appendFormData(formData, data)
+    formData.append('_method', 'PUT')
+    const response = await api.post(
       `/typification/supply_types/supplies/update/${id}`,
-      data,
+      formData,
       getConfig(),
     )
     return response.data

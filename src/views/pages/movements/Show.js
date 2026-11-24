@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { Info, ArrowLeftCircle } from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import UnitTransferSection from '@/components/UnitTransferSection'
 import SummaryMovementSection from '@/components/SummaryMovementSection'
 import MovementProductivity from '@/components/MovementProductivity'
@@ -23,13 +23,7 @@ export const Show = ({
   productivity,
 }) => {
   if (!movement || !sizes || !status_details) {
-    return (
-      <LoadingForm
-        title="Cargando información"
-        subtitle="Un momento mientras se carga la información..."
-        height="400px"
-      />
-    )
+    return <PageSkeleton />
   }
 
   useEffect(() => {

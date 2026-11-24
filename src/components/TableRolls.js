@@ -7,6 +7,33 @@ import { Toast } from '@/components/Toast'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 
+const RollUsedInput = ({ value, available, onCommit }) => {
+  const [draft, setDraft] = useState(value ? String(value) : '')
+
+  const commit = () => {
+    const utilized = draft === '' ? 0 : Number(draft)
+    if (utilized !== Number(value || 0)) onCommit(utilized)
+  }
+
+  return (
+    <CFormInput
+      type="number"
+      min={0}
+      max={available}
+      value={draft}
+      onChange={(e) => {
+        const input = e.target.value
+        if (input === '' || Number(input) <= available) setDraft(input)
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+      }}
+      className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+    />
+  )
+}
+
 const TableRolls = ({
   rollsAux,
   setRollsAux,
@@ -25,23 +52,31 @@ const TableRolls = ({
   })
 
   const handleDeleteRow = async (index) => {
+    const roll = rollsAux?.[index]
     const result = await Swal.fire({
-      title: 'Eliminar Fila',
-      html: `<div style="font-size:14px">
-                 Se eliminará la fila. La información de la fila sera eliminada.<br/>
-                 <strong>¿Deseas continuar?</strong>
+      title: '<span class="font-montserrat fw-bold swal-title-text">Eliminar Rollo</span>',
+      html: `<div class="font-inter swal-body-text">
+                 Vas a quitar el rollo <strong>${roll?.name ?? ''}</strong>${roll?.supply_id?.name ? ` de la tela <strong>${roll.supply_id.name}</strong>` : ''} de esta orden de producción. Los metros que ibas a utilizar de este rollo dejarán de asignarse.<br/>
+                 <div class="mt-2 swal-emphasis">¿Deseas eliminar el rollo?</div>
                </div>`,
       icon: 'warning',
+      iconColor: '#f0dc2b',
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
-      cancelButtonText: 'Cancelar',
+      buttonsStyling: false,
+      customClass: {
+        confirmButton: 'btn btn-danger px-4 py-2 mx-2 shadow-sm fw-bold font-poppins text-white',
+        cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
+        popup: 'rounded-4 border-0 shadow-lg',
+      },
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'No, cancelar',
+      reverseButtons: true,
+      backdrop: 'rgba(0,0,10,0.4)',
     })
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -54,7 +89,7 @@ const TableRolls = ({
 
     Toast.fire({
       icon: 'success',
-      title: 'Fila eliminada correctamente',
+      title: 'Rollo eliminado correctamente',
     })
   }
 
@@ -185,7 +220,7 @@ const TableRolls = ({
                 >
                   TELA
                 </th>
-                <th colSpan={5} className="text-center align-middle" style={{ ...thStyleGroup }}>
+                <th colSpan={7} className="text-center align-middle" style={{ ...thStyleGroup }}>
                   ROLLO
                 </th>
                 <th
@@ -205,6 +240,24 @@ const TableRolls = ({
                   }}
                 >
                   NOMBRE
+                </th>
+                <th
+                  className="text-center"
+                  style={{
+                    ...thStyleGroup,
+                    minWidth: '120px',
+                  }}
+                >
+                  UBICACIÓN
+                </th>
+                <th
+                  className="text-center"
+                  style={{
+                    ...thStyleGroup,
+                    minWidth: '120px',
+                  }}
+                >
+                  COLOR
                 </th>
                 <th
                   className="text-center"
@@ -248,7 +301,7 @@ const TableRolls = ({
               {!!rollsAux && Object.values(rollsAux).length > 0 ? (
                 <>
                   {Object.entries(rollsAux).map(([index, value]) => (
-                    <tr key={index}>
+                    <tr key={index} className={value.is_new ? 'roll-row-new' : undefined}>
                       <td
                         key={`${index}-fabric`}
                         className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
@@ -263,6 +316,22 @@ const TableRolls = ({
                         className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
                       >
                         <span className="table-input font-inter">{value.name}</span>
+                      </td>
+                      <td
+                        key={`${index}-location`}
+                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                      >
+                        <span className=" table-input font-inter">
+                          {value.location && value.location !== '-' ? value.location : 'N/A'}
+                        </span>
+                      </td>
+                      <td
+                        key={`${index}-color`}
+                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                      >
+                        <span className=" table-input font-inter">
+                          {value.color_id?.name ?? 'N/A'}
+                        </span>
                       </td>
                       <td
                         key={`${index}-width`}
@@ -286,35 +355,19 @@ const TableRolls = ({
                         key={`${index}-used`}
                         className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
                       >
-                        <CFormInput
-                          type="number"
-                          min={0}
-                          max={value.available}
-                          value={value.utilized || ''}
-                          onChange={(e) => {
-                            const input = e.target.value
-                            if (input === '') {
-                              setRollsAux((prev) => ({
-                                ...prev,
-                                [index]: {
-                                  ...prev[index],
-                                  utilized: 0,
-                                },
-                              }))
-                              return
-                            }
-                            const utilized = Number(input)
-                            if (utilized <= value.available) {
-                              setRollsAux((prev) => ({
-                                ...prev,
-                                [index]: {
-                                  ...prev[index],
-                                  utilized,
-                                },
-                              }))
-                            }
-                          }}
-                          className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                        <RollUsedInput
+                          key={`${index}-${value.utilized}`}
+                          value={value.utilized}
+                          available={value.available}
+                          onCommit={(utilized) =>
+                            setRollsAux((prev) => ({
+                              ...prev,
+                              [index]: {
+                                ...prev[index],
+                                utilized,
+                              },
+                            }))
+                          }
                         />
                       </td>
                       <td
@@ -338,7 +391,7 @@ const TableRolls = ({
                     style={{ borderTop: '2px solid var(--kanri-gray-200)' }}
                   >
                     <td
-                      colSpan={3}
+                      colSpan={5}
                       className="py-3 px-4 border-end border-light text-end fw-bold font-montserrat text-dark fs-sm"
                     >
                       TOTALES:

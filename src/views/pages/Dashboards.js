@@ -7,6 +7,7 @@ import { selectStyles } from '@/components/StyleManagementCollection'
 import ShiftDashboard from '@/components/ShiftDashboard'
 import ProductivityService from '../../services/productivity.service'
 import ProcessesService from '../../services/processes.service'
+import noOptions from '@/utils/noOptions'
 
 const today = () => {
   const now = new Date()
@@ -115,6 +116,7 @@ const Dashboards = () => {
       <div className="row g-3 mb-3">
         <div className="col-12 col-md-8">
           <Select
+            noOptionsMessage={noOptions('procesos')}
             options={processes}
             value={selected}
             onChange={(option) => {

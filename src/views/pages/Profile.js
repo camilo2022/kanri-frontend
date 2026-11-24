@@ -125,11 +125,11 @@ const Profile = () => {
                   {person.names} {person.last_names}
                 </h5>
                 <div className="text-primary font-inter small fw-medium">
-                  <Briefcase size={14} className="me-1" /> {employee.position?.name || 'No aplica'}
+                  <Briefcase size={14} className="me-1" /> {employee.position?.name || 'NO APLICA'}
                 </div>
                 <CBadge color="light" className="text-muted font-inter fw-medium" shape="pill">
                   <MapPinHouse size={14} className="me-1" />
-                  {employee.position?.area?.[0]?.name || 'No aplica'}
+                  {employee.position?.area?.[0]?.name || 'NO APLICA'}
                 </CBadge>
               </div>
               <CButton className="d-flex align-items-center gap-2 font-poppins btn-primary-add px-4 ms-md-auto">
@@ -165,14 +165,14 @@ const Profile = () => {
                     ? 'Femenino'
                     : person.gender?.name === 'M'
                       ? 'Masculino'
-                      : person.gender?.name || 'No aplica'}
+                      : person.gender?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={CalendarFold} label="Nacimiento" labelWidth={120}>
                   {person.birth_date}
                 </InfoRow>
                 <InfoRow icon={Droplets} label="T. Sangre" labelWidth={120}>
                   <CBadge color="danger" shape="pill">
-                    {person.blood_type?.name || 'No aplica'}
+                    {person.blood_type?.name || 'NO APLICA'}
                   </CBadge>
                 </InfoRow>
               </InfoBox>
@@ -185,34 +185,34 @@ const Profile = () => {
             <CCardBody className="px-0 px-sm-2 d-flex flex-column gap-4">
               <InfoBox icon={Hospital} title="SALUD" className="mt-2">
                 <InfoRow icon={Hospital} label="Administradora de Riesgos" labelWidth={215}>
-                  {employee.risk_manager?.name || 'No aplica'}
+                  {employee.risk_manager?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={Hospital} label="Entidad de Salud" labelWidth={215}>
-                  {employee.health_entity?.name || 'No aplica'}
+                  {employee.health_entity?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={BanknoteArrowDown} label="Fondo de Pensión" labelWidth={215}>
-                  {employee.pension_fund?.name || 'No aplica'}
+                  {employee.pension_fund?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={BanknoteArrowDown} label="Caja de Compensación" labelWidth={215}>
-                  {employee.compensation_fund?.name || 'No aplica'}
+                  {employee.compensation_fund?.name || 'NO APLICA'}
                 </InfoRow>
               </InfoBox>
 
               <InfoBox icon={Building} title="DATOS DE CONTRATACIÓN" className="mt-2" fill>
                 <InfoRow icon={Briefcase} label="Cargo Actual" labelWidth={215}>
-                  {employee.position?.name || 'No aplica'}
+                  {employee.position?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={MapPinHouse} label="Área" labelWidth={215}>
-                  {employee.position?.area?.[0]?.name || 'No aplica'}
+                  {employee.position?.area?.[0]?.name || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={Factory} label="Centro de Operación" labelWidth={215}>
-                  {employee.operation_center || 'No aplica'}
+                  {employee.operation_center || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={CalendarRange} label="Fecha Inicio" labelWidth={215}>
                   {employee.start_date ? dayjs(employee.start_date).format('DD/MM/YYYY') : '-'}
                 </InfoRow>
                 <InfoRow icon={CalendarRange} label="Fecha Fin" labelWidth={215}>
-                  {employee.end_date ? dayjs(employee.end_date).format('DD/MM/YYYY') : 'No aplica'}
+                  {employee.end_date ? dayjs(employee.end_date).format('DD/MM/YYYY') : 'NO APLICA'}
                 </InfoRow>
               </InfoBox>
             </CCardBody>

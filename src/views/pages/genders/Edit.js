@@ -58,7 +58,6 @@ const Edit = ({ gender, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(gender.id, formData)
           setValidated(true)
@@ -72,11 +71,12 @@ const Edit = ({ gender, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Géneros' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

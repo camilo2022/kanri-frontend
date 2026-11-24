@@ -20,7 +20,6 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   BadgeCheck,
   BadgeAlert,
 } from 'lucide-react'
@@ -41,6 +40,7 @@ import {
 import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import DataLoader from '@/components/DataLoader'
 
 const Setting = ({ document_type, onChangeView, errors, loading, settings }) => {
   const saving = useSelector((state) => state.saving)
@@ -121,7 +121,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -184,7 +184,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -226,7 +226,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -268,7 +268,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -598,21 +598,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                       {loading ? (
                         <tr>
                           <td colSpan={columns.length} className="py-5 border-0">
-                            <div className="d-flex flex-column align-items-center justify-content-center">
-                              <div className="data-loader-container mb-3">
-                                <div className="radar-circle"></div>
-                                <div className="radar-scanner"></div>
-                                <FileText size={30} className="text-primary radar-icon" />
-                              </div>
-                              <div className="loader-text-wrapper">
-                                <span className="loader-text">Cargando Datos...</span>
-                              </div>
-                              <div className="loader-dots">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                              </div>
-                            </div>
+                            <DataLoader />
                           </td>
                         </tr>
                       ) : formattedData?.length > 0 ? (

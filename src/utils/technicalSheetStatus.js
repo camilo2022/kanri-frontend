@@ -33,9 +33,99 @@ export const subprocessDetail = (subprocess, status, technicalSheetId) => ({
   status,
 })
 
-export const automaticDetails = (process, status, technicalSheetId) =>
+const sameId = (a, b) => Number(a) === Number(b)
+
+const isMarked = (subprocess, details) =>
+  !!details?.[subprocess.id] ||
+  Object.values(subprocess.operations ?? {}).some(
+    (operation) => !operation.deleted_at && details?.[operation.id],
+  )
+
+const passesTone = (previous, subprocess, washToneId) => {
+  const condition = previous?.settings?.next_conditions?.[subprocess.id]
+  const tones = condition?.wash_tone_ids ?? []
+
+  if (!tones.length || !washToneId) return true
+
+  const listed = tones.map(Number).includes(Number(washToneId))
+  return condition?.except ? !listed : listed
+}
+
+export const subprocessApplies = (subprocess, process, details, washToneId, visited = []) => {
+  if (!isAutomatic(subprocess) && !isMarked(subprocess, details)) return false
+  if (!subprocess?.settings?.only_after_previous) return true
+  if (visited.includes(subprocess.id)) return false
+
+  const subprocesses = Object.values(process?.subprocesses ?? {})
+  const opensLine = subprocesses.some((item) =>
+    Object.values(item.operations ?? {}).some(
+      (operation) =>
+        !operation.deleted_at &&
+        details?.[operation.id] &&
+        (operation.after_subprocesses ?? []).some((next) => sameId(next.id, subprocess.id)),
+    ),
+  )
+
+  return (
+    opensLine ||
+    subprocesses.some(
+      (previous) =>
+        !previous.deleted_at &&
+        (previous.after_subprocesses ?? []).some((next) => sameId(next.id, subprocess.id)) &&
+        !previous?.settings?.next_conditions?.[subprocess.id]?.returns &&
+        passesTone(previous, subprocess, washToneId) &&
+        subprocessApplies(previous, process, details, washToneId, [...visited, subprocess.id]),
+    )
+  )
+}
+
+export const automaticDetails = (process, status, technicalSheetId, details = {}, washToneId) =>
   Object.fromEntries(
     Object.values(process?.subprocesses ?? {})
-      .filter(isAutomatic)
+      .filter(
+        (subprocess) =>
+          isAutomatic(subprocess) &&
+          !subprocess.deleted_at &&
+          subprocessApplies(subprocess, process, details, washToneId),
+      )
       .map((subprocess) => [subprocess.id, subprocessDetail(subprocess, status, technicalSheetId)]),
   )
+
+export const syncAutomaticDetails = (details, processes, technicalSheetId, washToneId) => {
+  let next = details
+  const removed = []
+
+  Object.values(processes ?? {}).forEach((process) => {
+    if (!details?.[process.id]) return
+
+    Object.values(process?.subprocesses ?? {})
+      .filter((subprocess) => isAutomatic(subprocess) && !subprocess.deleted_at)
+      .forEach((subprocess) => {
+        const applies = subprocessApplies(subprocess, process, details, washToneId)
+
+        if (applies && !next[subprocess.id]) {
+          next = {
+            ...next,
+            [subprocess.id]: subprocessDetail(
+              subprocess,
+              details[process.id].status ?? 'Pendiente',
+              technicalSheetId,
+            ),
+          }
+        }
+
+        if (!applies && next[subprocess.id]) {
+          next = Object.fromEntries(
+            Object.entries(next).filter(([key]) => !sameId(key, subprocess.id)),
+          )
+          removed.push({
+            model_type: 'App\\Models\\Subprocess',
+            model_id: Number(subprocess.id),
+            parent_id: Number(process.id),
+          })
+        }
+      })
+  })
+
+  return { details: next, removed }
+}

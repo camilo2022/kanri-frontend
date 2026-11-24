@@ -13,6 +13,7 @@ import FieldRules from '@/components/FieldRules'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const TableStaticComponent = ({
   data,
@@ -246,7 +247,7 @@ const TableStaticComponent = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -612,6 +613,7 @@ const TableStaticComponent = ({
                                         )
                                       ) : (
                                         <Select
+                                          noOptionsMessage={noOptions(`opciones de ${cell.label}`)}
                                           value={null}
                                           options={
                                             cell.type === 'select'
@@ -1350,6 +1352,7 @@ const TableStaticComponent = ({
                 <div className="d-flex flex-column gap-1">
                   <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
                   <Select
+                    noOptionsMessage={noOptions('tipos de dato')}
                     value={
                       fieldTypeValues.find((opt) => String(opt.value) === String(auxTd.type)) ??
                       null

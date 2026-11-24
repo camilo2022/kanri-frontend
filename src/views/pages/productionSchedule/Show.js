@@ -4,8 +4,9 @@ import AppTooltip from '@/components/AppTooltip'
 import { FolderKanban, BadgeAlert, Filter, TextSearch, Package, Rows2 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import ScheduleCheckOption from '@/components/ScheduleCheckOption'
+import noOptions from '@/utils/noOptions'
 
 const calculateItemsUnits = (items) => {
   return items.reduce((acc, item) => {
@@ -623,12 +624,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
   }
 
   if (!processes) {
-    return (
-      <LoadingForm
-        title="Cargando Información"
-        subtitle="Un momento mientras se cargan las colecciones..."
-      />
-    )
+    return <PageSkeleton />
   }
 
   const singleProcess = selectedProcess?.length === 1 ? selectedProcess[0] : null
@@ -787,6 +783,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               </CFormLabel>
 
               <Select
+                noOptionsMessage={noOptions('procesos')}
                 inputId="schedule-process"
                 options={processes}
                 value={selectedProcess}

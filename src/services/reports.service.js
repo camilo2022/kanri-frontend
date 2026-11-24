@@ -75,6 +75,18 @@ const export_report = async (report_id, params, name) => {
 
     window.URL.revokeObjectURL(url)
   } catch (error) {
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text()
+      try {
+        throw JSON.parse(text)
+      } catch (parsed) {
+        if (parsed instanceof SyntaxError) {
+          throw { message: 'Error desconocido' }
+        }
+        throw parsed
+      }
+    }
+
     if (error.response?.data) {
       throw error.response.data
     }

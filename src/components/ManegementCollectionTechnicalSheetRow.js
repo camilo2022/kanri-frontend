@@ -15,6 +15,8 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useDispatch, useSelector } from 'react-redux'
 import PreviewPopover from './PreviewPopover'
+import { replaceSheet, removeSheet } from '@/utils/collectionData'
+import noOptions from '@/utils/noOptions'
 
 const selectStylesWithPortal = {
   ...tableSelectStylesCorrect,
@@ -24,12 +26,30 @@ const selectStylesWithPortal = {
   }),
 }
 
+const statusSelectStyles = {
+  ...selectStylesWithPortal,
+  menu: (base, state) => ({
+    ...selectStylesWithPortal.menu(base, state),
+    width: 'max-content',
+    minWidth: '100%',
+  }),
+  menuList: (base, state) => ({
+    ...selectStylesWithPortal.menuList(base, state),
+    maxHeight: 'none',
+    overflow: 'visible',
+  }),
+  option: (base, state) => ({
+    ...selectStylesWithPortal.option(base, state),
+    whiteSpace: 'nowrap',
+  }),
+}
+
 const ManagementCollectionTechnicalSheetRow = ({
   sheetId,
   sheet,
-  trademark,
-  category,
-  subcategory,
+  trademarkId,
+  categoryId,
+  subcategoryId,
   setData,
   garmentTypes,
   washTones,
@@ -46,6 +66,10 @@ const ManagementCollectionTechnicalSheetRow = ({
 }) => {
   const dispath = useDispatch()
   const [editingField, setEditingField] = useState(null)
+  const [observationDraft, setObservationDraft] = useState(null)
+  const observationEditingRef = useRef(false)
+  const [referenceDraft, setReferenceDraft] = useState(null)
+  const referenceEditingRef = useRef(false)
   const [openPopover, setOpenPopover] = useState({})
   const sheetModified = useSelector((state) => state.technicalSheetsModified[sheetId])
   const errorIconRef = useRef(null)
@@ -112,51 +136,54 @@ const ManagementCollectionTechnicalSheetRow = ({
 
   useEffect(() => {}, [sheet.technical_sheet_details])
 
+  const saveSheet = useCallback(
+    (next) => {
+      setData((prev) => replaceSheet(prev, trademarkId, categoryId, subcategoryId, sheetId, next))
+      dispath({
+        type: 'ADD_TECHNICAL_SHEET',
+        payload: {
+          id: sheetId,
+          technicalSheet: next,
+        },
+      })
+    },
+    [trademarkId, categoryId, subcategoryId, sheetId, setData, dispath],
+  )
+
   const updateSheetField = useCallback(
     (field, value, item = '', aux = '') => {
-      setData((prev) => {
-        const newData = structuredClone(prev)
-        const aux =
-          newData[trademark.id].categories[category.id].subcategories[subcategory.id]
-            .technical_sheets[sheetId]
+      const next = structuredClone(sheet)
+      let changed = true
 
-        if (item !== '') {
-          aux[item][field] = value
-        } else {
-          if (field === 'status') {
-            const isNewSheet = String(sheetId).startsWith('temp-')
+      if (item !== '') {
+        next[item][field] = value
+      } else {
+        if (field === 'status') {
+          const isNewSheet = String(sheetId).startsWith('temp-')
 
-            if (!isNewSheet && sheet.status !== 'Pendiente' && value === 'Pendiente') {
-              return prev
+          if (!isNewSheet && sheet.status !== 'Pendiente' && value === 'Pendiente') {
+            changed = false
+          } else if (value !== 'Pendiente') {
+            if (!next.code && next.product?.code) {
+              next.code = next.product.code
+              next.product.code = ''
             }
-
-            if (value !== 'Pendiente') {
-              if (!aux.code && aux.product?.code) {
-                aux.code = aux.product.code
-                aux.product.code = ''
-              }
-            } else {
-              if (aux.code) {
-                aux.product.code = aux.code
-                aux.code = ''
-              }
+          } else {
+            if (next.code) {
+              next.product.code = next.code
+              next.code = ''
             }
           }
-          aux[field] = value
         }
 
-        dispath({
-          type: 'ADD_TECHNICAL_SHEET',
-          payload: {
-            id: sheetId,
-            technicalSheet:
-              newData[trademark.id].categories[category.id].subcategories[subcategory.id]
-                .technical_sheets[sheetId],
-          },
-        })
+        if (changed) {
+          next[field] = value
+        }
+      }
 
-        return newData
-      })
+      if (changed) {
+        saveSheet(next)
+      }
 
       if (String(sheetId).startsWith('temp') && value === '') {
         setModified((prev) => {
@@ -182,8 +209,38 @@ const ManagementCollectionTechnicalSheetRow = ({
         }))
       }
     },
-    [[sheetId, trademark.id, category.id, subcategory.id, setData, setModified]],
+    [sheet, sheetId, saveSheet, setModified],
   )
+
+  useEffect(() => {
+    const editing = editingField === `observation-${sheetId}`
+
+    if (
+      observationEditingRef.current &&
+      !editing &&
+      observationDraft !== null &&
+      observationDraft !== (sheet?.observation || '')
+    ) {
+      updateSheetField('observation', observationDraft)
+    }
+
+    observationEditingRef.current = editing
+  }, [editingField, observationDraft, sheet?.observation, sheetId, updateSheetField])
+
+  useEffect(() => {
+    const editing = editingField === 'product'
+
+    if (
+      referenceEditingRef.current &&
+      !editing &&
+      referenceDraft !== null &&
+      referenceDraft !== (sheet?.product?.code || '')
+    ) {
+      updateSheetField('code', referenceDraft, 'product')
+    }
+
+    referenceEditingRef.current = editing
+  }, [editingField, referenceDraft, sheet?.product?.code, updateSheetField])
 
   const updatePreviousProcessStatuses = (process, status, technicalSheetDetails) => {
     technicalSheetDetails[process.id] ??= {
@@ -202,92 +259,66 @@ const ManagementCollectionTechnicalSheetRow = ({
 
   const updateProcessStatus = useCallback(
     (process, value) => {
-      setData((prev) => {
-        const newData = structuredClone(prev)
+      const next = structuredClone(sheet)
+      next.technical_sheet_details ??= {}
+      const details = next.technical_sheet_details
 
-        const trademarkData = (newData[trademark.id] ??= {
-          categories: {},
-        })
+      const statusLevel = {
+        Pendiente: 0,
+        'En revision': 1,
+        Aprobado: 2,
+      }
 
-        const categoryData = (trademarkData.categories[category.id] ??= {
-          subcategories: {},
-        })
-
-        const subcategoryData = (categoryData.subcategories[subcategory.id] ??= {
-          technical_sheets: {},
-        })
-
-        const sheetData = (subcategoryData.technical_sheets[sheetId] ??= {
-          technical_sheet_details: {},
-        })
-
-        const details = sheetData.technical_sheet_details
-
-        const statusLevel = {
-          Pendiente: 0,
-          'En revision': 1,
-          Aprobado: 2,
+      const updatePreviousProcesses = (currentProcess, isMainProcess = false) => {
+        details[currentProcess.id] ??= {
+          model_id: currentProcess.id,
+          model_type: 'App\\Models\\Process',
+          status: '',
+          settings: currentProcess.settings?.schema || null,
         }
 
-        const updatePreviousProcesses = (currentProcess, isMainProcess = false) => {
-          details[currentProcess.id] ??= {
-            model_id: currentProcess.id,
-            model_type: 'App\\Models\\Process',
-            status: '',
-            settings: currentProcess.settings?.schema || null,
-          }
+        const currentStatus = details[currentProcess.id].status
 
-          const currentStatus = details[currentProcess.id].status
-
-          if (isMainProcess) {
-            Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
-          } else {
-            if (!currentStatus || statusLevel[value] > statusLevel[currentStatus]) {
-              Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
-            }
-          }
-
-          currentProcess.before_processes?.forEach((previousProcess) => {
-            const detailPrevious = processes.find((item) => item.id === previousProcess.id)
-
-            if (detailPrevious) {
-              updatePreviousProcesses(detailPrevious)
-            }
-          })
-        }
-
-        updatePreviousProcesses(process, true)
-
-        const statuses = Object.values(details)
-          .map((detail) => detail?.status)
-          .filter(Boolean)
-
-        let technicalSheetStatus = 'Pendiente'
-
-        if (statuses.some((status) => status === 'En revision')) {
-          technicalSheetStatus = 'En revision'
-        } else if (statuses.length > 0 && statuses.every((status) => status === 'Aprobado')) {
-          technicalSheetStatus = 'Aprobado'
-        } else if (statuses.length > 0 && statuses.every((status) => status === 'Pendiente')) {
-          technicalSheetStatus = 'Pendiente'
+        if (isMainProcess) {
+          Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
         } else {
-          technicalSheetStatus = 'En revision'
+          if (!currentStatus || statusLevel[value] > statusLevel[currentStatus]) {
+            Object.assign(details, inheritStatus(details, currentProcess.id, value, processes))
+          }
         }
 
-        if (technicalSheetStatus !== 'Pendiente') {
-          sheetData.status = technicalSheetStatus
-        }
+        currentProcess.before_processes?.forEach((previousProcess) => {
+          const detailPrevious = processes.find((item) => item.id === previousProcess.id)
 
-        dispath({
-          type: 'ADD_TECHNICAL_SHEET',
-          payload: {
-            id: sheetId,
-            technicalSheet: sheetData,
-          },
+          if (detailPrevious) {
+            updatePreviousProcesses(detailPrevious)
+          }
         })
+      }
 
-        return newData
-      })
+      updatePreviousProcesses(process, true)
+
+      const statuses = Object.values(details)
+        .map((detail) => detail?.status)
+        .filter(Boolean)
+
+      let technicalSheetStatus = 'Pendiente'
+
+      if (statuses.some((status) => status === 'En revision')) {
+        technicalSheetStatus = 'En revision'
+      } else if (statuses.length > 0 && statuses.every((status) => status === 'Aprobado')) {
+        technicalSheetStatus = 'Aprobado'
+      } else if (statuses.length > 0 && statuses.every((status) => status === 'Pendiente')) {
+        technicalSheetStatus = 'Pendiente'
+      } else {
+        technicalSheetStatus = 'En revision'
+      }
+
+      if (technicalSheetStatus !== 'Pendiente') {
+        next.status = technicalSheetStatus
+      }
+
+      saveSheet(next)
 
       setModified((prev) => ({
         ...prev,
@@ -297,61 +328,35 @@ const ManagementCollectionTechnicalSheetRow = ({
         },
       }))
     },
-    [sheetId, trademark.id, category.id, subcategory.id, processes, setData, setModified, dispath],
+    [sheet, sheetId, processes, saveSheet, setModified],
   )
 
   const updateProcessTypology = useCallback(
     (process, value) => {
       const selectedTypologyData = typologies.find((item) => item.value === value)
 
-      setData((prev) => {
-        const newData = structuredClone(prev)
+      const next = structuredClone(sheet)
+      next.technical_sheet_details ??= {}
+      const details = next.technical_sheet_details
 
-        const trademarkData = (newData[trademark.id] ??= {
-          categories: {},
-        })
+      details[process.id] ??= {
+        model_id: process.id,
+        model_type: 'App\\Models\\Process',
+        status: '',
+        settings: process.settings?.schema || null,
+        typology: [],
+      }
 
-        const categoryData = (trademarkData.categories[category.id] ??= {
-          subcategories: {},
-        })
+      details[process.id].typology = selectedTypologyData
+        ? [
+            {
+              id: selectedTypologyData.value,
+              name: selectedTypologyData.label,
+            },
+          ]
+        : []
 
-        const subcategoryData = (categoryData.subcategories[subcategory.id] ??= {
-          technical_sheets: {},
-        })
-
-        const sheetData = (subcategoryData.technical_sheets[sheetId] ??= {
-          technical_sheet_details: {},
-        })
-
-        const details = sheetData.technical_sheet_details
-
-        details[process.id] ??= {
-          model_id: process.id,
-          model_type: 'App\\Models\\Process',
-          status: '',
-          settings: process.settings?.schema || null,
-          typology: [],
-        }
-
-        details[process.id].typology = selectedTypologyData
-          ? [
-              {
-                id: selectedTypologyData.value,
-                name: selectedTypologyData.label,
-              },
-            ]
-          : []
-
-        dispath({
-          type: 'ADD_TECHNICAL_SHEET',
-          payload: {
-            id: sheetId,
-            technicalSheet: sheetData,
-          },
-        })
-
-        return newData
-      })
+      saveSheet(next)
 
       setModified((prev) => ({
         ...prev,
@@ -361,7 +366,7 @@ const ManagementCollectionTechnicalSheetRow = ({
         },
       }))
     },
-    [sheetId, trademark.id, category.id, subcategory.id, typologies, setData, setModified, dispath],
+    [sheet, sheetId, typologies, saveSheet, setModified],
   )
 
   const getCellClass = useCallback(
@@ -421,10 +426,10 @@ const ManagementCollectionTechnicalSheetRow = ({
 
   const handleDeleteRow = async () => {
     const result = await Swal.fire({
-      title: 'Eliminar Fila',
+      title: 'Eliminar Ficha Técnica',
       html: `<div style="font-size:14px">
-               Se eliminará la fila. La información ingresada sera eliminada.<br/>
-               <strong>¿Deseas continuar?</strong>
+               Vas a eliminar ${sheet?.product?.code ? `la ficha técnica de la referencia <strong>${sheet.product.code}</strong>` : 'la ficha técnica nueva (sin referencia)'} de esta colección, con la información que ingresaste en ella.<br/>
+               <strong>¿Deseas eliminar la ficha técnica?</strong>
              </div>`,
       icon: 'warning',
       showCancelButton: true,
@@ -436,23 +441,13 @@ const ManagementCollectionTechnicalSheetRow = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
     }
 
-    setData((prev) => {
-      const newData = structuredClone(prev)
-      const trademarkAux = newData[trademark.id]
-      const categoryAux = trademarkAux.categories[category.id]
-      const subcategoryAux = categoryAux.subcategories[subcategory.id]
-      const technicalSheetsAux = subcategoryAux.technical_sheets
-      const { [sheetId]: deleted, ...restTechnicalSheets } = technicalSheetsAux
-      newData[trademark.id].categories[category.id].subcategories[subcategory.id].technical_sheets =
-        restTechnicalSheets
-      return newData
-    })
+    setData((prev) => removeSheet(prev, trademarkId, categoryId, subcategoryId, sheetId))
 
     dispath({
       type: 'REMOVE_TECHNICAL_SHEETS',
@@ -463,7 +458,7 @@ const ManagementCollectionTechnicalSheetRow = ({
 
     Toast.fire({
       icon: 'success',
-      title: 'Fila eliminada correctamente',
+      title: 'Ficha técnica eliminada correctamente',
     })
   }
 
@@ -475,6 +470,8 @@ const ManagementCollectionTechnicalSheetRow = ({
       .map(([, value]) => value)
   }
 
+  const rowHasErrors =
+    Object.keys(errors?.errors || {}).length > 0 && !!validated && !!sheetModified
   const isLocked = sheet?.status === 'Aprobado' || sheet?.status === 'Cancelado'
   const isReferenceLocked =
     sheet?.status === 'Cancelado' ||
@@ -483,7 +480,7 @@ const ManagementCollectionTechnicalSheetRow = ({
 
   return (
     <>
-      <tr key={`${sheetId}-1`}>
+      <tr key={`${sheetId}-1`} className={rowHasErrors ? 'sheet-row-error-top' : undefined}>
         <td
           rowSpan={2}
           className={`style-table-td sticky-actions cell-width-100 ${getErrorIndex('index')}`}
@@ -508,21 +505,6 @@ const ManagementCollectionTechnicalSheetRow = ({
                 <Trash2 size={16} />
               </button>
             </AppTooltip>
-            {!!Object.keys(errors?.errors || {}).length > 0 && (
-              <div style={{ position: 'relative' }}>
-                <AppTooltip content="Hay errorres en esta fila" placement="top">
-                  <span
-                    className="cursor-pointer"
-                    style={{ color: '#ef4444' }}
-                    onClick={() =>
-                      setOpenPopover(openPopover === 'observation' ? null : 'observation')
-                    }
-                  >
-                    <BadgeAlert size={16} />
-                  </span>
-                </AppTooltip>
-              </div>
-            )}
           </div>
         </td>
         <td rowSpan={2} className={getCellClass('code')}>
@@ -584,9 +566,10 @@ const ManagementCollectionTechnicalSheetRow = ({
                 ref={(el) => (inputRefs.current.product = el)}
                 disabled={isReferenceLocked}
                 type="text"
-                value={sheet?.product?.code || ''}
-                placeholder={sheet?.product?.code === '' ? 'Ingresar...' : ''}
-                onChange={(e) => updateSheetField('code', e.target.value.toUpperCase(), 'product')}
+                value={referenceDraft ?? ''}
+                placeholder="Ingresar..."
+                onChange={(e) => setReferenceDraft(e.target.value.toUpperCase())}
+                onBlur={() => setEditingField(null)}
                 className="table-input border-0 shadow-none px-2 py-1 font-inter"
               />
             ) : (
@@ -594,6 +577,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                 className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100"
                 onClick={() => {
                   if (isReferenceLocked) return
+                  setReferenceDraft(sheet?.product?.code || '')
                   setEditingField('product')
                 }}
               >
@@ -648,6 +632,7 @@ const ManagementCollectionTechnicalSheetRow = ({
             <div className="flex-grow-1">
               {editingField === 'garment_type' ? (
                 <Select
+                  noOptionsMessage={noOptions('tipos de prenda')}
                   ref={(el) => (inputRefs.current.garment_type = el)}
                   isDisabled={isLocked}
                   options={Object.values(garmentTypes)}
@@ -726,6 +711,7 @@ const ManagementCollectionTechnicalSheetRow = ({
             <div className="flex-grow-1">
               {editingField === 'wash_tone' ? (
                 <Select
+                  noOptionsMessage={noOptions('tonos de lavado')}
                   ref={(el) => (inputRefs.current.wash_tone = el)}
                   isDisabled={isLocked}
                   options={Object.values(washTones)}
@@ -804,6 +790,7 @@ const ManagementCollectionTechnicalSheetRow = ({
             <div className="flex-grow-1">
               {editingField === 'boot_type' ? (
                 <Select
+                  noOptionsMessage={noOptions('tipos de bota')}
                   ref={(el) => (inputRefs.current.boot_type = el)}
                   isDisabled={isLocked}
                   options={Object.values(bootTypes)}
@@ -877,27 +864,27 @@ const ManagementCollectionTechnicalSheetRow = ({
             )}
           </div>
         </td>
-        <td
-          rowSpan={2}
-          className={`${getCellClass('observation', 'cell-width-230')} table-cell-ellipsis`}
-        >
+        <td rowSpan={2} className={getCellClass('observation', 'cell-width-observation')}>
           <div className="d-flex align-items-center gap-2">
             {editingField === `observation-${sheetId}` ? (
               <CFormTextarea
                 ref={(el) => (inputRefs.current[`observation-${sheetId}`] = el)}
                 disabled={isLocked}
-                rows={2}
-                value={sheet?.observation || ''}
-                placeholder={sheet?.observation === '' ? 'Ingresar...' : ''}
-                onChange={(e) => updateSheetField('observation', e.target.value.toUpperCase())}
-                className="table-input border-0 shadow-none px-2 py-1 font-inter"
+                rows={3}
+                value={observationDraft ?? ''}
+                placeholder="Ingresar..."
+                onChange={(e) => setObservationDraft(e.target.value.toUpperCase())}
+                onBlur={() => setEditingField(null)}
+                className="table-input border-0 shadow-none px-2 py-1 font-inter w-100"
+                style={{ resize: 'none' }}
               />
             ) : (
               <div
-                className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100 me-auto"
+                className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100 me-auto table-cell-clamp-3"
                 data-editing-field={`observation-${sheetId}`}
                 onClick={() => {
                   if (isLocked) return
+                  setObservationDraft(sheet?.observation || '')
                   setEditingField(`observation-${sheetId}`)
                 }}
               >
@@ -1075,6 +1062,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                   <div className="flex-grow-1">
                     {editingField === `supply.${supplyType.id}` ? (
                       <Select
+                        noOptionsMessage={noOptions('insumos')}
                         ref={(el) => (inputRefs.current[`supply.${supplyType.id}`] = el)}
                         isDisabled={isLocked}
                         options={supplies[supplyType.id] || []}
@@ -1185,6 +1173,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                   <div className="flex-grow-1">
                     {editingField === `process-${process.id}-typology` ? (
                       <Select
+                        noOptionsMessage={noOptions('tipologías')}
                         ref={(el) => (inputRefs.current[`process-${process.id}-typology`] = el)}
                         isDisabled={
                           isLocked ||
@@ -1282,12 +1271,13 @@ const ManagementCollectionTechnicalSheetRow = ({
         })}
         <td
           rowSpan={2}
-          className={`table-cell ${getStatusClass(sheet?.status, 'cell-width-125')} ${getErrorProcess('status')}`}
+          className={`table-cell cell-width-125 ${getStatusClass(sheet?.status)} ${getErrorProcess('status')}`}
         >
           <div className="d-flex align-items-center gap-2 w-100">
             <div className="flex-grow-1">
               {editingField === 'status' ? (
                 <Select
+                  noOptionsMessage={noOptions('estados')}
                   ref={(el) => (inputRefs.current.status = el)}
                   isDisabled={sheet?.status === 'Aprobado' || sheet?.status === 'En revision'}
                   options={
@@ -1308,7 +1298,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                   isSearchable
                   menuPortalTarget={document.body}
                   menuPosition="fixed"
-                  styles={selectStylesWithPortal}
+                  styles={statusSelectStyles}
                 />
               ) : (
                 <div
@@ -1361,7 +1351,7 @@ const ManagementCollectionTechnicalSheetRow = ({
           </div>
         </td>
       </tr>
-      <tr key={`${sheetId}-2`}>
+      <tr key={`${sheetId}-2`} className={rowHasErrors ? 'sheet-row-error-bottom' : undefined}>
         {processes.map((process, index) => {
           return (
             <>
@@ -1380,6 +1370,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                   <div className="flex-grow-1">
                     {editingField === `process-${process.id}` ? (
                       <Select
+                        noOptionsMessage={noOptions('estados')}
                         ref={(el) => (inputRefs.current[`process-${process.id}`] = el)}
                         isDisabled={
                           isProcessLocked ||

@@ -7,6 +7,7 @@ import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { getSelectStylesInsert } from '@/components/StyleManagementCollection'
 import { thStyle } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const TablePieces = ({
   pieces,
@@ -45,11 +46,12 @@ const TablePieces = ({
   }
 
   const handleDeleteRow = async (index) => {
+    const piece = pieces?.[piecesAux?.[index]?.piece]?.label
     const result = await Swal.fire({
-      title: 'Eliminar Fila',
+      title: 'Eliminar Pieza',
       html: `<div style="font-size:14px">
-                 Se eliminará la fila. La información de la fila sera eliminada.<br/>
-                 <strong>¿Deseas continuar?</strong>
+                 Vas a quitar ${piece ? `la pieza <strong>${piece}</strong>` : 'la pieza sin seleccionar'} de esta orden de producción, con su cantidad.<br/>
+                 <strong>¿Deseas eliminar la pieza?</strong>
                </div>`,
       icon: 'warning',
       showCancelButton: true,
@@ -61,7 +63,7 @@ const TablePieces = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -74,7 +76,7 @@ const TablePieces = ({
 
     Toast.fire({
       icon: 'success',
-      title: 'Fila eliminada correctamente',
+      title: 'Pieza eliminada correctamente',
     })
   }
 
@@ -205,6 +207,7 @@ const TablePieces = ({
                         >
                           <div className="w-100 d-flex align-items-center gap-2">
                             <Select
+                              noOptionsMessage={noOptions('piezas')}
                               value={pieces?.[value?.piece] ?? null}
                               options={
                                 pieces

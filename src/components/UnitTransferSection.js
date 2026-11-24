@@ -15,6 +15,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 export const UnitTransferSection = ({
   movement,
@@ -483,7 +484,7 @@ export const UnitTransferSection = ({
             class="swal2-textarea"
             placeholder="Escribe una observación sobre el traslado..."
             maxlength="500"
-            style="display:block; width:100%; box-sizing:border-box; margin:0; height:90px; resize:vertical; font-size:13px; border:1px solid #CBD5E1; border-radius:6px; padding:10px; box-shadow:none;"
+            style="display:block; width:100%; box-sizing:border-box; margin:0; height:90px; resize:vertical; font-size:13px; border:1px solid #CBD5E1; border-radius:6px; padding:10px; box-shadow:none; text-transform:uppercase;"
           ></textarea>
 
           <div style="font-size:11px; color:#94A3B8; text-align:right; margin-top:4px;">
@@ -504,7 +505,10 @@ export const UnitTransferSection = ({
       cancelButtonText: 'Cancelar',
       focusConfirm: false,
       preConfirm: () => {
-        const observation = document.getElementById('transfer-observation')?.value.trim()
+        const observation = document
+          .getElementById('transfer-observation')
+          ?.value.trim()
+          .toUpperCase()
 
         return {
           observation: observation || null,
@@ -662,6 +666,7 @@ export const UnitTransferSection = ({
 
                   <div className="d-flex align-items-center gap-2">
                     <Select
+                      noOptionsMessage={noOptions('opciones')}
                       options={opt_details}
                       filterOption={customFilterOption}
                       value={selectedReference}

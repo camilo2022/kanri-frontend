@@ -31,7 +31,7 @@ const ManagementCollections = () => {
       setCollections(
         Array.isArray(response.data.collections)
           ? response.data.collections.map((type) => ({
-              label: `${type.settings?.code} - ${type.name}`,
+              label: `${type.name} - ${type.description}`,
               value: type.id,
             }))
           : [],

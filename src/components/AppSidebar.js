@@ -33,7 +33,7 @@ import {
 
 import { AppSidebarNav } from './AppSidebarNav'
 
-import kanriIcon from 'src/assets/brand/bless-icon.png'
+import BlessMark from './BlessMark'
 
 /**
  * AppSidebar functional component
@@ -72,16 +72,9 @@ const AppSidebar = () => {
             alt="Kanri · Organización Bless"
             width={190}
             height={60}
-            style={{ display: 'block', objectFit: 'contain' }}
+            style={{ objectFit: 'contain' }}
           />
-          <img
-            className="sidebar-brand-narrow"
-            src={kanriIcon}
-            alt="Kanri"
-            width={32}
-            height={32}
-            style={{ borderRadius: 8 }}
-          />
+          <BlessMark size={44} white className="sidebar-brand-narrow" />
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"

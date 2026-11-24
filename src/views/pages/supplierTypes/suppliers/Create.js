@@ -3,7 +3,6 @@ import {
   CCard,
   CFormInput,
   CInputGroup,
-  CInputGroupText,
   CCol,
   CButton,
   CForm,
@@ -38,9 +37,10 @@ import {
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
-import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Create = ({
   supplier_type,
@@ -76,10 +76,6 @@ const Create = ({
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!validatePersonLocally()) {
-      setValidated(true)
-      return
-    }
     Swal.fire({
       title: 'Crear Proveedor',
       html: `<div style="font-size:14px">
@@ -94,7 +90,6 @@ const Create = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit({
             ...formData,
@@ -102,7 +97,6 @@ const Create = ({
               person: {
                 ...formData.person,
                 ...personLocation(),
-                phone_country_id: formData.person.country_id,
               },
             }),
           })
@@ -120,41 +114,30 @@ const Create = ({
           })
           onChangeView({ name: 'list', title: 'Listar Proveedores' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
     })
   }
 
-  const [localErrors, setLocalErrors] = useState({})
-
-  const personErrors = (key) => [
-    ...(errorsOf(`person.${key}`) ?? []),
-    ...(localErrors?.[`person.${key}`] ?? []),
-  ]
+  const personErrors = (key) => [...(errorsOf(`person.${key}`) ?? [])]
 
   const setPersonValue = (values) =>
     setFormData((prev) => ({ ...prev, person: { ...prev.person, ...values } }))
 
-  const toRegExp = (pattern) => {
-    const match = String(pattern).match(/^\/(.*)\/([a-z]*)$/)
-    try {
-      return match ? new RegExp(match[1], match[2].replace(/[^gimsuy]/g, '')) : new RegExp(pattern)
-    } catch {
-      return null
-    }
-  }
-
-  const phoneCountry = countries?.find(
-    (country) => String(country.value) === String(formData.person?.country_id),
-  )
-
-  const phoneCode = phoneCountry?.phoneCode
+  const phoneCountryOptions = (countries ?? [])
+    .filter((country) => country.phoneCode)
+    .map((country) => ({
+      label: country.label,
+      value: country.value,
+      phoneCode: country.phoneCode,
+    }))
 
   const selectedDepartment = departments?.find(
     (department) => String(department.value) === String(formData.person?.department_id),
@@ -179,30 +162,6 @@ const Create = ({
         : formData.person?.country_id
           ? { location_type: 'country', location_id: formData.person.country_id }
           : { location_type: '', location_id: '' }
-
-  const validatePersonLocally = () => {
-    if (!supplier_type?.settings?.has_person) return true
-    const found = {}
-    if (!formData.person?.country_id) {
-      found['person.country_id'] = ['Es obligatorio.']
-    } else if (departments?.length && !formData.person?.department_id) {
-      found['person.department_id'] = ['Debe elegir el departamento.']
-    } else if (selectedDepartment?.hasCities && !formData.person?.city_id) {
-      found['person.city_id'] = ['Debe elegir la ciudad.']
-    }
-    const phoneRules = phoneCountry?.validations ?? []
-    if (formData.person?.country_id && !phoneRules.length) {
-      found['person.phone'] = ['El país no tiene reglas de validación de teléfono configuradas.']
-    } else if (
-      formData.person?.country_id &&
-      formData.person?.phone &&
-      !phoneRules.some((rule) => toRegExp(rule.regex)?.test(formData.person.phone))
-    ) {
-      found['person.phone'] = [phoneRules.map((rule) => rule.message).join('\n')]
-    }
-    setLocalErrors(found)
-    return Object.keys(found).length === 0
-  }
 
   const handleCountryChange = (e) => {
     const { value } = e.target
@@ -330,10 +289,19 @@ const Create = ({
     value: bank.id,
   }))
 
-  const accountTypeOptions = (account_types ?? []).map((account_type) => ({
-    label: account_type.name,
-    value: account_type.id,
-  }))
+  const bankAccountTypeIds = (bankId) =>
+    (banks ?? [])
+      .find((bank) => String(bank.id) === String(bankId))
+      ?.settings?.validations?.map((validation) => String(validation.account_type_id)) ?? []
+
+  const accountTypeOptions = (account_types ?? [])
+    .filter((account_type) =>
+      bankAccountTypeIds(formData.account_bank?.bank_id).includes(String(account_type.id)),
+    )
+    .map((account_type) => ({
+      label: account_type.name,
+      value: account_type.id,
+    }))
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -512,7 +480,6 @@ const Create = ({
                 <CCol md={4} sm={12}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                     <Mail size={15} /> Correo
-                    <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
                     type="text"
@@ -548,6 +515,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('tipos de persona')}
                     name="person_type_id"
                     value={
                       personTypeOptions.find(
@@ -616,6 +584,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('tipos de documento')}
                     name="document_type_id"
                     value={
                       documentTypeOptions.find(
@@ -719,6 +688,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('países')}
                     name="country_id"
                     value={
                       countryOptions.find(
@@ -778,6 +748,7 @@ const Create = ({
                     <Map size={15} /> Departamento
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('departamentos')}
                     name="department_id"
                     value={
                       departmentOptions.find(
@@ -845,6 +816,7 @@ const Create = ({
                     <Building2 size={15} /> Ciudad
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('ciudades')}
                     name="city_id"
                     value={
                       cityOptions.find(
@@ -976,10 +948,41 @@ const Create = ({
                     <Phone size={15} /> Teléfono
                     <span className="required-mark">*</span>
                   </CFormLabel>
-                  <CInputGroup>
-                    <CInputGroupText className="font-montserrat">
-                      {phoneCode ? `+${phoneCode}` : '+'}
-                    </CInputGroupText>
+                  <CInputGroup className="phone-input-group">
+                    <Select
+                      noOptionsMessage={noOptions('indicativos')}
+                      value={
+                        phoneCountryOptions.find(
+                          (opt) => String(opt.value) === String(formData.person?.phone_country_id),
+                        ) ?? null
+                      }
+                      onChange={(selected) =>
+                        setPersonValue({ phone_country_id: selected?.value ?? '' })
+                      }
+                      options={phoneCountryOptions}
+                      isDisabled={!Array.isArray(countries)}
+                      isSearchable
+                      filterOption={(option, input) =>
+                        `+${option.data.phoneCode} ${option.label}`
+                          .normalize('NFD')
+                          .replace(/[̀-ͯ]/g, '')
+                          .toLowerCase()
+                          .includes(input.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase())
+                      }
+                      formatOptionLabel={(option, { context }) =>
+                        context === 'value'
+                          ? `+${option.phoneCode}`
+                          : `+${option.phoneCode} ${option.label}`
+                      }
+                      className="font-montserrat phone-prefix-select"
+                      classNamePrefix="phone-prefix"
+                      placeholder="+"
+                      menuPortalTarget={document.body}
+                      menuPosition="fixed"
+                      styles={getPhonePrefixStyles({
+                        isInvalid: personErrors('phone_country_id').length > 0,
+                      })}
+                    />
                     <CFormInput
                       type="text"
                       name="phone"
@@ -1064,6 +1067,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('tipos de sangre')}
                     name="blood_type_id"
                     value={
                       bloodTypeOptions.find(
@@ -1129,6 +1133,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('géneros')}
                     name="gender_id"
                     value={
                       genderOptions.find(
@@ -1204,6 +1209,7 @@ const Create = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('bancos')}
                     name="bank_id"
                     value={
                       bankOptions.find(
@@ -1211,10 +1217,18 @@ const Create = ({
                       ) ?? null
                     }
                     onChange={(selected) =>
-                      handleChange(
-                        { target: { name: 'bank_id', value: String(selected?.value ?? '') } },
-                        'account_bank',
-                      )
+                      setFormData((prev) => ({
+                        ...prev,
+                        account_bank: {
+                          ...prev.account_bank,
+                          bank_id: String(selected?.value ?? ''),
+                          account_type_id: bankAccountTypeIds(selected?.value).includes(
+                            String(prev.account_bank?.account_type_id),
+                          )
+                            ? prev.account_bank?.account_type_id
+                            : '',
+                        },
+                      }))
                     }
                     options={bankOptions}
                     isDisabled={!Array.isArray(banks)}
@@ -1290,7 +1304,14 @@ const Create = ({
                     placeholder={
                       !Array.isArray(account_types)
                         ? 'Cargando Tipos de cuenta...'
-                        : 'Seleccione un tipo de cuenta'
+                        : !formData.account_bank?.bank_id
+                          ? 'Seleccione primero un banco'
+                          : 'Seleccione un tipo de cuenta'
+                    }
+                    noOptionsMessage={() =>
+                      formData.account_bank?.bank_id
+                        ? 'El banco no tiene tipos de cuenta configurados'
+                        : 'Seleccione primero un banco'
                     }
                     menuPortalTarget={document.body}
                     menuPosition="fixed"
@@ -1379,7 +1400,7 @@ const Create = ({
                             ...prev,
                             account_bank: {
                               ...prev.account_bank,
-                              bank_certificate: { file, file_subtype_id: 455 },
+                              bank_certificate: { file, file_subtype_id: 17 },
                             },
                           }))
                         }}

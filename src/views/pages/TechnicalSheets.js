@@ -14,6 +14,7 @@ import BootTypesService from '../../services/boot_types.service'
 import YokeTypesService from '../../services/yoke_types.service'
 import WaistbandTypesService from '../../services/waistband_types.service'
 import SupplyTypesService from '../../services/supply_types.service'
+import SuppliesService from '../../services/supplies.service'
 import EmployeesService from '../../services/employees.service'
 import TypologiesService from '../../services/typologies.service'
 import CatalogsService from '../../services/catalogs.service'
@@ -51,27 +52,28 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
   useEffect(() => {
     if (!product_id) return
     findProduct(product_id)
-    fetchProcesses({ in_technical_sheet: true })
-    fetchTypologies()
+    fetchProcesses({ in_technical_sheet: true, with_trashed_children: true })
     if (view.name === 'edit_technical_sheet') {
       findTechnicalSheet({ product_id })
       fetchSupplyTypes()
     }
-    if (view.name === 'edit_process' && process_id !== null) {
+    if (view.name === 'edit_process' && process_id != null) {
       findTechnicalSheet({ product_id })
-      findProcess(process_id)
-      fetchSupplyTypes()
     }
     if (view.name === 'create_technical_sheet') {
       fetchSupplyTypes()
     }
     if (view.name === 'list_production_orders') {
       findTechnicalSheet({ product_id })
-      fetchSupplyTypes()
     }
     if (view.name === 'create_transformation') {
     }
   }, [view, product_id])
+
+  useEffect(() => {
+    if (view.name !== 'edit_process' || process_id == null) return
+    findProcess(process_id)
+  }, [view, process_id])
 
   const changeView = (newView) => {
     setErrors({})
@@ -376,23 +378,34 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
 
   const fetchSupplyTypes = async () => {
     try {
-      const response = await SupplyTypesService.all({ in_technical_sheet: true })
+      const response = await SupplyTypesService.all({
+        in_technical_sheet: true,
+        without_supplies: true,
+      })
       setSupplyTypes(response.data.supply_types)
-      setSupplies(
-        Array.isArray(response.data.supply_types)
-          ? response.data.supply_types.reduce((acc, supply_type) => {
-              acc[supply_type.id] = (supply_type.supplies || []).reduce((supplyAcc, supply) => {
-                supplyAcc[supply.id] = {
-                  label: `${supply.name} - ${supply.description}`,
-                  value: supply.id,
-                  data: supply,
-                }
-                return supplyAcc
-              }, {})
+    } catch (error) {
+      setErrors(error.errors)
+      throw error
+    }
+  }
+
+  const fetchSupplies = async (supply_type_id) => {
+    if (supplies?.[supply_type_id]) return
+    try {
+      const response = await SuppliesService.all(supply_type_id)
+      setSupplies((prev) => ({
+        ...prev,
+        [supply_type_id]: Array.isArray(response.data.supplies)
+          ? response.data.supplies.reduce((acc, supply) => {
+              acc[supply.id] = {
+                label: `${supply.name} - ${supply.description}`,
+                value: supply.id,
+                data: supply,
+              }
               return acc
             }, {})
           : {},
-      )
+      }))
     } catch (error) {
       setErrors(error.errors)
       throw error
@@ -473,6 +486,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
   }
 
   const fetchTypologies = async () => {
+    if (typologies) return
     try {
       const response = await TypologiesService.all()
       setTypologies(
@@ -522,11 +536,13 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             processes={processes}
             supply_types={supplyTypes}
             supplies={supplies}
+            fetchSupplies={fetchSupplies}
             onChangeView={changeView}
             create={createTechnicalSheet}
             errors={errors}
             models={models}
             typologies={typologies}
+            fetchTypologies={fetchTypologies}
             statusCollection={statusCollection}
             statusTechnical={statusTechnical}
           />
@@ -561,6 +577,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             processes={processes}
             supply_types={supplyTypes}
             supplies={supplies}
+            fetchSupplies={fetchSupplies}
             onChangeView={changeView}
             edit={editTechnicalSheet}
             errors={errors}
@@ -568,6 +585,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             statusCollection={statusCollection}
             statusTechnical={statusTechnical}
             typologies={typologies}
+            fetchTypologies={fetchTypologies}
           />
         )
 
@@ -585,6 +603,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             statusCollection={statusCollection}
             process={process}
             typologies={typologies}
+            fetchTypologies={fetchTypologies}
           />
         )
 

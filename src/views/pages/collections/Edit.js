@@ -57,7 +57,6 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -80,11 +79,12 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Colecciones' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -125,7 +125,6 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
           <CFormInput
             type="text"
             name="name"
-            maxLength={6}
             value={formData.name}
             onChange={handleChange}
             invalid={!!errorsOf('name')}

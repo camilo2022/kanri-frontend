@@ -29,6 +29,7 @@ import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const TableDinamicComponent = ({
   data,
@@ -179,7 +180,7 @@ const TableDinamicComponent = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -507,6 +508,7 @@ const TableDinamicComponent = ({
                           <div className="d-flex flex-column gap-1 animate-fade-in">
                             <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>
                             <Select
+                              noOptionsMessage={noOptions('tipos de dato')}
                               value={
                                 fieldTypeValues.find(
                                   (opt) => String(opt.value) === String(field.type),
@@ -627,6 +629,7 @@ const TableDinamicComponent = ({
                             )
                           ) : (
                             <Select
+                              noOptionsMessage={noOptions('opciones')}
                               value={null}
                               options={
                                 field.type === 'select'

@@ -28,6 +28,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Create = ({ onChangeView, onSubmit, errors, employees }) => {
   const saving = useSelector((state) => state.saving)
@@ -67,7 +68,6 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(formData)
           setValidated(true)
@@ -82,11 +82,12 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -131,6 +132,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('empleados')}
             name="employee_id"
             value={
               Array.isArray(employees)

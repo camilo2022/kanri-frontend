@@ -58,7 +58,6 @@ const Edit = ({ compensationFund, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(compensationFund.id, formData)
           setValidated(true)
@@ -72,11 +71,12 @@ const Edit = ({ compensationFund, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Cajas de Compensación' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

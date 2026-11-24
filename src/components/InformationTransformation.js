@@ -16,6 +16,7 @@ import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
+import noOptions from '@/utils/noOptions'
 
 const EditableField = ({
   label,
@@ -164,9 +165,9 @@ const InformationTransformation = ({
     const preview = URL.createObjectURL(file)
 
     if (field === 'photo_d') {
-      setPhotoDPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 9 })
+      setPhotoDPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 11 })
     } else {
-      setPhotoTPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 9 })
+      setPhotoTPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 11 })
     }
   }
 
@@ -726,6 +727,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('categorías')}
                     ref={(el) => (inputRefs.current.category = el)}
                     name="category_id"
                     value={categories?.[formData?.category_id] ?? null}
@@ -771,6 +773,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('subcategorías')}
                     ref={(el) => (inputRefs.current.subcategory = el)}
                     name="subcategory_id"
                     value={subcategories?.[formData?.subcategory_id] ?? null}
@@ -819,6 +822,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('subgrupos')}
                     ref={(el) => (inputRefs.current.subgroup = el)}
                     name="subgroup_id"
                     value={subgroups?.[formData?.subgroup_id] ?? null}
@@ -899,6 +903,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('estados')}
                     ref={(el) => (inputRefs.current.status = el)}
                     name="status"
                     value={statusTechnical?.find((option) => option.value === formData?.status)}
@@ -949,6 +954,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('colecciones')}
                     ref={(el) => (inputRefs.current.collection = el)}
                     name="collection_id"
                     value={collections?.[formData?.collection_id] ?? null}
@@ -1111,6 +1117,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('colores')}
                     ref={(el) => (inputRefs.current.color = el)}
                     name="color_id"
                     value={colors?.[formData?.color_id] ?? null}
@@ -1156,6 +1163,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tipos de prenda')}
                     ref={(el) => (inputRefs.current.garment_type = el)}
                     name="garment_type_id"
                     value={garment_types?.[formData?.garment_type_id] ?? null}
@@ -1201,6 +1209,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tonos de lavado')}
                     ref={(el) => (inputRefs.current.wash_tone = el)}
                     name="wash_tone_id"
                     value={wash_tones?.[formData?.wash_tone_id] ?? null}
@@ -1246,6 +1255,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tipos de trasero')}
                     ref={(el) => (inputRefs.current.back_type = el)}
                     name="back_type_id"
                     value={back_types?.[formData?.back_type_id] ?? null}
@@ -1291,6 +1301,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tipos de bota')}
                     ref={(el) => (inputRefs.current.boot_type = el)}
                     name="boot_type_id"
                     value={boot_types?.[formData?.boot_type_id] ?? null}
@@ -1336,6 +1347,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tipos de cotilla')}
                     ref={(el) => (inputRefs.current.yoke_type = el)}
                     name="yoke_type_id"
                     value={yoke_types?.[formData?.yoke_type_id] ?? null}
@@ -1381,6 +1393,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('tipos de pretina')}
                     ref={(el) => (inputRefs.current.waistband_type = el)}
                     name="waistband_type_id"
                     value={waistband_types?.[formData?.waistband_type_id] ?? null}
@@ -1426,6 +1439,7 @@ const InformationTransformation = ({
                 validated={validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('empleados')}
                     ref={(el) => (inputRefs.current.pattern_maker = el)}
                     name="pattern_maker_id"
                     value={employees?.[formData?.pattern_maker_id] ?? null}
@@ -1475,7 +1489,7 @@ const InformationTransformation = ({
                       ? formData?.observation
                       : (technical_sheet?.observation ?? '')
                   }
-                  onChange={(e) => handleChange('observation', e.target.value)}
+                  onChange={(e) => handleChange('observation', e.target.value.toUpperCase())}
                   invalid={!!errors?.['technical_sheet.observation']}
                   valid={
                     !errors?.['technical_sheet.observation'] &&

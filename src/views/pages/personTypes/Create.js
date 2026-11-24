@@ -47,7 +47,6 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit({
             name: formData.name,
@@ -64,6 +63,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Personas' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
           console.log(error)
           Toast.fire({
@@ -73,7 +73,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

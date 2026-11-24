@@ -1,3 +1,5 @@
+import { components } from 'react-select'
+
 export const thStyle = {
   backgroundColor: 'var(--kanri-gray-50)',
   color: 'var(--kanri-gray-700)',
@@ -406,6 +408,34 @@ export const getStatusClass = (status) => {
   }
 }
 
+export const checkSelectComponents = {
+  Option: ({ children, isSelected, isFocused, innerProps }) => (
+    <div {...innerProps} className={`check-select-option${isFocused ? ' is-focused' : ''}`}>
+      <span className={`check-select-box${isSelected ? ' is-checked' : ''}`}>
+        {isSelected && '✓'}
+      </span>
+      <span>{children}</span>
+    </div>
+  ),
+  MultiValue: ({ children, index, getValue }) => (
+    <span className="check-select-value">
+      {children}
+      {index < getValue().length - 1 ? ', ' : ''}
+    </span>
+  ),
+  MultiValueContainer: ({ children }) => children,
+  MultiValueRemove: () => null,
+  ValueContainer: ({ children, ...props }) =>
+    props.hasValue ? (
+      <components.ValueContainer {...props}>
+        <span className="check-select-values">{children[0]}</span>
+        {children.slice(1)}
+      </components.ValueContainer>
+    ) : (
+      <components.ValueContainer {...props}>{children}</components.ValueContainer>
+    ),
+}
+
 export const getSelectStyles = ({ isInvalid = false, isValid = false, isMulti = false } = {}) => ({
   control: (base, state) => ({
     ...base,
@@ -492,6 +522,47 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false, isMulti = 
     borderRadius: 0,
   }),
 })
+
+export const getPhonePrefixStyles = ({ isInvalid = false } = {}) => {
+  const base = getSelectStyles()
+  return {
+    ...base,
+    control: (styles) => ({
+      ...styles,
+      minHeight: '38px',
+      backgroundColor: 'var(--cui-tertiary-bg)',
+      borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--cui-border-color)',
+      borderRadius: '0.375rem 0 0 0.375rem',
+      boxShadow: 'none',
+      cursor: 'pointer',
+      '&:hover': {
+        borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--cui-border-color)',
+      },
+    }),
+    valueContainer: (styles) => ({
+      ...styles,
+      padding: '0 0.75rem',
+      justifyContent: 'center',
+    }),
+    singleValue: (styles) => ({
+      ...styles,
+      margin: 0,
+      color: 'var(--cui-body-color)',
+    }),
+    placeholder: (styles) => ({
+      ...styles,
+      margin: 0,
+      color: 'var(--cui-body-color)',
+    }),
+    dropdownIndicator: () => ({ display: 'none' }),
+    indicatorSeparator: () => ({ display: 'none' }),
+    menu: (styles) => ({
+      ...base.menu(styles),
+      width: 'max-content',
+      minWidth: '100%',
+    }),
+  }
+}
 
 export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {}) => ({
   dropdownIndicator: (base, state) => ({

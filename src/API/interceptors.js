@@ -1,7 +1,9 @@
 import api from './api'
-import { clearToken, getToken } from '../utils/token'
+import { clearToken } from '../utils/token'
+import { muteToasts } from '../components/Toast'
 
 const WRITES = ['post', 'put', 'patch', 'delete']
+const SCREEN_STATUSES = [401, 403, 408, 429, 500]
 const SKIPPED = /\/reports\/\d+\/(generate|export)/
 
 const isSaving = (config) => WRITES.includes(config?.method) && !SKIPPED.test(config?.url ?? '')
@@ -34,12 +36,15 @@ const setupInterceptors = (onServerError, onSaving, onSaveError) => {
         error.code !== 'ERR_CANCELED' && (!error.response || error.response.status >= 500)
       if (serverFailed && isSaving(error.config)) {
         onSaveError()
-      } else if (error.response?.status === 500) {
-        onServerError(true)
+      } else if (
+        SCREEN_STATUSES.includes(error.response?.status) &&
+        !(error.response.status === 403 && SKIPPED.test(error.config?.url ?? ''))
+      ) {
+        muteToasts()
+        onServerError(error.response.status)
       }
-      if (error.response?.status === 401 && getToken()) {
+      if (error.response?.status === 401) {
         clearToken()
-        window.location.assign('/')
       }
       return Promise.reject(error)
     },

@@ -6,6 +6,7 @@ import {
   CPaginationItem,
   CFormSelect,
   CButton,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -15,21 +16,23 @@ import {
   Pencil,
   Trash2,
   RotateCcw,
-  ChevronUp,
-  ChevronDown,
   CirclePlus,
   ChevronsLeft,
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Search,
+  Settings2,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
+import Settings from './Settings'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
 
 export const List = ({
   data,
@@ -38,6 +41,7 @@ export const List = ({
   onChangeView,
   deleteCollection,
   restore,
+  settingCollections,
   errors,
 }) => {
   const user_active = useSelector((state) => state.user)
@@ -49,12 +53,17 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
+  const [modalSettings, setModalSettings] = useState(false)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      fetchCollections(currentParams)
+      Promise.resolve(fetchCollections(currentParams)).finally(() =>
+        setSearched(currentParams.search),
+      )
     }, 500)
 
     return () => clearTimeout(handler)
@@ -117,7 +126,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -160,7 +169,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -241,30 +250,29 @@ export const List = ({
     {
       key: 'id',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('id')}>
-          #{' '}
-          {params.column === 'id' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('id')}>
+          #<SortArrows active={params.column === 'id'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'name',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('name')}>
-          Nombre{' '}
-          {params.column === 'name' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
+          Nombre
+          <SortArrows active={params.column === 'name'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'description',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('description')}>
-          Descripción{' '}
-          {params.column === 'description' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('description')}
+        >
+          Descripción
+          <SortArrows active={params.column === 'description'} dir={params.dir} />
         </div>
       ),
     },
@@ -309,6 +317,15 @@ export const List = ({
           <div className="list-header-controls">
             <CButton
               variant="outline"
+              className="font-poppins btn-item-settings list-header-action"
+              disabled={!user_active?.permissions.some((p) => p.name === 'collections.settings')}
+              onClick={() => setModalSettings(true)}
+            >
+              <Settings2 size={18} />
+              Configurar
+            </CButton>
+            <CButton
+              variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
               disabled={!user_active?.permissions.some((p) => p.name === 'collections.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Colección' })}
@@ -324,8 +341,11 @@ export const List = ({
               className="font-inter"
               placeholder="Buscar colección..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
+            {searchInput !== searched && (
+              <CSpinner size="sm" className="list-header-search-spinner" />
+            )}
           </div>
           <small className="text-muted font-inter">
             {data?.meta?.pagination?.total
@@ -356,21 +376,7 @@ export const List = ({
                 {loading ? (
                   <tr>
                     <td colSpan={columns.length} className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
+                      <DataLoader />
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
@@ -416,46 +422,65 @@ export const List = ({
             </CFormSelect>
             registros por página
           </div>
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
               >
-                {p}
+                <ChevronsLeft size={14} />
               </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </div>
       </CCard>
+      {modalSettings && (
+        <Settings
+          item={data?.item}
+          onClose={() => setModalSettings(false)}
+          onSubmit={settingCollections}
+          onSaved={() => {
+            setModalSettings(false)
+            fetchCollections({ ...params, search: searchInput })
+          }}
+          errors={errors}
+        />
+      )}
     </>
   )
 }

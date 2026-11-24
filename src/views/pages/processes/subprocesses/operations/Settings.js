@@ -87,7 +87,7 @@ const Settings = ({ fetchCatalog, operation, onChangeView, errors, setting, mode
 
       if (!result.isConfirmed) {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
         return false

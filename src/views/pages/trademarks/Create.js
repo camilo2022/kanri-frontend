@@ -18,6 +18,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
+import noOptions from '@/utils/noOptions'
 
 const ERROR_KEYS = {
   logo: ['logo', 'logo.file'],
@@ -70,7 +71,6 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setChanged({})
         try {
           const response = await onSubmit({
             ...formData,
@@ -86,11 +86,12 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Marcas' })
         } catch (error) {
+          setChanged({})
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -177,7 +178,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                     cover: {
                       file,
                       photo_type_id: 2,
-                      photo_subtype_id: 10,
+                      photo_subtype_id: 12,
                     },
                   }))
 
@@ -247,7 +248,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                           logo: {
                             file,
                             photo_type_id: 2,
-                            photo_subtype_id: 9,
+                            photo_subtype_id: 11,
                           },
                         }))
 
@@ -353,6 +354,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('grupos')}
                   name="group_id"
                   value={
                     Array.isArray(groups)

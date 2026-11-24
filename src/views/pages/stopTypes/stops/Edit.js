@@ -64,7 +64,6 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(stop.id, {
             stop_type_id: formData.stop_type_id,
@@ -82,11 +81,12 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Paradas' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

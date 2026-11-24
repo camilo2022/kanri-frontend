@@ -14,6 +14,7 @@
  */
 
 import React from 'react'
+import ManagementSkeleton from './components/ManagementSkeleton'
 
 const Dashboard = React.lazy(() => import('./views/pages/Dashboard'))
 const Profile = React.lazy(() => import('./views/pages/Profile'))
@@ -100,11 +101,13 @@ const routes = [
     path: '/management/collections',
     name: 'Gestión de Colecciones',
     element: ManagementCollection,
+    skeleton: ManagementSkeleton,
   },
   {
     path: '/management/production',
     name: 'Gestión de Producción',
     element: ManagementProduction,
+    skeleton: ManagementSkeleton,
   },
   { path: '/modules', name: 'Módulos', element: Modules },
   { path: '/movements', name: 'Movimientos', element: Movements },

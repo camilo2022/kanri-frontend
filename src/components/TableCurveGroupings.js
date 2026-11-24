@@ -165,9 +165,13 @@ const TableCurveGroupings = ({
   }
 
   const handleDeleteRow = async (index) => {
+    const position = rows.findIndex((item) => item.id === index) + 1
     const result = await Swal.fire({
-      title: 'Eliminar Fila',
-      html: `<div style="font-size:14px"> Se eliminará la fila. La información de la fila sera eliminada.<br/> <strong>¿Deseas continuar?</strong></div>`,
+      title: 'Eliminar Agrupación',
+      html: `<div style="font-size:14px">
+                 Vas a eliminar la <strong>agrupación ${position}</strong> de la curva, con sus cantidades por talla.<br/>
+                 <strong>¿Deseas eliminar la agrupación?</strong>
+               </div>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
@@ -178,7 +182,7 @@ const TableCurveGroupings = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -190,7 +194,7 @@ const TableCurveGroupings = ({
 
     Toast.fire({
       icon: 'success',
-      title: 'Fila eliminada correctamente',
+      title: 'Agrupación eliminada correctamente',
     })
   }
 

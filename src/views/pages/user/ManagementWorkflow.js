@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   CircleX,
   ArrowLeftCircle,
-  FileText,
   ShieldCog,
   Workflow,
   UserRound,
@@ -28,6 +27,7 @@ import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
 import no_data from '../../../assets/images/no-data.png'
+import DataLoader from '@/components/DataLoader'
 
 const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
@@ -38,10 +38,10 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
     try {
       if (assigned) {
         await remove(user.id, data)
-        Toast.fire({ icon: 'success', title: `${name} removido correctamente` })
+        Toast.fire({ icon: 'success', title: `Proceso removido correctamente` })
       } else {
         await assign(user.id, data)
-        Toast.fire({ icon: 'success', title: `${name} asignado correctamente` })
+        Toast.fire({ icon: 'success', title: `Proceso asignado correctamente` })
       }
     } catch {
       return
@@ -132,21 +132,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
               </h6>
               {!Array.isArray(processes) ? (
                 <div className="text-center">
-                  <div className="d-flex flex-column align-items-center justify-content-center">
-                    <div className="data-loader-container mb-3">
-                      <div className="radar-circle"></div>
-                      <div className="radar-scanner"></div>
-                      <FileText size={30} className="text-primary radar-icon" />
-                    </div>
-                    <div className="loader-text-wrapper">
-                      <span className="loader-text">Cargando Datos...</span>
-                    </div>
-                    <div className="loader-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
+                  <DataLoader />
                 </div>
               ) : processes.length === 0 ? (
                 <div className="text-center">

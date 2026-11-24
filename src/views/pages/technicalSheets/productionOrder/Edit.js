@@ -29,13 +29,11 @@ import { useEffect } from 'react'
 import {
   ArrowLeftCircle,
   Save,
-  ChevronDown,
-  ChevronUp,
-  FileText,
   ChevronsLeft,
   ChevronLeft,
   ChevronsRight,
   ChevronRight,
+  Search,
   Ruler,
   Sparkles,
   LayoutGrid,
@@ -50,6 +48,9 @@ import TableLengthCurveGroup from '@/components/TableLengthCurveGroup'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import no_data from '../../../../assets/images/no-data.png'
+import DataLoader from '@/components/DataLoader'
+import SortArrows from '@/components/SortArrows'
+import { thStyle } from '@/components/StyleManagementCollection'
 
 export const Edit = ({
   production_order,
@@ -153,7 +154,6 @@ export const Edit = ({
   const { pages, start, end } = getPages()
 
   const formattedData = rolls?.supplies
-    .filter((item) => item.supply_id?.id === formData.fabric_id)
     .filter((item) => !Object.keys(rollsAux || {}).includes(String(item.id)))
     .map((supply) => {
       const dynamicFields =
@@ -190,10 +190,12 @@ export const Edit = ({
       ?.map((item) => ({
         key: item.field,
         label: (
-          <div className="sortable-header text-center" onClick={() => handleSort(item.field)}>
+          <div
+            className={`sortable-header sortable-header-arrows`}
+            onClick={() => handleSort(item.field)}
+          >
             {item.label?.toUpperCase()}
-            {paramsRolls.column === item.field &&
-              (paramsRolls.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+            <SortArrows active={paramsRolls.column === item.field} dir={paramsRolls.dir} />
           </div>
         ),
       })) ?? []
@@ -202,20 +204,21 @@ export const Edit = ({
     {
       key: 'id',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('id')}>
-          #{' '}
-          {paramsRolls.column === 'id' &&
-            (paramsRolls.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className={`sortable-header sortable-header-arrows`} onClick={() => handleSort('id')}>
+          #
+          <SortArrows active={paramsRolls.column === 'id'} dir={paramsRolls.dir} />
         </div>
       ),
     },
     {
       key: 'name',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('name')}>
-          NOMBRE{' '}
-          {paramsRolls.column === 'name' &&
-            (paramsRolls.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div
+          className={`sortable-header sortable-header-arrows`}
+          onClick={() => handleSort('name')}
+        >
+          NOMBRE
+          <SortArrows active={paramsRolls.column === 'name'} dir={paramsRolls.dir} />
         </div>
       ),
     },
@@ -223,8 +226,9 @@ export const Edit = ({
   ]
 
   const handleSort = (column) => {
-    setParams((prev) => ({
+    setParamsRolls((prev) => ({
       ...prev,
+      page: 1,
       column: column,
       dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
     }))
@@ -418,7 +422,7 @@ export const Edit = ({
       let nextId = ids.length === 0 ? 1 : Math.max(...ids) + 1
 
       production_order.pieces.forEach((row) => {
-        const existingKey = Object.keys(aux).find((key) => aux[key].piece === row.id)
+        const existingKey = Object.keys(aux).find((key) => aux[key].piece === row.model_id)
 
         if (existingKey !== undefined) {
           aux[existingKey] = {
@@ -453,6 +457,8 @@ export const Edit = ({
         id: row.model_id,
         supply_id: row.supply_id,
         width: row.model?.settings?.values?.width ?? 0,
+        location: row.model?.settings?.values?.location ?? '',
+        color_id: row.color_id ?? null,
         meters: row.model?.settings?.values?.meters ?? 0,
         utilized: Number(row.settings?.quantity ?? 0),
         available: Number(row.model?.settings?.values?.meters ?? 0) - used_aux,
@@ -470,9 +476,13 @@ export const Edit = ({
   }, [production_order?.settings])
 
   useEffect(() => {
+    if (!formData?.fabric_id || !supply_type) return
     const handler = setTimeout(() => {
-      const currentParams = { ...paramsRolls, search: searchInputRolls }
-      fetchRolls(400, currentParams)
+      fetchRolls(supply_type.id, {
+        ...paramsRolls,
+        search: searchInputRolls,
+        supply_id: formData.fabric_id,
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -482,6 +492,8 @@ export const Edit = ({
     paramsRolls.column,
     paramsRolls.dir,
     paramsRolls.search,
+    formData?.fabric_id,
+    supply_type?.id,
   ])
 
   useEffect(() => {
@@ -531,7 +543,9 @@ export const Edit = ({
   const handleInsertRolls = (new_rolls) => {
     setRollsAux((prev) => ({
       ...prev,
-      ...new_rolls,
+      ...Object.fromEntries(
+        Object.entries(new_rolls).map(([id, roll]) => [id, { ...roll, is_new: true }]),
+      ),
     }))
     setModalAddRoll(false)
     setSelectedRolls([])
@@ -560,7 +574,7 @@ export const Edit = ({
               ? {
                   file: formData.trazos_file,
                   photo_type_id: 3,
-                  photo_subtype_id: 13,
+                  photo_subtype_id: 15,
                 }
               : null,
             settings: aux.map((item) => ({
@@ -654,7 +668,7 @@ export const Edit = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -1066,146 +1080,138 @@ export const Edit = ({
           <CModalTitle className="modal-title-soft">Listado de Rollos Disponibles</CModalTitle>
         </CModalHeader>
         <CModalBody className="px-4 py-3">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <div className="position-relative w-100 w-md-50">
+          <div className="list-summary">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
               <CFormInput
-                className="custom-input font-inter shadow-sm rounded-2"
+                className="font-inter"
                 placeholder="Buscar rollo..."
                 value={searchInputRolls}
-                onChange={(e) => setSearchInputRolls(e.target.value)}
+                onChange={(e) => setSearchInputRolls(e.target.value.toUpperCase())}
               />
+              {searchInputRolls !== (paramsRolls.search ?? '') && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
             </div>
-            {selectedRolls.length > 0 && (
-              <span className="badge bg-primary-subtle text-primary border border-primary-grow small font-poppins px-3 py-2 rounded">
-                {selectedRolls.length} seleccionados
-              </span>
-            )}
+            <div className="d-flex align-items-center gap-3">
+              {Object.keys(selectedRolls).length > 0 && (
+                <span className="badge bg-primary-subtle text-primary border border-primary-grow small font-poppins px-3 py-2 rounded">
+                  {Object.keys(selectedRolls).length} seleccionados
+                </span>
+              )}
+              <small className="text-muted font-inter">
+                {rolls?.meta?.pagination?.total
+                  ? `Mostrando ${(currentPage - 1) * Number(paramsRolls.per_page) + 1}–${Math.min(
+                      currentPage * Number(paramsRolls.per_page),
+                      rolls.meta.pagination.total,
+                    )} de ${rolls.meta.pagination.total} rollos`
+                  : 'Sin registros'}
+              </small>
+            </div>
           </div>
 
-          <div
-            className="table-responsive border rounded shadow-sm mb-4 bg-white"
-            style={{ maxHeight: '400px' }}
-          >
-            <CTable hover align="middle" className="text-center font-inter mb-0 border-0">
-              <CTableHead
-                className="bg-kanri-gray-50"
-                style={{ position: 'sticky', top: 0, zIndex: 2 }}
-              >
-                <CTableRow className="border-bottom border-light">
-                  <CTableHeaderCell
-                    className="py-3 px-3 text-center"
-                    style={{ width: '50px' }}
-                  ></CTableHeaderCell>
-                  {columns.map((col) => (
-                    <CTableHeaderCell
-                      className="py-3 px-2 text-dark fw-bold text-nowrap"
-                      key={col.key}
-                    >
-                      {col.label}
-                    </CTableHeaderCell>
-                  ))}
-                  <CTableHeaderCell className="py-3 px-2 text-dark fw-bold text-nowrap">
-                    UTILIZADOS
-                  </CTableHeaderCell>
-                  <CTableHeaderCell className="py-3 px-2 text-dark fw-bold text-nowrap">
-                    DISPONIBLES
-                  </CTableHeaderCell>
-                </CTableRow>
-              </CTableHead>
-
-              <CTableBody>
-                {loading_rolls ? (
-                  <CTableRow>
-                    <CTableDataCell colSpan={columns.length + 3} className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
-                    </CTableDataCell>
-                  </CTableRow>
-                ) : formattedData?.length > 0 ? (
-                  formattedData.map((item, index) => {
-                    const isChecked = Object.keys(selectedRolls).includes(String(item.id))
-                    return (
-                      <CTableRow
-                        key={index}
-                        className={
-                          isChecked ? 'table-active border-light transition-all' : 'border-light'
-                        }
-                        style={{ transition: 'background-color 0.15s ease-in-out' }}
+          <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+            <div className="table-responsive" style={{ maxHeight: '560px' }}>
+              <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management grid-table-nowrap">
+                <thead className="table-sticky-head">
+                  <tr className="font-poppins">
+                    <th
+                      className="text-center align-middle"
+                      style={{ ...thStyle, width: '50px' }}
+                    ></th>
+                    {columns.map((col) => (
+                      <th
+                        key={col.key}
+                        className="text-center align-middle text-uppercase"
+                        style={thStyle}
                       >
-                        <CTableDataCell className="p-3 text-center">
-                          <CFormCheck
-                            className="cursor-pointer"
-                            checked={isChecked}
-                            onChange={() => handleSelectRow(item)}
-                          />
-                        </CTableDataCell>
-                        {columns.map((col) => (
-                          <CTableDataCell className="p-3 text-secondary" key={col.key}>
-                            {renderCellValue(item[col.key])}
-                          </CTableDataCell>
-                        ))}
-                        <CTableDataCell className="p-3 text-dark fw-medium">
-                          {item.used} m
-                        </CTableDataCell>
-                        <CTableDataCell className="p-3 text-success fw-bold">
-                          {item.available > 0 ? `${item.available} m` : 'Agotado'}
-                        </CTableDataCell>
-                      </CTableRow>
-                    )
-                  })
-                ) : (
-                  <CTableRow>
-                    <CTableDataCell
-                      colSpan={columns.length + 3}
-                      className="text-muted py-5 border-0 bg-white"
-                    >
-                      <img src={no_data} className="img-fluid" style={{ maxHeight: '110px' }} />
-                      <div className="mt-3 text-secondary small">No hay datos para mostrar</div>
-                    </CTableDataCell>
-                  </CTableRow>
-                )}
-              </CTableBody>
-            </CTable>
+                        {col.label}
+                      </th>
+                    ))}
+                    <th className="text-center align-middle text-uppercase" style={thStyle}>
+                      Utilizados
+                    </th>
+                    <th className="text-center align-middle text-uppercase" style={thStyle}>
+                      Disponibles
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading_rolls && formData?.fabric_id ? (
+                    <tr>
+                      <td colSpan={columns.length + 3} className="py-5 border-0">
+                        <DataLoader />
+                      </td>
+                    </tr>
+                  ) : formattedData?.length > 0 ? (
+                    formattedData.map((item, index) => {
+                      const isChecked = Object.keys(selectedRolls).includes(String(item.id))
+                      return (
+                        <tr
+                          key={item.id}
+                          className={`list-row-fade cursor-pointer ${isChecked ? 'table-active' : ''}`}
+                          style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                          onClick={() => handleSelectRow(item)}
+                        >
+                          <td className="table-cell text-center">
+                            <CFormCheck
+                              className="table-check"
+                              checked={isChecked}
+                              onChange={() => handleSelectRow(item)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          </td>
+                          {columns.map((col) => (
+                            <td className="table-cell text-center" key={col.key}>
+                              {renderCellValue(item[col.key])}
+                            </td>
+                          ))}
+                          <td className="table-cell text-center">{item.used} m</td>
+                          <td
+                            className={`table-cell text-center fw-semibold ${item.available > 0 ? 'text-success' : 'text-danger'}`}
+                          >
+                            {item.available > 0 ? `${item.available} m` : 'Agotado'}
+                          </td>
+                        </tr>
+                      )
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={columns.length + 3} className="text-muted p-4">
+                        <img src={no_data} className="img-fluid empty-state-img" />
+                        <br />
+                        No hay datos para mostrar
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <CRow className="align-items-center bg-light p-2 rounded border border-light mx-0 shadow-sm">
-            <CCol xs={12} md={4}>
-              <div className="d-flex align-items-center gap-2 text-muted small font-poppins px-2">
-                Ver
-                <CFormSelect
-                  className="rounded-1"
-                  size="sm"
-                  style={{ width: '75px' }}
-                  value={paramsRolls.per_page}
-                  onChange={(e) =>
-                    setParamsRolls({ ...paramsRolls, per_page: e.target.value, page: 1 })
-                  }
-                >
-                  <option value="10">10</option>
-                  <option value="50">50</option>
-                  <option value="100">100</option>
-                </CFormSelect>
-                registros por página
-              </div>
-            </CCol>
 
-            <CCol
-              xs={12}
-              md={8}
-              className="d-flex justify-content-center justify-content-md-end mt-3 mt-md-0 font-poppins"
-            >
+          <div className="list-footer font-poppins">
+            <div className="d-flex align-items-center gap-2 text-muted small">
+              Ver
+              <CFormSelect
+                className="per-page-select"
+                size="sm"
+                value={paramsRolls.per_page}
+                onChange={(e) =>
+                  setParamsRolls({ ...paramsRolls, per_page: e.target.value, page: 1 })
+                }
+              >
+                <option value="10">10</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </CFormSelect>
+              registros por página
+            </div>
+            <div className="d-flex align-items-center gap-2">
+              {rolls?.meta?.pagination &&
+                (Number(paramsRolls.page) !== Number(rolls.meta.pagination.current_page) ||
+                  Number(paramsRolls.per_page) !== Number(rolls.meta.pagination.per_page)) && (
+                  <CSpinner size="sm" className="list-footer-spinner" />
+                )}
               <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0">
                 <CPaginationItem
                   disabled={currentPage === 1}
@@ -1244,8 +1250,8 @@ export const Edit = ({
                   <ChevronsRight size={14} />
                 </CPaginationItem>
               </CPagination>
-            </CCol>
-          </CRow>
+            </div>
+          </div>
         </CModalBody>
         <CModalFooter className="mt-2">
           <CButton

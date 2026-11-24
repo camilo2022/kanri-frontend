@@ -64,6 +64,18 @@ const destroy = async (id) => {
   }
 }
 
+const setting = async (id, data) => {
+  try {
+    const response = await api.put(`/banks/setting/${id}`, data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const restore = async (id) => {
   try {
     const response = await api.patch(`/banks/restore/${id}`, {}, getConfig())
@@ -84,6 +96,7 @@ const BanksService = {
   find,
   destroy,
   restore,
+  setting,
 }
 
 export default BanksService

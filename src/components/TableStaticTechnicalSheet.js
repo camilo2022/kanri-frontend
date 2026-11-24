@@ -3,6 +3,7 @@ import { BadgeAlert, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Select from 'react-select'
 import { getSelectStylesInsert, thStyle } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const insertSelectStyles = getSelectStylesInsert()
 
@@ -12,6 +13,7 @@ const centeredSelectStyles = {
     ...insertSelectStyles.singleValue(base, state),
     textAlign: 'center',
   }),
+  valueContainer: (base, state) => (state.hasValue ? base : { ...base, justifyContent: 'center' }),
   placeholder: (base) => ({ ...base, textAlign: 'center' }),
 }
 
@@ -92,16 +94,22 @@ const TableStaticTechnicalSheet = ({
                               value: opt.trim(),
                               label: opt.trim(),
                             }))
-                          : Object.values(catalogsData[cell.model] || {})?.map((opt) => {
-                              const optionPath = Object.entries(models).find(
-                                ([_, value]) => value?.model === cell?.model,
-                              )?.[1]?.option
+                          : Object.values(catalogsData[cell.model] || {})
+                              .filter(
+                                (opt) =>
+                                  !opt.deleted_at ||
+                                  String(opt.id) === String(values?.[cell.field]),
+                              )
+                              .map((opt) => {
+                                const optionPath = Object.entries(models).find(
+                                  ([_, value]) => value?.model === cell?.model,
+                                )?.[1]?.option
 
-                              return {
-                                value: opt.id,
-                                label: dataGet(optionPath, opt, ''),
-                              }
-                            }) || []
+                                return {
+                                  value: opt.id,
+                                  label: dataGet(optionPath, opt, ''),
+                                }
+                              }) || []
 
                       const nextCell = row[j + 1]
                       const isRequired =
@@ -161,7 +169,7 @@ const TableStaticTechnicalSheet = ({
                                         <CFormTextarea
                                           size="sm"
                                           value={values?.[cell.field]}
-                                          placeholder="Ingrese..."
+                                          placeholder={status ? 'Ingrese...' : 'N/A'}
                                           onChange={(e) => handleChange(cell.field, e.target.value)}
                                           disabled={!status}
                                           className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100 h-100 custom-input text-center"
@@ -179,7 +187,7 @@ const TableStaticTechnicalSheet = ({
                                         <CFormInput
                                           size="sm"
                                           type={cell.type}
-                                          placeholder="Ingrese..."
+                                          placeholder={status ? 'Ingrese...' : 'N/A'}
                                           onChange={(e) => handleChange(cell.field, e.target.value)}
                                           value={values?.[cell.field]}
                                           disabled={!status}
@@ -188,6 +196,7 @@ const TableStaticTechnicalSheet = ({
                                       )
                                     ) : (
                                       <Select
+                                        noOptionsMessage={noOptions(`opciones de ${cell.label}`)}
                                         value={options.find(
                                           (opt) =>
                                             String(opt.value) === String(values?.[cell.field]),
@@ -200,7 +209,7 @@ const TableStaticTechnicalSheet = ({
                                         filterOption={customFilterOption}
                                         className="font-inter w-100 fs-xs"
                                         style={{ with: '100%' }}
-                                        placeholder="Seleccione..."
+                                        placeholder={status ? 'Seleccione...' : 'N/A'}
                                         menuPortalTarget={document.body}
                                         menuPosition="fixed"
                                         styles={centeredSelectStyles}

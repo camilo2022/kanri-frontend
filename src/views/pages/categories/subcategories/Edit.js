@@ -56,7 +56,6 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(subcategory.id, formData)
           setValidated(true)
@@ -70,11 +69,12 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Subcategorías' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

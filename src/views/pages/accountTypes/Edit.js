@@ -55,7 +55,6 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(account_type.id, { ...formData })
           setValidated(true)
@@ -66,11 +65,12 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Cuenta' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

@@ -13,6 +13,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import TransformationReassignmentCurve from '../../../../../components/TransformationReassignmentCurve'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 export const Create = ({
   fetchCatalog,
@@ -344,16 +345,16 @@ export const Create = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      return await fetchCatalog(url)
+      return await fetchCatalog(url, { with_trashed: 1 })
     } catch (error) {
       throw error
     }
   }
 
-  const loadCatalog = async (key, modelParam = null, dependencyValue = null) => {
+  const loadingCatalogs = useRef({})
+
+  const requestCatalog = async (key, modelParam, dependencyValue, cacheKey) => {
     try {
-      const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
-      if (catalogsData[cacheKey]) return
       const res = await getCatalog(key, modelParam, dependencyValue)
       const aux = Array.isArray(
         res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
@@ -362,7 +363,9 @@ export const Create = ({
             (acc, item) => {
               acc[item.id] = {
                 id: item.id,
-                ...(!item.person ? { ...item } : { person: item.person }),
+                ...(!item.person
+                  ? { ...item }
+                  : { person: item.person, deleted_at: item.deleted_at }),
               }
               return acc
             },
@@ -375,8 +378,16 @@ export const Create = ({
         [cacheKey]: aux,
       }))
     } catch (error) {
+      delete loadingCatalogs.current[cacheKey]
       console.log(error)
     }
+  }
+
+  const loadCatalog = (key, modelParam = null, dependencyValue = null) => {
+    const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
+    if (catalogsData[cacheKey]) return
+    loadingCatalogs.current[cacheKey] ??= requestCatalog(key, modelParam, dependencyValue, cacheKey)
+    return loadingCatalogs.current[cacheKey]
   }
 
   const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
@@ -571,7 +582,7 @@ export const Create = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -742,6 +753,7 @@ export const Create = ({
                         <div className="d-flex gap-2 align-items-center justify-content-between position-relative">
                           {editingSupplies === supply_type.id ? (
                             <Select
+                              noOptionsMessage={noOptions('insumos')}
                               autoFocus
                               value={
                                 Object.values(supplies[supply_type.id]).find(

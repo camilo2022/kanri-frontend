@@ -21,7 +21,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
-import Swal from 'sweetalert2'
+import { confirmAction } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 
@@ -51,52 +51,37 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    Swal.fire({
+    const confirmed = await confirmAction({
       title: 'Editar Talla',
-      html: `<div style="font-size:14px">
-              Se guardará la nueva información de la talla en el sistema.<br/>
-              <strong>¿Deseas continuar?</strong>
-            </div>`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, actualizar',
-      cancelButtonText: 'Cancelar',
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        setSentData(formData)
-        try {
-          const inf = {
-            name: formData.name,
-            description: formData.description,
-            settings: {
-              code: formData.code,
-              finished_product: formData.finished_product,
-            },
-          }
-          const response = await onSubmit(size.id, inf)
-          setValidated(true)
-          Toast.fire({
-            icon: 'success',
-            title: response.message,
-          })
-          setFormData({
-            name: '',
-            description: '',
-            finished_product: false,
-          })
-          onChangeView({ name: 'list', title: 'Listar Tallas' })
-        } catch (error) {
-          setValidated(true)
-        }
-      } else {
-        Toast.fire({
-          icon: 'error',
-          title: 'Acción cancelada',
-        })
-      }
+      html: 'Se guardará la nueva información de la talla en el sistema.',
+      confirmText: 'Si, actualizar',
     })
+    if (!confirmed) return
+    try {
+      const inf = {
+        name: formData.name,
+        description: formData.description,
+        settings: {
+          code: formData.code,
+          finished_product: formData.finished_product,
+        },
+      }
+      const response = await onSubmit(size.id, inf)
+      setValidated(true)
+      Toast.fire({
+        icon: 'success',
+        title: response.message,
+      })
+      setFormData({
+        name: '',
+        description: '',
+        finished_product: false,
+      })
+      onChangeView({ name: 'list', title: 'Listar Tallas' })
+    } catch (error) {
+      setSentData(formData)
+      setValidated(true)
+    }
   }
 
   const handleChange = (e) => {

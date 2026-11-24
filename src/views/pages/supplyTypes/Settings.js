@@ -40,6 +40,7 @@ import { CSS } from '@dnd-kit/utilities'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import FieldRules from '@/components/FieldRules'
+import noOptions from '@/utils/noOptions'
 
 const SortableField = ({ id, disabled, children }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -57,6 +58,18 @@ const SortableField = ({ id, disabled, children }) => {
     handle: { ...attributes, ...listeners },
   })
 }
+
+const ConfigFeedback = ({ messages }) =>
+  messages ? (
+    <CFormFeedback invalid className="d-block" style={{ marginTop: '-0.35rem' }}>
+      {messages.map((error, i) => (
+        <div key={i} className="d-flex align-items-center gap-1">
+          <BadgeAlert size={13} />
+          <small className="font-inter fw-lighter">{error}</small>
+        </div>
+      ))}
+    </CFormFeedback>
+  ) : null
 
 const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, models }) => {
   const [catalogsData, setCatalogsData] = useState({})
@@ -116,7 +129,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -205,7 +218,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
 
       if (!result.isConfirmed) {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
         return false
@@ -288,6 +301,8 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
         { value: 'boolean', label: 'Si / No (Switch/Check)' },
         { value: 'select', label: 'Select estático (opciones definidas)' },
         { value: 'selectdinamic', label: 'Select dinámico (dependiente de modelo)' },
+        { value: 'photo', label: 'Foto (imagen)' },
+        { value: 'associated', label: 'Asociado a (depende de otro campo)' },
       ],
     },
   ]
@@ -388,6 +403,59 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
     { value: 'single', label: 'Un solo valor' },
     { value: 'multiple', label: 'Varios valores' },
   ]
+
+  const photoCardinalityOptions = [
+    { value: 'single', label: 'Una sola foto' },
+    { value: 'multiple', label: 'Varias fotos' },
+  ]
+
+  const associatedOptions = [
+    ...Object.entries(models)
+      .filter(([key, value]) => !value.param && key !== 'employees')
+      .map(([key, value]) => ({ value: key, label: value.label })),
+    { value: 'photo', label: 'FOTO' },
+  ]
+
+  const isPhotoField = (field) =>
+    field?.type === 'photo' || (field?.type === 'associated' && !field?.model)
+
+  const configErrors = (index, name) =>
+    validated ? errors?.errors?.[`settings.form.${index}.${name}`] : undefined
+
+  const originOptions = (index) =>
+    (editingIndex != null ? structure : sortedForm || supply_type?.settings?.form || [])
+      .filter(
+        (other, i) =>
+          i !== index &&
+          other.type !== 'photo' &&
+          other.type !== 'associated' &&
+          other.cardinality === 'multiple' &&
+          other.field,
+      )
+      .map((other) => ({ value: other.field, label: other.label || other.field }))
+
+  const typeOptionsFor = (index, field) =>
+    originOptions(index).length || field.type === 'associated'
+      ? fieldTypeOptions
+      : fieldTypeOptions.map((group) => ({
+          ...group,
+          options: group.options.filter((option) => option.value !== 'associated'),
+        }))
+
+  const setFieldKeys = (index, keys) => {
+    setStructure((prev) =>
+      prev.map((item, i) =>
+        i === index
+          ? Object.fromEntries(
+              Object.entries({ ...item, ...keys }).filter(([, value]) => value !== undefined),
+            )
+          : item,
+      ),
+    )
+  }
+
+  const requiredRules = (field) =>
+    (field.rules || []).filter((rule) => rule === 'required' || rule === 'nullable')
 
   return (
     <div className="animate-fade-in">
@@ -711,6 +779,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                             TIPO DE DATO
                                           </label>
                                           <Select
+                                            noOptionsMessage={noOptions('tipos de dato')}
                                             value={
                                               fieldTypeValues.find(
                                                 (opt) => String(opt.value) === String(field.type),
@@ -726,12 +795,16 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                       field: item.field,
                                                       type: newType,
                                                       rules: selected.rule ? [selected.rule] : [],
+                                                      ...(newType === 'photo' ||
+                                                      newType === 'associated'
+                                                        ? { cardinality: 'single' }
+                                                        : {}),
                                                     }
                                                   : item,
                                               )
                                               setStructure(newSchema)
                                             }}
-                                            options={fieldTypeOptions}
+                                            options={typeOptionsFor(index, field)}
                                             isSearchable
                                             filterOption={customFilterOption}
                                             className="w-100 font-montserrat fs-xs"
@@ -799,6 +872,12 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     ? 8
                                                     : 12
                                               }
+                                              className={
+                                                field?.type === 'photo' ||
+                                                field?.type === 'associated'
+                                                  ? 'd-none'
+                                                  : ''
+                                              }
                                             >
                                               <FieldRules
                                                 type={field.type}
@@ -825,6 +904,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     {getParamConfig(field).label.toUpperCase()}
                                                   </label>
                                                   <Select
+                                                    noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       (
                                                         catalogsData[
@@ -939,6 +1019,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     CANTIDAD DE VALORES
                                                   </label>
                                                   <Select
+                                                    noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       cardinalityOptions.find(
                                                         (opt) =>
@@ -969,6 +1050,163 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                 </div>
                                               )}
                                             </CCol>
+                                            {field?.type === 'associated' && (
+                                              <CCol md={isPhotoField(field) ? 4 : 6}>
+                                                <div className="d-flex flex-column gap-2 mt-3">
+                                                  <label className="text-muted fw-bold fs-2xs">
+                                                    ASOCIADO A
+                                                  </label>
+                                                  <Select
+                                                    value={
+                                                      originOptions(index).find(
+                                                        (opt) => opt.value === field.associated_to,
+                                                      ) ?? null
+                                                    }
+                                                    onChange={(selected) =>
+                                                      setFieldKeys(index, {
+                                                        associated_to: selected.value,
+                                                      })
+                                                    }
+                                                    options={originOptions(index)}
+                                                    noOptionsMessage={() =>
+                                                      'No hay campos de varios valores en el formulario'
+                                                    }
+                                                    className="w-100 font-montserrat fs-xs"
+                                                    placeholder="Seleccione un campo"
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
+                                                    styles={getSelectStyles({
+                                                      isInvalid: !!configErrors(
+                                                        index,
+                                                        'associated_to',
+                                                      ),
+                                                    })}
+                                                  />
+                                                  <ConfigFeedback
+                                                    messages={configErrors(index, 'associated_to')}
+                                                  />
+                                                </div>
+                                              </CCol>
+                                            )}
+                                            {field?.type === 'associated' && (
+                                              <CCol md={isPhotoField(field) ? 4 : 6}>
+                                                <div className="d-flex flex-column gap-2 mt-3">
+                                                  <label className="text-muted fw-bold fs-2xs">
+                                                    QUÉ SE ASOCIA
+                                                  </label>
+                                                  <Select
+                                                    noOptionsMessage={noOptions('opciones')}
+                                                    value={
+                                                      associatedOptions.find((opt) =>
+                                                        field.model
+                                                          ? models[opt.value]?.model === field.model
+                                                          : opt.value === 'photo',
+                                                      ) ?? null
+                                                    }
+                                                    onChange={(selected) =>
+                                                      setFieldKeys(
+                                                        index,
+                                                        selected.value === 'photo'
+                                                          ? {
+                                                              model: undefined,
+                                                              path: undefined,
+                                                              finished_product: undefined,
+                                                              rules: requiredRules(field),
+                                                            }
+                                                          : {
+                                                              model: models[selected.value].model,
+                                                              path: models[selected.value].option,
+                                                              finished_product: undefined,
+                                                              rules: [
+                                                                ...requiredRules(field),
+                                                                `exists:subitems,id,item_id,${models[selected.value].model}::ITEM_ID`,
+                                                              ],
+                                                            },
+                                                      )
+                                                    }
+                                                    options={associatedOptions}
+                                                    isSearchable
+                                                    filterOption={customFilterOption}
+                                                    className="w-100 font-montserrat fs-xs"
+                                                    placeholder="Seleccione una opción"
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
+                                                    styles={getSelectStyles({
+                                                      isInvalid: !!configErrors(index, 'model'),
+                                                    })}
+                                                  />
+                                                  <ConfigFeedback
+                                                    messages={configErrors(index, 'model')}
+                                                  />
+                                                </div>
+                                              </CCol>
+                                            )}
+                                            {isPhotoField(field) && (
+                                              <CCol md={field.type === 'associated' ? 4 : 6}>
+                                                <div className="d-flex flex-column gap-2 mt-3">
+                                                  <label className="text-muted fw-bold fs-2xs">
+                                                    CANTIDAD DE FOTOS
+                                                  </label>
+                                                  <Select
+                                                    noOptionsMessage={noOptions('opciones')}
+                                                    value={
+                                                      photoCardinalityOptions.find(
+                                                        (opt) => opt.value === field.cardinality,
+                                                      ) ?? null
+                                                    }
+                                                    onChange={(selected) =>
+                                                      setFieldKeys(index, {
+                                                        cardinality: selected.value,
+                                                      })
+                                                    }
+                                                    options={photoCardinalityOptions}
+                                                    className="w-100 font-montserrat fs-xs"
+                                                    placeholder="Seleccione una opción"
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
+                                                    styles={getSelectStyles({
+                                                      isInvalid: !!configErrors(
+                                                        index,
+                                                        'cardinality',
+                                                      ),
+                                                    })}
+                                                  />
+                                                  <ConfigFeedback
+                                                    messages={configErrors(index, 'cardinality')}
+                                                  />
+                                                </div>
+                                              </CCol>
+                                            )}
+                                            {field?.model === models.sizes?.model &&
+                                              (field?.type === 'selectdinamic' ||
+                                                field?.type === 'associated') && (
+                                                <CCol md={12}>
+                                                  <div className="d-flex align-items-center justify-content-between mt-3 p-2 rounded bg-white border">
+                                                    <span className="small font-inter fw-medium text-secondary fs-xs">
+                                                      Solo tallas que no son de producto terminado
+                                                    </span>
+                                                    <CFormCheck
+                                                      checked={field.finished_product === false}
+                                                      invalid={
+                                                        !!configErrors(index, 'finished_product')
+                                                      }
+                                                      onChange={(e) =>
+                                                        setFieldKeys(index, {
+                                                          finished_product: e.target.checked
+                                                            ? false
+                                                            : undefined,
+                                                        })
+                                                      }
+                                                    />
+                                                  </div>
+                                                  <ConfigFeedback
+                                                    messages={configErrors(
+                                                      index,
+                                                      'finished_product',
+                                                    )}
+                                                  />
+                                                </CCol>
+                                              )}
                                           </CRow>
                                           <div
                                             className={`d-flex align-items-center justify-content-between mt-3 p-2 rounded mb-2 ${

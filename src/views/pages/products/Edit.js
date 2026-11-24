@@ -18,6 +18,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Edit = ({
   product,
@@ -86,7 +87,6 @@ const Edit = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(product.id, formData)
           setValidated(true)
@@ -97,11 +97,12 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Productos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -243,6 +244,7 @@ const Edit = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('categorías')}
             name="category"
             value={
               Array.isArray(categories)
@@ -289,6 +291,7 @@ const Edit = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('subcategorías')}
             name="subcategory_id"
             value={
               Array.isArray(subcategories)

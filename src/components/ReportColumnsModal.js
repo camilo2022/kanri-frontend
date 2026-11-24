@@ -18,6 +18,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import Select from 'react-select'
+import noOptions from '@/utils/noOptions'
 
 const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -59,6 +60,7 @@ const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
       {hasDisplayOptions && (
         <div className="d-flex align-items-center gap-2 ms-auto me-1">
           <Select
+            noOptionsMessage={noOptions('formatos')}
             value={
               field.display.options.find(
                 (option) => option.value === (field.displayValue ?? display.default ?? ''),
@@ -401,15 +403,11 @@ const ReportColumnsModal = ({
               >
                 {Object.entries(filteredFields).map(([groupKey, groupFields]) => {
                   const isOpen = activeGroup.includes(groupKey)
-
                   const groupItems = Object.values(groupFields.fields || {})
-
                   const selectedCount = groupItems.filter((field) =>
                     fields.some((item) => item.data_key === field.data_key),
                   ).length
-
                   const allSelected = groupItems.length > 0 && selectedCount === groupItems.length
-
                   const someSelected = selectedCount > 0 && selectedCount < groupItems.length
 
                   return (
@@ -477,7 +475,6 @@ const ReportColumnsModal = ({
                             }}
                           >
                             {allSelected && <Check size={13} color="white" strokeWidth={3} />}
-
                             {someSelected && !allSelected && (
                               <div
                                 className="bg-kanri-navy"

@@ -26,8 +26,6 @@ import {
   Pencil,
   RotateCcw,
   Eye,
-  ChevronUp,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -40,15 +38,19 @@ import {
 import AppTooltip from '@/components/AppTooltip'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
 import { useSelector, useDispatch } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import noOptions from '@/utils/noOptions'
+import SortArrows from '@/components/SortArrows'
 
-const ShiftPagination = ({ params, setParams, totalPages }) => {
+const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
   const currentPage = params.page
+  useScrollTopOnPageChange(params.page, loadedPage)
   let start = Math.max(1, currentPage - 2)
   const end = Math.min(totalPages, start + 4)
   start = Math.max(1, end - 4)
@@ -73,32 +75,40 @@ const ShiftPagination = ({ params, setParams, totalPages }) => {
         </CFormSelect>
         turnos por página
       </div>
-      <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0 font-poppins">
-        <CPaginationItem disabled={currentPage === 1} onClick={() => go(1)}>
-          <ChevronsLeft size={14} />
-        </CPaginationItem>
-        <CPaginationItem disabled={currentPage === 1} onClick={() => go(currentPage - 1)}>
-          <ChevronLeft size={14} />
-        </CPaginationItem>
-        {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-        {pages.map((page) => (
-          <CPaginationItem
-            className="cursor-pointer"
-            key={page}
-            active={page === currentPage}
-            onClick={() => go(page)}
-          >
-            {page}
+      <div className="d-flex align-items-center gap-2">
+        {loadedPage != null && Number(params.page) !== Number(loadedPage) && (
+          <CSpinner size="sm" className="list-footer-spinner" />
+        )}
+        <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0 font-poppins">
+          <CPaginationItem disabled={currentPage === 1} onClick={() => go(1)}>
+            <ChevronsLeft size={14} />
           </CPaginationItem>
-        ))}
-        {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-        <CPaginationItem disabled={currentPage === totalPages} onClick={() => go(currentPage + 1)}>
-          <ChevronRight size={14} />
-        </CPaginationItem>
-        <CPaginationItem disabled={currentPage === totalPages} onClick={() => go(totalPages)}>
-          <ChevronsRight size={14} />
-        </CPaginationItem>
-      </CPagination>
+          <CPaginationItem disabled={currentPage === 1} onClick={() => go(currentPage - 1)}>
+            <ChevronLeft size={14} />
+          </CPaginationItem>
+          {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+          {pages.map((page) => (
+            <CPaginationItem
+              className="cursor-pointer"
+              key={page}
+              active={page === currentPage}
+              onClick={() => go(page)}
+            >
+              {page}
+            </CPaginationItem>
+          ))}
+          {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+          <CPaginationItem
+            disabled={currentPage === totalPages}
+            onClick={() => go(currentPage + 1)}
+          >
+            <ChevronRight size={14} />
+          </CPaginationItem>
+          <CPaginationItem disabled={currentPage === totalPages} onClick={() => go(totalPages)}>
+            <ChevronsRight size={14} />
+          </CPaginationItem>
+        </CPagination>
+      </div>
     </div>
   )
 }
@@ -177,9 +187,7 @@ export const Productivity = ({
       dir: prev.column === column && prev.dir === 'desc' ? 'asc' : 'desc',
     }))
 
-  const sortIcon = (column) =>
-    params.column === column &&
-    (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)
+  const sortIcon = (column) => <SortArrows active={params.column === column} dir={params.dir} />
 
   const handleShowBoard = (row) => onChangeView({ name: 'board', productivity: row })
   const handleShowDetails = (row) => onChangeView({ name: 'records', productivity: row })
@@ -231,7 +239,7 @@ export const Productivity = ({
       backdrop: `rgba(0,0,10,0.4)`,
     }).then(async (result) => {
       if (!result.isConfirmed) {
-        Toast.fire({ icon: 'error', title: 'Acción cancelada' })
+        Toast.fire({ icon: 'info', title: 'Acción cancelada' })
         return
       }
       try {
@@ -269,7 +277,7 @@ export const Productivity = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (!result.isConfirmed) {
-        Toast.fire({ icon: 'error', title: 'Acción cancelada' })
+        Toast.fire({ icon: 'info', title: 'Acción cancelada' })
         return
       }
       try {
@@ -327,7 +335,7 @@ export const Productivity = ({
     })
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -419,12 +427,7 @@ export const Productivity = ({
     value === null || value === undefined ? '-' : Number(value).toLocaleString('es-CO')
 
   if (!Array.isArray(processes)) {
-    return (
-      <LoadingForm
-        title="Cargando Información"
-        subtitle="Un momento mientras se cargan las colecciones..."
-      />
-    )
+    return <PageSkeleton />
   }
 
   return (
@@ -462,6 +465,7 @@ export const Productivity = ({
           <>
             <div className="mb-3 animate-fade-in">
               <Select
+                noOptionsMessage={noOptions('procesos')}
                 options={processes}
                 value={selected}
                 onChange={setSelected}
@@ -708,10 +712,10 @@ export const Productivity = ({
                             }}
                           >
                             <div
-                              className="sortable-header text-center"
+                              className="sortable-header sortable-header-arrows"
                               onClick={() => handleSort('date')}
                             >
-                              FECHA {sortIcon('date')}
+                              FECHA{sortIcon('date')}
                             </div>
                           </th>
 
@@ -725,10 +729,10 @@ export const Productivity = ({
                             }}
                           >
                             <div
-                              className="sortable-header text-center"
+                              className="sortable-header sortable-header-arrows"
                               onClick={() => handleSort('start_time')}
                             >
-                              HORA INICIO {sortIcon('start_time')}
+                              HORA INICIO{sortIcon('start_time')}
                             </div>
                           </th>
 
@@ -742,10 +746,10 @@ export const Productivity = ({
                             }}
                           >
                             <div
-                              className="sortable-header text-center"
+                              className="sortable-header sortable-header-arrows"
                               onClick={() => handleSort('end_time')}
                             >
-                              HORA FIN {sortIcon('end_time')}
+                              HORA FIN{sortIcon('end_time')}
                             </div>
                           </th>
                           <th
@@ -999,6 +1003,7 @@ export const Productivity = ({
                 params={params}
                 setParams={setParams}
                 totalPages={data?.meta?.pagination?.total_pages || 1}
+                loadedPage={data?.meta?.pagination?.current_page}
               />
             </div>
           </div>

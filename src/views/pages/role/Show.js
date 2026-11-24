@@ -10,24 +10,25 @@ import {
   CPagination,
   CPaginationItem,
   CFormSelect,
+  CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   ShieldCheck,
   ArrowLeftCircle,
   TextInitial,
-  ChevronUp,
-  ChevronDown,
   ChevronsLeft,
   Search,
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
 
 const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermissions }) => {
   const [params, setParams] = useState({
@@ -38,7 +39,9 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
     column: 'id',
     dir: 'asc',
   })
+  useScrollTopOnPageChange(params.page, permissions?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
 
   useEffect(() => {
     if (!role) return
@@ -46,7 +49,9 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
 
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      allPermissions(currentParams)
+      Promise.resolve(allPermissions(currentParams)).finally(() =>
+        setSearched(currentParams.search),
+      )
     }, 500)
 
     return () => clearTimeout(handler)
@@ -73,30 +78,30 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
     {
       key: 'name',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('name')}>
-          Nombre{' '}
-          {params.column === 'name' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
+          Nombre
+          <SortArrows active={params.column === 'name'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'title',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('title')}>
-          Titulo{' '}
-          {params.column === 'title' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('title')}>
+          Titulo
+          <SortArrows active={params.column === 'title'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'description',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('description')}>
-          Descripción{' '}
-          {params.column === 'description' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('description')}
+        >
+          Descripción
+          <SortArrows active={params.column === 'description'} dir={params.dir} />
         </div>
       ),
     },
@@ -208,21 +213,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
 
               {!Array.isArray(permissions.permissions) ? (
                 <div className="text-center">
-                  <div className="d-flex flex-column align-items-center justify-content-center">
-                    <div className="data-loader-container mb-3">
-                      <div className="radar-circle"></div>
-                      <div className="radar-scanner"></div>
-                      <FileText size={30} className="text-primary radar-icon" />
-                    </div>
-                    <div className="loader-text-wrapper">
-                      <span className="loader-text">Cargando Datos...</span>
-                    </div>
-                    <div className="loader-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
+                  <DataLoader />
                 </div>
               ) : permissions.permissions.length === 0 ? (
                 <tr>
@@ -239,8 +230,11 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                         className="font-inter"
                         placeholder="Buscar permiso..."
                         value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
+                        onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
                       />
+                      {searchInput !== searched && (
+                        <CSpinner size="sm" className="list-header-search-spinner" />
+                      )}
                     </div>
                     <small className="text-muted font-inter">
                       {permissions?.meta?.pagination?.total
@@ -271,21 +265,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                           {loading ? (
                             <tr>
                               <td colSpan={columns.length} className="py-5 border-0">
-                                <div className="d-flex flex-column align-items-center justify-content-center">
-                                  <div className="data-loader-container mb-3">
-                                    <div className="radar-circle"></div>
-                                    <div className="radar-scanner"></div>
-                                    <FileText size={30} className="text-primary radar-icon" />
-                                  </div>
-                                  <div className="loader-text-wrapper">
-                                    <span className="loader-text">Cargando Datos...</span>
-                                  </div>
-                                  <div className="loader-dots">
-                                    <span></span>
-                                    <span></span>
-                                    <span></span>
-                                  </div>
-                                </div>
+                                <DataLoader />
                               </td>
                             </tr>
                           ) : permissions?.permissions?.length > 0 ? (
@@ -333,44 +313,53 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                       </CFormSelect>
                       registros por página
                     </div>
-                    <CPagination size="sm" aria-label="Navegación de páginas">
-                      <CPaginationItem
-                        disabled={currentPage === 1}
-                        onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-                      >
-                        <ChevronsLeft size={14} />
-                      </CPaginationItem>
-                      <CPaginationItem
-                        disabled={currentPage === 1}
-                        onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-                      >
-                        <ChevronLeft size={14} />
-                      </CPaginationItem>
-                      {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-                      {pages.map((p) => (
+                    <div className="d-flex align-items-center gap-2">
+                      {permissions?.meta?.pagination &&
+                        (Number(params.page) !==
+                          Number(permissions?.meta?.pagination.current_page) ||
+                          Number(params.per_page) !==
+                            Number(permissions?.meta?.pagination.per_page)) && (
+                          <CSpinner size="sm" className="list-footer-spinner" />
+                        )}
+                      <CPagination size="sm" aria-label="Navegación de páginas">
                         <CPaginationItem
-                          className="cursor-pointer"
-                          key={p}
-                          active={p === currentPage}
-                          onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                          disabled={currentPage === 1}
+                          onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
                         >
-                          {p}
+                          <ChevronsLeft size={14} />
                         </CPaginationItem>
-                      ))}
-                      {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-                      <CPaginationItem
-                        disabled={currentPage === totalPages}
-                        onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-                      >
-                        <ChevronRight size={14} />
-                      </CPaginationItem>
-                      <CPaginationItem
-                        disabled={currentPage === totalPages}
-                        onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-                      >
-                        <ChevronsRight size={14} />
-                      </CPaginationItem>
-                    </CPagination>
+                        <CPaginationItem
+                          disabled={currentPage === 1}
+                          onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+                        >
+                          <ChevronLeft size={14} />
+                        </CPaginationItem>
+                        {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+                        {pages.map((p) => (
+                          <CPaginationItem
+                            className="cursor-pointer"
+                            key={p}
+                            active={p === currentPage}
+                            onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                          >
+                            {p}
+                          </CPaginationItem>
+                        ))}
+                        {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+                        <CPaginationItem
+                          disabled={currentPage === totalPages}
+                          onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+                        >
+                          <ChevronRight size={14} />
+                        </CPaginationItem>
+                        <CPaginationItem
+                          disabled={currentPage === totalPages}
+                          onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+                        >
+                          <ChevronsRight size={14} />
+                        </CPaginationItem>
+                      </CPagination>
+                    </div>
                   </div>
                 </>
               )}

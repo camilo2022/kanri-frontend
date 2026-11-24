@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X } from 'lucide-react'
 import LoadingImage from '@/components/LoadingImage'
+import NoPhoto from '@/components/NoPhoto'
 
 const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
   const [showFullscreen, setShowFullscreen] = useState(false)
@@ -78,9 +79,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
                 />
               </div>
             ) : (
-              <span className="font-inter fs-base" style={{ color: 'var(--kanri-gray-400)' }}>
-                N/A
-              </span>
+              <NoPhoto width="110px" height="125px" />
             )}
           </div>
         </td>
@@ -107,9 +106,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
                 />
               </div>
             ) : (
-              <span className="font-inter fs-base" style={{ color: 'var(--kanri-gray-400)' }}>
-                N/A
-              </span>
+              <NoPhoto width="110px" height="125px" />
             )}
           </div>
         </td>

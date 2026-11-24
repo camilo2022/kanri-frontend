@@ -33,6 +33,7 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const customFilterOption = (option, rawInput) => {
   const words = rawInput.toLowerCase().split(' ')
@@ -123,7 +124,6 @@ const Edit = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             process_id: formData.process_id,
@@ -180,11 +180,12 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Subprocesos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -214,7 +215,8 @@ const Edit = ({
     (key) => key === 'after_subprocesses' || key.startsWith('after_subprocesses.'),
   )
   const nextInvalid = nextErrors.length > 0
-  const nextValid = !nextInvalid && formData.after_subprocesses?.length > 0 && showValid(chainField)
+  const nextValid =
+    !nextInvalid && formData.after_subprocesses?.length > 0 && showValid('after_subprocesses')
 
   const productivityMeasurementOptions = [
     { label: 'LOTE', value: 'lots' },
@@ -422,6 +424,7 @@ const Edit = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('medidas de productividad')}
               value={
                 productivityMeasurementOptions.find(
                   (opt) => String(opt.value) === String(formData.productivity_measurement ?? ''),
@@ -471,6 +474,7 @@ const Edit = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 unitsEntryOptions.find(
                   (opt) => String(opt.value) === String(formData.units_entry ?? ''),
@@ -514,6 +518,7 @@ const Edit = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 scheduleUnitsOptions.find(
                   (opt) => String(opt.value) === String(formData.schedule_units ?? ''),
@@ -557,6 +562,7 @@ const Edit = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 timeMultiplierOptions.find(
                   (opt) => String(opt.value) === String(formData.time_multiplier ?? ''),
@@ -691,6 +697,7 @@ const Edit = ({
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 operationFlowOptions.find(
                   (opt) => String(opt.value) === String(formData.operation_flow ?? ''),
@@ -751,7 +758,7 @@ const Edit = ({
                 ? `${process.name} trabaja sus subprocesos en paralelo`
                 : 'Selecciona uno o varios...'
             }
-            noOptionsMessage={() => 'Sin opciones'}
+            noOptionsMessage={noOptions('subprocesos')}
             styles={getSelectStyles({ isInvalid: nextInvalid, isValid: nextValid, isMulti: true })}
           />
           <CFormFeedback invalid className={nextInvalid ? 'd-block' : 'd-none'}>
@@ -803,6 +810,7 @@ const Edit = ({
                 <div key={next.value} className="d-flex flex-wrap align-items-center gap-2">
                   <span className="font-inter fs-sm cell-width-160">→ {next.label}</span>
                   <Select
+                    noOptionsMessage={noOptions('subprocesos')}
                     value={
                       nextExceptOptions.find(
                         (opt) =>
@@ -849,7 +857,7 @@ const Edit = ({
                       filterOption={customFilterOption}
                       className="font-montserrat"
                       placeholder="Todos los tonos"
-                      noOptionsMessage={() => 'Sin opciones'}
+                      noOptionsMessage={noOptions('tonos')}
                       styles={getSelectStyles({
                         isInvalid: !!errorsOf('settings.next_conditions'),
                         isMulti: true,

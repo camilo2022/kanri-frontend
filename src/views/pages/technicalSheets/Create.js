@@ -11,8 +11,9 @@ import InformationTechnicalSheet from '@/components/InformationTechnicalSheet'
 import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
-import { automaticDetails } from '@/utils/technicalSheetStatus'
+import { automaticDetails, syncAutomaticDetails } from '@/utils/technicalSheetStatus'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 export const Create = ({
   fetchCatalog,
@@ -40,6 +41,7 @@ export const Create = ({
   processes,
   supply_types,
   supplies,
+  fetchSupplies,
   onChangeView,
   create,
   errors,
@@ -47,6 +49,7 @@ export const Create = ({
   statusCollection,
   statusTechnical,
   typologies,
+  fetchTypologies,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
@@ -95,6 +98,19 @@ export const Create = ({
 
     setDetails({ ...aux_details })
   }, [processes])
+
+  useEffect(() => {
+    if (!processes) return
+
+    const { details: synced } = syncAutomaticDetails(
+      details,
+      processes,
+      undefined,
+      formData.wash_tone_id,
+    )
+
+    if (synced !== details) setDetails(synced)
+  }, [details, processes, formData.wash_tone_id])
 
   useEffect(() => {
     if (!product) return
@@ -198,10 +214,10 @@ export const Create = ({
     }
   }
 
-  const loadCatalog = async (key, modelParam = null, dependencyValue = null) => {
+  const loadingCatalogs = useRef({})
+
+  const requestCatalog = async (key, modelParam, dependencyValue, cacheKey) => {
     try {
-      const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
-      if (catalogsData[cacheKey]) return
       const res = await getCatalog(key, modelParam, dependencyValue)
       const aux = Array.isArray(
         res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
@@ -223,8 +239,16 @@ export const Create = ({
         [cacheKey]: aux,
       }))
     } catch (error) {
+      delete loadingCatalogs.current[cacheKey]
       throw error.response?.data || { message: 'Error desconocido' }
     }
+  }
+
+  const loadCatalog = (key, modelParam = null, dependencyValue = null) => {
+    const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
+    if (catalogsData[cacheKey]) return
+    loadingCatalogs.current[cacheKey] ??= requestCatalog(key, modelParam, dependencyValue, cacheKey)
+    return loadingCatalogs.current[cacheKey]
   }
 
   const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
@@ -327,7 +351,7 @@ export const Create = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -489,6 +513,7 @@ export const Create = ({
                         <div className="d-flex gap-2 align-items-center justify-content-between position-relative">
                           {editingSupplies === supply_type.id ? (
                             <Select
+                              noOptionsMessage={noOptions('insumos')}
                               autoFocus
                               value={
                                 Object.values(supplies[supply_type.id]).find(
@@ -520,7 +545,10 @@ export const Create = ({
                           ) : (
                             <span
                               className="text-slate editable-span-trigger font-inter"
-                              onClick={() => setEditingSupplies(supply_type.id)}
+                              onClick={async () => {
+                                await fetchSupplies(supply_type.id)
+                                setEditingSupplies(supply_type.id)
+                              }}
                             >
                               {tecSupplies[supply_type.id]
                                 ? `${tecSupplies?.[supply_type.id]?.name} - ${tecSupplies?.[supply_type.id]?.description}`
@@ -600,6 +628,7 @@ export const Create = ({
         dataGet={dataGet}
         loadCatalog={loadCatalog}
         typologies={typologies}
+        fetchTypologies={fetchTypologies}
       />
     </CCard>
   )

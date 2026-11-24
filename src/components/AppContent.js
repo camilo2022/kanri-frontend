@@ -20,7 +20,7 @@
 
 import React, { Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import { CSpinner } from '@coreui/react'
+import PageSkeleton from './PageSkeleton'
 import { Navigate } from 'react-router-dom'
 
 // routes config
@@ -41,24 +41,26 @@ import routes from '../routes'
 const AppContent = () => {
   return (
     <div className="px-2 px-sm-3 px-lg-5 mb-4">
-      <Suspense fallback={<CSpinner color="primary" />}>
-        <Routes>
-          {routes.map((route, idx) => {
-            return (
-              route.element && (
-                <Route
-                  key={idx}
-                  path={route.path}
-                  exact={route.exact}
-                  name={route.name}
-                  element={<route.element />}
-                />
-              )
+      <Routes>
+        {routes.map((route, idx) => {
+          return (
+            route.element && (
+              <Route
+                key={idx}
+                path={route.path}
+                exact={route.exact}
+                name={route.name}
+                element={
+                  <Suspense fallback={route.skeleton ? <route.skeleton /> : <PageSkeleton />}>
+                    <route.element />
+                  </Suspense>
+                }
+              />
             )
-          })}
-          <Route path="/" element={<Navigate to="dashboard" replace />} />
-        </Routes>
-      </Suspense>
+          )
+        })}
+        <Route path="/" element={<Navigate to="dashboard" replace />} />
+      </Routes>
     </div>
   )
 }

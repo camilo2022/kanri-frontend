@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   CCard,
   CFormInput,
@@ -10,13 +10,84 @@ import {
   CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
+import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial, Camera, X } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
-import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { checkSelectComponents, getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
+import CellError from '@/components/CellError'
+import PhotoViewer from '@/components/PhotoViewer'
+import noOptions from '@/utils/noOptions'
+
+const Thumb = ({ src, onOpen, onRemove }) => (
+  <div className="position-relative border rounded-2 overflow-hidden bg-kanri-gray-50 size-72">
+    <button
+      type="button"
+      className="p-0 border-0 w-100 h-100 bg-transparent cursor-zoom-in"
+      onClick={onOpen}
+    >
+      <img src={src} alt="" className="w-100 h-100 object-fit-cover" />
+    </button>
+    <button
+      type="button"
+      className="btn btn-light btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex rounded-circle shadow-sm"
+      onClick={onRemove}
+    >
+      <X size={14} />
+    </button>
+  </div>
+)
+
+const PhotoPicker = ({ id, multiple, uploads = [], onAdd, onRemoveUpload }) => {
+  const [viewing, setViewing] = useState(null)
+  const urls = useMemo(() => uploads.map((file) => URL.createObjectURL(file)), [uploads])
+  useEffect(() => () => urls.forEach((url) => URL.revokeObjectURL(url)), [urls])
+
+  return (
+    <div className="d-flex flex-wrap align-items-center gap-2">
+      {uploads.map((file, index) => (
+        <Thumb
+          key={urls[index]}
+          src={urls[index]}
+          onOpen={() => setViewing(index)}
+          onRemove={() => onRemoveUpload(index)}
+        />
+      ))}
+      <label
+        htmlFor={id}
+        className="d-flex flex-column align-items-center justify-content-center gap-1 rounded-2 text-muted cursor-pointer photo-picker-add size-72"
+      >
+        <Camera size={18} />
+        <small className="fs-2xs font-inter">
+          {multiple ? 'Agregar' : uploads.length ? 'Cambiar' : 'Subir'}
+        </small>
+        <input
+          id={id}
+          type="file"
+          hidden
+          multiple={multiple}
+          accept=".jpg,.jpeg,.png"
+          onChange={(e) => {
+            onAdd([...e.target.files])
+            e.target.value = ''
+          }}
+        />
+      </label>
+      {viewing !== null && (
+        <PhotoViewer
+          photos={uploads.map((file, index) => ({
+            src: urls[index],
+            name: `${file.name} (se renombra al guardar)`,
+          }))}
+          index={viewing}
+          onClose={() => setViewing(null)}
+        />
+      )}
+    </div>
+  )
+}
 
 const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, models }) => {
   const saving = useSelector((state) => state.saving)
@@ -35,9 +106,13 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     supply_type_id: supply_type.id,
     values: {},
     class: {},
+    photos: {},
   })
   const [catalogsData, setCatalogsData] = useState({})
   const [catalogsReady, setCatalogsReady] = useState(false)
+  const form = supply_type?.settings?.form || []
+  const catalogKey = (field) =>
+    field.finished_product === false ? `${field.model}:supply` : field.model
 
   useEffect(() => {
     if (!supply_type?.settings) {
@@ -46,7 +121,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     }
 
     const loadAllCatalogs = async () => {
-      const modelsToLoad = new Set()
+      const fieldsToLoad = new Map()
       const dependentFieldsAux = []
       const settings = supply_type?.settings || []
 
@@ -54,8 +129,12 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
         const param =
           field.param || Object.values(models).find((item) => item.model === field.model)?.param
 
-        if (field.type === 'selectdinamic' && !param && !catalogsData[field.model]) {
-          modelsToLoad.add(field.model)
+        if (
+          (field.type === 'selectdinamic' || (field.type === 'associated' && field.model)) &&
+          !param &&
+          !catalogsData[catalogKey(field)]
+        ) {
+          fieldsToLoad.set(catalogKey(field), field)
         }
 
         if (field.type === 'selectdinamic' && param && !catalogsData[field.model]) {
@@ -68,7 +147,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
       }
 
       await Promise.allSettled([
-        ...[...modelsToLoad].map((model) => loadCatalog(model)),
+        ...[...fieldsToLoad.values()].map((field) => loadCatalog(field.model, null, field)),
         ...dependentFieldsAux.map((depent) => loadCatalog(depent.model, depent.dependency)),
       ])
       setCatalogsReady(true)
@@ -77,7 +156,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     loadAllCatalogs()
   }, [supply_type?.settings])
 
-  const getCatalog = async (key, dependencyValue = null) => {
+  const getCatalog = async (key, dependencyValue = null, params) => {
     try {
       let url = Object.entries(models).find(([_, value]) => value.model === key)?.[1]?.url
 
@@ -86,16 +165,24 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
         url = url.replace(`{${aux.field}}`, dependencyValue.param)
       }
 
-      return await fetchCatalog(url)
+      return await fetchCatalog(url, params)
     } catch (error) {
       throw error
     }
   }
 
-  const loadCatalog = async (key, dependencyValue = null) => {
-    const cacheKey = dependencyValue ? `${dependencyValue.model}_${dependencyValue.value}` : key
+  const loadCatalog = async (key, dependencyValue = null, field = null) => {
+    const cacheKey = dependencyValue
+      ? `${dependencyValue.model}_${dependencyValue.value}`
+      : field
+        ? catalogKey(field)
+        : key
     if (catalogsData[cacheKey]) return
-    const res = await getCatalog(key, dependencyValue)
+    const res = await getCatalog(
+      key,
+      dependencyValue,
+      field?.finished_product === false ? { is_finished_product: false } : undefined,
+    )
     const aux = Array.isArray(
       res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
     )
@@ -113,7 +200,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
 
     setCatalogsData((prev) => ({
       ...prev,
-      [key]: aux,
+      [field ? catalogKey(field) : key]: aux,
     }))
   }
 
@@ -144,6 +231,11 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     return getSingleValue(path) ?? defaultValue
   }
 
+  const originValuesOf = (origin) =>
+    [origin?.model ? formData.class?.[origin.field] : formData.values?.[origin?.field]]
+      .flat()
+      .filter((value) => value !== null && value !== undefined && value !== '')
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     Swal.fire({
@@ -160,12 +252,24 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit({
             ...formData,
-            settings: {
-              ['values']: { ...formData.values },
+            values: {
+              ...formData.values,
+              ...Object.fromEntries(
+                form
+                  .filter((input) => input.type === 'associated' && input.model)
+                  .map((input) => [
+                    input.field,
+                    originValuesOf(form.find((other) => other.field === input.associated_to)).map(
+                      (originId) => ({
+                        origin_id: originId,
+                        ids: formData.values[input.field]?.[originId] ?? [],
+                      }),
+                    ),
+                  ]),
+              ),
             },
           })
           setValidated(true)
@@ -180,11 +284,12 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
           })
           onChangeView({ name: 'list', title: 'Listar Insumos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -220,6 +325,56 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     const label = option.label.toLowerCase()
     return words.every((word) => label.includes(word))
   }
+
+  const optionsOf = (input) =>
+    input?.type === 'select'
+      ? Object.values(input.options || {}).map((opt) => ({
+          value: opt.trim(),
+          label: opt.trim(),
+        }))
+      : Object.values(catalogsData?.[catalogKey(input ?? {})] || {}).map((opt) => ({
+          value: opt.id,
+          label: dataGet(
+            Object.values(models).find((value) => value?.model === input?.model)?.option,
+            opt,
+            '',
+          ),
+        }))
+
+  const optionsWithInactive = (input) =>
+    optionsOf(input).map((opt) => ({ ...opt, name: opt.label }))
+
+  const photosOf = (input, originId) =>
+    originId === null
+      ? (formData.photos[input.field] ?? [])
+      : (formData.photos[input.field]?.[originId] ?? [])
+
+  const setPhotos = (input, originId, update) => {
+    setFormData((prev) => {
+      const current =
+        originId === null
+          ? (prev.photos[input.field] ?? [])
+          : (prev.photos[input.field]?.[originId] ?? [])
+      return {
+        ...prev,
+        photos: {
+          ...prev.photos,
+          [input.field]:
+            originId === null
+              ? update(current)
+              : { ...prev.photos[input.field], [originId]: update(current) },
+        },
+      }
+    })
+  }
+
+  const addPhotos = (input, originId) => (files) =>
+    setPhotos(input, originId, (current) =>
+      input.cardinality === 'multiple' ? [...current, ...files] : files.slice(0, 1),
+    )
+
+  const removePhoto = (input, originId) => (index) =>
+    setPhotos(input, originId, (current) => current.filter((_, i) => i !== index))
 
   if (!catalogsReady) {
     return (
@@ -299,21 +454,183 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
           </CFormFeedback>
         </CCol>
         {supply_type?.settings?.form?.map((input) => {
-          const options =
-            input.type === 'select'
-              ? Object.values(input.options || {}).map((opt) => ({
-                  value: opt.trim(),
-                  label: opt.trim(),
-                }))
-              : Object.values(catalogsData?.[input.model] || {}).map((opt) => {
-                  const optionPath = Object.entries(models).find(
-                    ([_, value]) => value?.model === input?.model,
-                  )?.[1]?.option
-                  return {
-                    value: opt.id,
-                    label: dataGet(optionPath, opt, ''),
-                  }
-                })
+          if (input.type === 'photo') {
+            return (
+              <CCol md={6} key={input.id}>
+                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <Camera size={15} /> {normalize(input.label)}
+                  {input.rules?.includes('required') && <span className="required-mark">*</span>}
+                </CFormLabel>
+                <div
+                  className={`p-2 border rounded-3 bg-white ${errorsOf(`photos.${input.field}`) ? 'border-danger' : ''}`}
+                >
+                  <PhotoPicker
+                    id={`photo-${input.field}`}
+                    multiple={input.cardinality === 'multiple'}
+                    uploads={photosOf(input, null)}
+                    onAdd={addPhotos(input, null)}
+                    onRemoveUpload={removePhoto(input, null)}
+                  />
+                </div>
+                {errorsOf(`photos.${input.field}`) && (
+                  <div className="invalid-feedback d-block">
+                    {errorsOf(`photos.${input.field}`).map((error, index) => (
+                      <div key={index} className="d-flex align-items-center gap-1">
+                        <BadgeAlert size={13} />
+                        <small className="font-inter">{error}</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CCol>
+            )
+          }
+
+          if (input.type === 'associated') {
+            if (
+              form.find(
+                (other) =>
+                  other.type === 'associated' && other.associated_to === input.associated_to,
+              ) !== input
+            ) {
+              return null
+            }
+            const origin = form.find((other) => other.field === input.associated_to)
+            const fields = form.filter(
+              (other) => other.type === 'associated' && other.associated_to === input.associated_to,
+            )
+            const originIds = originValuesOf(origin)
+            const originOptions = origin ? optionsWithInactive(origin, originIds) : []
+            return (
+              <CCol md={12} key={`associated-${input.associated_to}`}>
+                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <TextInitial size={15} />{' '}
+                  {fields.map((field) => normalize(field.label)).join(' y ')} por{' '}
+                  {normalize(origin?.label)}
+                  {fields.some((field) => field.rules?.includes('required')) && (
+                    <span className="required-mark">*</span>
+                  )}
+                </CFormLabel>
+                {originIds.length === 0 ? (
+                  <div className="assoc-empty font-inter">
+                    Elija primero {origin?.label?.toLowerCase()}.
+                  </div>
+                ) : (
+                  <div className="assoc-cards">
+                    {originIds.map((originId, index) => {
+                      const originOption = originOptions.find(
+                        (opt) => String(opt.value) === String(originId),
+                      )
+                      const fieldErrors = (field) =>
+                        field.model
+                          ? [
+                              ...(errorsOf(`values.${field.field}.${index}.origin_id`) ?? []),
+                              ...(errorsOf(`values.${field.field}.${index}.ids`) ?? []),
+                            ]
+                          : (errorsOf(`photos.${field.field}.${originId}`) ?? [])
+                      return (
+                        <div
+                          key={originId}
+                          className={`assoc-card ${fields.some((field) => fieldErrors(field).length) ? 'is-invalid' : ''}`}
+                        >
+                          <div className="assoc-card-head font-poppins">
+                            <span className="text-truncate">{originOption?.name ?? originId}</span>
+                            {originOption?.inactive && (
+                              <span className="chip-inactive font-inter">INACTIVO</span>
+                            )}
+                            <span className="assoc-card-count font-inter">
+                              {fields
+                                .map(
+                                  (field) =>
+                                    `${field.model ? (formData.values?.[field.field]?.[originId] ?? []).length : photosOf(field, originId).length} ${field.label.toLowerCase()}`,
+                                )
+                                .join(' · ')}
+                            </span>
+                          </div>
+                          <div className="assoc-card-body">
+                            {fields.map((field) => {
+                              const selectedIds = formData.values?.[field.field]?.[originId] ?? []
+                              const fieldOptions = field.model
+                                ? optionsWithInactive(field, selectedIds)
+                                : []
+                              return (
+                                <div key={field.field} className="d-flex flex-column gap-1">
+                                  <div className="d-flex align-items-center gap-2">
+                                    <span className="assoc-label font-inter">{field.label}</span>
+                                    <CellError messages={fieldErrors(field)} />
+                                  </div>
+                                  {field.model ? (
+                                    <Select
+                                      noOptionsMessage={noOptions('opciones')}
+                                      isMulti
+                                      options={fieldOptions}
+                                      value={fieldOptions.filter((opt) =>
+                                        selectedIds.includes(opt.value),
+                                      )}
+                                      onChange={(selected) =>
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          values: {
+                                            ...prev.values,
+                                            [field.field]: {
+                                              ...prev.values[field.field],
+                                              [originId]: (selected ?? []).map(
+                                                (item) => item.value,
+                                              ),
+                                            },
+                                          },
+                                        }))
+                                      }
+                                      components={checkSelectComponents}
+                                      closeMenuOnSelect={false}
+                                      hideSelectedOptions={false}
+                                      isSearchable
+                                      filterOption={customFilterOption}
+                                      className="font-montserrat w-100 text-start"
+                                      placeholder="Seleccione..."
+                                      menuPortalTarget={document.body}
+                                      menuPosition="fixed"
+                                      styles={getSelectStyles({
+                                        isInvalid: !!fieldErrors(field).length,
+                                        isMulti: true,
+                                      })}
+                                    />
+                                  ) : (
+                                    <PhotoPicker
+                                      id={`photo-${field.field}-${originId}`}
+                                      multiple={field.cardinality === 'multiple'}
+                                      uploads={photosOf(field, originId)}
+                                      onAdd={addPhotos(field, originId)}
+                                      onRemoveUpload={removePhoto(field, originId)}
+                                    />
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                {fields.map(
+                  (field) =>
+                    errorsOf(`values.${field.field}`) && (
+                      <div key={field.field} className="invalid-feedback d-block">
+                        {errorsOf(`values.${field.field}`).map((error, index) => (
+                          <div key={index} className="d-flex align-items-center gap-1">
+                            <BadgeAlert size={13} />
+                            <small className="font-inter">{error}</small>
+                          </div>
+                        ))}
+                      </div>
+                    ),
+                )}
+              </CCol>
+            )
+          }
+
+          const options = optionsOf(input)
           const isInvalid = !!errorsOf(
             !input.model ? `values.${input.field}` : `class.${input.field}`,
           )
@@ -373,7 +690,11 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
                 )
               ) : (
                 <Select
+                  noOptionsMessage={noOptions('opciones')}
                   isMulti={input.cardinality === 'multiple'}
+                  components={input.cardinality === 'multiple' ? checkSelectComponents : undefined}
+                  closeMenuOnSelect={input.cardinality !== 'multiple'}
+                  hideSelectedOptions={false}
                   name={`${input.field}`}
                   value={options.find(
                     (opt) => String(opt.value) === String(formData?.[input.field]),

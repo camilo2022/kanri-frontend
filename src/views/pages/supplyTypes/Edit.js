@@ -28,6 +28,19 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
+
+const FieldErrors = ({ messages }) =>
+  messages ? (
+    <div className="invalid-feedback d-block">
+      {messages.map((error, index) => (
+        <div key={index} className="d-flex align-items-center gap-1">
+          <BadgeAlert size={13} />
+          <small className="font-inter">{error}</small>
+        </div>
+      ))}
+    </div>
+  ) : null
 
 const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -68,7 +81,6 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -89,11 +101,16 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title: 'La acción no se pudo realizar',
+          })
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -120,9 +137,11 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
     { label: 'ROLLO', value: 'roll' },
   ]
 
-  const isInvalidParagraph = !!errorsOf('paragraph')
+  const isInvalidParagraph = !!errorsOf('settings.paragraph')
   const isValidParagraph =
-    !errorsOf('paragraph') && formData.settings?.paragraph !== '' && showValid('paragraph')
+    !errorsOf('settings.paragraph') &&
+    formData.settings?.paragraph !== '' &&
+    showValid('settings.paragraph')
 
   if (!supply_type) {
     return (
@@ -209,7 +228,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
             <CFormCheck
               id="has_supplies"
               name="has_supplies"
-              checked={formData?.settings?.has_supplies}
+              checked={!!formData?.settings?.has_supplies}
               onChange={(e) => {
                 setFormData((prev) => ({
                   ...prev,
@@ -227,6 +246,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               valid={formData?.settings?.has_supplies && showValid('settings')}
             />
           </div>
+          <FieldErrors messages={errorsOf('settings.has_supplies')} />
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
@@ -244,7 +264,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               label={
                 <span className="font-montserrat">Selecciona si pertenece a la ficha tecnica</span>
               }
-              checked={formData?.settings?.in_technical_sheet}
+              checked={!!formData?.settings?.in_technical_sheet}
               onChange={(e) => {
                 setFormData((prev) => ({
                   ...prev,
@@ -257,6 +277,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               valid={formData?.settings?.in_technical_sheet && showValid('settings')}
             />
           </div>
+          <FieldErrors messages={errorsOf('settings.in_technical_sheet')} />
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
@@ -276,7 +297,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
                   Selecciona si pertenece a la orden de producción
                 </span>
               }
-              checked={formData?.settings?.in_production_order}
+              checked={!!formData?.settings?.in_production_order}
               onChange={(e) => {
                 setFormData((prev) => ({
                   ...prev,
@@ -290,6 +311,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               valid={formData?.settings?.in_production_order && showValid('settings')}
             />
           </div>
+          <FieldErrors messages={errorsOf('settings.in_production_order')} />
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
@@ -303,6 +325,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={
                 paragraphOptions.find(
@@ -332,7 +355,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               })}
             />
             <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('paragraph')?.map((error, index) => (
+              {errorsOf('settings.paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>

@@ -11,8 +11,9 @@ import InformationTechnicalSheet from '@/components/InformationTechnicalSheet'
 import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
-import { isAutomatic, subprocessDetail } from '@/utils/technicalSheetStatus'
+import { syncAutomaticDetails } from '@/utils/technicalSheetStatus'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 export const Edit = ({
   fetchCatalog,
@@ -41,6 +42,7 @@ export const Edit = ({
   processes,
   supply_types,
   supplies,
+  fetchSupplies,
   onChangeView,
   edit,
   errors,
@@ -48,6 +50,7 @@ export const Edit = ({
   statusCollection,
   statusTechnical,
   typologies,
+  fetchTypologies,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
@@ -145,16 +148,7 @@ export const Edit = ({
       Object.values(process?.subprocesses || {}).forEach((subprocess) => {
         const subDetail = detailsMap[subprocess.id]
 
-        if (!subDetail) {
-          if (isAutomatic(subprocess)) {
-            aux_details[subprocess.id] = subprocessDetail(
-              subprocess,
-              aux_details[process.id].status,
-              technical_sheet?.id,
-            )
-          }
-          return
-        }
+        if (!subDetail) return
 
         aux_details[subprocess.id] = {
           ...subDetail,
@@ -202,6 +196,30 @@ export const Edit = ({
 
     setDetails({ ...aux_details })
   }, [processes, technical_sheet])
+
+  useEffect(() => {
+    if (!processes || !technical_sheet) return
+
+    const { details: synced, removed } = syncAutomaticDetails(
+      details,
+      processes,
+      technical_sheet.id,
+      formData.wash_tone_id,
+    )
+
+    if (synced === details) return
+
+    const saved = technical_sheet.technical_sheet_details ?? {}
+
+    setRemovedDetails((prev) => [
+      ...prev,
+      ...removed.filter(
+        (item) =>
+          saved[item.model_id] && !prev.some((previous) => previous.model_id === item.model_id),
+      ),
+    ])
+    setDetails(synced)
+  }, [details, processes, technical_sheet, formData.wash_tone_id])
 
   useEffect(() => {
     if (!details) return
@@ -322,16 +340,16 @@ export const Edit = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      return await fetchCatalog(url)
+      return await fetchCatalog(url, { with_trashed: 1 })
     } catch (error) {
       throw error
     }
   }
 
-  const loadCatalog = async (key, modelParam = null, dependencyValue = null) => {
+  const loadingCatalogs = useRef({})
+
+  const requestCatalog = async (key, modelParam, dependencyValue, cacheKey) => {
     try {
-      const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
-      if (catalogsData[cacheKey]) return
       const res = await getCatalog(key, modelParam, dependencyValue)
       const aux = Array.isArray(
         res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
@@ -340,7 +358,9 @@ export const Edit = ({
             (acc, item) => {
               acc[item.id] = {
                 id: item.id,
-                ...(!item.person ? { ...item } : { person: item.person }),
+                ...(!item.person
+                  ? { ...item }
+                  : { person: item.person, deleted_at: item.deleted_at }),
               }
               return acc
             },
@@ -353,8 +373,16 @@ export const Edit = ({
         [cacheKey]: aux,
       }))
     } catch (error) {
+      delete loadingCatalogs.current[cacheKey]
       console.log(error)
     }
+  }
+
+  const loadCatalog = (key, modelParam = null, dependencyValue = null) => {
+    const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
+    if (catalogsData[cacheKey]) return
+    loadingCatalogs.current[cacheKey] ??= requestCatalog(key, modelParam, dependencyValue, cacheKey)
+    return loadingCatalogs.current[cacheKey]
   }
 
   const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
@@ -471,7 +499,7 @@ export const Edit = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -639,6 +667,7 @@ export const Edit = ({
                         <div className="d-flex gap-2 align-items-center justify-content-between position-relative">
                           {editingSupplies === supply_type.id ? (
                             <Select
+                              noOptionsMessage={noOptions('insumos')}
                               autoFocus
                               value={
                                 Object.values(supplies[supply_type.id]).find(
@@ -670,7 +699,10 @@ export const Edit = ({
                           ) : (
                             <span
                               className="text-slate editable-span-trigger font-inter"
-                              onClick={() => setEditingSupplies(supply_type.id)}
+                              onClick={async () => {
+                                await fetchSupplies(supply_type.id)
+                                setEditingSupplies(supply_type.id)
+                              }}
                             >
                               {tecSupplies[supply_type.id]
                                 ? `${tecSupplies?.[supply_type.id]?.name} - ${tecSupplies?.[supply_type.id]?.description}`
@@ -751,6 +783,7 @@ export const Edit = ({
         dataGet={dataGet}
         loadCatalog={loadCatalog}
         typologies={typologies}
+        fetchTypologies={fetchTypologies}
         removedDetails={removedDetails}
         onRemoveDetail={(item) => setRemovedDetails((prev) => [...prev, item])}
       />

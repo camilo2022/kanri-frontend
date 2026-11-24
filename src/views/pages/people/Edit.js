@@ -3,7 +3,6 @@ import {
   CCard,
   CFormInput,
   CInputGroup,
-  CInputGroupText,
   CCol,
   CButton,
   CForm,
@@ -33,10 +32,11 @@ import {
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
-import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
+import noOptions from '@/utils/noOptions'
 
 const Edit = ({
   person,
@@ -61,9 +61,8 @@ const Edit = ({
     String(key)
       .split('.')
       .some((part) => part in formData && formData[part] !== sentData[part])
-  const errorsOf = (key) => (isChanged(key) ? undefined : fieldErrors?.[key])
+  const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
   const showValid = (key) => validated && !isChanged(key)
-  const [localErrors, setLocalErrors] = useState({})
   const [formData, setFormData] = useState({
     document: '',
     names: '',
@@ -114,7 +113,12 @@ const Edit = ({
               : '') || '',
         city_id: (person.location_type === 'city' ? person.location?.id : '') || '',
         neighborhood: person.neighborhood || '',
-        phone_country_id: person.phone_country?.id || '',
+        phone_country_id:
+          person.phone_country?.id ||
+          person.location?.department?.country?.id ||
+          person.location?.country?.id ||
+          (person.location_type === 'country' ? person.location?.id : '') ||
+          '',
         phone: person.phone || '',
         photo: person.photo || '',
       })
@@ -129,7 +133,7 @@ const Edit = ({
   const handleFileChange = (e) => {
     const file = e.target.files[0]
     if (file) {
-      setFormData({ ...formData, photo: file, photo_type_id: 1, photo_subtype_id: 425 })
+      setFormData({ ...formData, photo: file, photo_type_id: 1, photo_subtype_id: 16 })
       const reader = new FileReader()
       reader.onloadend = () => {
         setPreview(reader.result)
@@ -140,10 +144,6 @@ const Edit = ({
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!validateLocally()) {
-      setValidated(true)
-      return
-    }
     Swal.fire({
       title: 'Editar Persona',
       html: `<div style="font-size:14px">
@@ -158,13 +158,11 @@ const Edit = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           if (person.photo === formData.photo) formData.photo = ''
           const response = await onSubmit(person.id, {
             ...formData,
             ...location,
-            phone_country_id: formData.country_id,
           })
           setValidated(true)
           Toast.fire({
@@ -192,33 +190,25 @@ const Edit = ({
           })
           onChangeView({ name: 'list', title: 'Listar Personas' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
     })
   }
 
-  const fieldErrors = { ...errors, ...localErrors }
-
-  const toRegExp = (pattern) => {
-    const match = String(pattern).match(/^\/(.*)\/([a-z]*)$/)
-    try {
-      return match ? new RegExp(match[1], match[2].replace(/[^gimsuy]/g, '')) : new RegExp(pattern)
-    } catch {
-      return null
-    }
-  }
-
-  const phoneCountry = countries?.find(
-    (country) => String(country.value) === String(formData.country_id),
-  )
-
-  const phoneCode = phoneCountry?.phoneCode
+  const phoneCountryOptions = (countries ?? [])
+    .filter((country) => country.phoneCode)
+    .map((country) => ({
+      label: country.label,
+      value: country.value,
+      phoneCode: country.phoneCode,
+    }))
 
   const selectedDepartment = departments?.find(
     (department) => String(department.value) === String(formData.department_id),
@@ -242,29 +232,6 @@ const Edit = ({
       : formData.country_id
         ? { location_type: 'country', location_id: formData.country_id }
         : { location_type: '', location_id: '' }
-
-  const validateLocally = () => {
-    const found = {}
-    if (!formData.country_id) {
-      found.country_id = ['Es obligatorio.']
-    } else if (departments?.length && !formData.department_id) {
-      found.department_id = ['Debe elegir el departamento.']
-    } else if (selectedDepartment?.hasCities && !formData.city_id) {
-      found.city_id = ['Debe elegir la ciudad.']
-    }
-    const phoneRules = phoneCountry?.validations ?? []
-    if (formData.country_id && !phoneRules.length) {
-      found.phone = ['El país no tiene reglas de validación de teléfono configuradas.']
-    } else if (
-      formData.country_id &&
-      formData.phone &&
-      !phoneRules.some((rule) => toRegExp(rule.regex)?.test(formData.phone))
-    ) {
-      found.phone = [phoneRules.map((rule) => rule.message).join('\n')]
-    }
-    setLocalErrors(found)
-    return Object.keys(found).length === 0
-  }
 
   const handleCountryChange = (e) => {
     const { value } = e.target
@@ -505,7 +472,6 @@ const Edit = ({
               <CCol md={4} sm={12}>
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                   <Mail size={15} /> Correo
-                  <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
                   type="text"
@@ -542,6 +508,7 @@ const Edit = ({
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('tipos de persona')}
                   name="person_type_id"
                   value={
                     personTypeOptions.find(
@@ -607,6 +574,7 @@ const Edit = ({
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('tipos de documento')}
                   name="document_type_id"
                   value={
                     documentTypeOptions.find(
@@ -700,6 +668,7 @@ const Edit = ({
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('países')}
                   name="country_id"
                   value={
                     countryOptions.find(
@@ -759,6 +728,7 @@ const Edit = ({
                   <Map size={15} /> Departamento
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('departamentos')}
                   name="department_id"
                   value={
                     departmentOptions.find(
@@ -826,6 +796,7 @@ const Edit = ({
                   <Building2 size={15} /> Ciudad
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('ciudades')}
                   name="city_id"
                   value={
                     cityOptions.find((opt) => String(opt.value) === String(formData.city_id)) ??
@@ -958,10 +929,41 @@ const Edit = ({
                   <Phone size={15} /> Teléfono
                   <span className="required-mark">*</span>
                 </CFormLabel>
-                <CInputGroup>
-                  <CInputGroupText className="font-montserrat">
-                    {phoneCode ? `+${phoneCode}` : '+'}
-                  </CInputGroupText>
+                <CInputGroup className="phone-input-group">
+                  <Select
+                    noOptionsMessage={noOptions('indicativos')}
+                    value={
+                      phoneCountryOptions.find(
+                        (opt) => String(opt.value) === String(formData.phone_country_id),
+                      ) ?? null
+                    }
+                    onChange={(selected) =>
+                      setFormData((prev) => ({ ...prev, phone_country_id: selected?.value ?? '' }))
+                    }
+                    options={phoneCountryOptions}
+                    isDisabled={!Array.isArray(countries)}
+                    isSearchable
+                    filterOption={(option, input) =>
+                      `+${option.data.phoneCode} ${option.label}`
+                        .normalize('NFD')
+                        .replace(/[̀-ͯ]/g, '')
+                        .toLowerCase()
+                        .includes(input.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase())
+                    }
+                    formatOptionLabel={(option, { context }) =>
+                      context === 'value'
+                        ? `+${option.phoneCode}`
+                        : `+${option.phoneCode} ${option.label}`
+                    }
+                    className="font-montserrat phone-prefix-select"
+                    classNamePrefix="phone-prefix"
+                    placeholder="+"
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={getPhonePrefixStyles({
+                      isInvalid: (errorsOf('phone_country_id') ?? []).length > 0,
+                    })}
+                  />
                   <CFormInput
                     type="text"
                     name="phone"
@@ -1051,6 +1053,7 @@ const Edit = ({
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('tipos de sangre')}
                   name="blood_type_id"
                   value={
                     bloodTypeOptions.find(
@@ -1112,6 +1115,7 @@ const Edit = ({
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  noOptionsMessage={noOptions('géneros')}
                   name="gender_id"
                   value={
                     genderOptions.find((opt) => String(opt.value) === String(formData.gender_id)) ??

@@ -16,6 +16,7 @@ const Reports = () => {
   const [data, setData] = useState([])
   const [dataFields, setDataFields] = useState()
   const [dataLevels, setDataLevels] = useState()
+  const [pagination, setPagination] = useState(null)
 
   useEffect(() => {
     if (reports) return
@@ -89,6 +90,7 @@ const Reports = () => {
       setData(response.data.data)
       setDataFields(response.data.fields)
       setDataLevels(response.data.levels)
+      setPagination(response.data.pagination ?? null)
     } catch (error) {
       setErrors(error?.errors || error)
       throw error
@@ -134,6 +136,7 @@ const Reports = () => {
             data_fields={dataFields}
             setDataFields={setDataFields}
             data_levels={dataLevels}
+            pagination={pagination}
           />
         )
     }

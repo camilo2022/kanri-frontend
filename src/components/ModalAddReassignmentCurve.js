@@ -18,6 +18,7 @@ import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 export const getReassignableOrders = (products, product, origin_production_order_id) => {
   const aux = new Map()
@@ -297,7 +298,7 @@ const ModalAddReassignmentCurve = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -678,6 +679,7 @@ const ModalAddReassignmentCurve = ({
               )}
             </div>
             <Select
+              noOptionsMessage={noOptions('referencias')}
               options={optReasigned || []}
               value={selectedReferences}
               onChange={handleSelectReferences}
@@ -1209,6 +1211,7 @@ const ModalAddReassignmentCurve = ({
                             <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                               {row.location !== 'STARA' ? (
                                 <Select
+                                  noOptionsMessage={noOptions('referencias')}
                                   value={
                                     options.find((option) => option.value === row.product_id) ??
                                     null
@@ -1227,6 +1230,7 @@ const ModalAddReassignmentCurve = ({
                                 />
                               ) : options_stara.length > 0 ? (
                                 <Select
+                                  noOptionsMessage={noOptions('referencias')}
                                   value={
                                     options_stara.find(
                                       (option) => option.value === row.product_id,
@@ -1492,6 +1496,7 @@ const ModalAddReassignmentCurve = ({
                         <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                           {row.location !== 'STARA' ? (
                             <Select
+                              noOptionsMessage={noOptions('referencias')}
                               value={
                                 options.find((option) => option.value === row.product_id) ?? null
                               }
@@ -1506,6 +1511,7 @@ const ModalAddReassignmentCurve = ({
                             />
                           ) : options_stara.length > 0 ? (
                             <Select
+                              noOptionsMessage={noOptions('referencias')}
                               value={
                                 options_stara.find((option) => option.value === row.product_id) ??
                                 null

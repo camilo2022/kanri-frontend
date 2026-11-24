@@ -6,6 +6,7 @@ import {
   CPaginationItem,
   CFormSelect,
   CButton,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -15,23 +16,23 @@ import {
   Pencil,
   Trash2,
   RotateCcw,
-  ChevronUp,
-  ChevronDown,
   CirclePlus,
   ChevronsLeft,
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Search,
   Settings2,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
-import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { confirmAction } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
 import Settings from './Settings'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
 
 export const List = ({
   data,
@@ -52,13 +53,15 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
   const [modalSettings, setModalSettings] = useState(false)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      fetchSizes(currentParams)
+      Promise.resolve(fetchSizes(currentParams)).finally(() => setSearched(currentParams.search))
     }, 500)
 
     return () => clearTimeout(handler)
@@ -85,88 +88,44 @@ export const List = ({
     }
   }, [errors])
 
-  const handleConfirmDelete = (size) => {
-    Swal.fire({
-      title: '<span class="font-montserrat fw-bold swal-title-text">Desactivar Talla</span>',
-      html: `
-        <div class="font-inter swal-body-text">
-          Estás a punto de desactivar la talla <strong>${size.name}</strong>.<br/>
-          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
-        </div>`,
-      icon: 'warning',
-      iconColor: '#f0dc2b',
-      showCancelButton: true,
-      buttonsStyling: false,
-      customClass: {
-        confirmButton: 'btn btn-danger px-4 py-2 mx-2 shadow-sm fw-bold font-poppins text-white',
-        cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
-        popup: 'rounded-4 border-0 shadow-lg',
-      },
-      confirmButtonText: 'Sí, desactivar',
-      cancelButtonText: 'No, cancelar',
-      reverseButtons: true,
-      backdrop: `rgba(0,0,10,0.4)`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteSize(size.id)
-          fetchSizes(params)
-          Toast.fire({
-            icon: 'success',
-            title: 'Talla desactivada con exito',
-          })
-        } catch (error) {
-          console.error(error)
-        }
-      } else {
-        Toast.fire({
-          icon: 'error',
-          title: 'Acción cancelada',
-        })
-      }
+  const handleConfirmDelete = async (size) => {
+    const confirmed = await confirmAction({
+      variant: 'danger',
+      title: 'Desactivar Talla',
+      html: `Estás a punto de desactivar la talla <strong>${size.name}</strong>.`,
+      confirmText: 'Sí, desactivar',
     })
+    if (!confirmed) return
+    try {
+      await deleteSize(size.id)
+      fetchSizes(params)
+      Toast.fire({
+        icon: 'success',
+        title: 'Talla desactivada con exito',
+      })
+    } catch (error) {
+      console.error(error)
+    }
   }
 
-  const handleConfirmRestore = (size) => {
-    Swal.fire({
-      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Talla</span>',
-      html: `
-        <div class="font-inter swal-body-text">
-          Estás a punto de activar la talla <strong>${size.name}</strong>.<br/>
-          <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
-        </div>`,
-      icon: 'warning',
-      iconColor: '#f0dc2b',
-      showCancelButton: true,
-      buttonsStyling: false,
-      customClass: {
-        confirmButton: 'btn btn-success px-4 py-2 mx-2 shadow-sm fw-bold font-poppins text-white',
-        cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
-        popup: 'rounded-4 border-0 shadow-lg',
-      },
-      confirmButtonText: 'Sí, activar',
-      cancelButtonText: 'No, cancelar',
-      reverseButtons: true,
-      backdrop: `rgba(0,0,10,0.4)`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await restore(size.id)
-          fetchSizes(params)
-          Toast.fire({
-            icon: 'success',
-            title: 'Talla activada con exito',
-          })
-        } catch (error) {
-          console.error(error)
-        }
-      } else {
-        Toast.fire({
-          icon: 'error',
-          title: 'Acción cancelada',
-        })
-      }
+  const handleConfirmRestore = async (size) => {
+    const confirmed = await confirmAction({
+      variant: 'success',
+      title: 'Activar Talla',
+      html: `Estás a punto de activar la talla <strong>${size.name}</strong>.`,
+      confirmText: 'Sí, activar',
     })
+    if (!confirmed) return
+    try {
+      await restore(size.id)
+      fetchSizes(params)
+      Toast.fire({
+        icon: 'success',
+        title: 'Talla activada con exito',
+      })
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   const formattedData = data?.sizes?.map((size) => {
@@ -234,30 +193,29 @@ export const List = ({
     {
       key: 'id',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('id')}>
-          #{' '}
-          {params.column === 'id' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('id')}>
+          #<SortArrows active={params.column === 'id'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'name',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('name')}>
-          Nombre{' '}
-          {params.column === 'name' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
+          Nombre
+          <SortArrows active={params.column === 'name'} dir={params.dir} />
         </div>
       ),
     },
     {
       key: 'description',
       label: (
-        <div className="sortable-header text-center" onClick={() => handleSort('description')}>
-          Descripción{' '}
-          {params.column === 'description' &&
-            (params.dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('description')}
+        >
+          Descripción
+          <SortArrows active={params.column === 'description'} dir={params.dir} />
         </div>
       ),
     },
@@ -333,8 +291,11 @@ export const List = ({
               className="font-inter"
               placeholder="Buscar talla..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
+            {searchInput !== searched && (
+              <CSpinner size="sm" className="list-header-search-spinner" />
+            )}
           </div>
           <small className="text-muted font-inter">
             {data?.meta?.pagination?.total
@@ -365,21 +326,7 @@ export const List = ({
                 {loading ? (
                   <tr>
                     <td colSpan="5" className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
+                      <DataLoader />
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
@@ -425,44 +372,51 @@ export const List = ({
             </CFormSelect>
             registros por página
           </div>
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
               >
-                {p}
+                <ChevronsLeft size={14} />
               </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </div>
       </CCard>
       {modalSettings && (

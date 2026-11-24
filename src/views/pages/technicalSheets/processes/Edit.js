@@ -23,6 +23,7 @@ export const EditProcess = ({
   statusCollection,
   process,
   typologies,
+  fetchTypologies,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
@@ -199,9 +200,23 @@ export const EditProcess = ({
     )
 
     const loadAllCatalogs = async () => {
+      if (!process) return
+
+      const editing = processes?.[process.id]
+      const scope = new Set([
+        Number(process.id),
+        ...Object.values(editing?.subprocesses || {}).flatMap((subprocess) => [
+          Number(subprocess.id),
+          ...Object.keys(subprocess.operations || {}).map(Number),
+        ]),
+      ])
+      const scopedDetails = Object.values(details).filter((detail) =>
+        scope.has(Number(detail.model_id)),
+      )
+
       const modelsToLoad = new Set()
       const dependentFieldsAux = []
-      Object.values(details).forEach(async (detail) => {
+      scopedDetails.forEach(async (detail) => {
         const settings = detail?.settings || {}
 
         if (settings.dinamic) {
@@ -241,7 +256,7 @@ export const EditProcess = ({
 
       const knownDependencies = catalogsReady
         ? []
-        : Object.values(details).flatMap((detail) => {
+        : scopedDetails.flatMap((detail) => {
             const settings = detail?.settings || {}
             const fields = [
               ...(settings.dinamic?.body || []),
@@ -273,7 +288,7 @@ export const EditProcess = ({
     }
 
     loadAllCatalogs()
-  }, [details])
+  }, [details, process])
 
   const getCatalog = async (key, modelParam = null, dependencyValue = null) => {
     try {
@@ -283,16 +298,16 @@ export const EditProcess = ({
         url = url.replace(`{${modelParam}}`, dependencyValue)
       }
 
-      return await fetchCatalog(url)
+      return await fetchCatalog(url, { with_trashed: 1 })
     } catch (error) {
       throw error
     }
   }
 
-  const loadCatalog = async (key, modelParam = null, dependencyValue = null) => {
+  const loadingCatalogs = useRef({})
+
+  const requestCatalog = async (key, modelParam, dependencyValue, cacheKey) => {
     try {
-      const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
-      if (catalogsData[cacheKey]) return
       const res = await getCatalog(key, modelParam, dependencyValue)
       const aux = Array.isArray(
         res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
@@ -301,7 +316,9 @@ export const EditProcess = ({
             (acc, item) => {
               acc[item.id] = {
                 id: item.id,
-                ...(!item.person ? { ...item } : { person: item.person }),
+                ...(!item.person
+                  ? { ...item }
+                  : { person: item.person, deleted_at: item.deleted_at }),
               }
               return acc
             },
@@ -314,8 +331,16 @@ export const EditProcess = ({
         [cacheKey]: aux,
       }))
     } catch (error) {
+      delete loadingCatalogs.current[cacheKey]
       console.log(error)
     }
+  }
+
+  const loadCatalog = (key, modelParam = null, dependencyValue = null) => {
+    const cacheKey = dependencyValue ? `${key}_${dependencyValue}` : key
+    if (catalogsData[cacheKey]) return
+    loadingCatalogs.current[cacheKey] ??= requestCatalog(key, modelParam, dependencyValue, cacheKey)
+    return loadingCatalogs.current[cacheKey]
   }
 
   const dataGet = (path, data, defaultValue = undefined, separator = ' ') => {
@@ -426,7 +451,7 @@ export const EditProcess = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -505,6 +530,7 @@ export const EditProcess = ({
         loadCatalog={loadCatalog}
         process_edit={process}
         typologies={typologies}
+        fetchTypologies={fetchTypologies}
         removable={false}
       />
     </CCard>

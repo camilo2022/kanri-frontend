@@ -6,6 +6,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { getSelectStylesInsert, thStyle } from '@/components/StyleManagementCollection'
+import noOptions from '@/utils/noOptions'
 
 const TableDinamicTechnicalSheet = ({
   process_id,
@@ -14,6 +15,7 @@ const TableDinamicTechnicalSheet = ({
   catalogsData,
   models,
   status,
+  locked,
   setDinamicValues,
   dataGet,
   errors,
@@ -25,6 +27,48 @@ const TableDinamicTechnicalSheet = ({
   const [openPopover, setOpenPopover] = useState({
     row: null,
     field: null,
+  })
+
+  useEffect(() => {
+    Object.values(values || {}).forEach((value) => {
+      structure?.body?.forEach((field) => {
+        const modelParam = Object.values(models).find((model) => model.model === field.param)?.field
+        const dependencyValue = field.param ? value?.[modelParam] : null
+
+        if (
+          field.type === 'selectdinamic' &&
+          field.param &&
+          dependencyValue &&
+          !catalogsData[`${field.model}_${dependencyValue}`]
+        ) {
+          loadCatalog(field.model, modelParam, dependencyValue)
+        }
+
+        if (field.type !== 'derived') return
+
+        const modelDepend = Object.values(models).find((model) => model.field === field.depend)
+        const auxModelDepend = Object.values(models).find(
+          (model) => model.model === modelDepend?.param,
+        )
+        const derivedValue =
+          catalogsData[
+            modelDepend?.param
+              ? `${modelDepend?.model}_${value?.[auxModelDepend?.field]}`
+              : `${modelDepend?.model}`
+          ]?.[value?.[field.depend]]?.[field.column.replace(/_id$/, '')]
+        const columnModel = modelDepend?.column_models?.[field.column?.replace(/_id$/, '')]
+
+        if (
+          columnModel &&
+          value?.[field.field] &&
+          Array.isArray(derivedValue) &&
+          !derivedValue.some((opt) => String(opt.id) === String(value?.[field.field])) &&
+          !catalogsData[columnModel]
+        ) {
+          loadCatalog?.(columnModel)
+        }
+      })
+    })
   })
 
   const customFilterOption = (option, rawInput) => {
@@ -91,11 +135,12 @@ const TableDinamicTechnicalSheet = ({
   }
 
   const handleDeleteRow = async (index) => {
+    const position = Object.keys(values || {}).indexOf(String(index)) + 1
     const result = await Swal.fire({
-      title: 'Eliminar Fila',
+      title: 'Eliminar Registro',
       html: `<div style="font-size:14px">
-                 Se eliminará la fila. La información ingresada sera eliminada.<br/>
-                 <strong>¿Deseas continuar?</strong>
+                 Vas a eliminar el <strong>registro ${position}</strong> de la tabla <strong>${structure?.header?.trim() || 'de este proceso'}</strong> de la ficha técnica, con la información que ingresaste en él.<br/>
+                 <strong>¿Deseas eliminar el registro?</strong>
                </div>`,
       icon: 'warning',
       showCancelButton: true,
@@ -107,7 +152,7 @@ const TableDinamicTechnicalSheet = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -125,7 +170,7 @@ const TableDinamicTechnicalSheet = ({
 
     Toast.fire({
       icon: 'success',
-      title: 'Fila eliminada correctamente',
+      title: 'Registro eliminado correctamente',
     })
   }
 
@@ -161,30 +206,32 @@ const TableDinamicTechnicalSheet = ({
               </div>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <CButton
-              color="primary"
-              size="sm"
-              className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-              onClick={() => {
-                const ids = Object.values(values ?? {}).map((item) => Number(item.id))
-                const newId = ids.length === 0 ? 1 : Math.max(...ids) + 1
+          {!locked && (
+            <div className="d-flex align-items-center gap-2">
+              <CButton
+                color="primary"
+                size="sm"
+                className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                onClick={() => {
+                  const ids = Object.values(values ?? {}).map((item) => Number(item.id))
+                  const newId = ids.length === 0 ? 1 : Math.max(...ids) + 1
 
-                setDinamicValues((prev) => ({
-                  ...prev,
-                  [process_id]: {
-                    ...prev[process_id],
-                    [newId]: {
-                      id: newId,
+                  setDinamicValues((prev) => ({
+                    ...prev,
+                    [process_id]: {
+                      ...prev[process_id],
+                      [newId]: {
+                        id: newId,
+                      },
                     },
-                  },
-                }))
-              }}
-              disabled={!status}
-            >
-              <Plus size={16} /> Agregar Fila
-            </CButton>
-          </div>
+                  }))
+                }}
+                disabled={!status}
+              >
+                <Plus size={16} /> Agregar Fila
+              </CButton>
+            </div>
+          )}
         </div>
       )}
       <div className="table-responsive">
@@ -196,7 +243,7 @@ const TableDinamicTechnicalSheet = ({
                   <th
                     key={field.id}
                     className="text-center align-middle text-uppercase text-nowrap"
-                    style={{ ...thStyle, minWidth: '350px' }}
+                    style={{ ...thStyle, minWidth: '270px' }}
                   >
                     {field.label}
                     {field.rules.includes('required') && (
@@ -206,12 +253,14 @@ const TableDinamicTechnicalSheet = ({
                     )}
                   </th>
                 ))}
-                <th
-                  className="text-center align-middle text-uppercase"
-                  style={{ ...thStyle, width: '100px' }}
-                >
-                  Acciones
-                </th>
+                {!locked && (
+                  <th
+                    className="text-center align-middle text-uppercase"
+                    style={{ ...thStyle, width: '100px' }}
+                  >
+                    Acciones
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -224,19 +273,6 @@ const TableDinamicTechnicalSheet = ({
                       )?.field
 
                       const dependencyValue = field.param ? value?.[modelParam] : null
-                      const catalogKey =
-                        field.param && dependencyValue
-                          ? `${field.model}_${dependencyValue}`
-                          : field.model
-
-                      if (
-                        field.type === 'selectdinamic' &&
-                        field.param &&
-                        dependencyValue &&
-                        !catalogsData[catalogKey]
-                      ) {
-                        loadCatalog(field.model, modelParam, dependencyValue)
-                      }
 
                       const options =
                         field.type === 'select'
@@ -245,26 +281,38 @@ const TableDinamicTechnicalSheet = ({
                               label: opt.trim(),
                             }))
                           : !field.param
-                            ? Object.values(catalogsData?.[field.model] || {}).map((opt) => {
-                                const optionPath = Object.entries(models).find(
-                                  ([_, value]) => value?.model === field?.model,
-                                )?.[1]?.option
-                                return {
-                                  value: opt.id,
-                                  label: dataGet(optionPath, opt, ''),
-                                }
-                              })
+                            ? Object.values(catalogsData?.[field.model] || {})
+                                .filter(
+                                  (opt) =>
+                                    !opt.deleted_at ||
+                                    String(opt.id) === String(value?.[field.field]),
+                                )
+                                .map((opt) => {
+                                  const optionPath = Object.entries(models).find(
+                                    ([_, value]) => value?.model === field?.model,
+                                  )?.[1]?.option
+                                  return {
+                                    value: opt.id,
+                                    label: dataGet(optionPath, opt, ''),
+                                  }
+                                })
                             : Object.values(
                                 catalogsData?.[`${field.model}_${dependencyValue}`] || {},
-                              ).map((opt) => {
-                                const optionPath = Object.entries(models).find(
-                                  ([_, value]) => value?.model === field?.model,
-                                )?.[1]?.option
-                                return {
-                                  value: opt.id,
-                                  label: dataGet(optionPath, opt, ''),
-                                }
-                              })
+                              )
+                                .filter(
+                                  (opt) =>
+                                    !opt.deleted_at ||
+                                    String(opt.id) === String(value?.[field.field]),
+                                )
+                                .map((opt) => {
+                                  const optionPath = Object.entries(models).find(
+                                    ([_, value]) => value?.model === field?.model,
+                                  )?.[1]?.option
+                                  return {
+                                    value: opt.id,
+                                    label: dataGet(optionPath, opt, ''),
+                                  }
+                                })
 
                       const isParamReady = !field.param || !!value?.[modelParam]
 
@@ -283,6 +331,27 @@ const TableDinamicTechnicalSheet = ({
                             : `${modelDepend?.model}`
                         ]?.[value?.[field?.depend]]?.[field.column.replace(/_id$/, '')]
                       const isArray = Array.isArray(derivedValue)
+                      const columnModel =
+                        modelDepend?.column_models?.[field.column?.replace(/_id$/, '')]
+                      const savedDerived = isArray
+                        ? derivedValue.some(
+                            (opt) => String(opt.id) === String(value?.[field.field]),
+                          )
+                        : true
+
+                      const derivedOptions = isArray
+                        ? [
+                            ...derivedValue,
+                            ...(savedDerived || !catalogsData[columnModel]?.[value?.[field.field]]
+                              ? []
+                              : [catalogsData[columnModel][value[field.field]]]),
+                          ].map((opt) => ({
+                            value: opt.id,
+                            label: !opt.settings?.code
+                              ? opt.name
+                              : `${opt.settings.code} - ${opt.name}`,
+                          }))
+                        : []
 
                       const error_data_cell =
                         errors?.[
@@ -293,7 +362,7 @@ const TableDinamicTechnicalSheet = ({
                         <td
                           key={aux}
                           className={`table-cell ${validated && error_data_cell ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
-                          style={{ minWidth: '350px' }}
+                          style={{ minWidth: '270px' }}
                         >
                           <div className="d-flex align-items-center gap-2">
                             {field.type !== 'select' && field.type !== 'selectdinamic' ? (
@@ -302,10 +371,10 @@ const TableDinamicTechnicalSheet = ({
                                   size="sm"
                                   rows={1}
                                   value={value?.[field.field]}
-                                  placeholder="Ingrese..."
+                                  placeholder={status ? 'Ingrese...' : 'N/A'}
                                   onChange={(e) => handleChange(index, field.field, e.target.value)}
                                   disabled={!status}
-                                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input"
+                                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input text-center"
                                 />
                               ) : field.type === 'boolean' ? (
                                 <CFormCheck
@@ -321,25 +390,18 @@ const TableDinamicTechnicalSheet = ({
                               ) : field.type === 'derived' ? (
                                 isArray ? (
                                   <Select
+                                    noOptionsMessage={noOptions('opciones')}
                                     value={
-                                      derivedValue
-                                        .map((opt) => ({
-                                          value: opt.id,
-                                          label: !opt.settings.code
-                                            ? opt.name
-                                            : `${opt.settings.code} - ${opt.name}`,
-                                        }))
-                                        .find(
-                                          (opt) =>
-                                            String(opt.value) === String(value?.[field.field]),
-                                        ) || ''
+                                      derivedOptions.find(
+                                        (opt) => String(opt.value) === String(value?.[field.field]),
+                                      ) || ''
                                     }
-                                    options={derivedValue.map((opt) => ({
-                                      value: opt.id,
-                                      label: !opt.settings.code
-                                        ? opt.name
-                                        : `${opt.settings.code} - ${opt.name}`,
-                                    }))}
+                                    options={derivedOptions.filter(
+                                      (opt) =>
+                                        derivedValue.some(
+                                          (item) => String(item.id) === String(opt.value),
+                                        ) || String(opt.value) === String(value?.[field.field]),
+                                    )}
                                     onChange={(selected) =>
                                       handleChange(index, field.field, selected?.value ?? null)
                                     }
@@ -347,10 +409,18 @@ const TableDinamicTechnicalSheet = ({
                                     filterOption={customFilterOption}
                                     className="font-inter w-100 fs-xs"
                                     style={{ with: '100%' }}
-                                    placeholder="Seleccione una opción"
+                                    placeholder={status ? 'Seleccione una opción' : 'N/A'}
                                     menuPortalTarget={document.body}
                                     menuPosition="fixed"
-                                    styles={getSelectStylesInsert()}
+                                    styles={{
+                                      ...getSelectStylesInsert(),
+                                      valueContainer: (base, state) =>
+                                        status || state.hasValue
+                                          ? base
+                                          : { ...base, justifyContent: 'center' },
+                                      placeholder: (base) =>
+                                        status ? base : { ...base, textAlign: 'center' },
+                                    }}
                                     isDisabled={!status || !isParamReady}
                                   />
                                 ) : (
@@ -358,8 +428,9 @@ const TableDinamicTechnicalSheet = ({
                                     size="sm"
                                     type="text"
                                     value={derivedValue?.name ?? derivedValue ?? ''}
+                                    placeholder="N/A"
                                     disabled
-                                    className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input"
+                                    className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input text-center"
                                   />
                                 )
                               ) : (
@@ -367,14 +438,15 @@ const TableDinamicTechnicalSheet = ({
                                   size="sm"
                                   type={field.type}
                                   value={value?.[field.field]}
-                                  placeholder="Ingrese..."
+                                  placeholder={status ? 'Ingrese...' : 'N/A'}
                                   disabled={!status}
                                   onChange={(e) => handleChange(index, field.field, e.target.value)}
-                                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input"
+                                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100 custom-input text-center"
                                 />
                               )
                             ) : (
                               <Select
+                                noOptionsMessage={noOptions('opciones')}
                                 value={
                                   options.find(
                                     (opt) => String(opt.value) === String(value?.[field.field]),
@@ -388,10 +460,18 @@ const TableDinamicTechnicalSheet = ({
                                 filterOption={customFilterOption}
                                 className="font-inter w-100 fs-xs"
                                 style={{ with: '100%' }}
-                                placeholder="Seleccione una opción"
+                                placeholder={status ? 'Seleccione una opción' : 'N/A'}
                                 menuPortalTarget={document.body}
                                 menuPosition="fixed"
-                                styles={getSelectStylesInsert()}
+                                styles={{
+                                  ...getSelectStylesInsert(),
+                                  valueContainer: (base, state) =>
+                                    status || state.hasValue
+                                      ? base
+                                      : { ...base, justifyContent: 'center' },
+                                  placeholder: (base) =>
+                                    status ? base : { ...base, textAlign: 'center' },
+                                }}
                                 isDisabled={!status || !isParamReady}
                               />
                             )}
@@ -452,26 +532,28 @@ const TableDinamicTechnicalSheet = ({
                         </td>
                       )
                     })}
-                    <td
-                      className={`table-cell ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
-                      style={{ width: '100px' }}
-                    >
-                      <div className="d-flex justify-content-center align-items-center h-100">
-                        <AppTooltip content="Eliminar" placement="top" className="font-inter">
-                          <button
-                            className="td-button-delete"
-                            onClick={() => handleDeleteRow(index)}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </AppTooltip>
-                      </div>
-                    </td>
+                    {!locked && (
+                      <td
+                        className={`table-cell ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
+                        style={{ width: '100px' }}
+                      >
+                        <div className="d-flex justify-content-center align-items-center h-100">
+                          <AppTooltip content="Eliminar" placement="top" className="font-inter">
+                            <button
+                              className="td-button-delete"
+                              onClick={() => handleDeleteRow(index)}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </AppTooltip>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={structure.body.length + 1} className="text-muted p-4">
+                  <td colSpan={structure.body.length + (locked ? 0 : 1)} className="text-muted p-4">
                     Sin registros
                   </td>
                 </tr>

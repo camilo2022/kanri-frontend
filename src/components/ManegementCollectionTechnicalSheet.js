@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useMemo, useState, useEffect, useCallback } from 'react'
 import ManagementCollectionTechnicalSheetBody from './ManegementCollectionTechnicalSheetBody'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import {
@@ -17,6 +17,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRef } from 'react'
+import noOptions from '@/utils/noOptions'
 
 const ManagementCollectionTechnicalSheet = ({
   technical_sheets,
@@ -47,7 +48,7 @@ const ManagementCollectionTechnicalSheet = ({
 
   const tableRef = useRef(null)
 
-  const handleOpenModal = (sheet) => {
+  const handleOpenModal = useCallback((sheet) => {
     setSelectedSheet(sheet)
 
     setInf({
@@ -58,7 +59,7 @@ const ManagementCollectionTechnicalSheet = ({
     })
 
     setRechangeModal(true)
-  }
+  }, [])
 
   useEffect(() => {
     if (!inf) return
@@ -82,7 +83,7 @@ const ManagementCollectionTechnicalSheet = ({
 
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -249,7 +250,7 @@ const ManagementCollectionTechnicalSheet = ({
     <>
       <table
         ref={tableRef}
-        className="table align-middle mb-0"
+        className="table align-middle mb-0 collection-sheets-table"
         style={{
           minWidth: '1800px',
           borderCollapse: 'separate',
@@ -303,7 +304,7 @@ const ManagementCollectionTechnicalSheet = ({
             <th
               rowSpan={2}
               className="text-center align-middle"
-              style={{ ...thStyle, width: '230px', minWidth: '230px' }}
+              style={{ ...thStyle, width: '300px', minWidth: '300px', maxWidth: '300px' }}
             >
               OBSERVACIÓN
             </th>
@@ -488,6 +489,7 @@ const ManagementCollectionTechnicalSheet = ({
               Categoria asociada:
             </label>
             <Select
+              noOptionsMessage={noOptions('categorías')}
               options={Object.values(categoriesOptions)}
               value={categoriesOptions[inf?.category?.id]}
               onChange={handleSelectChange('category')}
@@ -514,6 +516,7 @@ const ManagementCollectionTechnicalSheet = ({
               Subcategoria asociada:
             </label>
             <Select
+              noOptionsMessage={noOptions('subcategorías')}
               options={Object.values(subcategoriesOptions)}
               value={subcategoriesOptions[inf?.subcategory?.id] || 'Selecione...'}
               onChange={handleSelectChange('subcategory')}

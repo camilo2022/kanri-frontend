@@ -32,6 +32,7 @@ import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
 import ModalAddReassignmentCurve from '@/components/ModalAddReassignmentCurve'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const TableCurveSpecifications = ({
   technical_sheet,
@@ -251,7 +252,7 @@ const TableCurveSpecifications = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -459,6 +460,7 @@ const TableCurveSpecifications = ({
                   <td className="py-2 px-2 text-muted text-center border-end border-light align-middle fs-sm">
                     {row.location !== 'STARA' ? (
                       <Select
+                        noOptionsMessage={noOptions('referencias')}
                         value={options.find((option) => option.value === row.product_id) ?? null}
                         options={options}
                         onChange={(selected) => handleChangeReference(row.location, selected.value)}
@@ -472,6 +474,7 @@ const TableCurveSpecifications = ({
                       />
                     ) : options_stara.length > 0 ? (
                       <Select
+                        noOptionsMessage={noOptions('referencias')}
                         value={
                           options_stara.find((option) => option.value === row.product_id) ?? null
                         }

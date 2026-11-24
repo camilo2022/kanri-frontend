@@ -30,6 +30,7 @@ import Swal from 'sweetalert2'
 import RuleCapacitiesField, { emptyCapacity } from '@/components/RuleCapacitiesField'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
+import noOptions from '@/utils/noOptions'
 
 const SelectField = ({
   label,
@@ -64,6 +65,7 @@ const SelectField = ({
       </div>
 
       <Select
+        noOptionsMessage={noOptions('opciones')}
         name={name}
         value={selectOptions.find((opt) => String(opt.value) === String(value)) ?? null}
         onChange={(selected) =>
@@ -365,7 +367,6 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const relations = Object.fromEntries(
             Object.entries({
@@ -400,6 +401,7 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
 
           const errors_data = error?.errors ?? error?.response?.data?.errors ?? {}
@@ -407,13 +409,13 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
           const only_signature = error_keys.length === 1 && error_keys[0] === 'signature'
 
           Toast.fire({
-            icon: 'error',
+            icon: only_signature ? 'error' : 'info',
             title: only_signature ? errors_data.signature[0] : 'Acción cancelada',
           })
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

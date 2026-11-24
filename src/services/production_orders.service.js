@@ -115,12 +115,11 @@ const pdf = async (uuid) => {
   try {
     const response = await api.get(`/technical_sheets/production_orders/download_pdf/${uuid}`, {
       ...getConfig(),
-      responseType: 'blob',
     })
-    return response
+    return response.data
   } catch (error) {
     if (error.response && error.response.data) {
-      throw JSON.parse(await error.response.data.text())
+      throw error.response.data
     }
     throw { message: 'Error desconocido' }
   }

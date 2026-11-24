@@ -17,6 +17,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
+import noOptions from '@/utils/noOptions'
 
 const Create = ({ onChangeView, onSubmit, errors, processes }) => {
   const saving = useSelector((state) => state.saving)
@@ -58,7 +59,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit({
             name: formData.name,
@@ -80,11 +80,12 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipologías' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -217,6 +218,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             <ListTree size={15} /> Procesos Asociados
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('procesos')}
             isMulti
             name="processes"
             value={formData.processes}

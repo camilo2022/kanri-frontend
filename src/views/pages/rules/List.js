@@ -6,6 +6,7 @@ import {
   CPaginationItem,
   CFormSelect,
   CButton,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -21,7 +22,6 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Settings2,
   Search,
 } from 'lucide-react'
@@ -31,8 +31,10 @@ import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
 import RuleMastersConfigModal from '@/components/RuleMastersConfigModal'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import { capacitiesFromSettings } from '@/components/RuleCapacitiesField'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 
 const SpecificityMeter = ({ fields, rule }) => {
   const total_points = fields.reduce((acc, f) => acc + (f.weight || 1), 0)
@@ -87,7 +89,9 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
   const [modalSettings, setModalSettings] = useState(false)
   const [configItems, setConfigItems] = useState([])
   const [restoreErrors, setRestoreErrors] = useState({})
@@ -105,7 +109,7 @@ export const List = ({
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      fetchRules(currentParams)
+      Promise.resolve(fetchRules(currentParams)).finally(() => setSearched(currentParams.search))
     }, 500)
     return () => clearTimeout(handler)
   }, [params.page, params.per_page, params.column, params.dir, params.search])
@@ -157,7 +161,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -205,7 +209,7 @@ export const List = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -229,7 +233,7 @@ export const List = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (!result.isConfirmed) {
-        Toast.fire({ icon: 'error', title: 'Acción cancelada' })
+        Toast.fire({ icon: 'info', title: 'Acción cancelada' })
         return
       }
       try {
@@ -429,13 +433,7 @@ export const List = ({
   const { pages, start, end } = getPages()
 
   if (!item || !models || !productFields) {
-    return (
-      <LoadingForm
-        title="Cargando Reglas"
-        subtitle="Un momento mientras se carga la información..."
-        height="400px"
-      />
-    )
+    return <PageSkeleton />
   }
 
   return (
@@ -474,8 +472,11 @@ export const List = ({
               className="font-inter"
               placeholder="Buscar regla..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
+            {searchInput !== searched && (
+              <CSpinner size="sm" className="list-header-search-spinner" />
+            )}
           </div>
           <small className="text-muted font-inter">
             {data?.meta?.pagination?.total
@@ -509,21 +510,7 @@ export const List = ({
                 {loading ? (
                   <tr>
                     <td colSpan={columns.length} className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
+                      <DataLoader />
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
@@ -569,44 +556,51 @@ export const List = ({
             </CFormSelect>
             registros por página
           </div>
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
               >
-                {p}
+                <ChevronsLeft size={14} />
               </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </div>
       </CCard>
 

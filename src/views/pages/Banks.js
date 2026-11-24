@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import BanksService from '../../services/banks.service'
+import AccountTypesService from '../../services/account_types.service'
 import List from './banks/List'
 import Create from './banks/Create'
 import Edit from './banks/Edit'
@@ -15,6 +16,7 @@ const Banks = () => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [accountTypes, setAccountTypes] = useState(null)
 
   useEffect(() => {
     if (view.name === 'edit' && view.bank?.id) {
@@ -74,6 +76,30 @@ const Banks = () => {
       setBank(response.data.bank)
       return response
     } catch (error) {
+      throw error
+    }
+  }
+
+  const fetchAccountTypes = async () => {
+    try {
+      const response = await AccountTypesService.all()
+      setAccountTypes(
+        response.data.account_types
+          .filter((accountType) => !accountType.deleted_at)
+          .map((accountType) => ({ value: accountType.id, label: accountType.name })),
+      )
+    } catch (error) {
+      setErrors(error.error)
+    }
+  }
+
+  const settingBank = async (id, data) => {
+    try {
+      const response = await BanksService.setting(id, data)
+      setErrors({})
+      return response
+    } catch (error) {
+      setErrors(error.errors)
       throw error
     }
   }
@@ -144,6 +170,9 @@ const Banks = () => {
             onChangeView={changeView}
             deleteBank={deleteBank}
             restore={restore}
+            accountTypes={accountTypes}
+            fetchAccountTypes={fetchAccountTypes}
+            settingBank={settingBank}
             errors={errors}
           />
         )

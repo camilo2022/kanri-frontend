@@ -30,6 +30,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const workstationOptions = (processes) =>
   (Array.isArray(processes) ? processes : []).flatMap((process) => {
@@ -143,7 +144,6 @@ const Create = ({
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit({
             ...formData,
@@ -168,11 +168,12 @@ const Create = ({
           })
           onChangeView({ name: 'list', title: 'Listar Empleados' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -229,6 +230,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('personas')}
             name="person_id"
             value={
               Array.isArray(people)
@@ -367,6 +369,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('áreas')}
             classNamePrefix="react-select"
             name="area_id"
             value={
@@ -432,6 +435,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('cargos')}
             classNamePrefix="react-select"
             name="position_id"
             value={
@@ -500,6 +504,7 @@ const Create = ({
             <Workflow size={15} /> Puesto de Trabajo
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('puestos de trabajo')}
             classNamePrefix="react-select"
             name="workstation_id"
             value={
@@ -592,6 +597,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('administradoras de riesgos')}
             classNamePrefix="react-select"
             name="risk_manager_id"
             value={
@@ -671,6 +677,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('entidades de salud')}
             classNamePrefix="react-select"
             name="health_entity_id"
             value={
@@ -750,6 +757,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('fondos de pensión')}
             classNamePrefix="react-select"
             name="pension_fund_id"
             value={
@@ -829,6 +837,7 @@ const Create = ({
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('cajas de compensación')}
             classNamePrefix="react-select"
             name="compensation_fund_id"
             value={

@@ -58,7 +58,6 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
       confirmButtonText: 'Si, actualizar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(bloodType.id, formData)
           setValidated(true)
@@ -72,11 +71,12 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Sangre' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

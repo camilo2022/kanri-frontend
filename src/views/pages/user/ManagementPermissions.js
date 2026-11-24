@@ -22,12 +22,12 @@ import {
   CircleX,
   ArrowLeftCircle,
   UserRound,
-  FileText,
   Search,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
+import DataLoader from '@/components/DataLoader'
 
 const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
@@ -168,27 +168,13 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                     className="font-inter"
                     placeholder="Buscar rol o permiso..."
                     value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
+                    onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
                   />
                 </div>
               </div>
               {!Array.isArray(roles) ? (
                 <div className="text-center">
-                  <div className="d-flex flex-column align-items-center justify-content-center">
-                    <div className="data-loader-container mb-3">
-                      <div className="radar-circle"></div>
-                      <div className="radar-scanner"></div>
-                      <FileText size={30} className="text-primary radar-icon" />
-                    </div>
-                    <div className="loader-text-wrapper">
-                      <span className="loader-text">Cargando Datos...</span>
-                    </div>
-                    <div className="loader-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
+                  <DataLoader />
                 </div>
               ) : filteredRoles.length === 0 ? (
                 <div className="text-center text-muted font-inter py-3">
@@ -283,7 +269,10 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                                 }
                                                 Toast.fire({
                                                   icon: 'success',
-                                                  title: `Permisos de ${role.name} removidos correctamente`,
+                                                  title: `Permisos removidos correctamente`,
+                                                  customClass: {
+                                                    popup: 'colored-toast toast-bold',
+                                                  },
                                                 })
                                               } else {
                                                 const missingPermissions = role.permissions.filter(
@@ -297,7 +286,10 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                                 }
                                                 Toast.fire({
                                                   icon: 'success',
-                                                  title: `Permisos de ${role.name} asignados correctamente`,
+                                                  title: `Permisos asignados correctamente`,
+                                                  customClass: {
+                                                    popup: 'colored-toast toast-bold',
+                                                  },
                                                 })
                                               }
                                             } catch {
@@ -348,13 +340,19 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                                   await remove(user.id, perm.id)
                                                   Toast.fire({
                                                     icon: 'success',
-                                                    title: `Permiso ${perm.title} removido correctamente`,
+                                                    title: `Permiso removido correctamente`,
+                                                    customClass: {
+                                                      popup: 'colored-toast toast-bold',
+                                                    },
                                                   })
                                                 } else {
                                                   await assign(user.id, perm.id)
                                                   Toast.fire({
                                                     icon: 'success',
-                                                    title: `Permiso ${perm.title} asignado correctamente`,
+                                                    title: `Permiso asignado correctamente`,
+                                                    customClass: {
+                                                      popup: 'colored-toast toast-bold',
+                                                    },
                                                   })
                                                 }
                                               } catch {

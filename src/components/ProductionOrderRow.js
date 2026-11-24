@@ -45,6 +45,8 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
+import NoPhoto from '@/components/NoPhoto'
+import noOptions from '@/utils/noOptions'
 
 const selectStylesWithPortal = {
   ...tableSelectStyles,
@@ -198,7 +200,7 @@ const ProductionOrderRow = ({
       const detail = production_order.production_order_details?.find(
         (item) => item.model_id === process.id,
       )
-
+      
       if (!detail) {
         acc[process.id] = {
           id: null,
@@ -658,7 +660,7 @@ const ProductionOrderRow = ({
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -1203,12 +1205,7 @@ const ProductionOrderRow = ({
                         />
                       </div>
                     ) : (
-                      <span
-                        className="font-inter fs-base"
-                        style={{ color: 'var(--kanri-gray-400)' }}
-                      >
-                        N/A
-                      </span>
+                      <NoPhoto width="110px" height="125px" />
                     )}
                   </div>
                 </td>
@@ -1235,12 +1232,7 @@ const ProductionOrderRow = ({
                         />
                       </div>
                     ) : (
-                      <span
-                        className="font-inter fs-base"
-                        style={{ color: 'var(--kanri-gray-400)' }}
-                      >
-                        N/A
-                      </span>
+                      <NoPhoto width="110px" height="125px" />
                     )}
                   </div>
                 </td>
@@ -1256,6 +1248,7 @@ const ProductionOrderRow = ({
                 >
                   <div className="d-flex align-items-center justify-content-center h-100 px-2">
                     <Select
+                      noOptionsMessage={noOptions('telas')}
                       value={fabrics[formData.fabric_id] ?? null}
                       options={Object.values(fabrics)}
                       onChange={(selected) => handleChange('fabric_id', selected.value)}
@@ -1340,6 +1333,7 @@ const ProductionOrderRow = ({
                 >
                   <div className="d-flex align-items-center justify-content-center h-100 px-2">
                     <Select
+                      noOptionsMessage={noOptions('colores')}
                       value={
                         fabrics && formData?.fabric_id
                           ? (fabrics[formData.fabric_id].data.color_id
@@ -1594,6 +1588,7 @@ const ProductionOrderRow = ({
               <div className="d-flex align-items-center justify-content-center h-100 px-2">
                 {destination !== 'STARA' ? (
                   <Select
+                    noOptionsMessage={noOptions('referencias')}
                     value={
                       options.find((option) => option.value === curveRow?.reference_id) ?? null
                     }
@@ -1615,6 +1610,7 @@ const ProductionOrderRow = ({
                   />
                 ) : technical_sheet?.products?.length > 0 || !!product_stara_change ? (
                   <Select
+                    noOptionsMessage={noOptions('referencias')}
                     value={
                       options.find((option) => option.value === curveRow?.reference_id) ?? null
                     }
@@ -1979,6 +1975,7 @@ const ProductionOrderRow = ({
                     className={`status-badge-aux-select gap-2 ${getStatusBadgeClass(formData?.status)}`}
                   >
                     <Select
+                      noOptionsMessage={noOptions('estados')}
                       options={opt_status}
                       value={opt_status.find((opt) => opt.value === formData?.status)}
                       onChange={(selected) => handleChange('status', selected.value)}
@@ -2518,6 +2515,7 @@ const ProductionOrderRow = ({
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    noOptionsMessage={noOptions('lugares de producción')}
                     options={[
                       {
                         label: 'BLESS',
@@ -2585,6 +2583,7 @@ const ProductionOrderRow = ({
                       <span className="required-mark">*</span>
                     </CFormLabel>
                     <Select
+                      noOptionsMessage={noOptions('satélites')}
                       options={Object.values(suppliers)}
                       value={suppliers[changePlaceData.supplier_id] ?? null}
                       onChange={(selected) => {

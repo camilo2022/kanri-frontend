@@ -12,8 +12,8 @@ import {
 } from '@coreui/react'
 import { PackageCheck, Save, Settings2 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { confirmAction } from '@/components/ConfirmDialog'
 import CellError from '@/components/CellError'
-import Swal from 'sweetalert2'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
 
@@ -49,33 +49,21 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
     }))
   }
 
-  const handleSave = () => {
-    Swal.fire({
+  const handleSave = async () => {
+    const confirmed = await confirmAction({
       title: 'Configurar Tallas',
-      html: `<div style="font-size:14px">
-              Se guardará el formato que deben cumplir las tallas al crearlas o editarlas.<br/>
-              <strong>¿Deseas continuar?</strong>
-            </div>`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, guardar',
-      cancelButtonText: 'Cancelar',
-    }).then(async (result) => {
-      if (!result.isConfirmed) {
-        Toast.fire({ icon: 'error', title: 'Acción cancelada' })
-        return
-      }
-      setSentData(formData)
-      try {
-        const response = await onSubmit(item?.id, { settings: { formats: formData } })
-        Toast.fire({ icon: 'success', title: response.message })
-        onSaved()
-      } catch {
-        return
-      }
+      html: 'Se guardará el formato que deben cumplir las tallas al crearlas o editarlas.',
+      confirmText: 'Si, guardar',
     })
+    if (!confirmed) return
+    try {
+      const response = await onSubmit(item?.id, { settings: { formats: formData } })
+      Toast.fire({ icon: 'success', title: response.message })
+      onSaved()
+    } catch {
+      setSentData(formData)
+      return
+    }
   }
 
   return (

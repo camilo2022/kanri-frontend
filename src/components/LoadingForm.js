@@ -1,5 +1,6 @@
 import { CCard } from '@coreui/react'
-import { Settings } from 'lucide-react'
+import { Cog } from 'lucide-react'
+import BlessMark from '@/components/BlessMark'
 
 const LoadingForm = ({ title, subtitle, height = '500px' }) => {
   return (
@@ -8,10 +9,14 @@ const LoadingForm = ({ title, subtitle, height = '500px' }) => {
       style={{ minHeight: height }}
     >
       <div className="text-center">
-        <div className="gears-loader mb-3">
-          <div className="gears-container mb-3">
-            <Settings size={40} className="gear gear-large text-primary" />
-            <Settings size={24} className="gear gear-small text-secondary" />
+        <div className="form-loader mb-3">
+          <Cog size={42} strokeWidth={1.8} className="form-loader-cog form-loader-cog-left" />
+          <Cog size={30} strokeWidth={1.8} className="form-loader-cog form-loader-cog-right" />
+          <div className="form-loader-sheet">
+            <BlessMark size={44} className="bless-pulse" />
+            <span className="form-loader-line" />
+            <span className="form-loader-line" />
+            <span className="form-loader-line form-loader-line-short" />
           </div>
         </div>
 

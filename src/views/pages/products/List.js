@@ -11,6 +11,7 @@ import {
   CModalFooter,
   CModalTitle,
   CModalBody,
+  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -32,6 +33,7 @@ import {
   Recycle,
   ChartNetwork,
   History,
+  Hourglass,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
@@ -39,8 +41,14 @@ import { useSelector } from 'react-redux'
 import { tableSelectStyles, thStyle } from '@/components/StyleManagementCollection'
 import ModalPhotoPreview from '@/components/ModalPhotoPreview'
 import Select from 'react-select'
-import { createPortal } from 'react-dom'
 import LoadingImage from '@/components/LoadingImage'
+import DataLoader from '@/components/DataLoader'
+import NoPhoto from '@/components/NoPhoto'
+import PageSkeleton from '@/components/PageSkeleton'
+import FloatingMenu from '@/components/FloatingMenu'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import noOptions from '@/utils/noOptions'
+import SortArrows from '@/components/SortArrows'
 
 export const List = ({
   data,
@@ -52,6 +60,7 @@ export const List = ({
   status,
   updateTechnicalSheet,
   openProcessPdf,
+  generatingPdf,
 }) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
@@ -62,7 +71,9 @@ export const List = ({
     dir: 'asc',
     with_trashed: true,
   })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
   const [photoPreview, setPhotoPreview] = useState(null)
   const [showEditMenu, setShowEditMenu] = useState(null)
   const [showTransforMenu, setShowTransforMenu] = useState(null)
@@ -72,12 +83,23 @@ export const List = ({
   const [selectedProduct, setSelectedProduct] = useState(null)
 
   const [showProcessMenu, setShowProcessMenu] = useState(null)
-  const [processMenuPosition, setProcessMenuPosition] = useState(null)
+  const [timelineAnchor, setTimelineAnchor] = useState(null)
+  const [editAnchor, setEditAnchor] = useState(null)
+  const [processAnchor, setProcessAnchor] = useState(null)
+  const [transforAnchor, setTransforAnchor] = useState(null)
+
+  const handleSort = (column) => {
+    setParams((prev) => ({
+      ...prev,
+      column: column,
+      dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
+    }))
+  }
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      fetchProducts(currentParams)
+      Promise.resolve(fetchProducts(currentParams)).finally(() => setSearched(currentParams.search))
     }, 200)
 
     return () => clearTimeout(handler)
@@ -127,38 +149,25 @@ export const List = ({
     }
   }
 
-  const handleShowProcessMenu = (productId, event) => {
-    const rect = event.currentTarget.getBoundingClientRect()
-
-    const menuWidth = 230
-    const menuHeight = Math.min(processes.length * 42 + 12, 350)
-    const gap = 6
-
-    let top = rect.bottom + gap
-    let left = rect.left
-
-    if (top + menuHeight > window.innerHeight - 10) {
-      top = rect.top - menuHeight - gap
-    }
-
-    if (left + menuWidth > window.innerWidth - 10) {
-      left = window.innerWidth - menuWidth - 10
-    }
-
-    if (left < 10) {
-      left = 10
-    }
-
-    if (showProcessMenu !== null) {
-      setShowProcessMenu(null)
+  const toggleMenu = (show, setShow, setAnchor, id, event) => {
+    if (show === id) {
+      setShow(null)
+      setAnchor(null)
     } else {
-      setShowProcessMenu(productId)
+      setShow(id)
+      setAnchor(event.currentTarget)
     }
+  }
 
-    setProcessMenuPosition({
-      top,
-      left,
-    })
+  const closeProcessMenu = () => {
+    setShowProcessMenu(null)
+    setProcessAnchor(null)
+  }
+
+  const closeEditMenu = () => {
+    setShowEditMenu(null)
+    setEditAnchor(null)
+    closeProcessMenu()
   }
 
   const formattedData = data?.products?.map((product) => {
@@ -208,7 +217,7 @@ export const List = ({
                 />
               </div>
             ) : (
-              <div className="d-flex align-items-center justify-content-center h-100">-</div>
+              <NoPhoto />
             )}
           </div>
         ) || '-',
@@ -238,7 +247,7 @@ export const List = ({
                 />
               </div>
             ) : (
-              <div className="d-flex align-items-center justify-content-center h-100">-</div>
+              <NoPhoto />
             )}
           </div>
         ) || '-',
@@ -251,11 +260,18 @@ export const List = ({
           <div className="position-relative">
             <AuditTimelineButton
               disabled={
-                !product.has_audits && !(product.original && product.technical_sheet_has_audits)
+                !!generatingPdf ||
+                (!product.has_audits && !(product.original && product.technical_sheet_has_audits))
               }
-              onClick={() =>
+              onClick={(event) =>
                 product.original && product.technical_sheet
-                  ? setShowTimelineMenu(showTimelineMenu === product.id ? null : product.id)
+                  ? toggleMenu(
+                      showTimelineMenu,
+                      setShowTimelineMenu,
+                      setTimelineAnchor,
+                      product.id,
+                      event,
+                    )
                   : onChangeView({
                       name: 'timeline',
                       title: 'Historial de cambios',
@@ -264,7 +280,11 @@ export const List = ({
               }
             />
             {showTimelineMenu === product.id && (
-              <div className="edit-menu">
+              <FloatingMenu
+                anchor={timelineAnchor}
+                onClose={() => setShowTimelineMenu(null)}
+                className="floating-menu-panel"
+              >
                 <button
                   className="edit-menu-item"
                   disabled={!product.has_audits}
@@ -296,7 +316,7 @@ export const List = ({
                   <History size={16} />
                   <span>Historial de la ficha técnica</span>
                 </button>
-              </div>
+              </FloatingMenu>
             )}
           </div>
           <div className="position-relative">
@@ -305,19 +325,13 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
+                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
-                  onClick={() => {
-                    if (showEditMenu === product.id) {
-                      setShowEditMenu(null)
-                      setShowProcessMenu(null)
-                      setProcessMenuPosition(null)
-                    } else {
-                      setShowEditMenu(product.id)
-                      setShowProcessMenu(null)
-                      setProcessMenuPosition(null)
-                    }
+                  onClick={(event) => {
+                    closeProcessMenu()
+                    toggleMenu(showEditMenu, setShowEditMenu, setEditAnchor, product.id, event)
                   }}
                 >
                   <Pencil size={18} strokeWidth={1.5} />
@@ -325,7 +339,11 @@ export const List = ({
               </AppTooltip>
             )}
             {showEditMenu === product.id && (
-              <div className="edit-menu">
+              <FloatingMenu
+                anchor={editAnchor}
+                onClose={closeEditMenu}
+                className="floating-menu-panel"
+              >
                 <button
                   className="edit-menu-item"
                   onClick={() => {
@@ -359,10 +377,15 @@ export const List = ({
                     </button>
                     <button
                       className="edit-menu-item process-menu-trigger"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        handleShowProcessMenu(product.id, event)
-                      }}
+                      onClick={(event) =>
+                        toggleMenu(
+                          showProcessMenu,
+                          setShowProcessMenu,
+                          setProcessAnchor,
+                          product.id,
+                          event,
+                        )
+                      }
                     >
                       <ChartNetwork size={16} />
                       <span>Editar proceso</span>
@@ -370,47 +393,37 @@ export const List = ({
                     </button>
                   </>
                 )}
-              </div>
+              </FloatingMenu>
             )}
-            {showProcessMenu === product.id &&
-              processMenuPosition &&
-              createPortal(
-                <div
-                  className="process-submenu"
-                  style={{
-                    position: 'fixed',
-                    top: `${processMenuPosition.top}px`,
-                    left: `${processMenuPosition.left}px`,
-                    zIndex: 999999999,
-                  }}
-                >
-                  {processes.map((process, index) => (
-                    <button
-                      key={process.key ?? process.id ?? index}
-                      className="process-submenu-item"
-                      onClick={(event) => {
-                        event.stopPropagation()
+            {showProcessMenu === product.id && (
+              <FloatingMenu
+                anchor={processAnchor}
+                onClose={closeProcessMenu}
+                placement="side"
+                className="process-submenu"
+              >
+                {processes.map((process, index) => (
+                  <button
+                    key={process.key ?? process.id ?? index}
+                    className="process-submenu-item"
+                    onClick={() => {
+                      closeEditMenu()
 
-                        setShowProcessMenu(null)
-                        setProcessMenuPosition(null)
-                        setShowEditMenu(null)
-
-                        onChangeView({
-                          name: 'technical_sheet',
-                          title: `Editar Proceso ${process.label}`,
-                          product: product,
-                          process: process,
-                          action: 'edit_process',
-                        })
-                      }}
-                    >
-                      <span className="process-number">{index + 1}</span>
-                      <span>{process.label}</span>
-                    </button>
-                  ))}
-                </div>,
-                document.body,
-              )}
+                      onChangeView({
+                        name: 'technical_sheet',
+                        title: `Editar Proceso ${process.label}`,
+                        product: product,
+                        process: process,
+                        action: 'edit_process',
+                      })
+                    }}
+                  >
+                    <span className="process-number">{index + 1}</span>
+                    <span>{process.label}</span>
+                  </button>
+                ))}
+              </FloatingMenu>
+            )}
           </div>
           {!product.deleted_at && (
             <AppTooltip content="Agregar Ficha Tecnica" placement="top">
@@ -418,6 +431,7 @@ export const List = ({
                 className="action-btn show-btn"
                 hidden={product.technical_sheet}
                 disabled={
+                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -440,6 +454,7 @@ export const List = ({
                 className="action-btn gestion-btn"
                 hidden={!product.technical_sheet}
                 disabled={
+                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -460,11 +475,18 @@ export const List = ({
                   <button
                     className="action-btn btn-teal"
                     disabled={
+                      !!generatingPdf ||
                       !user_active?.permissions.some((p) => p.name === 'products.find') ||
                       !user_active?.permissions.some((p) => p.name === 'products.update')
                     }
-                    onClick={() =>
-                      setShowTransforMenu(showTransforMenu === product.id ? null : product.id)
+                    onClick={(event) =>
+                      toggleMenu(
+                        showTransforMenu,
+                        setShowTransforMenu,
+                        setTransforAnchor,
+                        product.id,
+                        event,
+                      )
                     }
                   >
                     <Recycle size={18} strokeWidth={1.5} />
@@ -472,7 +494,11 @@ export const List = ({
                 </AppTooltip>
               )}
               {showTransforMenu === product.id && (
-                <div className="transfor-menu">
+                <FloatingMenu
+                  anchor={transforAnchor}
+                  onClose={() => setShowTransforMenu(null)}
+                  className="floating-menu-panel"
+                >
                   {product.technical_sheet.production_orders.map((production_order) => {
                     return (
                       <button
@@ -494,7 +520,7 @@ export const List = ({
                       </button>
                     )
                   })}
-                </div>
+                </FloatingMenu>
               )}
             </div>
           )}
@@ -504,6 +530,7 @@ export const List = ({
                 className="action-btn restore-btn"
                 hidden={!product.technical_sheet}
                 disabled={
+                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -521,13 +548,27 @@ export const List = ({
             </AppTooltip>
           )}
           {!product.deleted_at && product.technical_sheet?.uuid && product.original && (
-            <AppTooltip content="Descargar ficha de procesos" placement="top">
+            <AppTooltip
+              content={
+                generatingPdf === `process-${product.technical_sheet.uuid}`
+                  ? 'Generando ficha de procesos…'
+                  : 'Descargar ficha de procesos'
+              }
+              placement="top"
+            >
               <button
-                className="action-btn download-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                className={`action-btn download-btn ${generatingPdf === `process-${product.technical_sheet.uuid}` ? 'action-btn-processing' : ''}`}
+                disabled={
+                  !!generatingPdf ||
+                  !user_active?.permissions.some((p) => p.name === 'products.find')
+                }
                 onClick={() => openProcessPdf(product.technical_sheet.uuid)}
               >
-                <FileDown size={18} strokeWidth={1.5} />
+                {generatingPdf === `process-${product.technical_sheet.uuid}` ? (
+                  <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
+                ) : (
+                  <FileDown size={18} strokeWidth={1.5} />
+                )}
               </button>
             </AppTooltip>
           )}
@@ -564,26 +605,26 @@ export const List = ({
     {
       title: 'Información del Producto',
       columns: [
-        { key: 'id', label: '#' },
-        { key: 'code', label: 'Referencia' },
-        { key: 'trademark', label: 'Marca' },
-        { key: 'group', label: 'Grupo' },
-        { key: 'category', label: 'Categoría' },
-        { key: 'subcategory', label: 'Subcategoría' },
+        { key: 'id', label: '#', sortable: true },
+        { key: 'code', label: 'Referencia', sortable: true },
+        { key: 'trademark', label: 'Marca', sortable: true },
+        { key: 'group', label: 'Grupo', sortable: true },
+        { key: 'category', label: 'Categoría', sortable: true },
+        { key: 'subcategory', label: 'Subcategoría', sortable: true },
       ],
     },
     {
       title: 'Información de la Ficha Técnica',
       columns: [
-        { key: 'technical_sheet_code', label: 'Código' },
-        { key: 'technical_sheet_consecutive', label: 'Consecutivo' },
-        { key: 'technical_sheet_collection', label: 'Colección' },
+        { key: 'technical_sheet_code', label: 'Código', sortable: true },
+        { key: 'technical_sheet_consecutive', label: 'Consecutivo', sortable: true },
+        { key: 'technical_sheet_collection', label: 'Colección', sortable: true },
         { key: 'technical_sheet_photo_d', label: 'Foto Delantera' },
         { key: 'technical_sheet_photo_t', label: 'Foto Trasera' },
-        { key: 'technical_sheet_garment_type', label: 'Tipo Prenda' },
-        { key: 'technical_sheet_wash_tone', label: 'Tono Lavado' },
-        { key: 'technical_sheet_boot_type', label: 'Tipo Bota' },
-        { key: 'technical_sheet_status', label: 'Estado' },
+        { key: 'technical_sheet_garment_type', label: 'Tipo Prenda', sortable: true },
+        { key: 'technical_sheet_wash_tone', label: 'Tono Lavado', sortable: true },
+        { key: 'technical_sheet_boot_type', label: 'Tipo Bota', sortable: true },
+        { key: 'technical_sheet_status', label: 'Estado', sortable: true },
       ],
     },
     {
@@ -630,28 +671,9 @@ export const List = ({
     }
   }
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (!showEditMenu && !showProcessMenu) return
-
-      const clickedInsideMenu =
-        event.target.closest('.edit-menu') ||
-        event.target.closest('.process-submenu') ||
-        event.target.closest('.edit-btn')
-
-      if (!clickedInsideMenu) {
-        setShowEditMenu(null)
-        setShowProcessMenu(null)
-        setProcessMenuPosition(null)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showEditMenu, showProcessMenu])
+  if (!Array.isArray(processes)) {
+    return <PageSkeleton />
+  }
 
   return (
     <>
@@ -667,7 +689,10 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
+              disabled={
+                !!generatingPdf ||
+                !user_active?.permissions.some((p) => p.name === 'products.store')
+              }
               onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
             >
               <CirclePlus size={18} />
@@ -684,6 +709,9 @@ export const List = ({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />
+            {searchInput !== searched && (
+              <CSpinner size="sm" className="list-header-search-spinner" />
+            )}
           </div>
           <small className="text-muted font-inter">
             {data?.meta?.pagination?.total
@@ -726,7 +754,17 @@ export const List = ({
                       className={`text-center align-middle text-uppercase ${index === 5 || index === 14 ? 'group-divider' : ''}`}
                       style={thStyle}
                     >
-                      {column.label}
+                      {column.sortable ? (
+                        <div
+                          className="sortable-header sortable-header-arrows"
+                          onClick={() => handleSort(column.key)}
+                        >
+                          {column.label}
+                          <SortArrows active={params.column === column.key} dir={params.dir} />
+                        </div>
+                      ) : (
+                        column.label
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -735,21 +773,7 @@ export const List = ({
                 {loading || !formattedData ? (
                   <tr>
                     <td colSpan={columns.length + 1} className="py-5 border-0">
-                      <div className="d-flex flex-column align-items-center justify-content-center">
-                        <div className="data-loader-container mb-3">
-                          <div className="radar-circle"></div>
-                          <div className="radar-scanner"></div>
-                          <FileText size={30} className="text-primary radar-icon" />
-                        </div>
-                        <div className="loader-text-wrapper">
-                          <span className="loader-text">Cargando Datos...</span>
-                        </div>
-                        <div className="loader-dots">
-                          <span></span>
-                          <span></span>
-                          <span></span>
-                        </div>
-                      </div>
+                      <DataLoader />
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
@@ -812,44 +836,51 @@ export const List = ({
             </CFormSelect>
             registros por página
           </div>
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
               <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
               >
-                {p}
+                <ChevronsLeft size={14} />
               </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </div>
       </CCard>
       <ModalPhotoPreview photo={photoPreview} onClose={() => setPhotoPreview(null)} />
@@ -872,6 +903,7 @@ export const List = ({
               Selecciona el nuevo estado de la ficha técnica:
             </label>
             <Select
+              noOptionsMessage={noOptions('estados')}
               options={
                 Array.isArray(status)
                   ? status.map((item) => ({

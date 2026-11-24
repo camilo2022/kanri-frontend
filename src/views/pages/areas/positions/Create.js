@@ -48,7 +48,6 @@ const Create = ({ onChangeView, onSubmit, errors, areaId }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(formData)
           setValidated(true)
@@ -62,11 +61,12 @@ const Create = ({ onChangeView, onSubmit, errors, areaId }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Cargos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }

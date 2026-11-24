@@ -28,6 +28,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -74,7 +75,6 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -95,11 +95,12 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -299,6 +300,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={
                 paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??

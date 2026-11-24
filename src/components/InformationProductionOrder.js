@@ -6,6 +6,7 @@ import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
+import noOptions from '@/utils/noOptions'
 
 const EditableField = ({ label, is_required = true, editing, display, editor, error, valid }) => {
   return (
@@ -402,7 +403,7 @@ const InformationProductionOrder = ({
               </div>
             </CCol>
             <CCol md={formData.production_place === 'SATELITE' ? 4 : 8}>
-              <div className="d-flex flex-column gap-2">
+              <div className="d-flex flex-column gap-1">
                 <CFormLabel className="font-inter mb-0">Colección</CFormLabel>
                 <span
                   className={`editable-field-disabled input-custom ${
@@ -421,6 +422,7 @@ const InformationProductionOrder = ({
                 valid={formData?.production_place !== '' && validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('lugares de producción')}
                     ref={(el) => (inputRefs.current.production_place = el)}
                     name="production_place"
                     value={
@@ -493,6 +495,7 @@ const InformationProductionOrder = ({
                   valid={formData?.supplier_id !== '' && validated}
                   editor={
                     <Select
+                      noOptionsMessage={noOptions('proveedores')}
                       ref={(el) => (inputRefs.current.supplier_id = el)}
                       name="supplier_id"
                       value={
@@ -618,6 +621,7 @@ const InformationProductionOrder = ({
                 valid={formData?.status !== '' && validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('estados')}
                     ref={(el) => (inputRefs.current.status = el)}
                     name="status"
                     value={status_orders?.find((option) => option.value === formData?.status)}
@@ -659,7 +663,7 @@ const InformationProductionOrder = ({
               />
             </CCol>
             <CCol md={3}>
-              <div className="d-flex flex-column gap-2">
+              <div className="d-flex flex-column gap-1">
                 <CFormLabel className="font-inter mb-0">¿Tela Bolsillo?</CFormLabel>
                 <div
                   className={`editable-field input-custom ${validated && (errors?.pocket_fabric ? 'is-invalid' : 'is-valid')} ${!formData?.pocket_fabric && 'placeholder'}`}
@@ -667,6 +671,7 @@ const InformationProductionOrder = ({
                   <div className="d-flex align-items-center justify-content-between w-100">
                     <CFormCheck
                       id="pocket_fabric"
+                      className="editable-field-check-input"
                       label="¿Tela bolsillo?"
                       checked={!!formData?.pocket_fabric}
                       onChange={(e) => handleChange('pocket_fabric', e.target.checked)}
@@ -705,6 +710,7 @@ const InformationProductionOrder = ({
                 valid={formData?.fabric_id !== '' && validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('telas')}
                     ref={(el) => (inputRefs.current.fabric = el)}
                     name="fabric_id"
                     value={fabrics?.[formData?.fabric_id] ?? null}
@@ -754,11 +760,12 @@ const InformationProductionOrder = ({
                 valid={formData?.color_id !== '' && validated}
                 editor={
                   <Select
+                    noOptionsMessage={noOptions('colores')}
                     ref={(el) => (inputRefs.current.color = el)}
                     name="color_id"
                     value={
                       fabrics && formData?.fabric_id
-                        ? (fabrics[formData.fabric_id].data.color_id
+                        ? (fabrics?.[formData.fabric_id]?.data?.color_id
                             ?.map((item) => ({
                               label: `${item.settings?.code ?? ''} - ${item.name}`,
                               value: item.id,
@@ -823,7 +830,7 @@ const InformationProductionOrder = ({
                   value={
                     !!formData?.observation ? formData?.observation : production_order?.observation
                   }
-                  onChange={(e) => handleChange('observation', e.target.value)}
+                  onChange={(e) => handleChange('observation', e.target.value.toUpperCase())}
                   invalid={!!errors?.observation}
                   valid={!errors?.observation && formData?.observation !== '' && validated}
                   className={`font-montserrat input-custom editable-field-textarea ${validated && (errors?.observation ? 'is-invalid' : 'is-valid')} ${!formData?.observation && 'placeholder'}`}

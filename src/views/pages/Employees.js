@@ -232,6 +232,7 @@ const Employees = () => {
 
   const findRole = async (id) => {
     try {
+      setPermissions(null)
       const response = await RolesService.find(id)
       setRole(response.data.role)
       setPermissions(response.data.role.permissions)

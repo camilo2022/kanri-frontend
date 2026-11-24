@@ -1,7 +1,15 @@
 import api from '../../../API/api'
 import { getConfig } from '../../../axiosConfig'
 import React, { useEffect, useState, useMemo, useRef } from 'react'
-import { CCard, CSpinner, CButton, CFormLabel, CBadge } from '@coreui/react'
+import {
+  CCard,
+  CSpinner,
+  CButton,
+  CFormLabel,
+  CBadge,
+  CPagination,
+  CPaginationItem,
+} from '@coreui/react'
 import {
   FileChartColumn,
   ArrowDownUp,
@@ -15,12 +23,14 @@ import {
   Minus,
   FileSpreadsheet,
   Download,
-  LoaderCircle,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronLeft,
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import LoadingForm from '@/components/LoadingForm'
+import PageSkeleton from '@/components/PageSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
@@ -31,10 +41,57 @@ import { es } from 'date-fns/locale/es'
 import 'react-datepicker/dist/react-datepicker.css'
 import { thStyle } from '@/components/StyleManagementCollection'
 import get from 'lodash/get'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import noOptions from '@/utils/noOptions'
 
 registerLocale('es', es)
 
-export const Show = ({
+export const ReportPagination = ({ pagination, onChange }) => {
+  const { current_page: currentPage, total_pages: totalPages } = pagination
+  let start = Math.max(1, currentPage - 2)
+  const end = Math.min(totalPages, start + 4)
+  start = Math.max(1, end - 4)
+  const pages = Array.from({ length: end - start + 1 }, (_, index) => start + index)
+
+  return (
+    <div className="list-footer font-poppins">
+      <div className="text-muted small">
+        Página {currentPage} de {totalPages} · {pagination.per_page} referencias por página
+      </div>
+      <CPagination size="sm" aria-label="Navegación de páginas">
+        <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(1)}>
+          <ChevronsLeft size={14} />
+        </CPaginationItem>
+        <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(currentPage - 1)}>
+          <ChevronLeft size={14} />
+        </CPaginationItem>
+        {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+        {pages.map((page) => (
+          <CPaginationItem
+            className="cursor-pointer"
+            key={page}
+            active={page === currentPage}
+            onClick={() => page !== currentPage && onChange(page)}
+          >
+            {page}
+          </CPaginationItem>
+        ))}
+        {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+        <CPaginationItem
+          disabled={currentPage === totalPages}
+          onClick={() => onChange(currentPage + 1)}
+        >
+          <ChevronRight size={14} />
+        </CPaginationItem>
+        <CPaginationItem disabled={currentPage === totalPages} onClick={() => onChange(totalPages)}>
+          <ChevronsRight size={14} />
+        </CPaginationItem>
+      </CPagination>
+    </div>
+  )
+}
+
+const Show = ({
   reports,
   loading,
   loading_export,
@@ -53,8 +110,11 @@ export const Show = ({
   data_fields,
   setDataFields,
   data_levels,
+  pagination,
 }) => {
   const user_active = useSelector((state) => state.user)
+  const [lastPayload, setLastPayload] = useState(null)
+  useScrollTopOnPageChange(pagination?.current_page)
 
   const [catalogsData, setCatalogsData] = useState({})
 
@@ -359,7 +419,11 @@ export const Show = ({
       }
 
       setOpenRows([])
-      await generateReport(selectedReport.value, payload)
+      setLastPayload(payload)
+      await generateReport(
+        selectedReport.value,
+        report?.settings?.paginate ? { ...payload, page: 1 } : payload,
+      )
 
       Toast.fire({
         icon: 'success',
@@ -818,12 +882,7 @@ export const Show = ({
   }, [openFilterMenu])
 
   if (!reports) {
-    return (
-      <LoadingForm
-        title="Cargando Información"
-        subtitle="Un momento mientras se cargan las colecciones..."
-      />
-    )
+    return <PageSkeleton />
   }
 
   const activeFilterCount = visibleFilterKeys.filter((key) => {
@@ -841,6 +900,10 @@ export const Show = ({
   }).length
 
   const getFilterOptions = (item, key) => {
+    if (Array.isArray(item.options)) {
+      return item.options
+    }
+
     if (item.data === 'processes') {
       const processes = getCatalogOptions(item, key)
 
@@ -865,6 +928,18 @@ export const Show = ({
     }
 
     return getCatalogOptions(item, key)
+  }
+
+  const changePage = async (page) => {
+    try {
+      setOpenRows([])
+      await generateReport(selectedReport.value, { ...lastPayload, page })
+    } catch (error) {
+      Toast.fire({
+        icon: 'error',
+        title: error?.errors?.['authorization'] || 'No fue posible cargar la página del reporte',
+      })
+    }
   }
 
   const toggleRow = (index) =>
@@ -910,7 +985,7 @@ export const Show = ({
     })
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -950,6 +1025,7 @@ export const Show = ({
             <>
               <div className="mb-3 animate-fade-in">
                 <Select
+                  noOptionsMessage={noOptions('reportes')}
                   options={
                     Array.isArray(reports)
                       ? reports
@@ -1059,11 +1135,7 @@ export const Show = ({
                         onClick={handleExportReport}
                         disabled={loading_export}
                       >
-                        {loading_export ? (
-                          <LoaderCircle size={14} className="animate-spin" />
-                        ) : (
-                          <Download size={14} />
-                        )}
+                        {loading_export ? <CSpinner size="sm" /> : <Download size={14} />}
                         <span>{loading_export ? 'Generando Excel...' : 'Descargar Excel'}</span>
                       </CButton>
                     </>
@@ -1151,6 +1223,7 @@ export const Show = ({
                                 </div>
 
                                 <Select
+                                  noOptionsMessage={noOptions('opciones')}
                                   className="font-inter"
                                   options={options.map((item) => ({
                                     value: item.id,
@@ -1594,6 +1667,7 @@ export const Show = ({
 
                             {item.type === 'select' && item.data === 'processes' && (
                               <Select
+                                noOptionsMessage={noOptions(`opciones de ${item.label}`)}
                                 options={getFilterOptions(item, key)}
                                 value={getSelectedOptions(item, key)}
                                 onChange={(selectedOptions) =>
@@ -1766,6 +1840,7 @@ export const Show = ({
 
                             {item.type === 'select' && item.data !== 'processes' && (
                               <Select
+                                noOptionsMessage={noOptions(`opciones de ${item.label}`)}
                                 options={getFilterOptions(item, key)}
                                 value={getSelectedOptions(item, key)}
                                 onChange={(selectedOptions) =>
@@ -2058,7 +2133,9 @@ export const Show = ({
                                         color: 'var(--kanri-gray-600)',
                                       }}
                                     >
-                                      {data.length} {data.length === 1 ? 'registro' : 'registros'}
+                                      {pagination
+                                        ? `${pagination.total} ${pagination.total === 1 ? 'referencia' : 'referencias'}`
+                                        : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
                                     </CBadge>
                                   </div>
                                 </div>
@@ -2148,6 +2225,9 @@ export const Show = ({
                           </tbody>
                         </table>
                       </div>
+                    )}
+                    {pagination?.total_pages > 1 && (
+                      <ReportPagination pagination={pagination} onChange={changePage} />
                     )}
                   </div>
                 </div>

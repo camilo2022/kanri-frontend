@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import ManagementCollectionTechnicalSheetRow from './ManegementCollectionTechnicalSheetRow'
 
 const ManagementCollectionTechnicalSheetBody = ({
@@ -20,42 +20,29 @@ const ManagementCollectionTechnicalSheetBody = ({
   errors,
   typologies,
 }) => {
-  const rows = useMemo(() => {
-    return Object.values(technical_sheets).map((sheet, index) => (
-      <ManagementCollectionTechnicalSheetRow
-        key={sheet.id}
-        sheetId={sheet.id}
-        sheet={sheet}
-        trademark={trademark}
-        category={category}
-        subcategory={subcategory}
-        setData={setData}
-        garmentTypes={garmentTypes}
-        washTones={washTones}
-        bootTypes={bootTypes}
-        supplyTypes={supplyTypes}
-        processes={processes}
-        supplies={supplies}
-        onOpenModal={onOpenModal}
-        modified={modified[sheet.id]}
-        setModified={setModified}
-        validated={validated?.[sheet.id]}
-        errors={errors?.[sheet.id]}
-        typologies={typologies}
-      />
-    ))
-  }, [
-    technical_sheets,
-    garmentTypes,
-    washTones,
-    bootTypes,
-    supplyTypes,
-    processes,
-    supplies,
-    validated,
-    errors,
-  ])
-
-  return <>{rows}</>
+  return Object.values(technical_sheets).map((sheet) => (
+    <ManagementCollectionTechnicalSheetRow
+      key={sheet.id}
+      sheetId={sheet.id}
+      sheet={sheet}
+      trademarkId={trademark.id}
+      categoryId={category.id}
+      subcategoryId={subcategory.id}
+      setData={setData}
+      garmentTypes={garmentTypes}
+      washTones={washTones}
+      bootTypes={bootTypes}
+      supplyTypes={supplyTypes}
+      processes={processes}
+      supplies={supplies}
+      onOpenModal={onOpenModal}
+      modified={modified[sheet.id]}
+      setModified={setModified}
+      validated={validated?.[sheet.id]}
+      errors={errors?.[sheet.id]}
+      typologies={typologies}
+    />
+  ))
 }
+
 export default React.memo(ManagementCollectionTechnicalSheetBody)

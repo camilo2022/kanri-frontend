@@ -19,6 +19,7 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
 const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -60,7 +61,6 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const response = await onSubmit(permission.id, formData)
           setValidated(true)
@@ -76,11 +76,12 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Permisos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -220,6 +221,7 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('roles')}
               name="role_id"
               value={
                 roleOptions.find((opt) => String(opt.value) === String(formData.role_id)) ?? null

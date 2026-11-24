@@ -22,7 +22,7 @@
 import { useState, useEffect } from 'react'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import FloatingScrollbar from '../components/FloatingScrollbar'
-import { CButton, CCard, CCardBody, CCardText, CCardTitle } from '@coreui/react'
+import ErrorScreen from '../components/ErrorScreen'
 import { useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import setupInterceptors from '../API/interceptors'
@@ -74,34 +74,11 @@ const DefaultLayout = () => {
 
   useEffect(() => {
     if (serverError) {
-      setError(true)
+      setError(serverError)
     }
   }, [serverError])
 
-  const serverErrorCard = (
-    <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
-      <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
-        <CCardBody>
-          <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
-            500
-          </CCardTitle>
-          <CCardText className="fs-5 fw-bold font-poppins">Error en el Sistema</CCardText>
-          <div className="d-flex flex-column gap-2">
-            <CButton
-              style={{ background: '#24247F', color: 'white' }}
-              className="font-poppins"
-              onClick={() => window.location.reload()}
-            >
-              Recargar
-            </CButton>
-            <CButton color="secondary" variant="outline" href="/dashboard" className="font-poppins">
-              Ir al inicio
-            </CButton>
-          </div>
-        </CCardBody>
-      </CCard>
-    </div>
-  )
+  const serverErrorCard = <ErrorScreen code={error} />
 
   const showsContent =
     !!user &&
@@ -113,78 +90,15 @@ const DefaultLayout = () => {
   }
 
   if (!user) {
-    return (
-      <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
-        <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
-          <CCardBody>
-            <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
-              401
-            </CCardTitle>
-            <CCardText className="fs-5 fw-bold font-poppins">No autenticado</CCardText>
-            <CCardText style={{ color: '#C3C6C6', fontSize: '12px' }} className="font-inter">
-              No estas autenticado para acceder a esta página
-            </CCardText>
-            <CButton
-              style={{ background: '#24247F', color: 'white' }}
-              href="/"
-              className="font-poppins"
-            >
-              Iniciar Sesión
-            </CButton>
-          </CCardBody>
-        </CCard>
-      </div>
-    )
+    return <ErrorScreen code="401" />
   }
 
   if (!hasAccess && currentPath !== '/dashboard' && currentPath !== '/profile') {
-    return (
-      <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
-        <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
-          <CCardBody>
-            <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
-              403
-            </CCardTitle>
-            <CCardText className="fs-5 fw-bold font-poppins">No autorizado</CCardText>
-            <CCardText style={{ color: '#C3C6C6', fontSize: '12px' }} className="font-inter">
-              No cuentas con el permiso para acceder a esta página
-            </CCardText>
-            <CButton
-              style={{ background: '#24247F', color: 'white' }}
-              href="/dashboard"
-              className="font-poppins"
-            >
-              Ir al inicio
-            </CButton>
-          </CCardBody>
-        </CCard>
-      </div>
-    )
+    return <ErrorScreen code="403" />
   }
 
   if (!routes.find((route) => route.path === currentPath)) {
-    return (
-      <div className="bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
-        <CCard style={{ width: '22rem' }} className="text-center p-4 gap-3">
-          <CCardBody>
-            <CCardTitle className="display-1 fw-bold font-poppins" style={{ color: '#24247F' }}>
-              404
-            </CCardTitle>
-            <CCardText className="fs-5 fw-bold font-poppins">Ruta no encontrada</CCardText>
-            <CCardText style={{ color: '#C3C6C6', fontSize: '12px' }} className="font-inter">
-              Esta ruta no esta registrada
-            </CCardText>
-            <CButton
-              style={{ background: '#24247F', color: 'white' }}
-              href="/dashboard"
-              className="font-poppins"
-            >
-              Volver al Inicio
-            </CButton>
-          </CCardBody>
-        </CCard>
-      </div>
-    )
+    return <ErrorScreen code="404" />
   }
 
   return (

@@ -33,6 +33,7 @@ import Select, { components } from 'react-select'
 import { tableSelectStyles, thStyle } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import noOptions from '@/utils/noOptions'
 
 const CustomValueContainer = ({ children, getValue, ...props }) => {
   const selected = getValue()
@@ -523,6 +524,7 @@ const ModalBuilderCurveProgramationManagement = ({
             <CCol md={4}>
               <CFormLabel className="fw-semibold text-secondary small">Marca(s)</CFormLabel>
               <Select
+                noOptionsMessage={noOptions('marcas')}
                 isMulti
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
@@ -596,6 +598,7 @@ const ModalBuilderCurveProgramationManagement = ({
             <CCol md={4}>
               <CFormLabel className="fw-semibold text-secondary small">Categoría(s)</CFormLabel>
               <Select
+                noOptionsMessage={noOptions('categorías')}
                 isMulti
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
@@ -626,6 +629,7 @@ const ModalBuilderCurveProgramationManagement = ({
             <CCol md={4}>
               <CFormLabel className="fw-semibold text-secondary small">Subcategoría(s)</CFormLabel>
               <Select
+                noOptionsMessage={noOptions('subcategorías')}
                 isMulti
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}

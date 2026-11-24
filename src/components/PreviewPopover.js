@@ -43,7 +43,7 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
     updateSheetField(field, {
       file,
       photo_type_id: 3,
-      photo_subtype_id: 9,
+      photo_subtype_id: 11,
     })
 
     setPreview(localUrl)
@@ -186,7 +186,6 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                 className="w-100 h-100"
                 style={{
                   display: 'block',
-                  opacity: isLocked ? 0.5 : 1,
                   cursor: isLocked ? 'not-allowed' : 'pointer',
                   position: 'relative',
                 }}
@@ -200,20 +199,22 @@ const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) 
                       style={{ display: 'block', background: 'var(--kanri-gray-200)' }}
                     />
 
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: 'rgba(0,0,0,0.45)',
-                        opacity: 0,
-                        transition: '0.2s',
-                        justifyContent: 'center',
-                        color: '#fff',
-                      }}
-                      className="preview-overlay d-flex align-items-center fs-base fw-semibold"
-                    >
-                      Cambiar imagen
-                    </div>
+                    {!isLocked && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'rgba(0,0,0,0.45)',
+                          opacity: 0,
+                          transition: '0.2s',
+                          justifyContent: 'center',
+                          color: '#fff',
+                        }}
+                        className="preview-overlay d-flex align-items-center fs-base fw-semibold"
+                      >
+                        Cambiar imagen
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div

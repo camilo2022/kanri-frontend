@@ -34,6 +34,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
+import noOptions from '@/utils/noOptions'
 
 const Create = ({ onChangeView, onSubmit, errors, processes }) => {
   const saving = useSelector((state) => state.saving)
@@ -82,7 +83,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        setSentData(formData)
         try {
           const inf = {
             name: formData.name,
@@ -111,11 +111,12 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Procesos' })
         } catch (error) {
+          setSentData(formData)
           setValidated(true)
         }
       } else {
         Toast.fire({
-          icon: 'error',
+          icon: 'info',
           title: 'Acción cancelada',
         })
       }
@@ -327,6 +328,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={
                 paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
@@ -371,6 +373,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('medidas de productividad')}
               name="productivity_measurement"
               value={
                 productivityMeasurementOptions.find(
@@ -518,6 +521,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             <ListTree size={15} /> Siguientes Procesos
           </CFormLabel>
           <Select
+            noOptionsMessage={noOptions('procesos')}
             isMulti
             name="after_processes"
             value={formData.after_processes}
@@ -560,6 +564,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <CInputGroup>
             <Select
+              noOptionsMessage={noOptions('opciones')}
               value={
                 subprocessFlowOptions.find(
                   (opt) => String(opt.value) === String(formData.subprocess_flow ?? ''),

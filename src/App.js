@@ -15,7 +15,8 @@
  */
 
 import React, { useEffect, useState } from 'react'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, useParams } from 'react-router-dom'
+import ErrorScreen from './components/ErrorScreen'
 import { useSelector } from 'react-redux'
 import PrivateRoute from './PrivateRoute'
 import AuthService from './services/auth.service'
@@ -30,6 +31,8 @@ const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 // Pages
 const Login = React.lazy(() => import('./views/pages/Login'))
+
+const ErrorPreview = () => <ErrorScreen code={useParams().code} />
 
 /**
  * Main Application Component
@@ -99,6 +102,7 @@ const App = () => {
 
   return (
     <Routes>
+      {import.meta.env.DEV && <Route path="/errores/:code" element={<ErrorPreview />} />}
       <Route path="/" element={token && valid ? <Navigate to={homePath(user)} /> : <Login />} />
       <Route
         path="/*"

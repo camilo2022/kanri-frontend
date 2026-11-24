@@ -14,16 +14,20 @@ import {
   CalendarClock,
   CalendarX,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   X,
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import LoadingForm from '@/components/LoadingForm'
+import ManagementSkeleton from '@/components/ManagementSkeleton'
+import CollectionSkeleton from '@/components/CollectionSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
 import ManagementProductionOrders from '@/components/ManagementProductionOrders'
 import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCurveProgramationManagement'
+import noOptions from '@/utils/noOptions'
 
 const ReferencesPanel = memo(
   ({ icon: Icon, label, title, tone, groups, open, onToggle, search, onPick }) => {
@@ -119,7 +123,7 @@ const ReferencesPanel = memo(
   },
 )
 
-const SearchBar = memo(({ value, onSearch }) => {
+const SearchBar = memo(({ value, onSearch, loading }) => {
   const [text, setText] = useState(value)
 
   useEffect(() => {
@@ -137,26 +141,159 @@ const SearchBar = memo(({ value, onSearch }) => {
       <Search size={16} className="management-search-icon" />
       <CFormInput
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => setText(e.target.value.toUpperCase())}
         placeholder="Buscar por referencia"
         className="font-inter"
       />
-      {text && (
-        <button
-          type="button"
-          className="management-search-clear"
-          aria-label="Limpiar búsqueda"
-          onClick={() => {
-            setText('')
-            onSearch('')
-          }}
-        >
-          <X size={14} />
-        </button>
+      {loading || text.trim() !== value.trim() ? (
+        <CSpinner size="sm" className="list-header-search-spinner" />
+      ) : (
+        text && (
+          <button
+            type="button"
+            className="management-search-clear"
+            aria-label="Limpiar búsqueda"
+            onClick={() => {
+              setText('')
+              onSearch('')
+            }}
+          >
+            <X size={14} />
+          </button>
+        )
       )}
     </div>
   )
 })
+
+const BrandRow = ({
+  trademark_tabs,
+  trademarks,
+  selectedTrademark,
+  onSelect,
+  search,
+  onSearch,
+  searching,
+}) => {
+  const scrollerRef = useRef(null)
+  const trackRef = useRef(null)
+  const [position, setPosition] = useState({ start: true, end: true })
+  const tabs = Object.values(trademark_tabs)
+
+  const measure = useCallback(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const { scrollLeft, scrollWidth, clientWidth } = scroller
+    setPosition({
+      start: scrollLeft <= 1,
+      end: scrollLeft + clientWidth >= scrollWidth - 1,
+    })
+  }, [])
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => measure())
+    if (scrollerRef.current) observer.observe(scrollerRef.current)
+    if (trackRef.current) observer.observe(trackRef.current)
+    return () => observer.disconnect()
+  }, [measure])
+
+  const move = (direction) => {
+    const scroller = scrollerRef.current
+    if (!scroller || !trackRef.current) return
+    const bounds = scroller.getBoundingClientRect()
+    const items = Array.from(trackRef.current.children).map((item) => {
+      const rect = item.getBoundingClientRect()
+      return {
+        left: scroller.scrollLeft + rect.left - bounds.left,
+        right: scroller.scrollLeft + rect.right - bounds.left,
+      }
+    })
+    const view_start = scroller.scrollLeft
+    const view_end = view_start + scroller.clientWidth
+    let target = 0
+
+    if (direction > 0) {
+      const cut = items.find((item) => item.right > view_end + 1)
+      target = cut ? cut.left : view_end
+    } else {
+      const first = items.find((item) => item.left >= view_start - 1)
+      const limit = (first ? first.left : view_start) - scroller.clientWidth
+      const start = items.find((item) => item.left >= limit - 1)
+      target = start ? start.left : 0
+    }
+
+    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+  }
+
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-1">
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <Bookmark className="text-kanri-navy" size={18} />
+          <span className="font-montserrat fw-bold text-dark" style={{ fontSize: '0.95rem' }}>
+            Marcas asociadas a la colección
+          </span>
+          {tabs.length > 0 && (
+            <span className="brand-row-range font-inter">
+              {tabs.length} {tabs.length === 1 ? 'marca' : 'marcas'}
+            </span>
+          )}
+        </div>
+        <SearchBar value={search} onSearch={onSearch} loading={searching} />
+      </div>
+      {tabs.length > 0 ? (
+        <div className="brand-row p-1 bg-white border rounded-3 shadow-sm mb-3 border-kanri">
+          {!position.start && (
+            <button
+              type="button"
+              className="brand-row-arrow brand-row-arrow-left"
+              aria-label="Marcas anteriores"
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          )}
+          <div ref={scrollerRef} className="brand-scroller" onScroll={measure}>
+            <CNav variant="pills" className="brand-track gap-1" ref={trackRef}>
+              {tabs.map((trademark) => {
+                const isEmpty = !trademarks[trademark.id]
+                const isSelected = selectedTrademark?.id === trademark.id && !isEmpty
+                return (
+                  <CNavItem key={trademark.id}>
+                    <CNavLink
+                      className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 text-nowrap transition-all trademark-link ${
+                        isSelected ? 'active-brand' : ''
+                      } ${isEmpty ? 'filter-empty' : ''}`}
+                      active={isSelected}
+                      disabled={isEmpty}
+                      onClick={() => onSelect(trademarks[trademark.id])}
+                    >
+                      {trademark.name}
+                    </CNavLink>
+                  </CNavItem>
+                )
+              })}
+            </CNav>
+          </div>
+          {!position.end && (
+            <button
+              type="button"
+              className="brand-row-arrow brand-row-arrow-right"
+              aria-label="Más marcas"
+              onClick={() => move(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="p-2 mb-3 bg-white border rounded-3 shadow-sm border-kanri text-muted font-inter small text-center">
+          No hay marcas disponibles en esta colección.
+        </div>
+      )}
+    </>
+  )
+}
 
 export const ProductionManagement = ({
   collection,
@@ -194,6 +331,7 @@ export const ProductionManagement = ({
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [selectedTrademark, setSelectedTrademark] = useState(null)
   const [search, setSearch] = useState('')
+  const [loadedSearch, setLoadedSearch] = useState('')
   const searched = useRef('')
   const [panel, setPanel] = useState(null)
   const toggleReady = useCallback((open) => setPanel(open ? 'ready' : null), [])
@@ -589,14 +727,16 @@ export const ProductionManagement = ({
 
     setSearch('')
     searched.current = ''
-    findCollection(selectedCollection.value)
+    findCollection(selectedCollection.value).finally(() => setLoadedSearch(''))
   }, [selectedCollection])
 
   useEffect(() => {
     if (!selectedCollection || search === searched.current) return
 
     searched.current = search
-    findCollection(selectedCollection.value, search ? { search } : undefined)
+    findCollection(selectedCollection.value, search ? { search } : undefined).finally(() => {
+      if (searched.current === search) setLoadedSearch(search)
+    })
   }, [search])
 
   useEffect(() => {
@@ -632,7 +772,7 @@ export const ProductionManagement = ({
     })
     if (!result.isConfirmed) {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
       return false
@@ -1051,19 +1191,14 @@ export const ProductionManagement = ({
       })
     } else {
       Toast.fire({
-        icon: 'error',
+        icon: 'info',
         title: 'Acción cancelada',
       })
     }
   }
 
   if (!Array.isArray(collections)) {
-    return (
-      <LoadingForm
-        title="Cargando Información"
-        subtitle="Un momento mientras se cargan las colecciones..."
-      />
-    )
+    return <ManagementSkeleton />
   }
 
   return (
@@ -1092,6 +1227,7 @@ export const ProductionManagement = ({
           <>
             <div className="mb-3 animate-fade-in">
               <Select
+                noOptionsMessage={noOptions('colecciones')}
                 options={collections}
                 value={selectedCollection}
                 onChange={setSelectedCollection}
@@ -1112,21 +1248,7 @@ export const ProductionManagement = ({
             </div>
           </>
         ) : !collection ? (
-          <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
-            <CSpinner
-              className="size-24 text-kanri-navy"
-              size="sm"
-              style={{ borderWidth: '3px' }}
-            />
-            <div className="d-flex flex-column text-start mt-4">
-              <span
-                className="font-montserrat small fw-bold text-kanri-navy"
-                style={{ letterSpacing: '0.3px' }}
-              >
-                Cargando colección...
-              </span>
-            </div>
-          </div>
+          <CollectionSkeleton />
         ) : (
           <div className="animate-fade-in">
             <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 p-md-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden border-kanri bg-kanri-gray-50">
@@ -1232,44 +1354,18 @@ export const ProductionManagement = ({
               />
             </div>
             <div className="mt-3">
-              <div className="d-flex align-items-center gap-2 mb-2 px-1">
-                <Bookmark className="text-kanri-navy" size={18} />
-                <span className="font-montserrat fw-bold text-dark" style={{ fontSize: '0.95rem' }}>
-                  Marcas asociadas a la colección
-                </span>
-              </div>
-              <CNav
-                variant="pills"
-                className="p-1 bg-white border rounded-3 shadow-sm d-flex gap-1 flex-nowrap overflow-x-auto mb-3 border-kanri"
-              >
-                {Object.values(trademark_tabs).length === 0 ? (
-                  <div className="p-2 text-muted font-inter small text-center">
-                    No hay marcas disponibles en esta colección.
-                  </div>
-                ) : (
-                  Object.values(trademark_tabs).map((trademark) => {
-                    const isEmpty = !trademarks[trademark.id]
-                    const isSelected = selectedTrademark?.id === trademark.id && !isEmpty
-                    return (
-                      <CNavItem key={trademark.id}>
-                        <CNavLink
-                          className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 transition-all trademark-link ${
-                            isSelected ? 'active-brand' : ''
-                          } ${isEmpty ? 'filter-empty' : ''}`}
-                          active={isSelected}
-                          disabled={isEmpty}
-                          onClick={() => {
-                            setSelectedTrademark(trademarks[trademark.id])
-                            setSelectedCategory(null)
-                          }}
-                        >
-                          {trademark.name}
-                        </CNavLink>
-                      </CNavItem>
-                    )
-                  })
-                )}
-              </CNav>
+              <BrandRow
+                trademark_tabs={trademark_tabs}
+                trademarks={trademarks}
+                selectedTrademark={selectedTrademark}
+                onSelect={(trademark) => {
+                  setSelectedTrademark(trademark)
+                  setSelectedCategory(null)
+                }}
+                search={search}
+                onSearch={setSearch}
+                searching={search !== loadedSearch}
+              />
               {selectedTrademark ? (
                 <>
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
@@ -1283,11 +1379,14 @@ export const ProductionManagement = ({
                       </span>
                     </div>
                   </div>
-                  <div className="d-flex flex-wrap align-items-center gap-2 mb-4">
+                  <div
+                    key={selectedTrademark.id}
+                    className="d-flex flex-wrap align-items-center gap-2 mb-4"
+                  >
                     {Object.values(
                       trademark_tabs[selectedTrademark.id]?.categories ??
                         selectedTrademark.categories,
-                    ).map((category) => {
+                    ).map((category, index) => {
                       const isEmpty =
                         !trademarks[selectedTrademark.id]?.categories[category.id] ||
                         !selectedTrademark.categories[category.id]
@@ -1304,10 +1403,11 @@ export const ProductionManagement = ({
                               setSelectedCategory(selectedTrademark.categories[category.id])
                             }
                           }}
-                          className={`border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold ${
+                          className={`border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold category-pill-in ${
                             isEmpty ? 'filter-empty' : ''
                           }`}
                           style={{
+                            animationDelay: `${index * 45}ms`,
                             backgroundColor: isCatSelected
                               ? 'var(--kanri-info-soft)'
                               : 'var(--kanri-gray-50)',
@@ -1324,99 +1424,123 @@ export const ProductionManagement = ({
                         </button>
                       )
                     })}
-                    {(selectedCategory || search) && (
-                      <SearchBar value={search} onSearch={setSearch} />
-                    )}
                   </div>
                   <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
-                      <div className="animate-fade-in d-flex flex-column gap-5">
+                      <div
+                        key={selectedCategory.id}
+                        className="smooth-transition d-flex flex-column gap-5"
+                      >
                         {selectedCategory &&
                         Object.values(selectedCategory.subcategories)?.length > 0 ? (
-                          <div className="d-flex flex-column gap-4 animate-fade-in">
-                            {Object.values(selectedCategory.subcategories).map((subcategory) => (
-                              <div
-                                key={subcategory.id}
-                                className="bg-white border rounded-3 border-kanri"
-                              >
+                          <div className="d-flex flex-column gap-4">
+                            {Object.values(selectedCategory.subcategories).map(
+                              (subcategory, index) => (
                                 <div
-                                  className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
-                                  style={{
-                                    borderBottom: '1px solid var(--kanri-gray-200)',
-                                    backgroundColor: 'var(--kanri-gray-50)',
-                                  }}
+                                  key={subcategory.id}
+                                  className="bg-white border rounded-3 border-kanri subcategory-card-in"
+                                  style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
                                 >
-                                  <div className="d-flex align-items-center text-center gap-2">
-                                    <span
-                                      className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
-                                      style={{ fontSize: '.88rem' }}
-                                    >
-                                      {subcategory.name}
-                                    </span>
+                                  <div
+                                    className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
+                                    style={{
+                                      borderBottom: '1px solid var(--kanri-gray-200)',
+                                      backgroundColor: 'var(--kanri-gray-50)',
+                                    }}
+                                  >
+                                    <div className="d-flex align-items-center text-center gap-2">
+                                      <span
+                                        className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+                                        style={{ fontSize: '.88rem' }}
+                                      >
+                                        {subcategory.name}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="table-responsive">
+                                    <ManagementProductionOrders
+                                      technical_sheets={subcategory.technical_sheets}
+                                      sizes={selectedTrademark.sizes}
+                                      onCreateOrder={handleCreateOrder}
+                                      onDeleteOrder={handleDeleteOrder}
+                                      onOrderChange={handleOrderChange}
+                                      onReassignmentsChange={handleReassignmentsChange}
+                                      production_changes={productionChanges}
+                                      production_reassignments={productionReassignments}
+                                      fabrics={fabrics}
+                                      suppliers={suppliers}
+                                      products={products}
+                                      fetchProducts={fetchProducts}
+                                      aux_trademarks={aux_trademarks}
+                                      errors_create={errors_create}
+                                      createProduct={createProduct}
+                                      getCurveActualized={getCurveActualized}
+                                      getProductionChanges={getProductionChanges}
+                                      onDeleteReassignment={handleDeleteReassignment}
+                                      productionOriginReassignments={productionOriginReassignments}
+                                      errors={errors}
+                                      opt_status={opt_status}
+                                      builders={builders}
+                                      processes={processes}
+                                      hasReassignment={hasReassignment}
+                                      setHasReassignment={setHasReassignment}
+                                      priority_checks={priority_checks}
+                                      priority_levels={priority_levels}
+                                      priority_rules={priority_rules}
+                                      unworked_dates={unworked_dates}
+                                      worked_processes={worked_processes}
+                                    />
                                   </div>
                                 </div>
-                                <div className="table-responsive">
-                                  <ManagementProductionOrders
-                                    technical_sheets={subcategory.technical_sheets}
-                                    sizes={selectedTrademark.sizes}
-                                    onCreateOrder={handleCreateOrder}
-                                    onDeleteOrder={handleDeleteOrder}
-                                    onOrderChange={handleOrderChange}
-                                    onReassignmentsChange={handleReassignmentsChange}
-                                    production_changes={productionChanges}
-                                    production_reassignments={productionReassignments}
-                                    fabrics={fabrics}
-                                    suppliers={suppliers}
-                                    products={products}
-                                    fetchProducts={fetchProducts}
-                                    aux_trademarks={aux_trademarks}
-                                    errors_create={errors_create}
-                                    createProduct={createProduct}
-                                    getCurveActualized={getCurveActualized}
-                                    getProductionChanges={getProductionChanges}
-                                    onDeleteReassignment={handleDeleteReassignment}
-                                    productionOriginReassignments={productionOriginReassignments}
-                                    errors={errors}
-                                    opt_status={opt_status}
-                                    builders={builders}
-                                    processes={processes}
-                                    hasReassignment={hasReassignment}
-                                    setHasReassignment={setHasReassignment}
-                                    priority_checks={priority_checks}
-                                    priority_levels={priority_levels}
-                                    priority_rules={priority_rules}
-                                    unworked_dates={unworked_dates}
-                                    worked_processes={worked_processes}
-                                  />
-                                </div>
-                              </div>
-                            ))}
+                              ),
+                            )}
                           </div>
                         ) : (
                           <div className="d-flex flex-column align-items-center text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed border-kanri">
-                            <p className="mb-3 small fw-medium">
-                              No se encontraron subcategorías asociadas a la categoría
-                              <span className="fw-bold">{selectedCategory.name}</span>.
-                            </p>
+                            {loadedSearch ? (
+                              <p className="mb-0 small fw-medium">
+                                No se encontró la referencia{' '}
+                                <span className="fw-bold">{loadedSearch}</span> en esta colección.
+                              </p>
+                            ) : (
+                              <p className="mb-0 small fw-medium">
+                                No se encontraron subcategorías asociadas a la categoría{' '}
+                                <span className="fw-bold">{selectedCategory.name}</span>.
+                              </p>
+                            )}
                           </div>
                         )}
                       </div>
                     ) : (
                       <div className="text-center py-5 text-muted font-inter">
-                        <p className="mb-0 small fw-medium">
-                          Selecciona una de las categorías para cargar las programaciones de
-                          producción.
-                        </p>
+                        {loadedSearch && !Object.keys(trademarks ?? {}).length ? (
+                          <p className="mb-0 small fw-medium">
+                            No se encontró la referencia{' '}
+                            <span className="fw-bold">{loadedSearch}</span> en esta colección.
+                          </p>
+                        ) : (
+                          <p className="mb-0 small fw-medium">
+                            Selecciona una de las categorías para cargar las programaciones de
+                            producción.
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
                 </>
               ) : (
                 <div className="mt-4 text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed">
-                  <p className="mb-0 small fw-medium">
-                    Selecciona una de las marcas de arriba para visualizar sus respectivas
-                    programaciones de producción.
-                  </p>
+                  {loadedSearch && !Object.keys(trademarks ?? {}).length ? (
+                    <p className="mb-0 small fw-medium">
+                      No se encontró la referencia <span className="fw-bold">{loadedSearch}</span>{' '}
+                      en esta colección.
+                    </p>
+                  ) : (
+                    <p className="mb-0 small fw-medium">
+                      Selecciona una de las marcas de arriba para visualizar sus respectivas
+                      programaciones de producción.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
