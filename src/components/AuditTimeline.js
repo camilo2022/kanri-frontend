@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CButton, CCard, CSpinner } from '@coreui/react'
+import { CBadge, CButton, CCard, CSpinner } from '@coreui/react'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -29,6 +29,14 @@ const EVENTS = {
   units: { label: 'Registró unidades', icon: Hash, className: 'audit-timeline-units' },
 }
 
+const ORIGINS = {
+  web: { label: 'Web', color: 'info' },
+  mobile: { label: 'Móvil', color: 'success' },
+  ai: { label: 'IA', color: 'primary' },
+  api: { label: 'API', color: 'secondary' },
+  system: { label: 'Sistema', color: 'dark' },
+}
+
 const dayLabel = (date) =>
   new Intl.DateTimeFormat('es-CO', {
     weekday: 'long',
@@ -47,6 +55,7 @@ const routeOf = (url) => (url ? url.replace(/^https?:\/\/[^/]+/, '') : null)
 
 const Item = ({ audit }) => {
   const event = EVENTS[audit.event] || EVENTS.updated
+  const origin = ORIGINS[audit.origin]
   const Icon = event.icon
 
   return (
@@ -63,6 +72,11 @@ const Item = ({ audit }) => {
                 {' · '}
                 <strong>{audit.record}</strong>
               </>
+            )}
+            {origin && (
+              <CBadge color={origin.color} className="ms-2">
+                {origin.label}
+              </CBadge>
             )}
           </span>
           <span className="audit-timeline-time">
