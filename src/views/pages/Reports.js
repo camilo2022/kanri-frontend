@@ -103,8 +103,7 @@ const Reports = () => {
     try {
       setLoadingExport(true)
       setErrors(null)
-      const response = await ReportsService.export_report(report_id, params, name)
-      setData(response.data)
+      await ReportsService.export_report(report_id, params, name)
     } catch (error) {
       setErrors(error?.errors || error)
       throw error

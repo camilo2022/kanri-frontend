@@ -6,6 +6,7 @@ import {
   CSpinner,
   CButton,
   CFormLabel,
+  CFormFeedback,
   CBadge,
   CPagination,
   CPaginationItem,
@@ -27,6 +28,12 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronLeft,
+  Search,
+  List,
+  CalendarDays,
+  Lock,
+  RotateCcw,
+  BadgeAlert,
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -46,7 +53,7 @@ import noOptions from '@/utils/noOptions'
 
 registerLocale('es', es)
 
-export const ReportPagination = ({ pagination, onChange }) => {
+export const ReportPagination = ({ pagination, onChange, unit }) => {
   const { current_page: currentPage, total_pages: totalPages } = pagination
   let start = Math.max(1, currentPage - 2)
   const end = Math.min(totalPages, start + 4)
@@ -56,7 +63,7 @@ export const ReportPagination = ({ pagination, onChange }) => {
   return (
     <div className="list-footer font-poppins">
       <div className="text-muted small">
-        Página {currentPage} de {totalPages} · {pagination.per_page} referencias por página
+        Página {currentPage} de {totalPages} · {pagination.per_page} {unit} por página
       </div>
       <CPagination size="sm" aria-label="Navegación de páginas">
         <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(1)}>
@@ -87,6 +94,32 @@ export const ReportPagination = ({ pagination, onChange }) => {
           <ChevronsRight size={14} />
         </CPaginationItem>
       </CPagination>
+    </div>
+  )
+}
+
+const FilterMenuRow = ({ filter, active, onToggle }) => {
+  return (
+    <div className={`report-filter-row ${active ? 'is-active' : ''}`}>
+      <List size={15} className="report-filter-row-icon" />
+      <span className="report-filter-row-label">{filter.label}</span>
+      {filter.locked && (
+        <span className="report-filter-row-lock">
+          <Lock size={11} strokeWidth={2.4} />
+          Por defecto
+        </span>
+      )}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={active}
+        aria-label={`${active ? 'Ocultar' : 'Mostrar'} ${filter.label}`}
+        className="report-filter-switch"
+        disabled={filter.locked}
+        onClick={onToggle}
+      >
+        <span />
+      </button>
     </div>
   )
 }
@@ -125,6 +158,7 @@ const Show = ({
   const [availableFields, setAvailableFields] = useState({})
   const [visibleFilterKeys, setVisibleFilterKeys] = useState([])
   const [openFilterMenu, setOpenFilterMenu] = useState(false)
+  const [filterSearch, setFilterSearch] = useState('')
   const [context, setContext] = useState(null)
   const [contextSelections, setContextSelections] = useState([])
   const [contextLevel, setContextLevel] = useState(0)
@@ -132,7 +166,10 @@ const Show = ({
 
   const filterMenuRef = useRef(null)
 
-  const getCatalog = async (key, dependencyValue = null) => {
+  const catalogKey = (model, params) =>
+    params ? `${model}?${new URLSearchParams(params).toString()}` : model
+
+  const getCatalog = async (key, dependencyValue = null, params = null) => {
     try {
       const modelConfig = Object.values(models).find((value) => value.model === key)
 
@@ -154,6 +191,7 @@ const Show = ({
 
       const response = await api.get(url, {
         ...getConfig(),
+        ...(params ? { params } : {}),
       })
 
       return response.data
@@ -188,7 +226,7 @@ const Show = ({
     const dependencyConfig = getDependencyConfig(item)
 
     if (!dependencyConfig) {
-      const catalog = catalogsData[config.model] || {}
+      const catalog = catalogsData[catalogKey(config.model, item.params)] || {}
 
       return Object.values(catalog).map((option) => ({
         value: option.id,
@@ -203,7 +241,7 @@ const Show = ({
     }
 
     const mergedCatalog = dependencyValues.reduce((acc, dependencyValue) => {
-      const cacheKey = `${config.model}_${dependencyValue}`
+      const cacheKey = `${catalogKey(config.model, item.params)}_${dependencyValue}`
 
       const catalog = catalogsData[cacheKey] || {}
 
@@ -219,7 +257,7 @@ const Show = ({
     }))
   }
 
-  const loadCatalog = async (key, dependencyValues = null) => {
+  const loadCatalog = async (key, dependencyValues = null, params = null) => {
     const values = Array.isArray(dependencyValues)
       ? dependencyValues
       : dependencyValues !== null && dependencyValues !== undefined
@@ -227,11 +265,12 @@ const Show = ({
         : [null]
 
     for (const dependencyValue of values) {
-      const cacheKey = dependencyValue !== null ? `${key}_${dependencyValue}` : key
+      const baseKey = catalogKey(key, params)
+      const cacheKey = dependencyValue !== null ? `${baseKey}_${dependencyValue}` : baseKey
 
       if (catalogsData[cacheKey]) continue
 
-      const res = await getCatalog(key, dependencyValue)
+      const res = await getCatalog(key, dependencyValue, params)
 
       const modelKey = Object.entries(models).find(([_, value]) => value.model === key)?.[0]
 
@@ -420,10 +459,7 @@ const Show = ({
 
       setOpenRows([])
       setLastPayload(payload)
-      await generateReport(
-        selectedReport.value,
-        report?.settings?.paginate ? { ...payload, page: 1 } : payload,
-      )
+      await generateReport(selectedReport.value, { ...payload, page: 1 })
 
       Toast.fire({
         icon: 'success',
@@ -535,14 +571,39 @@ const Show = ({
     })
   }
 
-  const availableFilterOptions = useMemo(() => {
-    return Object.entries(report?.settings?.filters || {})
-      .filter(([key, item]) => !visibleFilterKeys.includes(key))
-      .map(([key, item]) => ({
-        key,
-        label: item.label,
-      }))
-  }, [report, visibleFilterKeys])
+  const filterMenu = useMemo(() => {
+    const filters = report?.settings?.filters || {}
+    const text = filterSearch.trim().toLocaleLowerCase('es-ES')
+    const toOption = (key) => ({
+      key,
+      label: filters[key].label,
+      type: filters[key].type,
+      locked: filters[key].show_by_default === true,
+    })
+    const matches = (option) => !text || option.label.toLocaleLowerCase('es-ES').includes(text)
+
+    return {
+      total: Object.keys(filters).length,
+      visible: visibleFilterKeys
+        .filter((key) => filters[key])
+        .map(toOption)
+        .filter(matches),
+      available: Object.keys(filters)
+        .filter((key) => !visibleFilterKeys.includes(key))
+        .map(toOption)
+        .filter(matches),
+    }
+  }, [report, visibleFilterKeys, filterSearch])
+
+  const resetFilters = () => {
+    const filters = report?.settings?.filters || {}
+    const defaults = Object.keys(filters).filter((key) => filters[key].show_by_default)
+
+    setVisibleFilterKeys(defaults)
+    setSelectedFilters((prev) =>
+      Object.fromEntries(Object.entries(prev).filter(([key]) => defaults.includes(key))),
+    )
+  }
 
   const newFieldLabels = useMemo(() => {
     const generatedFields = new Set(data_fields || [])
@@ -645,7 +706,7 @@ const Show = ({
 
         if (config.param) continue
 
-        await loadCatalog(config.model)
+        await loadCatalog(config.model, null, filter.params)
       }
     }
 
@@ -673,7 +734,7 @@ const Show = ({
 
         if (!dependencyValues.length) continue
 
-        await loadCatalog(config.model, dependencyValues)
+        await loadCatalog(config.model, dependencyValues, filter.params)
       }
     }
 
@@ -898,6 +959,16 @@ const Show = ({
 
     return false
   }).length
+
+  const sortSelectedFirst = (options, key) => {
+    const values = selectedFilters[key] || []
+    const isSelected = (option) =>
+      option.options
+        ? option.options.some((child) => values.includes(child.value))
+        : values.includes(option.value)
+
+    return [...options.filter(isSelected), ...options.filter((option) => !isSelected(option))]
+  }
 
   const getFilterOptions = (item, key) => {
     if (Array.isArray(item.options)) {
@@ -1125,9 +1196,10 @@ const Show = ({
                         className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-change-filter"
                         size="sm"
                         onClick={handleGenerateReport}
+                        disabled={loading}
                       >
-                        <Filter size={14} />
-                        <span>Filtrar</span>
+                        {loading ? <CSpinner size="sm" /> : <Filter size={14} />}
+                        <span>{loading ? 'Filtrando...' : 'Filtrar'}</span>
                       </CButton>
                       <CButton
                         className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-save-changes"
@@ -1149,10 +1221,18 @@ const Show = ({
 
               <div
                 className={`bg-kanri-gray-50 p-3 rounded-2 bg-white position-relative  ${
-                  errors?.fields || errors?.filters ? 'report-config-error' : ''
+                  errors?.fields ||
+                  Object.keys(errors ?? {}).some((errorKey) => errorKey.startsWith('filters'))
+                    ? 'report-config-error'
+                    : ''
                 }`}
                 style={{
-                  border: `1px solid ${errors?.fields || errors?.filters ? 'var(--kanri-danger)' : 'var(--kanri-gray-200)'}`,
+                  border: `1px solid ${
+                    errors?.fields ||
+                    Object.keys(errors ?? {}).some((errorKey) => errorKey.startsWith('filters'))
+                      ? 'var(--kanri-danger)'
+                      : 'var(--kanri-gray-200)'
+                  }`,
                 }}
               >
                 {report?.settings?.context && hierarchy.length > 0 && (
@@ -1512,120 +1592,72 @@ const Show = ({
                       <CButton
                         size="sm"
                         className="report-config-button d-flex align-items-center gap-2 px-3 py-1"
-                        onClick={() => setOpenFilterMenu((prev) => !prev)}
+                        onClick={() => {
+                          setFilterSearch('')
+                          setOpenFilterMenu((prev) => !prev)
+                        }}
                         disabled={!!report?.settings?.context && !contextSelections?.[currentLevel]}
                       >
                         <SlidersHorizontal size={15} />
                         Configurar Filtros
+                        <span className="report-filter-count">{visibleFilterKeys.length}</span>
                       </CButton>
 
                       {openFilterMenu && (
-                        <div
-                          ref={filterMenuRef}
-                          className="position-absolute bg-white rounded-3 shadow-sm font-inter overflow-hidden"
-                          style={{
-                            top: 'calc(100% + 8px)',
-                            right: 0,
-                            width: '300px',
-                            maxWidth: 'calc(100vw - 2rem)',
-                            zIndex: 99999,
-                            border: '1px solid var(--kanri-gray-200)',
-                          }}
-                        >
-                          <div className="px-3 py-3 border-bottom bg-kanri-gray-50">
-                            <div
-                              className="fw-bold text-kanri-navy"
-                              style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}
-                            >
-                              FILTROS DEL REPORTE
+                        <div ref={filterMenuRef} className="report-filter-menu font-inter">
+                          <div className="report-filter-menu-header">
+                            <div className="d-flex align-items-center justify-content-between gap-2">
+                              <span className="report-filter-menu-title font-poppins">
+                                FILTROS DEL REPORTE
+                              </span>
+                              <span className="report-filter-menu-total">
+                                {visibleFilterKeys.length} de {filterMenu.total} en pantalla
+                              </span>
                             </div>
-
-                            <div className="text-muted mt-1 fs-xs">
-                              Selecciona los filtros que deseas aplicar
+                            <div className="report-filter-search">
+                              <Search size={15} className="report-filter-search-icon" />
+                              <input
+                                type="text"
+                                value={filterSearch}
+                                onChange={(e) => setFilterSearch(e.target.value)}
+                                placeholder="Buscar filtro..."
+                                aria-label="Buscar filtro"
+                              />
                             </div>
                           </div>
 
-                          <div
-                            style={{
-                              maxHeight: '320px',
-                              overflowY: 'auto',
-                              overflowX: 'hidden',
-                            }}
-                          >
-                            {availableFilterOptions.length > 0 ? (
-                              availableFilterOptions.map((filter) => {
-                                const isSelected = Object.prototype.hasOwnProperty.call(
-                                  selectedFilters,
-                                  filter.key,
-                                )
-
-                                return (
-                                  <button
+                          <div className="report-filter-menu-body">
+                            {filterMenu.visible.length > 0 && (
+                              <>
+                                <div className="report-filter-section">EN PANTALLA</div>
+                                {filterMenu.visible.map((filter) => (
+                                  <FilterMenuRow
                                     key={filter.key}
-                                    type="button"
-                                    className="w-100 border-0 d-flex align-items-center justify-content-between px-3 py-2 cursor-pointer"
-                                    style={{
-                                      fontSize: '0.78rem',
-                                      textAlign: 'left',
-                                      backgroundColor: isSelected
-                                        ? 'var(--kanri-gray-50)'
-                                        : 'var(--kanri-surface)',
-                                      transition: 'background-color 0.15s ease',
-                                    }}
-                                    onClick={() => {
-                                      if (isSelected) {
-                                        removeFilter(filter.key)
-                                      } else {
-                                        addFilter(filter.key)
-                                      }
-                                    }}
-                                    onMouseEnter={(e) => {
-                                      e.currentTarget.style.backgroundColor = 'var(--kanri-gray-50)'
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      e.currentTarget.style.backgroundColor = isSelected
-                                        ? 'var(--kanri-gray-50)'
-                                        : 'var(--kanri-surface)'
-                                    }}
-                                  >
-                                    <span
-                                      className="d-flex align-items-center gap-2"
-                                      style={{
-                                        color: isSelected
-                                          ? 'var(--kanri-navy-text)'
-                                          : 'var(--kanri-gray-600)',
-                                        fontWeight: isSelected ? 600 : 500,
-                                      }}
-                                    >
-                                      {filter.label}
-                                    </span>
-
-                                    <span
-                                      className="d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0"
-                                      style={{
-                                        backgroundColor: isSelected
-                                          ? 'var(--kanri-danger-soft)'
-                                          : 'var(--kanri-info-soft)',
-                                        color: isSelected
-                                          ? 'var(--kanri-danger)'
-                                          : 'var(--kanri-navy-text)',
-                                        transition: 'all 0.2s ease',
-                                      }}
-                                    >
-                                      {isSelected ? (
-                                        <X size={12} strokeWidth={2.5} />
-                                      ) : (
-                                        <Plus size={12} strokeWidth={2.5} />
-                                      )}
-                                    </span>
-                                  </button>
-                                )
-                              })
-                            ) : (
-                              <div className="px-3 py-4 text-center text-muted fs-xs">
-                                <div className="mb-1">No hay filtros disponibles</div>
-
-                                <small>Agrega filtros para configurar el reporte.</small>
+                                    filter={filter}
+                                    active
+                                    onToggle={() => removeFilter(filter.key)}
+                                  />
+                                ))}
+                              </>
+                            )}
+                            {filterMenu.available.length > 0 && (
+                              <>
+                                <div className="report-filter-section">DISPONIBLES</div>
+                                {filterMenu.available.map((filter) => (
+                                  <FilterMenuRow
+                                    key={filter.key}
+                                    filter={filter}
+                                    active={false}
+                                    onToggle={() => addFilter(filter.key)}
+                                  />
+                                ))}
+                              </>
+                            )}
+                            {!filterMenu.visible.length && !filterMenu.available.length && (
+                              <div className="report-filter-empty">
+                                {filterSearch
+                                  ? `No hay filtros que coincidan con «${filterSearch}»`
+                                  : 'Este reporte no tiene filtros configurados'}
                               </div>
                             )}
                           </div>
@@ -1634,13 +1666,14 @@ const Show = ({
                     </div>
                   </div>
                   <div className="font-inter">
-                    <div className="row g-3 align-items-end">
+                    <div className="row g-3 align-items-start">
                       {visibleFilterKeys.map((key) => {
                         const item = report?.settings?.filters?.[key]
 
                         if (!item) return null
 
                         const isDefault = item.show_by_default === true
+                        const filterError = errors?.[`filters.${key}`]
 
                         return (
                           <div key={key} className="col-12 col-md-3">
@@ -1668,7 +1701,7 @@ const Show = ({
                             {item.type === 'select' && item.data === 'processes' && (
                               <Select
                                 noOptionsMessage={noOptions(`opciones de ${item.label}`)}
-                                options={getFilterOptions(item, key)}
+                                options={sortSelectedFirst(getFilterOptions(item, key), key)}
                                 value={getSelectedOptions(item, key)}
                                 onChange={(selectedOptions) =>
                                   handleFilterChange(key, selectedOptions)
@@ -1768,9 +1801,11 @@ const Show = ({
                                     ...base,
                                     minHeight: '38px',
                                     height: '38px',
-                                    borderColor: state.hasValue
-                                      ? 'var(--kanri-navy-text)'
-                                      : 'var(--kanri-gray-200)',
+                                    borderColor: filterError
+                                      ? 'var(--kanri-danger)'
+                                      : state.hasValue
+                                        ? 'var(--kanri-navy-text)'
+                                        : 'var(--kanri-gray-200)',
                                     boxShadow: 'none',
                                     borderRadius: '0.375rem',
                                     fontSize: '0.82rem',
@@ -1841,7 +1876,7 @@ const Show = ({
                             {item.type === 'select' && item.data !== 'processes' && (
                               <Select
                                 noOptionsMessage={noOptions(`opciones de ${item.label}`)}
-                                options={getFilterOptions(item, key)}
+                                options={sortSelectedFirst(getFilterOptions(item, key), key)}
                                 value={getSelectedOptions(item, key)}
                                 onChange={(selectedOptions) =>
                                   handleFilterChange(key, selectedOptions)
@@ -1936,9 +1971,11 @@ const Show = ({
                                     ...base,
                                     minHeight: '38px',
                                     height: '38px',
-                                    borderColor: state.hasValue
-                                      ? 'var(--kanri-navy-text)'
-                                      : 'var(--kanri-gray-200)',
+                                    borderColor: filterError
+                                      ? 'var(--kanri-danger)'
+                                      : state.hasValue
+                                        ? 'var(--kanri-navy-text)'
+                                        : 'var(--kanri-gray-200)',
                                     boxShadow: 'none',
                                     borderRadius: '0.375rem',
                                     fontSize: '0.82rem',
@@ -2043,6 +2080,13 @@ const Show = ({
                                 calendarClassName="report-calendar"
                               />
                             )}
+
+                            <CFormFeedback invalid className={filterError ? 'd-block' : 'd-none'}>
+                              <div className="d-flex align-items-center gap-1">
+                                <BadgeAlert size={13} />
+                                <small className="font-inter">{filterError}</small>
+                              </div>
+                            </CFormFeedback>
                           </div>
                         )
                       })}
@@ -2058,6 +2102,26 @@ const Show = ({
                     backgroundColor: 'var(--kanri-surface)',
                   }}
                 >
+                  <div
+                    className="d-flex flex-wrap align-items-center gap-2 font-poppins modal-header-soft"
+                    style={{ padding: '14px 18px' }}
+                  >
+                    <span className="fw-bold fs-base" style={{ color: 'var(--kanri-gray-800)' }}>
+                      {report.name}
+                    </span>
+                    <CBadge
+                      shape="rounded-pill"
+                      className="px-2 py-1 font-inter fw-semibold fs-xs"
+                      style={{
+                        backgroundColor: 'var(--kanri-gray-100)',
+                        color: 'var(--kanri-gray-600)',
+                      }}
+                    >
+                      {pagination
+                        ? `${pagination.total} ${report?.settings?.source ? (pagination.total === 1 ? 'referencia' : 'referencias') : pagination.total === 1 ? 'registro' : 'registros'}`
+                        : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
+                    </CBadge>
+                  </div>
                   <div className="p-0">
                     {loading ? (
                       <div className="d-flex flex-column align-items-center justify-content-center p-5">
@@ -2110,38 +2174,6 @@ const Show = ({
                           }}
                         >
                           <thead>
-                            <tr className="font-poppins">
-                              <th
-                                colSpan={selectedFields.length}
-                                className="text-center align-middle modal-header-soft"
-                                style={{ ...thStyle, padding: '14px 18px' }}
-                              >
-                                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                  <div className="d-flex align-items-center gap-2">
-                                    <span
-                                      className="fw-bold fs-base"
-                                      style={{ color: 'var(--kanri-gray-800)' }}
-                                    >
-                                      {report.name}
-                                    </span>
-
-                                    <CBadge
-                                      shape="rounded-pill"
-                                      className="px-2 py-1 font-inter fw-semibold fs-xs"
-                                      style={{
-                                        backgroundColor: 'var(--kanri-gray-100)',
-                                        color: 'var(--kanri-gray-600)',
-                                      }}
-                                    >
-                                      {pagination
-                                        ? `${pagination.total} ${pagination.total === 1 ? 'referencia' : 'referencias'}`
-                                        : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
-                                    </CBadge>
-                                  </div>
-                                </div>
-                              </th>
-                            </tr>
-
                             <tr className="font-poppins">
                               {data_fields.map((field, index) => (
                                 <th
@@ -2226,10 +2258,16 @@ const Show = ({
                         </table>
                       </div>
                     )}
-                    {pagination?.total_pages > 1 && (
-                      <ReportPagination pagination={pagination} onChange={changePage} />
-                    )}
                   </div>
+                </div>
+              )}
+              {data && pagination?.total_pages > 1 && (
+                <div className="mt-3">
+                  <ReportPagination
+                    pagination={pagination}
+                    onChange={changePage}
+                    unit={report?.settings?.source ? 'referencias' : 'registros'}
+                  />
                 </div>
               )}
             </div>
