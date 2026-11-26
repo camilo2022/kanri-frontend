@@ -5391,6 +5391,248 @@ input[type='number']::-webkit-inner-spin-button {
     border-right: var(--cui-border-width) solid var(--cui-border-color) !important;
   }
 }
+.border-lg-end {
+  @media (min-width: 992px) {
+    border-right: var(--cui-border-width) solid var(--cui-border-color) !important;
+  }
+}
+
+// Ver perfil: portada azul como el inicio de sesión (degradado, ondas y la B), avatar montado sobre la portada,
+// botones de llave de IA y actualizar perfil, y pestañas abajo
+.profile-header {
+  border-radius: 18px;
+}
+
+.profile-cover {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(135deg, #17175a 0%, var(--kanri-navy) 45%, #1b3761 100%);
+}
+
+.profile-cover-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  path {
+    fill: rgba(255, 255, 255, 0.05);
+  }
+}
+
+.profile-cover-monogram {
+  position: absolute;
+  top: 12px;
+  right: 60px;
+  width: 320px;
+  opacity: 0.1;
+  filter: brightness(0) invert(1);
+  clip-path: inset(0 0 17% 0);
+  pointer-events: none;
+  user-select: none;
+}
+
+.profile-cover-title {
+  position: absolute;
+  top: 22px;
+  left: 30px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.profile-header-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: -56px;
+  padding: 0 1.25rem 1.25rem;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1.5rem;
+    padding: 0 2rem 1.25rem;
+  }
+}
+
+.profile-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: 5px solid var(--kanri-surface);
+  border-radius: 50%;
+  background-color: var(--kanri-navy);
+  box-shadow: 0 8px 20px rgba(23, 23, 90, 0.25);
+  color: #ffffff;
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+.profile-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+
+  > * {
+    flex: 1;
+  }
+
+  @media (min-width: 768px) {
+    width: auto;
+    margin-left: auto;
+    padding-bottom: 0.35rem;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+.profile-key-button,
+.profile-key-button:hover,
+.profile-key-button:focus,
+.profile-key-button:active {
+  height: 100%;
+  border: 1.5px solid var(--kanri-navy-text) !important;
+  background-color: var(--kanri-surface) !important;
+  color: var(--kanri-navy-text) !important;
+}
+
+.profile-key-button:hover {
+  background-color: var(--kanri-info-soft) !important;
+}
+
+.profile-key-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1060;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 380px;
+  max-width: calc(100vw - 2.5rem);
+  padding: 16px;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 14px;
+  background-color: var(--kanri-surface);
+  box-shadow: 0 18px 40px rgba(20, 20, 60, 0.18);
+  animation: list-row-fade-in 0.18s ease both;
+
+  @media (min-width: 768px) {
+    right: 0;
+    left: auto;
+  }
+}
+
+.profile-key-title {
+  color: var(--kanri-navy-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.profile-key-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--kanri-gray-300);
+  border-radius: 10px;
+  background-color: var(--kanri-gray-50);
+  color: var(--kanri-gray-900);
+  font-size: 0.85rem;
+}
+
+.profile-key-dots {
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+}
+
+.profile-key-action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 10px;
+  background-color: var(--kanri-surface);
+  color: var(--kanri-navy-text);
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--kanri-info-soft);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.danger {
+    border-color: var(--kanri-danger-soft);
+    background-color: var(--kanri-danger-soft);
+    color: var(--kanri-danger);
+  }
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0 1rem;
+  border-top: 1px solid var(--kanri-gray-200);
+  white-space: nowrap;
+
+  @media (min-width: 768px) {
+    padding: 0 2rem;
+  }
+}
+
+.profile-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 50px;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--kanri-gray-500);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    color: var(--kanri-navy-text);
+  }
+
+  &.active {
+    border-bottom-color: var(--kanri-navy-text);
+    color: var(--kanri-navy-text);
+    font-weight: 600;
+  }
+}
+
+.profile-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 4px;
+}
 
 // Ficha del empleado: filas de etiqueta y valor separadas por una línea punteada; la etiqueta tiene ancho fijo desde sm
 .employee-detail-row {
