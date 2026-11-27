@@ -33,7 +33,6 @@ import {
   Recycle,
   ChartNetwork,
   History,
-  Hourglass,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
@@ -59,8 +58,7 @@ export const List = ({
   errors,
   status,
   updateTechnicalSheet,
-  openProcessPdf,
-  generatingPdf,
+  openPdf,
 }) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
@@ -261,8 +259,7 @@ export const List = ({
             <AuditTimelineButton
               permission="products.audit"
               disabled={
-                !!generatingPdf ||
-                (!product.has_audits && !(product.original && product.technical_sheet_has_audits))
+                !product.has_audits && !(product.original && product.technical_sheet_has_audits)
               }
               onClick={(event) =>
                 product.original && product.technical_sheet
@@ -326,7 +323,6 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
-                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
@@ -432,7 +428,6 @@ export const List = ({
                 className="action-btn show-btn"
                 hidden={product.technical_sheet}
                 disabled={
-                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -455,7 +450,6 @@ export const List = ({
                 className="action-btn gestion-btn"
                 hidden={!product.technical_sheet}
                 disabled={
-                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -476,7 +470,6 @@ export const List = ({
                   <button
                     className="action-btn btn-teal"
                     disabled={
-                      !!generatingPdf ||
                       !user_active?.permissions.some((p) => p.name === 'products.find') ||
                       !user_active?.permissions.some((p) => p.name === 'products.update')
                     }
@@ -531,7 +524,6 @@ export const List = ({
                 className="action-btn restore-btn"
                 hidden={!product.technical_sheet}
                 disabled={
-                  !!generatingPdf ||
                   !user_active?.permissions.some((p) => p.name === 'products.find') ||
                   !user_active?.permissions.some((p) => p.name === 'products.update')
                 }
@@ -549,27 +541,13 @@ export const List = ({
             </AppTooltip>
           )}
           {!product.deleted_at && product.technical_sheet?.uuid && product.original && (
-            <AppTooltip
-              content={
-                generatingPdf === `process-${product.technical_sheet.uuid}`
-                  ? 'Generando ficha de procesos…'
-                  : 'Descargar ficha de procesos'
-              }
-              placement="top"
-            >
+            <AppTooltip content="Descargar ficha de procesos" placement="top">
               <button
-                className={`action-btn download-btn ${generatingPdf === `process-${product.technical_sheet.uuid}` ? 'action-btn-processing' : ''}`}
-                disabled={
-                  !!generatingPdf ||
-                  !user_active?.permissions.some((p) => p.name === 'products.find')
-                }
-                onClick={() => openProcessPdf(product.technical_sheet.uuid)}
+                className="action-btn download-btn"
+                disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                onClick={() => openPdf(product.process_pdf_url)}
               >
-                {generatingPdf === `process-${product.technical_sheet.uuid}` ? (
-                  <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
-                ) : (
-                  <FileDown size={18} strokeWidth={1.5} />
-                )}
+                <FileDown size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
           )}
@@ -690,10 +668,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={
-                !!generatingPdf ||
-                !user_active?.permissions.some((p) => p.name === 'products.store')
-              }
+              disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
             >
               <CirclePlus size={18} />

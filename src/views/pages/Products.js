@@ -18,7 +18,6 @@ import Transformation from './Transformation'
 const Products = () => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'list', title: 'Listar Productos' })
-  const [generatingPdf, setGeneratingPdf] = useState(null)
   const [data, setData] = useState({})
   const [processes, setProcesses] = useState({})
   const [trademarks, setTrademarks] = useState({})
@@ -304,13 +303,7 @@ const Products = () => {
             errors={errors}
             status={status}
             updateTechnicalSheet={updateTechnicalSheet}
-            generatingPdf={generatingPdf}
-            openProcessPdf={(uuid) => {
-              setGeneratingPdf(`process-${uuid}`)
-              openPdf(() => TechnicalSheetsService.process_pdf(uuid))
-                .catch(setErrors)
-                .finally(() => setGeneratingPdf(null))
-            }}
+            openPdf={openPdf}
           />
         )
     }

@@ -23,7 +23,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: action })
   const [technicalSheet, setTechnicalSheet] = useState(null)
-  const [generatingPdf, setGeneratingPdf] = useState(null)
   const [productionOrder, setProductionOrder] = useState(null)
   const [data, setData] = useState(null)
   const [statusOrders, setStatusOrders] = useState({})
@@ -316,20 +315,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
     }
   }
 
-  const pdf_production_order = (production_order_uuid) => {
-    setGeneratingPdf(`production_order-${production_order_uuid}`)
-    openPdf(() => ProductionOrdersService.pdf(production_order_uuid))
-      .catch(setErrors)
-      .finally(() => setGeneratingPdf(null))
-  }
-
-  const pdf_technical_sheet = (production_order_uuid) => {
-    setGeneratingPdf(`technical_sheet-${production_order_uuid}`)
-    openPdf(() => TechnicalSheetsService.pdf(production_order_uuid))
-      .catch(setErrors)
-      .finally(() => setGeneratingPdf(null))
-  }
-
   const fetchTimeline = async (page) => {
     try {
       setLoading(true)
@@ -469,9 +454,7 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
             fetchProductionOrders={fetchProductionOrders}
             onChangeView={changeView}
             errors={errors}
-            pdf_production_order={pdf_production_order}
-            pdf_technical_sheet={pdf_technical_sheet}
-            generatingPdf={generatingPdf}
+            openPdf={openPdf}
           />
         )
 

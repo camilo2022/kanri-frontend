@@ -24,7 +24,6 @@ import {
   SquareBottomDashedScissors,
   Activity,
   Search,
-  Hourglass,
 } from 'lucide-react'
 import no_data from '../../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
@@ -42,9 +41,7 @@ export const List = ({
   onChangeView,
   errors,
   technical_sheet,
-  pdf_production_order,
-  pdf_technical_sheet,
-  generatingPdf,
+  openPdf,
 }) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
@@ -136,7 +133,7 @@ export const List = ({
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
             permission="technical_sheets.production_orders.audit"
-            disabled={!!generatingPdf || !production_order.has_audits}
+            disabled={!production_order.has_audits}
             onClick={() =>
               onChangeView({
                 name: 'timeline',
@@ -151,7 +148,6 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
-                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
@@ -170,56 +166,32 @@ export const List = ({
           </div>
           <div className="position-relative">
             {!production_order.deleted_at && production_order.uuid && (
-              <AppTooltip
-                content={
-                  generatingPdf === `production_order-${production_order.uuid}`
-                    ? 'Generando orden de producción…'
-                    : 'Descargar orden de producción'
-                }
-                placement="top"
-              >
+              <AppTooltip content="Descargar orden de producción" placement="top">
                 <button
-                  className={`action-btn download-btn ${generatingPdf === `production_order-${production_order.uuid}` ? 'action-btn-processing' : ''}`}
+                  className="action-btn download-btn"
                   disabled={
-                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
-                  onClick={() => pdf_production_order(production_order.uuid)}
+                  onClick={() => openPdf(production_order.pdf_url)}
                 >
-                  {generatingPdf === `production_order-${production_order.uuid}` ? (
-                    <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
-                  ) : (
-                    <SquareBottomDashedScissors size={18} strokeWidth={1.5} />
-                  )}
+                  <SquareBottomDashedScissors size={18} strokeWidth={1.5} />
                 </button>
               </AppTooltip>
             )}
           </div>
           <div className="position-relative">
             {!production_order.deleted_at && production_order.uuid && (
-              <AppTooltip
-                content={
-                  generatingPdf === `technical_sheet-${production_order.uuid}`
-                    ? 'Generando ficha técnica…'
-                    : 'Descargar ficha técnica'
-                }
-                placement="top"
-              >
+              <AppTooltip content="Descargar ficha técnica" placement="top">
                 <button
-                  className={`action-btn sheet-pdf-btn ${generatingPdf === `technical_sheet-${production_order.uuid}` ? 'action-btn-processing' : ''}`}
+                  className="action-btn sheet-pdf-btn"
                   disabled={
-                    !!generatingPdf ||
                     !user_active?.permissions.some((p) => p.name === 'products.find') ||
                     !user_active?.permissions.some((p) => p.name === 'products.update')
                   }
-                  onClick={() => pdf_technical_sheet(production_order.uuid)}
+                  onClick={() => openPdf(production_order.technical_sheet_pdf_url)}
                 >
-                  {generatingPdf === `technical_sheet-${production_order.uuid}` ? (
-                    <Hourglass size={18} strokeWidth={1.5} className="pdf-processing-icon" />
-                  ) : (
-                    <FileBox size={18} strokeWidth={1.5} />
-                  )}
+                  <FileBox size={18} strokeWidth={1.5} />
                 </button>
               </AppTooltip>
             )}
@@ -229,10 +201,7 @@ export const List = ({
               <AppTooltip content="Ver productividad" placement="top">
                 <button
                   className="action-btn dashboard-btn"
-                  disabled={
-                    !!generatingPdf ||
-                    !user_active?.permissions.some((p) => p.name === 'products.find')
-                  }
+                  disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
                   onClick={() =>
                     onChangeView({
                       name: 'productivity',
@@ -356,7 +325,6 @@ export const List = ({
           <div className="list-header-controls">
             <CButton
               className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve"
-              disabled={!!generatingPdf}
               onClick={() => {
                 onChangeView({ name: 'back', title: 'Listar Productos' })
               }}
@@ -367,7 +335,6 @@ export const List = ({
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
               disabled={
-                !!generatingPdf ||
                 !user_active?.permissions.some(
                   (p) => p.name === 'technical_sheets.production_orders.store',
                 )

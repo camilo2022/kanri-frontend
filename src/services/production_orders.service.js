@@ -111,26 +111,11 @@ const update = async (id, data) => {
   }
 }
 
-const pdf = async (uuid) => {
-  try {
-    const response = await api.get(`/technical_sheets/production_orders/download_pdf/${uuid}`, {
-      ...getConfig(),
-    })
-    return response.data
-  } catch (error) {
-    if (error.response && error.response.data) {
-      throw error.response.data
-    }
-    throw { message: 'Error desconocido' }
-  }
-}
-
 const ProductionOrdersService = {
   all,
   find,
   store,
   update,
-  pdf,
 }
 
 export default ProductionOrdersService
