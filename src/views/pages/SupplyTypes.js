@@ -47,7 +47,7 @@ const SupplyTypes = () => {
 
   const fetchSupplyTypes = async (params) => {
     try {
-      const response = await SupplyTypesService.all(params)
+      const response = await SupplyTypesService.all({ ...params, without_supplies: true })
       setData(response.data)
     } catch (error) {
       setErrors(error.error)

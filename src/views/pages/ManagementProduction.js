@@ -134,7 +134,7 @@ const ManagementProduction = () => {
 
   const fetchSupplyTypes = async (params) => {
     try {
-      const response = await SupplyTypesService.all(params)
+      const response = await SupplyTypesService.all({ ...params, without_supplies: true })
       setSupplyTypes(response.data.supply_types)
     } catch (error) {
       throw error

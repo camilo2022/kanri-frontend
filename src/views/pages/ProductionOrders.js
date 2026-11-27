@@ -155,7 +155,7 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
 
   const fetchSupplyTypes = async () => {
     try {
-      const response = await SupplyTypesService.all()
+      const response = await SupplyTypesService.all({ without_supplies: true })
       setSupplyTypes(response.data.supply_types)
       setSupplyType(response.data.supply_types.find((item) => item.name === 'ROLLO'))
     } catch (error) {
