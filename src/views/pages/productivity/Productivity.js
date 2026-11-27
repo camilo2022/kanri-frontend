@@ -36,6 +36,7 @@ import {
   CalendarClock,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
+import AuditTimelineButton from '@/components/AuditTimelineButton'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import PageSkeleton from '@/components/PageSkeleton'
@@ -192,6 +193,7 @@ export const Productivity = ({
   const handleShowBoard = (row) => onChangeView({ name: 'board', productivity: row })
   const handleShowDetails = (row) => onChangeView({ name: 'records', productivity: row })
   const handleShowSchedule = (row) => onChangeView({ name: 'schedule', productivity: row })
+  const handleShowTimeline = (row) => onChangeView({ name: 'timeline', shift: row })
 
   const handleEdit = async (row) => {
     try {
@@ -918,6 +920,11 @@ export const Productivity = ({
                                 {/* Editar: activo y no terminado (en curso solo deja cambiar la hora de fin) */}
                                 {/* Abierto: ojo tachado; al tocarlo se cierran los registros y vuelven
                                       todos los turnos */}
+                                <AuditTimelineButton
+                                  permission="productivity.audit"
+                                  disabled={!row.has_audits}
+                                  onClick={() => handleShowTimeline(row)}
+                                />
                                 {row.productivity_details?.length > 0 && (
                                   <AppTooltip content="Tablero del turno" placement="top">
                                     <button

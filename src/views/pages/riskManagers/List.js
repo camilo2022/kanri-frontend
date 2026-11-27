@@ -179,6 +179,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="risk_managers.audit"
             disabled={!risk_manager.has_audits}
             onClick={() =>
               onChangeView({

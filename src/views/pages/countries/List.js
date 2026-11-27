@@ -73,6 +73,7 @@ export const List = ({ data, loading, fetchCountries, onChangeView, errors }) =>
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="locations.countries.audit"
             disabled={!country.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', country: country })

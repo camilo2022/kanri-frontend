@@ -8,8 +8,10 @@ import ScheduleProductivity from './productivity/productivityDetails/SchedulePro
 import RecordsProductivity from './productivity/productivityDetails/RecordsProductivity'
 import DashboardProductivity from './productivity/productivityDetails/DashboardProductivity'
 import PageSkeleton from '@/components/PageSkeleton'
+import AuditTimeline from '@/components/AuditTimeline'
 import { Toast } from '@/components/Toast'
 import AuthService from '../../services/auth.service'
+import AuditService from '../../services/audits.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import ProductivityService from '../../services/productivity.service'
 import ProcessesService from '../../services/processes.service'
@@ -41,6 +43,7 @@ const Productivity = () => {
   const [references, setReferences] = useState({})
   const [productivityDetails, setProductivityDetails] = useState(null)
   const [productivityDetailOptions, setProductivityDetailOptions] = useState(null)
+  const [timeline, setTimeline] = useState({ audits: [], pagination: null })
 
   // QR del puesto de trabajo: ?qr=<uuid>. Se queda en la dirección para que al recargar la tablet siga en su puesto
   const [searchParams, setSearchParams] = useSearchParams()
@@ -116,6 +119,7 @@ const Productivity = () => {
     setProductivity(null)
     setProductivityDetails(null)
     setProductivityDetailOptions(null)
+    setTimeline({ audits: [], pagination: null })
     setView(newView)
   }
 
@@ -337,6 +341,25 @@ const Productivity = () => {
 
   const backToList = () => changeView({ name: 'list' })
 
+  const fetchTimeline = async (page) => {
+    try {
+      setLoading(true)
+      setErrors({})
+      const response = await AuditService.timeline('/productivity', view.shift.id, {
+        page,
+        per_page: 20,
+      })
+      setTimeline((prev) => ({
+        audits: page === 1 ? response.data.audits : [...prev.audits, ...response.data.audits],
+        pagination: response.data.meta.pagination,
+      }))
+    } catch (error) {
+      setErrors(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const loadingShift = <PageSkeleton />
 
   const renderView = () => {
@@ -368,6 +391,17 @@ const Productivity = () => {
             finish={finishProductivityDetail}
             plus={plusProductivityDetail}
             minus={minusProductivityDetail}
+          />
+        )
+
+      case 'timeline':
+        return (
+          <AuditTimeline
+            timeline={timeline}
+            loading={loading}
+            errors={errors}
+            fetchTimeline={fetchTimeline}
+            onBack={backToList}
           />
         )
 

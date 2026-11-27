@@ -170,6 +170,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="typification.person_types.audit"
             disabled={!person_type.has_audits}
             onClick={() =>
               onChangeView({

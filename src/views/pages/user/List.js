@@ -185,6 +185,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
     acciones: (
       <div className="d-flex gap-2 justify-content-center">
         <AuditTimelineButton
+          permission="users.audit"
           disabled={!user.has_audits}
           onClick={() =>
             onChangeView({ name: 'timeline', title: 'Historial de cambios', user: user })

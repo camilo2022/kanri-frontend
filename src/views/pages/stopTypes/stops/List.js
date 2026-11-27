@@ -185,6 +185,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="stop_types.stops.audit"
             disabled={!stop.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', stop: stop })

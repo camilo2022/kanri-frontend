@@ -186,6 +186,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="navegation.modules.submodules.audit"
             disabled={!submodulo.has_audits}
             onClick={() =>
               onChangeView({

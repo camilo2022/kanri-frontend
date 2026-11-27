@@ -162,6 +162,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="typification.file_types.audit"
             disabled={!file_type.has_audits}
             onClick={() =>
               onChangeView({

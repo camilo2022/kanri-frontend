@@ -179,6 +179,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="yoke_types.audit"
             disabled={!yoke_type.has_audits}
             onClick={() =>
               onChangeView({

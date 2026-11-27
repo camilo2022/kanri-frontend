@@ -179,6 +179,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="wash_tones.audit"
             disabled={!wash_tone.has_audits}
             onClick={() =>
               onChangeView({

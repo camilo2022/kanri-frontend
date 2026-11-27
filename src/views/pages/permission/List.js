@@ -84,6 +84,7 @@ export const List = ({ data, loading, fetchPermissions, onChangeView, errors }) 
     acciones: (
       <div className="d-flex gap-2 justify-content-center">
         <AuditTimelineButton
+          permission="authorization.permissions.audit"
           disabled={!permiso.has_audits}
           onClick={() =>
             onChangeView({ name: 'timeline', title: 'Historial de cambios', permission: permiso })

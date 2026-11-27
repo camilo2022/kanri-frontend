@@ -204,6 +204,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="workflow.processes.subprocesses.operations.audit"
             disabled={!operation.has_audits}
             onClick={() =>
               onChangeView({

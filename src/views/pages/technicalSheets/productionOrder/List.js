@@ -135,6 +135,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="technical_sheets.production_orders.audit"
             disabled={!!generatingPdf || !production_order.has_audits}
             onClick={() =>
               onChangeView({

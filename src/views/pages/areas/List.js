@@ -158,6 +158,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="organizational_structure.areas.audit"
             disabled={!area.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', area: area })

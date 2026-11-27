@@ -161,6 +161,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="typification.typologies.audit"
             disabled={!typology.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', typology: typology })
