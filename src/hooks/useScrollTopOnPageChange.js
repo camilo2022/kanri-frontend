@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const useScrollTopOnPageChange = (page, loadedPage = page) => {
+const useScrollTopOnPageChange = (page, loadedPage = page, target = null) => {
   const ready = useRef(false)
 
   useEffect(() => {
@@ -14,9 +14,13 @@ const useScrollTopOnPageChange = (page, loadedPage = page) => {
     }
 
     if (Number(loadedPage) === Number(page)) {
+      if (target?.current) {
+        target.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
-  }, [page, loadedPage])
+  }, [page, loadedPage, target])
 }
 
 export default useScrollTopOnPageChange

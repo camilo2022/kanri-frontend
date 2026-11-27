@@ -53,7 +53,7 @@ import noOptions from '@/utils/noOptions'
 
 registerLocale('es', es)
 
-export const ReportPagination = ({ pagination, onChange, unit }) => {
+export const ReportPagination = ({ pagination, onChange, unit, loading = false }) => {
   const { current_page: currentPage, total_pages: totalPages } = pagination
   let start = Math.max(1, currentPage - 2)
   const end = Math.min(totalPages, start + 4)
@@ -65,35 +65,41 @@ export const ReportPagination = ({ pagination, onChange, unit }) => {
       <div className="text-muted small">
         Página {currentPage} de {totalPages} · {pagination.per_page} {unit} por página
       </div>
-      <CPagination size="sm" aria-label="Navegación de páginas">
-        <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(1)}>
-          <ChevronsLeft size={14} />
-        </CPaginationItem>
-        <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(currentPage - 1)}>
-          <ChevronLeft size={14} />
-        </CPaginationItem>
-        {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-        {pages.map((page) => (
-          <CPaginationItem
-            className="cursor-pointer"
-            key={page}
-            active={page === currentPage}
-            onClick={() => page !== currentPage && onChange(page)}
-          >
-            {page}
+      <div className="d-flex align-items-center gap-2">
+        {loading && <CSpinner size="sm" className="list-footer-spinner" />}
+        <CPagination size="sm" aria-label="Navegación de páginas">
+          <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(1)}>
+            <ChevronsLeft size={14} />
           </CPaginationItem>
-        ))}
-        {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-        <CPaginationItem
-          disabled={currentPage === totalPages}
-          onClick={() => onChange(currentPage + 1)}
-        >
-          <ChevronRight size={14} />
-        </CPaginationItem>
-        <CPaginationItem disabled={currentPage === totalPages} onClick={() => onChange(totalPages)}>
-          <ChevronsRight size={14} />
-        </CPaginationItem>
-      </CPagination>
+          <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(currentPage - 1)}>
+            <ChevronLeft size={14} />
+          </CPaginationItem>
+          {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+          {pages.map((page) => (
+            <CPaginationItem
+              className="cursor-pointer"
+              key={page}
+              active={page === currentPage}
+              onClick={() => page !== currentPage && onChange(page)}
+            >
+              {page}
+            </CPaginationItem>
+          ))}
+          {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+          <CPaginationItem
+            disabled={currentPage === totalPages}
+            onClick={() => onChange(currentPage + 1)}
+          >
+            <ChevronRight size={14} />
+          </CPaginationItem>
+          <CPaginationItem
+            disabled={currentPage === totalPages}
+            onClick={() => onChange(totalPages)}
+          >
+            <ChevronsRight size={14} />
+          </CPaginationItem>
+        </CPagination>
+      </div>
     </div>
   )
 }
@@ -147,7 +153,8 @@ const Show = ({
 }) => {
   const user_active = useSelector((state) => state.user)
   const [lastPayload, setLastPayload] = useState(null)
-  useScrollTopOnPageChange(pagination?.current_page)
+  const tableRef = useRef(null)
+  useScrollTopOnPageChange(pagination?.current_page, pagination?.current_page, tableRef)
 
   const [catalogsData, setCatalogsData] = useState({})
 
@@ -163,6 +170,7 @@ const Show = ({
   const [contextSelections, setContextSelections] = useState([])
   const [contextLevel, setContextLevel] = useState(0)
   const [openRows, setOpenRows] = useState([])
+  const [pageLoading, setPageLoading] = useState(false)
 
   const filterMenuRef = useRef(null)
 
@@ -780,11 +788,12 @@ const Show = ({
           const data = response.data?.data?.[groupKey] ?? response.data?.[groupKey] ?? []
 
           const fields = data.reduce((acc, item) => {
+            const label = String(item.settings?.code || item.name).toLocaleUpperCase('es-ES')
             acc[item.id] = {
-              label: formatLabel(item.name),
+              label,
               value: item.id,
               dynamic_id: item.id,
-              data_key: `${item.id}_${formatLabel(item.name)}`,
+              data_key: `${item.id}_${label}`,
               display: group.display,
               relations: group.relations ? true : false,
             }
@@ -1003,13 +1012,16 @@ const Show = ({
 
   const changePage = async (page) => {
     try {
-      setOpenRows([])
+      setPageLoading(true)
       await generateReport(selectedReport.value, { ...lastPayload, page })
+      setOpenRows([])
     } catch (error) {
       Toast.fire({
         icon: 'error',
         title: error?.errors?.['authorization'] || 'No fue posible cargar la página del reporte',
       })
+    } finally {
+      setPageLoading(false)
     }
   }
 
@@ -1198,8 +1210,8 @@ const Show = ({
                         onClick={handleGenerateReport}
                         disabled={loading}
                       >
-                        {loading ? <CSpinner size="sm" /> : <Filter size={14} />}
-                        <span>{loading ? 'Filtrando...' : 'Filtrar'}</span>
+                        {loading && !pageLoading ? <CSpinner size="sm" /> : <Filter size={14} />}
+                        <span>{loading && !pageLoading ? 'Filtrando...' : 'Filtrar'}</span>
                       </CButton>
                       <CButton
                         className="d-flex justify-content-center align-items-center gap-2 px-3 font-inter button-save-changes"
@@ -2096,10 +2108,12 @@ const Show = ({
               </div>
               {data && (
                 <div
+                  ref={tableRef}
                   className="mt-4 animate-fade-in rounded-3 overflow-hidden"
                   style={{
                     border: '1px solid var(--kanri-gray-200)',
                     backgroundColor: 'var(--kanri-surface)',
+                    scrollMarginTop: '90px',
                   }}
                 >
                   <div
@@ -2123,7 +2137,7 @@ const Show = ({
                     </CBadge>
                   </div>
                   <div className="p-0">
-                    {loading ? (
+                    {loading && !pageLoading ? (
                       <div className="d-flex flex-column align-items-center justify-content-center p-5">
                         <CSpinner
                           className="text-kanri-navy"
@@ -2193,8 +2207,12 @@ const Show = ({
                             </tr>
                           </thead>
                           <tbody>
-                            {buildRows().map(({ row, index, details }) => (
-                              <tr key={index}>
+                            {buildRows().map(({ row, index, details }, rowIndex) => (
+                              <tr
+                                key={`${pagination?.current_page ?? 1}-${index}`}
+                                className="list-row-fade"
+                                style={{ animationDelay: `${Math.min(rowIndex, 15) * 25}ms` }}
+                              >
                                 {data_fields.map((field, fieldIndex) => {
                                   const cell = row[field] ?? {}
                                   const value = cell.value ?? '-'
@@ -2265,7 +2283,8 @@ const Show = ({
                 <div className="mt-3">
                   <ReportPagination
                     pagination={pagination}
-                    onChange={changePage}
+                    onChange={(page) => !loading && changePage(page)}
+                    loading={pageLoading}
                     unit={report?.settings?.source ? 'referencias' : 'registros'}
                   />
                 </div>
