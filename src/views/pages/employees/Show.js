@@ -25,7 +25,6 @@ import {
   Contact,
   Factory,
   Hourglass,
-  Landmark,
 } from 'lucide-react'
 import dayjs from 'dayjs'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -273,9 +272,6 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                 <InfoBox icon={Building} title="DATOS DE CONTRATACIÓN">
                   <InfoRow icon={Factory} label="Puesto">
                     {employee.workstation?.name}
-                  </InfoRow>
-                  <InfoRow icon={Landmark} label="C. Operación">
-                    {employee.operation_center}
                   </InfoRow>
                   <InfoRow icon={CalendarRange} label="Fecha inicio">
                     {formatDate(employee.start_date)}

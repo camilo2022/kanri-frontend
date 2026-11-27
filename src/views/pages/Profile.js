@@ -27,7 +27,6 @@ import {
   Lock,
   Fingerprint,
   Settings,
-  Factory,
 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
@@ -303,15 +302,17 @@ const Profile = () => {
             <path d="M0 135 C280 112 560 170 860 140 C1040 122 1170 145 1280 132 L1280 170 L0 170 Z" />
           </svg>
           <img src={logoB} alt="" aria-hidden="true" className="profile-cover-monogram" />
-          <span className="profile-cover-title font-montserrat">MI PERFIL</span>
         </div>
 
         <div className="profile-header-body">
           <div className="profile-avatar font-montserrat">{getInitials(person.names)}</div>
           <div className="d-flex flex-column align-items-center align-items-md-start gap-2 text-center text-md-start">
-            <h5 className="fw-bold font-montserrat text-dark mb-0">
-              {person.names} {person.last_names}
-            </h5>
+            <div className="d-flex flex-wrap align-items-baseline justify-content-center justify-content-md-start gap-2">
+              <h5 className="fw-bold font-montserrat text-dark mb-0">
+                {person.names} {person.last_names}
+              </h5>
+              <span className="text-kanri-muted small">@{user.username}</span>
+            </div>
             <div className="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
               <span className="d-flex align-items-center gap-1 text-primary small fw-semibold">
                 <Briefcase size={14} /> {employee.position?.name || 'NO APLICA'}
@@ -320,7 +321,6 @@ const Profile = () => {
                 <MapPinHouse size={13} className="me-1" />
                 {employee.position?.area?.[0]?.name || 'NO APLICA'}
               </CBadge>
-              <span className="text-kanri-muted small">@{user.username}</span>
             </div>
           </div>
           <div className="profile-header-actions">
@@ -359,46 +359,52 @@ const Profile = () => {
 
       {tab === 'info' && (
         <CRow key="info" className="g-4 animate-fade-in">
-          <CCol xs={12} md={6} xl={4} className="d-flex">
+          <CCol xs={12} xl={6} className="d-flex">
             <InfoCard>
               <InfoBox icon={User} title="DATOS PERSONALES" fill>
-                <InfoRow icon={IdCard} label="Documento" labelWidth={115}>
-                  {person.document}
-                </InfoRow>
-                <InfoRow icon={Phone} label="Teléfono" labelWidth={115}>
-                  {person.phone
-                    ? `${person.phone_country ? `+${person.phone_country.phone_code} ` : ''}${person.phone}`
-                    : '-'}
-                </InfoRow>
-                <InfoRow icon={AtSign} label="Usuario" labelWidth={115}>
-                  @{user.username}
-                </InfoRow>
-                <InfoRow icon={Mail} label="Correo" labelWidth={115}>
-                  {person.email}
-                </InfoRow>
-                <InfoRow icon={MapPinned} label="Dirección" labelWidth={115}>
-                  {person.address}
-                </InfoRow>
-                <InfoRow icon={VenusAndMars} label="Género" labelWidth={115}>
-                  {person.gender?.name === 'F'
-                    ? 'Femenino'
-                    : person.gender?.name === 'M'
-                      ? 'Masculino'
-                      : person.gender?.name || 'NO APLICA'}
-                </InfoRow>
-                <InfoRow icon={CalendarFold} label="Nacimiento" labelWidth={115}>
-                  {person.birth_date}
-                </InfoRow>
-                <InfoRow icon={Droplets} label="T. Sangre" labelWidth={115}>
-                  <CBadge color="danger" shape="pill">
-                    {person.blood_type?.name || 'NO APLICA'}
-                  </CBadge>
-                </InfoRow>
+                <CRow className="g-2">
+                  <CCol xs={12} md={6} className="d-flex flex-column gap-2">
+                    <InfoRow icon={IdCard} label="Documento" labelWidth={115}>
+                      {person.document}
+                    </InfoRow>
+                    <InfoRow icon={Phone} label="Teléfono" labelWidth={115}>
+                      {person.phone
+                        ? `${person.phone_country ? `+${person.phone_country.phone_code} ` : ''}${person.phone}`
+                        : '-'}
+                    </InfoRow>
+                    <InfoRow icon={AtSign} label="Usuario" labelWidth={115}>
+                      @{user.username}
+                    </InfoRow>
+                    <InfoRow icon={Mail} label="Correo" labelWidth={115}>
+                      {person.email}
+                    </InfoRow>
+                  </CCol>
+                  <CCol xs={12} md={6} className="d-flex flex-column gap-2">
+                    <InfoRow icon={MapPinned} label="Dirección" labelWidth={115}>
+                      {person.address}
+                    </InfoRow>
+                    <InfoRow icon={VenusAndMars} label="Género" labelWidth={115}>
+                      {person.gender?.name === 'F'
+                        ? 'Femenino'
+                        : person.gender?.name === 'M'
+                          ? 'Masculino'
+                          : person.gender?.name || 'NO APLICA'}
+                    </InfoRow>
+                    <InfoRow icon={CalendarFold} label="Nacimiento" labelWidth={115}>
+                      {person.birth_date}
+                    </InfoRow>
+                    <InfoRow icon={Droplets} label="T. Sangre" labelWidth={115}>
+                      <CBadge color="danger" shape="pill">
+                        {person.blood_type?.name || 'NO APLICA'}
+                      </CBadge>
+                    </InfoRow>
+                  </CCol>
+                </CRow>
               </InfoBox>
             </InfoCard>
           </CCol>
 
-          <CCol xs={12} md={6} xl={4} className="d-flex">
+          <CCol xs={12} md={6} xl={3} className="d-flex">
             <InfoCard>
               <InfoBox icon={HeartPulse} title="SALUD" fill>
                 <InfoRow icon={Hospital} label="Riesgos (ARL)" labelWidth={130}>
@@ -417,7 +423,7 @@ const Profile = () => {
             </InfoCard>
           </CCol>
 
-          <CCol xs={12} md={6} xl={4} className="d-flex">
+          <CCol xs={12} md={6} xl={3} className="d-flex">
             <InfoCard>
               <InfoBox icon={Building} title="DATOS DE CONTRATACIÓN" fill>
                 <InfoRow icon={Briefcase} label="Cargo" labelWidth={125}>
@@ -425,9 +431,6 @@ const Profile = () => {
                 </InfoRow>
                 <InfoRow icon={MapPinHouse} label="Área" labelWidth={125}>
                   {employee.position?.area?.[0]?.name || 'NO APLICA'}
-                </InfoRow>
-                <InfoRow icon={Factory} label="C. Operación" labelWidth={125}>
-                  {employee.operation_center || 'NO APLICA'}
                 </InfoRow>
                 <InfoRow icon={CalendarRange} label="Fecha inicio" labelWidth={125}>
                   {employee.start_date ? dayjs(employee.start_date).format('DD/MM/YYYY') : '-'}

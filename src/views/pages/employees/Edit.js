@@ -17,7 +17,6 @@ import {
   BadgeCheck,
   BadgeAlert,
   MapPinHouse,
-  Factory,
   Briefcase,
   Hospital,
   BanknoteArrowDown,
@@ -116,7 +115,6 @@ const Edit = ({
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({
     person_id: '',
-    operation_center: '',
     position_id: '',
     risk_manager_id: '',
     health_entity_id: '',
@@ -132,7 +130,6 @@ const Edit = ({
     if (employee) {
       setFormData({
         person_id: employee.person_id || '',
-        operation_center: employee.operation_center || '',
         position_id: employee.position_id || '',
         risk_manager_id: employee.risk_manager_id || '',
         health_entity_id: employee.health_entity_id || '',
@@ -179,7 +176,6 @@ const Edit = ({
           })
           setFormData({
             person_id: '',
-            operation_center: '',
             position_id: '',
             risk_manager_id: '',
             health_entity_id: '',
@@ -569,38 +565,6 @@ const Edit = ({
                 : 'd-none'
             }
           >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Factory size={15} /> Centro de Operación
-          </CFormLabel>
-          <CFormInput
-            type="text"
-            name="operation_center"
-            value={formData.operation_center}
-            onChange={handleChange}
-            invalid={!!errorsOf('operation_center')}
-            valid={
-              !errorsOf('operation_center') &&
-              formData.operation_center !== '' &&
-              showValid('operation_center')
-            }
-            className="font-montserrat input-custom"
-          />
-          <CFormFeedback invalid>
-            {errorsOf('operation_center')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
-              </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
               <small className="font-inter">Dato Válido</small>
