@@ -11,7 +11,15 @@ import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
-import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react'
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  PackageCheck,
+  Search,
+} from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
 import { thStyle } from '@/components/StyleManagementCollection'
@@ -27,21 +35,24 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    with_stock: true,
   })
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const [stockShown, setStockShown] = useState(true)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchMovements(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchMovements(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        setStockShown(currentParams.with_stock)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
+  }, [params.page, params.per_page, params.column, params.dir, params.search, params.with_stock])
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -132,6 +143,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
+            permission="movements.audit"
             disabled={!movement.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', movement: movement })
@@ -217,7 +229,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
       label: (
         <div
           className="sortable-header sortable-header-arrows"
-          style={{ width: '120px' }}
+          style={{ width: '150px' }}
           onClick={() => handleSort('reference')}
         >
           Referencia
@@ -243,7 +255,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
       label: (
         <div
           className="sortable-header sortable-header-arrows"
-          style={{ width: '120px' }}
+          style={{ width: '150px' }}
           onClick={() => handleSort('category')}
         >
           Categoría
@@ -389,19 +401,48 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
           </div>
         </div>
         <div className="list-summary">
-          <div className="list-header-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar movimiento..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
-            />
-            {searchInput !== searched && (
-              <CSpinner size="sm" className="list-header-search-spinner" />
-            )}
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar movimiento..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
+            </div>
+            <AppTooltip
+              content={
+                params.with_stock
+                  ? 'Ocultando los movimientos con inventario en 0'
+                  : 'Mostrando todos los movimientos'
+              }
+              placement="top"
+            >
+              <button
+                type="button"
+                role="switch"
+                aria-checked={params.with_stock}
+                className={`list-filter-toggle font-inter ${params.with_stock ? 'active' : ''}`}
+                onClick={() =>
+                  setParams((prev) => ({ ...prev, with_stock: !prev.with_stock, page: 1 }))
+                }
+              >
+                <PackageCheck size={15} />
+                Solo con inventario
+                <span className="list-filter-toggle-track">
+                  <span className="list-filter-toggle-knob" />
+                </span>
+              </button>
+            </AppTooltip>
           </div>
-          <small className="text-muted font-inter">
+          <small className="d-flex align-items-center gap-2 text-muted font-inter">
+            {params.with_stock !== stockShown && (
+              <CSpinner size="sm" className="list-footer-spinner" />
+            )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

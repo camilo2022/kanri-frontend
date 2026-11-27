@@ -259,6 +259,7 @@ export const List = ({
         <div className="d-flex gap-2 justify-content-center">
           <div className="position-relative">
             <AuditTimelineButton
+              permission="products.audit"
               disabled={
                 !!generatingPdf ||
                 (!product.has_audits && !(product.original && product.technical_sheet_has_audits))
@@ -723,7 +724,7 @@ export const List = ({
           </small>
         </div>
         <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
-          <div className="table-responsive">
+          <div className="table-responsive table-loader-scope">
             <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management grid-table-nowrap">
               <thead>
                 <tr className="font-poppins">
@@ -773,7 +774,9 @@ export const List = ({
                 {loading || !formattedData ? (
                   <tr>
                     <td colSpan={columns.length + 1} className="py-5 border-0">
-                      <DataLoader />
+                      <div className="table-loader-visible">
+                        <DataLoader />
+                      </div>
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
