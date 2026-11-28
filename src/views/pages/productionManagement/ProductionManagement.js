@@ -22,6 +22,8 @@ import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
+import TableSkeleton from '@/components/TableSkeleton'
+import CellError from '@/components/CellError'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
@@ -123,7 +125,7 @@ const ReferencesPanel = memo(
   },
 )
 
-const SearchBar = memo(({ value, onSearch, loading }) => {
+const SearchBar = memo(({ value, onSearch, loading, error }) => {
   const [text, setText] = useState(value)
 
   useEffect(() => {
@@ -144,9 +146,14 @@ const SearchBar = memo(({ value, onSearch, loading }) => {
         onChange={(e) => setText(e.target.value.toUpperCase())}
         placeholder="Buscar por referencia"
         className="font-inter"
+        invalid={error.length > 0}
       />
       {loading || text.trim() !== value.trim() ? (
         <CSpinner size="sm" className="list-header-search-spinner" />
+      ) : error.length > 0 ? (
+        <span className="management-search-clear">
+          <CellError messages={error} inline />
+        </span>
       ) : (
         text && (
           <button
@@ -174,6 +181,7 @@ const BrandRow = ({
   search,
   onSearch,
   searching,
+  searchError,
 }) => {
   const scrollerRef = useRef(null)
   const trackRef = useRef(null)
@@ -239,7 +247,7 @@ const BrandRow = ({
             </span>
           )}
         </div>
-        <SearchBar value={search} onSearch={onSearch} loading={searching} />
+        <SearchBar value={search} onSearch={onSearch} loading={searching} error={searchError} />
       </div>
       {tabs.length > 0 ? (
         <div className="brand-row p-1 bg-white border rounded-3 shadow-sm mb-3 border-kanri">
@@ -300,6 +308,7 @@ export const ProductionManagement = ({
   collections,
   setCollection,
   findCollection,
+  findSheets,
   trademarks,
   trademark_tabs,
   fabrics,
@@ -332,6 +341,10 @@ export const ProductionManagement = ({
   const [selectedTrademark, setSelectedTrademark] = useState(null)
   const [search, setSearch] = useState('')
   const [loadedSearch, setLoadedSearch] = useState('')
+  const [searchError, setSearchError] = useState({ term: null, messages: [] })
+  const [loadingSheets, setLoadingSheets] = useState(false)
+  const loadedSheets = useRef({ trademarks: null, keys: new Set() })
+  const sheetsRequest = useRef(0)
   const searched = useRef('')
   const [panel, setPanel] = useState(null)
   const toggleReady = useCallback((open) => setPanel(open ? 'ready' : null), [])
@@ -733,10 +746,20 @@ export const ProductionManagement = ({
   useEffect(() => {
     if (!selectedCollection || search === searched.current) return
 
+    const previous = searched.current
     searched.current = search
-    findCollection(selectedCollection.value, search ? { search } : undefined).finally(() => {
-      if (searched.current === search) setLoadedSearch(search)
-    })
+    findCollection(selectedCollection.value, search ? { search } : undefined)
+      .then(() => {
+        if (searched.current === search) setLoadedSearch(search)
+      })
+      .catch((error) => {
+        if (searched.current !== search) return
+        searched.current = previous
+        setSearchError({
+          term: search,
+          messages: error?.errors?.search ?? [error?.message ?? 'No se pudo realizar la búsqueda.'],
+        })
+      })
   }, [search])
 
   useEffect(() => {
@@ -754,6 +777,77 @@ export const ProductionManagement = ({
       setSelectedCategory({ ...selectedCategory, subcategories: {} })
     }
   }, [trademarks])
+
+  useEffect(() => {
+    if (!selectedCollection || !trademarks || !selectedTrademark || !selectedCategory) return
+    if (!trademarks[selectedTrademark.id]?.categories[selectedCategory.id]) return
+
+    if (loadedSheets.current.trademarks !== trademarks) {
+      loadedSheets.current = { trademarks, keys: new Set() }
+    }
+    const key = `${selectedTrademark.id}-${selectedCategory.id}`
+    if (loadedSheets.current.keys.has(key)) return
+    loadedSheets.current.keys.add(key)
+
+    const trademark_id = selectedTrademark.id
+    const category_id = selectedCategory.id
+    const request = ++sheetsRequest.current
+    const fillCategory = (category, sheets) => ({
+      ...category,
+      subcategories: Object.fromEntries(
+        Object.entries(category.subcategories ?? {}).map(([subcategoryId, subcategory]) => [
+          subcategoryId,
+          {
+            ...subcategory,
+            technical_sheets: sheets.filter(
+              (sheet) => Number(sheet.product?.subcategory?.id) === Number(subcategoryId),
+            ),
+          },
+        ]),
+      ),
+    })
+
+    const getSheets = async () => {
+      try {
+        setLoadingSheets(true)
+        const sheets = await findSheets(selectedCollection.value, {
+          ...(searched.current ? { search: searched.current } : {}),
+          trademark_id,
+          category_id,
+        })
+        if (loadedSheets.current.trademarks !== trademarks) return
+
+        setSelectedTrademark((prev) =>
+          prev && prev.id === trademark_id && prev.categories[category_id]
+            ? {
+                ...prev,
+                categories: {
+                  ...prev.categories,
+                  [category_id]: fillCategory(prev.categories[category_id], sheets),
+                },
+              }
+            : prev,
+        )
+        setSelectedCategory((prev) =>
+          prev && prev.id === category_id ? fillCategory(prev, sheets) : prev,
+        )
+      } catch (error) {
+        console.error('Error obteniendo fichas técnicas:', error)
+      } finally {
+        if (request === sheetsRequest.current) setLoadingSheets(false)
+      }
+    }
+
+    getSheets()
+  }, [selectedCategory?.id, selectedTrademark?.id, trademarks])
+
+  const sheetsPending =
+    !!selectedTrademark &&
+    !!selectedCategory &&
+    !!trademarks?.[selectedTrademark.id]?.categories[selectedCategory.id] &&
+    (loadingSheets ||
+      loadedSheets.current.trademarks !== trademarks ||
+      !loadedSheets.current.keys.has(`${selectedTrademark.id}-${selectedCategory.id}`))
 
   const changeCollection = async () => {
     const result = await Swal.fire({
@@ -1364,7 +1458,8 @@ export const ProductionManagement = ({
                 }}
                 search={search}
                 onSearch={setSearch}
-                searching={search !== loadedSearch}
+                searching={search !== loadedSearch && searchError.term !== search}
+                searchError={searchError.term === search ? searchError.messages : []}
               />
               {selectedTrademark ? (
                 <>
@@ -1431,8 +1526,10 @@ export const ProductionManagement = ({
                         key={selectedCategory.id}
                         className="smooth-transition d-flex flex-column gap-5"
                       >
-                        {selectedCategory &&
-                        Object.values(selectedCategory.subcategories)?.length > 0 ? (
+                        {sheetsPending ? (
+                          <TableSkeleton />
+                        ) : selectedCategory &&
+                          Object.values(selectedCategory.subcategories)?.length > 0 ? (
                           <div className="d-flex flex-column gap-4">
                             {Object.values(selectedCategory.subcategories).map(
                               (subcategory, index) => (

@@ -83,45 +83,30 @@ const ManagementProduction = () => {
       setUnworkedDates(response.data.unworked_dates ?? [])
       setWorkedProcesses(response.data.worked_processes ?? [])
       setReadyReferences(response.data.ready_references ?? [])
-      const trademarks = collection.technical_sheets.reduce((acc, technical_sheet) => {
-        const product = technical_sheet.product
-        const trademark = product?.trademark
-        const subcategory = product?.subcategory
-        const category = subcategory?.category?.[0]
-
-        if (!trademark || !category || !subcategory) {
-          return acc
+      const trademarks = Object.values(collection.tree ?? {}).reduce((acc, trademark) => {
+        acc[trademark.id] = {
+          id: trademark.id,
+          name: trademark.name,
+          sizes: trademark.sizes,
+          categories: Object.values(trademark.categories).reduce((categoriesAcc, category) => {
+            categoriesAcc[category.id] = {
+              id: category.id,
+              name: category.name,
+              subcategories: Object.values(category.subcategories).reduce(
+                (subcategoriesAcc, subcategory) => {
+                  subcategoriesAcc[subcategory.id] = {
+                    id: subcategory.id,
+                    name: subcategory.name,
+                    technical_sheets: [],
+                  }
+                  return subcategoriesAcc
+                },
+                {},
+              ),
+            }
+            return categoriesAcc
+          }, {}),
         }
-
-        if (!acc[trademark.id]) {
-          acc[trademark.id] = {
-            id: trademark.id,
-            name: trademark.name,
-            sizes: trademark.sizes,
-            categories: {},
-          }
-        }
-
-        if (!acc[trademark.id].categories[category.id]) {
-          acc[trademark.id].categories[category.id] = {
-            id: category.id,
-            name: category.name,
-            subcategories: {},
-          }
-        }
-
-        if (!acc[trademark.id].categories[category.id].subcategories[subcategory.id]) {
-          acc[trademark.id].categories[category.id].subcategories[subcategory.id] = {
-            id: subcategory.id,
-            name: subcategory.name,
-            technical_sheets: [],
-          }
-        }
-
-        acc[trademark.id].categories[category.id].subcategories[
-          subcategory.id
-        ].technical_sheets.push(technical_sheet)
-
         return acc
       }, {})
 
@@ -130,6 +115,11 @@ const ManagementProduction = () => {
     } catch (error) {
       throw error
     }
+  }
+
+  const findSheets = async (collection_id, params) => {
+    const response = await ProductionManagementService.find(collection_id, params)
+    return response.data.collection.technical_sheets
   }
 
   const fetchSupplyTypes = async (params) => {
@@ -324,6 +314,7 @@ const ManagementProduction = () => {
         collection={collection}
         setCollection={setCollection}
         findCollection={findCollection}
+        findSheets={findSheets}
         trademarks={trademarks}
         trademark_tabs={trademarkTabs}
         fabrics={fabrics}

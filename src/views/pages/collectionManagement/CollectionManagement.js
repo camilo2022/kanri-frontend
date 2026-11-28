@@ -30,6 +30,7 @@ import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
+import TableSkeleton from '@/components/TableSkeleton'
 import { updateSheets } from '@/utils/collectionData'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
@@ -906,7 +907,7 @@ export const CollectionManagement = ({
                         className="smooth-transition d-flex flex-column gap-5"
                       >
                         {loadingSheets ? (
-                          <CollectionSkeleton />
+                          <TableSkeleton />
                         ) : subcategories && Object.values(subcategories)?.length > 0 ? (
                           <div className="d-flex flex-column gap-4">
                             <CButton
