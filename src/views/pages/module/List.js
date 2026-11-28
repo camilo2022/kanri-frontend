@@ -102,7 +102,7 @@ export const List = ({
           fetchModules(params)
           Toast.fire({
             icon: 'success',
-            title: 'Módulo desactivado con exito',
+            title: 'Módulo desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -144,7 +144,7 @@ export const List = ({
           fetchModules(params)
           Toast.fire({
             icon: 'success',
-            title: 'Módulo activado con exito',
+            title: 'Módulo activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -297,7 +297,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

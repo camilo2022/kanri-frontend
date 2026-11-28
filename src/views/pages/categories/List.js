@@ -115,7 +115,7 @@ export const List = ({
           fetchCategories(params)
           Toast.fire({
             icon: 'success',
-            title: 'Categoría desactivada con exito',
+            title: 'Categoría desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -157,7 +157,7 @@ export const List = ({
           fetchCategories(params)
           Toast.fire({
             icon: 'success',
-            title: 'Categoría activada con exito',
+            title: 'Categoría activada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -297,7 +297,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

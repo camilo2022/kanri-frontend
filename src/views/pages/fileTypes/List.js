@@ -99,7 +99,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
           fetchFileTypes(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipo de Archivo desactivado con exito',
+            title: 'Tipo de Archivo desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -141,7 +141,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
           fetchFileTypes(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipo de Archivo activado con exito',
+            title: 'Tipo de Archivo activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -289,7 +289,10 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

@@ -134,7 +134,7 @@ export const List = ({
           fetchSubprocesses(process?.id, params)
           Toast.fire({
             icon: 'success',
-            title: 'Subproceso desactivado con exito',
+            title: 'Subproceso desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -176,7 +176,7 @@ export const List = ({
           fetchSubprocesses(process?.id, params)
           Toast.fire({
             icon: 'success',
-            title: 'Subproceso activado con exito',
+            title: 'Subproceso activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -373,7 +373,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

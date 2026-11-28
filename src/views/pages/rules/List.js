@@ -154,7 +154,7 @@ export const List = ({
           fetchRules(params)
           Toast.fire({
             icon: 'success',
-            title: 'Regla desactivada con exito',
+            title: 'Regla desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -197,7 +197,7 @@ export const List = ({
           fetchRules(params)
           Toast.fire({
             icon: 'success',
-            title: 'Regla activada con exito',
+            title: 'Regla activada con éxito',
           })
         } catch (error) {
           setRestoreErrors((current) => ({
@@ -409,7 +409,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {
@@ -443,7 +446,7 @@ export const List = ({
         <div className="list-header mb-3">
           <div className="d-flex align-items-center">
             <IoMdArrowDropright className="text-kanri-red" size={35} />
-            <span className="fw-bold fs-5 font-montserrat">Reglas de Estandar</span>
+            <span className="fw-bold fs-5 font-montserrat">Reglas de Estándar</span>
           </div>
           <div className="list-header-controls">
             <CButton

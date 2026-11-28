@@ -98,7 +98,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           fetchUsers(params)
           Toast.fire({
             icon: 'success',
-            title: 'Usuario desactivado con exito',
+            title: 'Usuario desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -141,7 +141,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           fetchUsers(params)
           Toast.fire({
             icon: 'success',
-            title: 'Usuario activado con exito',
+            title: 'Usuario activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -314,11 +314,14 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
     },
     {
       key: 'acciones',
-      label: <div className="sortable-header text-center">Aciones</div>,
+      label: <div className="sortable-header text-center">Acciones</div>,
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

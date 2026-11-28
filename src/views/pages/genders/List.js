@@ -112,7 +112,7 @@ export const List = ({
           fetchGenders(params)
           Toast.fire({
             icon: 'success',
-            title: 'Género desactivado con exito',
+            title: 'Género desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -128,7 +128,7 @@ export const List = ({
 
   const handleConfirmRestore = (gender) => {
     Swal.fire({
-      title: '<span class="font-montserrat fw-bold swal-title-text">ActivGénero</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Género</span>',
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el género <strong>${gender.description}</strong>.<br/>
@@ -154,7 +154,7 @@ export const List = ({
           fetchGenders(params)
           Toast.fire({
             icon: 'success',
-            title: 'Género activado con exito',
+            title: 'Género activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -189,7 +189,9 @@ export const List = ({
                   !user_active?.permissions.some((p) => p.name === 'genders.find') ||
                   !user_active?.permissions.some((p) => p.name === 'genders.update')
                 }
-                onClick={() => onChangeView({ name: 'edit', title: 'EditGénero', gender: gender })}
+                onClick={() =>
+                  onChangeView({ name: 'edit', title: 'Editar Género', gender: gender })
+                }
               >
                 <Pencil size={18} strokeWidth={1.5} />
               </button>
@@ -265,7 +267,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

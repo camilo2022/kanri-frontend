@@ -115,7 +115,7 @@ export const List = ({
           fetchWashTones(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tono de Lavado desactivado con exito',
+            title: 'Tono de Lavado desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -157,7 +157,7 @@ export const List = ({
           fetchWashTones(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tono de Lavado activado con exito',
+            title: 'Tono de Lavado activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -287,7 +287,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

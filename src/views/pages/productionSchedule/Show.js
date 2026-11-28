@@ -773,7 +773,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               </div>
             </div>
 
-            <div className="col-12 col-md" style={{ minWidth: 0 }}>
+            <div className="col-12 col-md" style={{ minWidth: 0, flex: '1 1 220px' }}>
               <CFormLabel
                 htmlFor="schedule-process"
                 className="mb-1 text-kanri-muted fw-semibold"
@@ -806,7 +806,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
               />
             </div>
 
-            <div className="col-12 col-md" style={{ minWidth: 0 }}>
+            <div className="col-12 col-md" style={{ minWidth: 0, flex: '1 1 220px' }}>
               <CFormLabel
                 htmlFor="schedule-typology"
                 className="mb-1 text-kanri-muted fw-semibold"

@@ -352,7 +352,10 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {
@@ -448,7 +451,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
                   currentPage * Number(params.per_page),
                   data.meta.pagination.total,
                 )} de ${data.meta.pagination.total} movimientos`
-              : 'Sin registros'}
+              : !loading && 'Sin registros'}
           </small>
         </div>
 

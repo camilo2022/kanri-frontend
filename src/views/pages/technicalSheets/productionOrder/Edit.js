@@ -129,7 +129,10 @@ export const Edit = ({
   const promedio = totalUnidades > 0 ? Number((metrosReales / totalUnidades).toFixed(3)) : 0
   const cantidadCm2 = (Math.floor((formData?.width || 0) * promedio * 10000 * 100) / 100).toFixed(2)
   const excedente = cantidadCm2 > 15000
-  const totalPages = rolls?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((rolls?.meta?.pagination?.total || 0) / Number(paramsRolls.per_page)),
+  )
   const currentPage = paramsRolls.page
 
   const getPages = () => {

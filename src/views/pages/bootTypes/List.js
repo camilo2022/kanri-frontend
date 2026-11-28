@@ -114,7 +114,7 @@ export const List = ({
           fetchBootTypes(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipo de Bota desactivado con exito',
+            title: 'Tipo de Bota desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -156,7 +156,7 @@ export const List = ({
           fetchBootTypes(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipo de Bota activado con exito',
+            title: 'Tipo de Bota activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -282,7 +282,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

@@ -124,7 +124,7 @@ export const List = ({
           fetchEmployees(params)
           Toast.fire({
             icon: 'success',
-            title: 'Empleado desactivado con exito',
+            title: 'Empleado desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -167,7 +167,7 @@ export const List = ({
           fetchEmployees(params)
           Toast.fire({
             icon: 'success',
-            title: 'Empleado activado con exito',
+            title: 'Empleado activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -352,11 +352,14 @@ export const List = ({
     },
     {
       key: 'acciones',
-      label: <div className="sortable-header text-center">Aciones </div>,
+      label: <div className="sortable-header text-center">Acciones </div>,
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

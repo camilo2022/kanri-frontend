@@ -95,7 +95,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
           fetchAreas(params)
           Toast.fire({
             icon: 'success',
-            title: 'Área desactivada con exito',
+            title: 'Área desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -137,7 +137,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
           fetchAreas(params)
           Toast.fire({
             icon: 'success',
-            title: 'Área activada con exito',
+            title: 'Área activada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -275,7 +275,10 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

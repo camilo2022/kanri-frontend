@@ -120,7 +120,7 @@ export const List = ({
           fetchPeople(params)
           Toast.fire({
             icon: 'success',
-            title: 'Persona desactivada con exito',
+            title: 'Persona desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -163,7 +163,7 @@ export const List = ({
           fetchPeople(params)
           Toast.fire({
             icon: 'success',
-            title: 'Persona activada con exito',
+            title: 'Persona activada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -205,7 +205,7 @@ export const List = ({
     name: `${person.names || ''} ${person.last_names || ''}`,
     gender: person.gender?.description || '-',
     blood_type: person.blood_type ? person.blood_type?.name : 'NO APLICA',
-    birth_date: dayjs.utc(person.birth_date).format('DD/MM/YYYY'),
+    birth_date: person.birth_date ? dayjs.utc(person.birth_date).format('DD/MM/YYYY') : '-',
     phone: person.phone
       ? `${person.phone_country ? `+${person.phone_country.phone_code} ` : ''}${person.phone}`
       : '-',
@@ -340,11 +340,14 @@ export const List = ({
     },
     {
       key: 'acciones',
-      label: <div className="sortable-header text-center">Aciones </div>,
+      label: <div className="sortable-header text-center">Acciones </div>,
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

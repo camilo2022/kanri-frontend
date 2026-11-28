@@ -97,7 +97,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
           fetchTypologies(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipología desactivada con exito',
+            title: 'Tipología desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -139,7 +139,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
           fetchTypologies(params)
           Toast.fire({
             icon: 'success',
-            title: 'Tipología activada con exito',
+            title: 'Tipología activada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -269,7 +269,10 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

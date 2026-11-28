@@ -112,7 +112,7 @@ export const List = ({
           fetchGroups(params)
           Toast.fire({
             icon: 'success',
-            title: 'Grupo desactivado con exito',
+            title: 'Grupo desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -154,7 +154,7 @@ export const List = ({
           fetchGroups(params)
           Toast.fire({
             icon: 'success',
-            title: 'Grupo activado con exito',
+            title: 'Grupo activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -269,7 +269,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

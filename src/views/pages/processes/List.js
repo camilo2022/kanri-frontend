@@ -134,7 +134,7 @@ export const List = ({
           fetchProcesses(params)
           Toast.fire({
             icon: 'success',
-            title: 'Proceso desactivado con exito',
+            title: 'Proceso desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -176,7 +176,7 @@ export const List = ({
           fetchProcesses(params)
           Toast.fire({
             icon: 'success',
-            title: 'Proceso activado con exito',
+            title: 'Proceso activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -364,7 +364,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

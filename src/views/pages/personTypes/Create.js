@@ -65,11 +65,6 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
         } catch (error) {
           setSentData(formData)
           setValidated(true)
-          console.log(error)
-          Toast.fire({
-            icon: 'error',
-            title: error.error.message,
-          })
         }
       } else {
         Toast.fire({

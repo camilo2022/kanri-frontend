@@ -115,7 +115,7 @@ export const List = ({
           fetchRiskManagers(params)
           Toast.fire({
             icon: 'success',
-            title: 'Administradora de Riesgos desactivada con exito',
+            title: 'Administradora de Riesgos desactivada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -158,7 +158,7 @@ export const List = ({
           fetchRiskManagers(params)
           Toast.fire({
             icon: 'success',
-            title: 'Administradora de riesgos activada con exito',
+            title: 'Administradora de riesgos activada con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -279,7 +279,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

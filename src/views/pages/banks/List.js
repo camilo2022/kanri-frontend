@@ -118,7 +118,7 @@ export const List = ({
           fetchBanks(params)
           Toast.fire({
             icon: 'success',
-            title: 'Banco desactivado con exito',
+            title: 'Banco desactivado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -160,7 +160,7 @@ export const List = ({
           fetchBanks(params)
           Toast.fire({
             icon: 'success',
-            title: 'Banco activado con exito',
+            title: 'Banco activado con éxito',
           })
         } catch (error) {
           console.error(error)
@@ -292,7 +292,10 @@ export const List = ({
     },
   ]
 
-  const totalPages = data?.meta?.pagination?.total_pages || 1
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
   const currentPage = params.page
 
   const getPages = () => {

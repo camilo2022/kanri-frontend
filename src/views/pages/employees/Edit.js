@@ -120,7 +120,7 @@ const Edit = ({
     health_entity_id: '',
     pension_fund_id: '',
     compensation_fund_id: '',
-    area_id: employee?.position?.area[0].id,
+    area_id: employee?.position?.area?.[0]?.id ?? '',
     start_date: '',
     end_date: '',
     workstation_id: '',
@@ -135,7 +135,7 @@ const Edit = ({
         health_entity_id: employee.health_entity_id || '',
         pension_fund_id: employee.pension_fund_id || '',
         compensation_fund_id: employee.compensation_fund_id || '',
-        area_id: employee?.position?.area[0].id || '',
+        area_id: employee?.position?.area?.[0]?.id || '',
         start_date: employee.start_date ? employee.start_date.split(' ')[0] : '',
         end_date: employee.end_date ? employee.end_date.split(' ')[0] : '',
         workstation_id: employee.workstation_id || '',
@@ -144,7 +144,7 @@ const Edit = ({
   }, [employee])
 
   useEffect(() => {
-    if (formData.area_id === '') return
+    if (!formData.area_id) return
     allPositions(formData.area_id)
   }, [formData.area_id])
 
