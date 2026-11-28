@@ -218,7 +218,6 @@ export const CollectionManagement = ({
   const [collection, setCollection] = useState(null)
   const [loadingCollection, setLoadingCollection] = useState(false)
   const [loadingSheets, setLoadingSheets] = useState(false)
-  const loadedCategories = useRef(new Set())
 
   const [brandModalOpen, setBrandModalOpen] = useState(false)
   const [selectedNewBrand, setSelectedNewBrand] = useState(null)
@@ -265,7 +264,6 @@ export const CollectionManagement = ({
           }
         })
 
-        loadedCategories.current = new Set()
         setData(map)
       } catch (error) {
         console.error('Error obteniendo colecciones:', error)
@@ -279,57 +277,76 @@ export const CollectionManagement = ({
 
   useEffect(() => {
     if (!selectedCategory || !selectedBrand || !collection) return
-    const key = `${selectedBrand.id}-${selectedCategory.id}`
-    if (loadedCategories.current.has(key)) return
+    const brandId = selectedBrand.id
+    const categoryId = selectedCategory.id
 
     const getSheets = async () => {
       try {
         setLoadingSheets(true)
         const response = await CollectionManagementService.find(collection.id, {
-          trademark_id: selectedBrand.id,
-          category_id: selectedCategory.id,
+          trademark_id: brandId,
+          category_id: categoryId,
         })
 
-        setData((prev) =>
-          response.data.collection.technical_sheets.reduce((acc, aux) => {
-            const subcategoryId = aux.product?.subcategory?.id
-            if (
-              !acc[selectedBrand.id]?.categories[selectedCategory.id]?.subcategories[subcategoryId]
-            )
-              return acc
+        const fetched = response.data.collection.technical_sheets.reduce((acc, aux) => {
+          const subcategoryId = aux.product?.subcategory?.id
 
-            const suppliesBySupplyType = aux.supplies.reduce((suppliesAcc, supply) => {
-              suppliesAcc[supply.supply_type[0].id] = supply
-              return suppliesAcc
-            }, {})
-
-            const processesByDetails = aux.technical_sheet_details.reduce(
-              (processesAcc, process) => {
-                processesAcc[process.model_id] = process
-                return processesAcc
-              },
-              {},
-            )
-
-            return updateSheets(
-              acc,
-              selectedBrand.id,
-              selectedCategory.id,
-              subcategoryId,
-              (sheets) => ({
-                ...sheets,
-                [aux.id]: {
-                  ...aux,
-                  supplies: suppliesBySupplyType,
-                  technical_sheet_details: processesByDetails,
-                  photo_d_original: aux.photo_d,
-                  photo_t_original: aux.photo_t,
+          acc[subcategoryId] = {
+            ...acc[subcategoryId],
+            [aux.id]: {
+              ...aux,
+              supplies: aux.supplies.reduce((suppliesAcc, supply) => {
+                suppliesAcc[supply.supply_type[0].id] = supply
+                return suppliesAcc
+              }, {}),
+              technical_sheet_details: aux.technical_sheet_details.reduce(
+                (processesAcc, process) => {
+                  processesAcc[process.model_id] = process
+                  return processesAcc
                 },
-              }),
-            )
-          }, prev),
-        )
-        loadedCategories.current.add(key)
+                {},
+              ),
+              photo_d_original: aux.photo_d,
+              photo_t_original: aux.photo_t,
+            },
+          }
+          return acc
+        }, {})
+
+        setData((prev) => {
+          const category = prev[brandId]?.categories[categoryId]
+          if (!category) return prev
+
+          return {
+            ...prev,
+            [brandId]: {
+              ...prev[brandId],
+              categories: {
+                ...prev[brandId].categories,
+                [categoryId]: {
+                  ...category,
+                  subcategories: Object.fromEntries(
+                    Object.entries(category.subcategories).map(([subcategoryId, subcategory]) => [
+                      subcategoryId,
+                      {
+                        ...subcategory,
+                        technical_sheets: {
+                          ...fetched[subcategoryId],
+                          ...Object.fromEntries(
+                            Object.entries(subcategory.technical_sheets ?? {}).filter(
+                              ([sheetId]) =>
+                                String(sheetId).startsWith('temp') || technicalSheets[sheetId],
+                            ),
+                          ),
+                        },
+                      },
+                    ]),
+                  ),
+                },
+              },
+            },
+          }
+        })
       } catch (error) {
         console.error('Error obteniendo fichas técnicas:', error)
       } finally {
