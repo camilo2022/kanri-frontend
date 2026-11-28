@@ -157,6 +157,7 @@ const Show = ({
   useScrollTopOnPageChange(pagination?.current_page, pagination?.current_page, tableRef)
 
   const [catalogsData, setCatalogsData] = useState({})
+  const catalogRequests = useRef({})
 
   const [selectedReport, setSelectedReport] = useState(null)
   const [selectedFields, setSelectedFields] = useState([])
@@ -276,9 +277,16 @@ const Show = ({
       const baseKey = catalogKey(key, params)
       const cacheKey = dependencyValue !== null ? `${baseKey}_${dependencyValue}` : baseKey
 
-      if (catalogsData[cacheKey]) continue
+      if (catalogsData[cacheKey] || catalogRequests.current[cacheKey]) continue
+      catalogRequests.current[cacheKey] = true
 
-      const res = await getCatalog(key, dependencyValue, params)
+      let res
+      try {
+        res = await getCatalog(key, dependencyValue, params)
+      } catch (error) {
+        delete catalogRequests.current[cacheKey]
+        throw error
+      }
 
       const modelKey = Object.entries(models).find(([_, value]) => value.model === key)?.[0]
 
@@ -1141,7 +1149,7 @@ const Show = ({
                 }}
               >
                 <FileChartColumn size={60} strokeWidth={1.5} className="d-none d-md-block" />
-                <div className="mt-3 fw-semibold fs-5 font-inter">Ningun reporte seleccionado</div>
+                <div className="mt-3 fw-semibold fs-5 font-inter">Ningún reporte seleccionado</div>
               </div>
             </>
           ) : !report ? (
@@ -2171,8 +2179,9 @@ const Show = ({
                           className="font-inter text-muted mb-0 mt-1 fs-xs"
                           style={{ maxWidth: '360px' }}
                         >
-                          Ajusta los filtros o columnas y haz clic en "Filtrar" para generar la
-                          información.
+                          {selectedFields.length > 0
+                            ? 'Ajusta los filtros o columnas y haz clic en "Filtrar" para generar la información.'
+                            : 'Elige las columnas del reporte para poder filtrar y generar la información.'}
                         </p>
                       </div>
                     ) : (

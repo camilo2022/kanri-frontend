@@ -38,12 +38,6 @@ const Products = () => {
       setSubcategories(null)
     }
     if (view.name === 'edit' && view.product?.id) {
-      findProduct(view.product.id).then((response) => {
-        const category_id = response.data.product.subcategory?.category?.[0]?.id
-        if (category_id) fetchSubcategories(category_id)
-      })
-    }
-    if (view.name === 'technical_sheet' && view.product?.id) {
       findProduct(view.product.id)
     }
     if (view.name === 'technical_sheet' && view.process?.id) {
@@ -54,9 +48,6 @@ const Products = () => {
       fetchProcesses({ in_technical_sheet: true })
       fetchTrademarks()
       fetchCategories()
-    }
-    if (view.name === 'transformation' && view.product?.id) {
-      findProduct(view.product.id)
     }
   }, [view])
 
@@ -286,7 +277,7 @@ const Products = () => {
       case 'transformation':
         return (
           <Transformation
-            product_id={product.id}
+            product_id={view.product?.id}
             action={view.action}
             production_order_id={view.production_order}
           />
