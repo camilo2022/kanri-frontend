@@ -216,6 +216,8 @@ export const CollectionManagement = ({
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [collection, setCollection] = useState(null)
   const [loadingCollection, setLoadingCollection] = useState(false)
+  const [loadingSheets, setLoadingSheets] = useState(false)
+  const loadedCategories = useRef(new Set())
 
   const [brandModalOpen, setBrandModalOpen] = useState(false)
   const [selectedNewBrand, setSelectedNewBrand] = useState(null)
@@ -241,65 +243,28 @@ export const CollectionManagement = ({
         setLoadingCollection(true)
         const response = await CollectionManagementService.find(selected.value)
         setCollection(response.data.collection)
-        const normalizedSheets = response.data.collection.technical_sheets.reduce((acc, aux) => {
-          const suppliesBySupplyType = aux.supplies.reduce((suppliesAcc, supply) => {
-            suppliesAcc[supply.supply_type[0].id] = supply
-            return suppliesAcc
-          }, {})
-
-          const processesByDetails = aux.technical_sheet_details.reduce((processesAcc, process) => {
-            processesAcc[process.model_id] = process
-            return processesAcc
-          }, {})
-
-          acc[aux.id] = {
-            ...aux,
-            supplies: suppliesBySupplyType,
-            technical_sheet_details: processesByDetails,
-            photo_d_original: aux.photo_d,
-            photo_t_original: aux.photo_t,
-          }
-          return acc
-        }, {})
-
         const map = {}
 
-        Object.values(normalizedSheets).forEach((sheet) => {
-          const trademark = sheet.product?.trademark
-          const subcategory = sheet.product?.subcategory
-          const category = subcategory?.category?.[0]
-
-          if (!trademark || !category || !subcategory) return
-
-          if (!map[trademark.id]) {
-            map[trademark.id] = {
-              ...trademark,
-              categories: {},
-            }
+        Object.values(response.data.collection.tree).forEach((trademark) => {
+          map[trademark.id] = {
+            ...trademark,
+            categories: Object.values(trademark.categories).reduce((categoriesAcc, category) => {
+              categoriesAcc[category.id] = {
+                ...category,
+                subcategories: Object.values(category.subcategories).reduce(
+                  (subcategoriesAcc, subcategory) => {
+                    subcategoriesAcc[subcategory.id] = { ...subcategory, technical_sheets: {} }
+                    return subcategoriesAcc
+                  },
+                  {},
+                ),
+              }
+              return categoriesAcc
+            }, {}),
           }
-
-          if (!map[trademark.id].categories[category.id]) {
-            map[trademark.id].categories[category.id] = {
-              ...category,
-              subcategories: {},
-            }
-          }
-
-          if (!map[trademark.id].categories[category.id].subcategories[subcategory.id]) {
-            map[trademark.id].categories[category.id].subcategories[subcategory.id] = {
-              ...subcategory,
-              technical_sheets: {},
-            }
-          }
-
-          map[trademark.id].categories[category.id].subcategories[subcategory.id].technical_sheets =
-            {
-              ...map[trademark.id].categories[category.id].subcategories[subcategory.id]
-                .technical_sheets,
-              [sheet.id]: { ...sheet },
-            }
         })
 
+        loadedCategories.current = new Set()
         setData(map)
       } catch (error) {
         console.error('Error obteniendo colecciones:', error)
@@ -310,6 +275,69 @@ export const CollectionManagement = ({
 
     getCollection()
   }, [selected])
+
+  useEffect(() => {
+    if (!selectedCategory || !selectedBrand || !collection) return
+    const key = `${selectedBrand.id}-${selectedCategory.id}`
+    if (loadedCategories.current.has(key)) return
+
+    const getSheets = async () => {
+      try {
+        setLoadingSheets(true)
+        const response = await CollectionManagementService.find(collection.id, {
+          trademark_id: selectedBrand.id,
+          category_id: selectedCategory.id,
+        })
+
+        setData((prev) =>
+          response.data.collection.technical_sheets.reduce((acc, aux) => {
+            const subcategoryId = aux.product?.subcategory?.id
+            if (
+              !acc[selectedBrand.id]?.categories[selectedCategory.id]?.subcategories[subcategoryId]
+            )
+              return acc
+
+            const suppliesBySupplyType = aux.supplies.reduce((suppliesAcc, supply) => {
+              suppliesAcc[supply.supply_type[0].id] = supply
+              return suppliesAcc
+            }, {})
+
+            const processesByDetails = aux.technical_sheet_details.reduce(
+              (processesAcc, process) => {
+                processesAcc[process.model_id] = process
+                return processesAcc
+              },
+              {},
+            )
+
+            return updateSheets(
+              acc,
+              selectedBrand.id,
+              selectedCategory.id,
+              subcategoryId,
+              (sheets) => ({
+                ...sheets,
+                [aux.id]: {
+                  ...aux,
+                  supplies: suppliesBySupplyType,
+                  technical_sheet_details: processesByDetails,
+                  photo_d_original: aux.photo_d,
+                  photo_t_original: aux.photo_t,
+                },
+              }),
+            )
+          }, prev),
+        )
+        loadedCategories.current.add(key)
+      } catch (error) {
+        console.error('Error obteniendo fichas técnicas:', error)
+      } finally {
+        setLoadingSheets(false)
+      }
+    }
+
+    getSheets()
+  }, [selectedCategory])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -877,7 +905,9 @@ export const CollectionManagement = ({
                         key={selectedCategory.id}
                         className="smooth-transition d-flex flex-column gap-5"
                       >
-                        {subcategories && Object.values(subcategories)?.length > 0 ? (
+                        {loadingSheets ? (
+                          <CollectionSkeleton />
+                        ) : subcategories && Object.values(subcategories)?.length > 0 ? (
                           <div className="d-flex flex-column gap-4">
                             <CButton
                               color="primary"
