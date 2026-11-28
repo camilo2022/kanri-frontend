@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 
 const GAP = 8
@@ -41,6 +49,13 @@ const placeTooltip = (anchor, tooltip, placement) => {
     arrow: { top: box.top + box.height / 2 - top - ARROW / 2 },
   }
 }
+
+const hasText = (node) =>
+  Children.toArray(node).some((child) =>
+    typeof child === 'string' || typeof child === 'number'
+      ? String(child).trim() !== ''
+      : isValidElement(child) && hasText(child.props.children),
+  )
 
 /**
  * Tooltip de Kanri: `<AppTooltip content="Editar" placement="top">…</AppTooltip>`.
@@ -106,7 +121,12 @@ const AppTooltip = ({ children, content, placement = 'top', className = '' }) =>
   return (
     <>
       <span ref={anchorRef} className="app-tooltip">
-        {children}
+        {typeof content === 'string' &&
+        isValidElement(children) &&
+        children.props['aria-label'] === undefined &&
+        !hasText(children.props.children)
+          ? cloneElement(children, { 'aria-label': content })
+          : children}
       </span>
       {open &&
         content &&

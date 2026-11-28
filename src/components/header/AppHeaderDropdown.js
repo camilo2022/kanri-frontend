@@ -43,7 +43,13 @@ const AppHeaderDropdown = () => {
 
   return (
     <CDropdown variant="nav-item" className="font-poppins">
-      <CDropdownToggle placement="bottom-end" className="py-0 pe-0" caret={false}>
+      <CDropdownToggle
+        placement="bottom-end"
+        className="py-0 pe-0"
+        caret={false}
+        aria-label="Menú de la cuenta"
+        title="Menú de la cuenta"
+      >
         <div className="d-flex align-items-center">
           <div className="d-none d-md-flex flex-column text-end me-2 lh-1">
             <span className="fw-semibold font-poppins">

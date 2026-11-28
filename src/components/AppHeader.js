@@ -73,12 +73,14 @@ const AppHeader = () => {
         <CHeaderToggler
           onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
           className="header-toggler"
+          aria-label="Mostrar u ocultar el menú lateral"
+          title="Mostrar u ocultar el menú lateral"
         >
           <CIcon icon={cilMenu} size="lg" />
         </CHeaderToggler>
         <CHeaderNav className="ms-auto">
           <CNavItem>
-            <CNavLink href="#">
+            <CNavLink href="#" aria-label="Notificaciones" title="Notificaciones">
               <CIcon icon={cilBell} size="lg" />
             </CNavLink>
           </CNavItem>
@@ -88,7 +90,7 @@ const AppHeader = () => {
             <div className="vr h-100 mx-1 mx-sm-2 text-body text-opacity-75"></div>
           </li>
           <CDropdown variant="nav-item" placement="bottom-end">
-            <CDropdownToggle caret={false}>
+            <CDropdownToggle caret={false} aria-label="Cambiar el tema" title="Cambiar el tema">
               {colorMode === 'dark' ? (
                 <CIcon icon={cilMoon} size="lg" />
               ) : colorMode === 'auto' ? (
