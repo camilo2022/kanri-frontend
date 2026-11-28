@@ -36,6 +36,7 @@ import {
   CalendarClock,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
+import CellError from '@/components/CellError'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -133,6 +134,7 @@ export const Productivity = ({
   deleteProductivity,
   restore,
   errors,
+  filterErrors = {},
   setErrors,
 }) => {
   const dispath = useDispatch()
@@ -483,7 +485,7 @@ export const Productivity = ({
               }}
             >
               <FolderKanban size={60} strokeWidth={1.5} />
-              <div className="mt-3 fw-semibold fs-5">Ningun proceso seleccionado</div>
+              <div className="mt-3 fw-semibold fs-5">Ningún proceso seleccionado</div>
               <div className="mt-2">Elige un proceso para comenzar la gestión</div>
             </div>
           </>
@@ -593,28 +595,32 @@ export const Productivity = ({
               </div>
               <div className="d-flex flex-wrap align-items-end gap-2 mb-3 font-inter">
                 <div>
-                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1">
+                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
                     Desde
+                    <CellError messages={filterErrors.date_from} inline />
                   </label>
                   <CFormInput
                     type="date"
                     size="sm"
                     value={params.date_from}
                     max={params.date_to || undefined}
+                    invalid={!!filterErrors.date_from}
                     onChange={(e) =>
                       setParams((prev) => ({ ...prev, page: 1, date_from: e.target.value }))
                     }
                   />
                 </div>
                 <div>
-                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1">
+                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
                     Hasta
+                    <CellError messages={filterErrors.date_to} inline />
                   </label>
                   <CFormInput
                     type="date"
                     size="sm"
                     value={params.date_to}
                     min={params.date_from || undefined}
+                    invalid={!!filterErrors.date_to}
                     onChange={(e) =>
                       setParams((prev) => ({ ...prev, page: 1, date_to: e.target.value }))
                     }
@@ -686,8 +692,9 @@ export const Productivity = ({
                         maxWidth: '450px',
                       }}
                     >
-                      No se han registrado turnos para el proceso &quot;{process?.name}&quot;.
-                      Cuando se registre una programación, aparecerá aquí.
+                      {filterErrors.date_from || filterErrors.date_to
+                        ? 'Corrige las fechas del filtro para ver los turnos.'
+                        : `No se han registrado turnos para el proceso "${process?.name}". Cuando se registre una programación, aparecerá aquí.`}
                     </p>
                   </div>
                 ) : (

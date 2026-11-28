@@ -40,6 +40,7 @@ const Productivity = () => {
   const [processes, setProcesses] = useState(null)
   const [process, setProcess] = useState(null)
   const [data, setData] = useState(null)
+  const [filterErrors, setFilterErrors] = useState({})
   const [references, setReferences] = useState({})
   const [productivityDetails, setProductivityDetails] = useState(null)
   const [productivityDetailOptions, setProductivityDetailOptions] = useState(null)
@@ -138,8 +139,11 @@ const Productivity = () => {
       setLoading(true)
       const response = await ProductivityService.all(params)
       setData(response.data)
+      setFilterErrors({})
     } catch (error) {
-      setErrors(error.error)
+      setFilterErrors(error.errors ?? {})
+      if (error.errors) setData((prev) => prev && { ...prev, productivities: [] })
+      else setErrors(error.error)
       throw error
     } finally {
       setLoading(false)
@@ -472,6 +476,7 @@ const Productivity = () => {
             process={process}
             findProcess={findProcess}
             errors={errors}
+            filterErrors={filterErrors}
             setErrors={setErrors}
             all={all}
             loading={loading}
