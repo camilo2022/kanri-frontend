@@ -60,10 +60,13 @@ const export_report = async (report_id, params, name) => {
     const url = window.URL.createObjectURL(blob)
 
     const safe_name = String(name || 'Reporte')
-      .trim()
-      .replace(/\s+/g, '_')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
 
-    const file_name = `REPORT_${safe_name}.xlsx`
+    const file_name = `${safe_name}.xlsx`
 
     const link = document.createElement('a')
     link.href = url

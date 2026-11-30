@@ -37,6 +37,7 @@ import {
 } from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
+import AppTooltip from '@/components/AppTooltip'
 import PageSkeleton from '@/components/PageSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
@@ -130,6 +131,8 @@ const FilterMenuRow = ({ filter, active, onToggle }) => {
   )
 }
 
+const GROUP_COLOR = 'var(--kanri-info-soft)'
+
 const Show = ({
   reports,
   loading,
@@ -171,6 +174,7 @@ const Show = ({
   const [contextSelections, setContextSelections] = useState([])
   const [contextLevel, setContextLevel] = useState(0)
   const [openRows, setOpenRows] = useState([])
+  const [closingRows, setClosingRows] = useState([])
   const [pageLoading, setPageLoading] = useState(false)
 
   const filterMenuRef = useRef(null)
@@ -564,7 +568,16 @@ const Show = ({
         }, {}),
       }
 
-      await exportReport(selectedReport.value, payload, report.name)
+      const nameFilters = ['App\\Models\\Collection', 'App\\Models\\Trademark']
+      const fileName = [
+        String(report.name).replace(/\s*GENERAL$/i, ''),
+        ...nameFilters.flatMap((key) => {
+          const item = report?.settings?.filters?.[key]
+          return item ? getSelectedOptions(item, key).map((option) => option.label) : []
+        }),
+      ].join(' ')
+
+      await exportReport(selectedReport.value, payload, fileName)
 
       Toast.fire({
         icon: 'success',
@@ -662,6 +675,23 @@ const Show = ({
 
     return parent?.[hierarchyItem.data] ?? []
   }
+
+  const hasContextTable = (item, level) => {
+    const sourceFields = get(item, report?.settings?.context?.source?.fields, [])
+    const nextLevel = hierarchy[level + 1]
+
+    return (
+      (Array.isArray(sourceFields) && sourceFields.length > 0) ||
+      (nextLevel &&
+        Array.isArray(item?.[nextLevel.data]) &&
+        item[nextLevel.data].some((child) => hasContextTable(child, level + 1)))
+    )
+  }
+
+  const contextWithoutTable =
+    !!report?.settings?.context &&
+    !!contextSelections?.[currentLevel] &&
+    Object.keys(availableFields?.context?.fields || {}).length === 0
 
   const getSelectedContext = (level) => {
     return contextSelections[level] ?? null
@@ -937,6 +967,12 @@ const Show = ({
   }, [report])
 
   useEffect(() => {
+    setContextSelections([])
+    setContextLevel(0)
+    setSelectedFields((prev) => prev.filter((item) => item.groupKey !== 'context'))
+    setData()
+    setDataFields()
+
     if (!selectedReport) return
     findReport(selectedReport.value)
   }, [selectedReport])
@@ -1033,13 +1069,75 @@ const Show = ({
     }
   }
 
-  const toggleRow = (index) =>
-    setOpenRows((prev) =>
-      prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index],
-    )
+  const measureRows = (parent) => {
+    tableRef.current?.querySelectorAll(`tr[data-parent="${parent}"] > td`).forEach((td) => {
+      td.firstElementChild?.style.setProperty(
+        '--row-height',
+        `${td.firstElementChild.offsetHeight}px`,
+      )
+    })
+  }
+
+  const toggleRow = (index) => {
+    if (closingRows.includes(index)) return
+
+    if (!openRows.includes(index)) {
+      setOpenRows((prev) => [...prev, index])
+      return
+    }
+
+    setClosingRows((prev) => [...prev, index])
+    measureRows(index)
+    setTimeout(() => {
+      setOpenRows((prev) => prev.filter((item) => item !== index))
+      setClosingRows((prev) => prev.filter((item) => item !== index))
+    }, 400)
+  }
+
+  const buildSheetRows = () => {
+    const contextLabels = selectedFields
+      .filter((field) => field.groupKey === 'context')
+      .map((field) => field.label)
+    const sheetLabels = (data_fields ?? []).filter((label) => !contextLabels.includes(label))
+
+    if (
+      !report?.settings?.context?.source?.multiple ||
+      contextLabels.length === 0 ||
+      sheetLabels.length === 0
+    ) {
+      return null
+    }
+
+    const groups = new Map()
+
+    data.forEach((row, index) => {
+      const key = JSON.stringify(sheetLabels.map((label) => row[label]?.value ?? null))
+      if (!groups.has(key)) groups.set(key, { index, first: row, items: [] })
+      groups.get(key).items.push({ row, index })
+    })
+
+    return [...groups.values()].flatMap((group) => [
+      {
+        row: Object.fromEntries(
+          data_fields.map((label) => [
+            label,
+            sheetLabels.includes(label) ? group.first[label] : { value: '-' },
+          ]),
+        ),
+        index: group.index,
+        details: group.items,
+        color: GROUP_COLOR,
+      },
+      ...(openRows.includes(group.index)
+        ? group.items.map((item) => ({ ...item, parent: group.index }))
+        : []),
+    ])
+  }
 
   const buildRows = () => {
-    if (!data_levels) return (data ?? []).map((row, index) => ({ row, index }))
+    if (!data_levels) {
+      return buildSheetRows() ?? (data ?? []).map((row, index) => ({ row, index }))
+    }
 
     const rows = []
     let details = []
@@ -1052,7 +1150,9 @@ const Show = ({
 
       if (data_levels[index] === 1) {
         rows.push({ row, index, details })
-        if (openRows.includes(index)) rows.push(...details)
+        if (openRows.includes(index)) {
+          rows.push(...details.map((detail) => ({ ...detail, parent: index })))
+        }
       } else {
         rows.push(...details, { row, index })
       }
@@ -1329,7 +1429,28 @@ const Show = ({
                                     value: item.id,
                                     label: item.name,
                                     data: item,
+                                    isDisabled: !hasContextTable(item, level),
                                   }))}
+                                  isOptionDisabled={(option) => option.isDisabled}
+                                  formatOptionLabel={(option, { context }) =>
+                                    option.isDisabled && context === 'menu' ? (
+                                      <div>
+                                        <div>{option.label}</div>
+                                        <div style={{ fontSize: '0.68rem', fontStyle: 'italic' }}>
+                                          {/ción$/.test(hierarchyItem.label) ? 'Esta' : 'Este'}{' '}
+                                          {hierarchyItem.label.toLowerCase()} no se puede
+                                          seleccionar porque no tiene tabla{' '}
+                                          {report?.settings?.context?.source?.fields?.includes(
+                                            'dinamic',
+                                          )
+                                            ? 'dinámica'
+                                            : 'estática'}
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      option.label
+                                    )
+                                  }
                                   value={
                                     selected
                                       ? {
@@ -1411,11 +1532,16 @@ const Show = ({
                                       ...base,
                                       fontSize: '0.78rem',
                                       borderRadius: '5px',
-                                      cursor: 'pointer',
+                                      cursor: state.isDisabled ? 'not-allowed' : 'pointer',
                                       backgroundColor: state.isFocused
                                         ? 'var(--kanri-gray-100)'
                                         : 'var(--kanri-surface)',
-                                      color: 'var(--kanri-gray-700)',
+                                      color: state.isDisabled
+                                        ? 'var(--kanri-gray-400)'
+                                        : 'var(--kanri-gray-700)',
+                                      '&:hover': state.isDisabled
+                                        ? { backgroundColor: 'var(--kanri-gray-100)' }
+                                        : undefined,
                                     }),
                                   }}
                                 />
@@ -1489,15 +1615,26 @@ const Show = ({
                         </div>
                       )}
                     </div>
-                    <CButton
-                      size="sm"
-                      className="report-config-button d-flex align-items-center gap-2 px-3 py-1"
-                      onClick={() => setOpenColumnsModal(true)}
-                      disabled={!!report?.settings?.context && !contextSelections?.[currentLevel]}
+                    <AppTooltip
+                      content={
+                        contextWithoutTable
+                          ? `${/ción$/.test(hierarchy[currentLevel]?.label) ? 'Esta' : 'Este'} ${hierarchy[currentLevel]?.label?.toLowerCase()} no tiene columnas para configurar${hierarchy[currentLevel + 1] ? `: elige un ${hierarchy[currentLevel + 1].label.toLowerCase()} que tenga tabla` : ''}`
+                          : null
+                      }
                     >
-                      <Settings2 size={15} />
-                      Configurar Columnas
-                    </CButton>
+                      <CButton
+                        size="sm"
+                        className="report-config-button d-flex align-items-center gap-2 px-3 py-1"
+                        onClick={() => setOpenColumnsModal(true)}
+                        disabled={
+                          !!report?.settings?.context &&
+                          (!contextSelections?.[currentLevel] || contextWithoutTable)
+                        }
+                      >
+                        <Settings2 size={15} />
+                        Configurar Columnas
+                      </CButton>
+                    </AppTooltip>
                   </div>
 
                   {selectedFields?.length > 0 ? (
@@ -2216,11 +2353,20 @@ const Show = ({
                             </tr>
                           </thead>
                           <tbody>
-                            {buildRows().map(({ row, index, details }, rowIndex) => (
+                            {buildRows().map(({ row, index, details, color, parent }, rowIndex) => (
                               <tr
                                 key={`${pagination?.current_page ?? 1}-${index}`}
-                                className="list-row-fade"
-                                style={{ animationDelay: `${Math.min(rowIndex, 15) * 25}ms` }}
+                                className={
+                                  closingRows.includes(parent)
+                                    ? 'list-row-collapse'
+                                    : 'list-row-fade'
+                                }
+                                data-parent={parent}
+                                style={{
+                                  animationDelay: closingRows.includes(parent)
+                                    ? '0ms'
+                                    : `${Math.min(rowIndex, 15) * 25}ms`,
+                                }}
                               >
                                 {data_fields.map((field, fieldIndex) => {
                                   const cell = row[field] ?? {}
@@ -2240,7 +2386,7 @@ const Show = ({
                                       key={field.data_key}
                                       className="table-cell"
                                       style={{
-                                        backgroundColor: styles.background,
+                                        backgroundColor: styles.background ?? color,
                                         color: styles.color,
                                         borderLeft: styles.borderLeft,
                                       }}
@@ -2251,7 +2397,8 @@ const Show = ({
                                             type="button"
                                             className="border-0 d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0 cursor-pointer"
                                             style={{
-                                              backgroundColor: 'var(--kanri-info-soft)',
+                                              backgroundColor: 'var(--kanri-surface)',
+                                              border: '1px solid var(--kanri-gray-200)',
                                               color: 'var(--kanri-navy-text)',
                                             }}
                                             title={
@@ -2309,7 +2456,20 @@ const Show = ({
           availableFields={availableFields}
           selectedFields={selectedFields}
           onSave={(fields) => {
-            setSelectedFields(fields)
+            const sheetLabels = fields
+              .filter((field) => field.groupKey !== 'context')
+              .map((field) => String(field.label).toLowerCase())
+            const contextName = contextSelections?.[currentLevel]?.name
+
+            setSelectedFields(
+              fields.map((field) =>
+                field.groupKey === 'context' &&
+                contextName &&
+                sheetLabels.includes(String(field.label).toLowerCase())
+                  ? { ...field, label: `${field.label} (${contextName})` }
+                  : field,
+              ),
+            )
             setOpenColumnsModal(false)
           }}
         />

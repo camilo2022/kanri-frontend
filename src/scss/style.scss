@@ -2322,6 +2322,51 @@ json-container pre {
   animation: list-row-fade-in 0.3s ease both;
 }
 
+// Cierre de las filas desplegadas: el espejo de la entrada, y además encogen su alto (--row-height lo mide Show.js)
+.list-row-collapse {
+  animation: list-row-collapse-fade 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.list-row-collapse > td {
+  animation: list-row-collapse-cell 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  transition: none;
+}
+
+.list-row-collapse > td > div {
+  overflow: hidden;
+  animation: list-row-collapse-content 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes list-row-collapse-fade {
+  from {
+    opacity: 1;
+  }
+
+  60%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes list-row-collapse-cell {
+  to {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+  }
+}
+
+@keyframes list-row-collapse-content {
+  from {
+    height: var(--row-height);
+  }
+
+  to {
+    height: 0;
+  }
+}
+
 @keyframes list-row-fade-in {
   from {
     opacity: 0;

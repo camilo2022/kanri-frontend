@@ -407,6 +407,7 @@ const ReportColumnsModal = ({
                   const selectedCount = groupItems.filter((field) =>
                     fields.some((item) => item.data_key === field.data_key),
                   ).length
+                  const isEmpty = groupItems.length === 0
                   const allSelected = groupItems.length > 0 && selectedCount === groupItems.length
                   const someSelected = selectedCount > 0 && selectedCount < groupItems.length
 
@@ -415,6 +416,7 @@ const ReportColumnsModal = ({
                       className="rounded-3"
                       key={groupKey}
                       style={{
+                        opacity: isEmpty ? 0.5 : 1,
                         border: '1px solid var(--kanri-gray-200)',
                         background: 'var(--kanri-surface)',
                         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -422,9 +424,10 @@ const ReportColumnsModal = ({
                       }}
                     >
                       <div
-                        className="d-flex align-items-center cursor-pointer"
-                        onClick={() => toggleGroup(groupKey)}
+                        className={`d-flex align-items-center ${isEmpty ? '' : 'cursor-pointer'}`}
+                        onClick={isEmpty ? undefined : () => toggleGroup(groupKey)}
                         style={{
+                          cursor: isEmpty ? 'not-allowed' : undefined,
                           padding: '12px 14px',
                           background: isOpen ? 'var(--kanri-gray-100)' : 'var(--kanri-gray-50)',
                           justifyContent: 'space-between',
@@ -454,6 +457,7 @@ const ReportColumnsModal = ({
                           <button
                             className="d-flex align-items-center rounded-1 cursor-pointer flex-shrink-0"
                             type="button"
+                            disabled={isEmpty}
                             onClick={(e) => {
                               e.stopPropagation()
                               handleToggleGroupFields(groupFields, groupKey)
