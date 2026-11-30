@@ -538,6 +538,7 @@ const Show = ({
             if (field.groupKey === 'context') {
               result.label = field.label
               result.key = field.key
+              result.context = true
             }
 
             if (field.relations) {
