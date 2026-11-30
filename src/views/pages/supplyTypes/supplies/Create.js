@@ -111,6 +111,15 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
   const [catalogsData, setCatalogsData] = useState({})
   const [catalogsReady, setCatalogsReady] = useState(false)
   const form = supply_type?.settings?.form || []
+  const isRoll = supply_type?.settings?.paragraph === 'roll'
+  const fabricField = isRoll
+    ? form.find((field) => field.type === 'selectdinamic' && field.model === 'App\\Models\\Supply')
+    : undefined
+  const colorField = isRoll
+    ? form.find((field) => field.type === 'selectdinamic' && field.model === 'App\\Models\\Color')
+    : undefined
+  const isRollColor = (input) => !!fabricField && !!colorField && input?.field === colorField.field
+  const MAX_ROLL_COLORS = 4
   const catalogKey = (field) =>
     field.finished_product === false ? `${field.model}:supply` : field.model
 
@@ -191,6 +200,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
             acc[item.id] = {
               id: item.id,
               ...(!item.person ? { name: item.name } : { person: item.person }),
+              ...(Array.isArray(item.color_id) ? { colors: item.color_id } : {}),
             }
             return acc
           },
@@ -326,20 +336,27 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     return words.every((word) => label.includes(word))
   }
 
+  const rollColorOptions = () => {
+    const fabric = catalogsData?.[catalogKey(fabricField)]?.[formData.class?.[fabricField.field]]
+    return (fabric?.colors ?? []).map((color) => ({ value: color.id, label: color.name }))
+  }
+
   const optionsOf = (input) =>
-    input?.type === 'select'
-      ? Object.values(input.options || {}).map((opt) => ({
-          value: opt.trim(),
-          label: opt.trim(),
-        }))
-      : Object.values(catalogsData?.[catalogKey(input ?? {})] || {}).map((opt) => ({
-          value: opt.id,
-          label: dataGet(
-            Object.values(models).find((value) => value?.model === input?.model)?.option,
-            opt,
-            '',
-          ),
-        }))
+    isRollColor(input)
+      ? rollColorOptions()
+      : input?.type === 'select'
+        ? Object.values(input.options || {}).map((opt) => ({
+            value: opt.trim(),
+            label: opt.trim(),
+          }))
+        : Object.values(catalogsData?.[catalogKey(input ?? {})] || {}).map((opt) => ({
+            value: opt.id,
+            label: dataGet(
+              Object.values(models).find((value) => value?.model === input?.model)?.option,
+              opt,
+              '',
+            ),
+          }))
 
   const optionsWithInactive = (input) =>
     optionsOf(input).map((opt) => ({ ...opt, name: opt.label }))
@@ -690,16 +707,31 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
                 )
               ) : (
                 <Select
-                  noOptionsMessage={noOptions('opciones')}
+                  noOptionsMessage={
+                    isRollColor(input)
+                      ? () => 'Primero elige una tela con colores'
+                      : noOptions('opciones')
+                  }
                   isMulti={input.cardinality === 'multiple'}
                   components={input.cardinality === 'multiple' ? checkSelectComponents : undefined}
                   closeMenuOnSelect={input.cardinality !== 'multiple'}
                   hideSelectedOptions={false}
                   name={`${input.field}`}
-                  value={options.find(
-                    (opt) => String(opt.value) === String(formData?.[input.field]),
-                  )}
+                  value={
+                    input.cardinality === 'multiple'
+                      ? options.filter((opt) =>
+                          (formData?.class?.[input.field] ?? []).includes(opt.value),
+                        )
+                      : (options.find(
+                          (opt) => String(opt.value) === String(formData?.class?.[input.field]),
+                        ) ?? null)
+                  }
                   options={options}
+                  isOptionDisabled={(option) =>
+                    isRollColor(input) &&
+                    (formData?.class?.[input.field] ?? []).length >= MAX_ROLL_COLORS &&
+                    !(formData?.class?.[input.field] ?? []).includes(option.value)
+                  }
                   isDisabled={!options}
                   onChange={(selectedOptions) => {
                     setFormData((prev) => ({
@@ -710,6 +742,9 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
                           input.cardinality === 'multiple'
                             ? (selectedOptions ?? []).map((item) => item.value)
                             : (selectedOptions?.value ?? null),
+                        ...(fabricField && colorField && input.field === fabricField.field
+                          ? { [colorField.field]: [] }
+                          : {}),
                       },
                     }))
                   }}

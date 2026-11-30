@@ -329,7 +329,7 @@ export const List = ({
                     (p) => p.name === 'typification.supply_types.update',
                   )
                 }
-                onClick={() => generateExcel(supply_type.id)}
+                onClick={() => generateExcel(supply_type.id, supply_type.name)}
               >
                 <ArrowDownFromLine size={18} strokeWidth={1.5} />
               </button>
