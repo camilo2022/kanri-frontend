@@ -203,20 +203,30 @@ export const List = ({
     return getSingleValue(path) ?? defaultValue
   }
 
+  const colorSeparator = supply_type?.settings?.paragraph === 'roll' ? '-' : ', '
+  const inList = (item) =>
+    item.type !== 'selectdinamic' ||
+    item.cardinality === 'single' ||
+    item.model === 'App\\Models\\Color'
+
   const formattedData = data?.supplies?.map((supply) => {
     const dynamicFields =
-      supply_type?.settings?.form
-        ?.filter((item) => item.type !== 'selectdinamic' || item.cardinality === 'single')
-        ?.reduce((acc, item) => {
-          const value =
-            item.cardinality === 'single'
+      supply_type?.settings?.form?.filter(inList)?.reduce((acc, item) => {
+        const value =
+          item.type === 'selectdinamic' && item.cardinality !== 'single'
+            ? [supply[item.field]]
+                .flat()
+                .filter(Boolean)
+                .map((color) => color.name)
+                .join(colorSeparator)
+            : item.cardinality === 'single'
               ? dataGet(item.path, supply[item.field], '')
               : supply.settings?.values?.[item.field]
 
-          acc[item.label] = value || '-'
+        acc[item.label] = value || '-'
 
-          return acc
-        }, {}) ?? {}
+        return acc
+      }, {}) ?? {}
     return {
       ...supply,
       description: supply.description || '-',
@@ -297,20 +307,18 @@ export const List = ({
   }
 
   const dynamicColumns =
-    supply_type?.settings?.form
-      ?.filter((item) => item.type !== 'selectdinamic' || item.cardinality === 'single')
-      ?.map((item) => ({
-        key: item.label,
-        label: (
-          <div
-            className="sortable-header sortable-header-arrows"
-            onClick={() => handleSort(item.field)}
-          >
-            {item.label?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
-            <SortArrows active={params.column === item.field} dir={params.dir} />
-          </div>
-        ),
-      })) ?? []
+    supply_type?.settings?.form?.filter(inList)?.map((item) => ({
+      key: item.label,
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort(item.field)}
+        >
+          {item.label?.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())}
+          <SortArrows active={params.column === item.field} dir={params.dir} />
+        </div>
+      ),
+    })) ?? []
 
   const columns = [
     {

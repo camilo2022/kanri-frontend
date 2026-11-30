@@ -330,7 +330,11 @@ const TableRolls = ({
                         className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
                       >
                         <span className=" table-input font-inter">
-                          {value.color_id?.name ?? 'N/A'}
+                          {[value.color_id]
+                            .flat()
+                            .filter(Boolean)
+                            .map((color) => color.name)
+                            .join('-') || 'N/A'}
                         </span>
                       </td>
                       <td

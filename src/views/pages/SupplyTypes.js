@@ -123,7 +123,7 @@ const SupplyTypes = () => {
     }
   }
 
-  const generateExcel = async (supply_type_id) => {
+  const generateExcel = async (supply_type_id, supply_type_name) => {
     try {
       const response = await SuppliesService.excel(supply_type_id)
       var blob = new Blob([response.data], {
@@ -132,7 +132,7 @@ const SupplyTypes = () => {
       var url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'insumos.xlsx'
+      link.download = `INSUMOS_${supply_type_name.trim().replace(/[^\p{L}\p{N}]+/gu, '_')}.xlsx`
       document.body.appendChild(link)
       link.click()
       link.remove()
