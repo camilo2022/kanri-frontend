@@ -497,7 +497,9 @@ export const Show = ({
           )}
         </div>
 
-        <MovementProductivity movement={movement} load={productivity} />
+        {movement.model?.settings?.in_production_order && (
+          <MovementProductivity movement={movement} load={productivity} />
+        )}
       </CCard>
     </>
   )

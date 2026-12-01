@@ -412,11 +412,13 @@ export const Productivity = ({
     row.goal_day ? Math.round((shiftProduced(row) / row.goal_day) * 10000) / 100 : null
 
   const complianceClass = (compliance) =>
-    compliance >= 90
+    compliance > 100
       ? 'status-badge-review'
-      : compliance >= 70
-        ? 'status-badge-pending'
-        : 'status-badge-rejected'
+      : compliance >= 90
+        ? 'status-badge-approved'
+        : compliance >= 70
+          ? 'status-badge-pending'
+          : 'status-badge-rejected'
 
   const shiftStatusClass = (row) =>
     row.deleted_at

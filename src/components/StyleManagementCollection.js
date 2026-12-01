@@ -92,6 +92,8 @@ export const tableSelectStyles = {
     fontSize: '.82rem',
     color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
+    maxWidth: '100%',
+    gridTemplateColumns: '0 minmax(0, 1fr)',
   }),
   singleValue: (provided) => ({
     ...provided,
@@ -177,6 +179,8 @@ export const tableSelectStylesCorrect = {
     fontSize: '.82rem',
     color: 'var(--kanri-gray-700)',
     fontFamily: 'Inter, sans-serif',
+    maxWidth: '100%',
+    gridTemplateColumns: '0 minmax(0, 1fr)',
   }),
   singleValue: (provided) => ({
     ...provided,
@@ -245,7 +249,7 @@ export const selectStyles = {
     ...provided,
     padding: '0 12px',
     height: '36px',
-    display: 'flex',
+    flexWrap: 'nowrap',
     alignItems: 'center',
   }),
   input: (provided) => ({
@@ -253,6 +257,8 @@ export const selectStyles = {
     color: 'var(--kanri-gray-900)',
     margin: '0px',
     fontFamily: 'Montserrat, sans-serif',
+    maxWidth: '100%',
+    gridTemplateColumns: '0 minmax(0, 1fr)',
   }),
   indicatorsContainer: (provided) => ({
     ...provided,

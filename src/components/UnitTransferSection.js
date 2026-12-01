@@ -619,7 +619,12 @@ export const UnitTransferSection = ({
             {!isReassignmentMode ? (
               <div
                 className="d-flex flex-column px-3 py-1"
-                style={{ borderRight: '1px solid var(--kanri-gray-200)' }}
+                style={{
+                  borderRight:
+                    before_processes.length > 0 || after_processes.length > 0
+                      ? '1px solid var(--kanri-gray-200)'
+                      : 'none',
+                }}
               >
                 <span
                   className="font-inter fw-semibold text-kanri-muted"
@@ -707,7 +712,10 @@ export const UnitTransferSection = ({
                   className="d-flex flex-column px-3 py-1"
                   style={{
                     gap: 7,
-                    borderRight: '1px solid var(--kanri-gray-200)',
+                    borderRight:
+                      before_processes.length > 0 || after_processes.length > 0
+                        ? '1px solid var(--kanri-gray-200)'
+                        : 'none',
                   }}
                 >
                   <span
@@ -745,7 +753,8 @@ export const UnitTransferSection = ({
                 className="d-flex flex-column px-3 py-1"
                 style={{
                   gap: '7px',
-                  borderRight: '1px solid var(--kanri-gray-200)',
+                  borderRight:
+                    after_processes.length > 0 ? '1px solid var(--kanri-gray-200)' : 'none',
                 }}
               >
                 <span
