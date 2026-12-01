@@ -167,6 +167,7 @@ const Typologies = () => {
       default:
         return (
           <List
+            errors={errors}
             data={data}
             loading={loading}
             fetchTypologies={fetchTypologies}

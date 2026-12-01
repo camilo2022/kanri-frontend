@@ -27,6 +27,7 @@ import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
+import { hasPermission } from '@/utils/permissions'
 
 const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
@@ -246,15 +247,13 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                                           className="table-switch"
                                           size="lg"
                                           disabled={
-                                            !user_active?.permissions.some(
-                                              (p) =>
-                                                p.name ===
-                                                'organizational_structure.areas.positions.authorization.assign',
+                                            !hasPermission(
+                                              user_active,
+                                              'organizational_structure.areas.positions.authorization.assign',
                                             ) ||
-                                            !user_active?.permissions.some(
-                                              (p) =>
-                                                p.name ===
-                                                'organizational_structure.areas.positions.authorization.remove',
+                                            !hasPermission(
+                                              user_active,
+                                              'organizational_structure.areas.positions.authorization.remove',
                                             )
                                           }
                                           id={`check-all-${role.id}`}
@@ -305,15 +304,13 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                                           <CFormSwitch
                                             className="table-switch"
                                             disabled={
-                                              !user_active?.permissions.some(
-                                                (p) =>
-                                                  p.name ===
-                                                  'organizational_structure.areas.positions.authorization.assign',
+                                              !hasPermission(
+                                                user_active,
+                                                'organizational_structure.areas.positions.authorization.assign',
                                               ) ||
-                                              !user_active?.permissions.some(
-                                                (p) =>
-                                                  p.name ===
-                                                  'organizational_structure.areas.positions.authorization.remove',
+                                              !hasPermission(
+                                                user_active,
+                                                'organizational_structure.areas.positions.authorization.remove',
                                               )
                                             }
                                             id={`perm-${perm.id}`}

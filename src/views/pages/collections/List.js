@@ -33,6 +33,8 @@ import Settings from './Settings'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -56,14 +58,16 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
   const [modalSettings, setModalSettings] = useState(false)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchCollections(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchCollections(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -198,8 +202,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'collections.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'collections.update')
+                  !hasPermission(user_active, 'collections.find') ||
+                  !hasPermission(user_active, 'collections.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -217,7 +221,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'collections.delete')}
+                disabled={!hasPermission(user_active, 'collections.delete')}
                 onClick={() => handleConfirmDelete(collection)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -227,7 +231,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'collections.restore')}
+                disabled={!hasPermission(user_active, 'collections.restore')}
                 onClick={() => handleConfirmRestore(collection)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -240,6 +244,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -322,7 +328,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-item-settings list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'collections.settings')}
+              disabled={!hasPermission(user_active, 'collections.settings')}
               onClick={() => setModalSettings(true)}
             >
               <Settings2 size={18} />
@@ -331,7 +337,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'collections.store')}
+              disabled={!hasPermission(user_active, 'collections.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Colección' })}
             >
               <CirclePlus /> Agregar Colección
@@ -351,7 +357,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

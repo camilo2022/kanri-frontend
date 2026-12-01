@@ -33,6 +33,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -55,15 +57,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!technical_sheet) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       technical_sheet &&
-        Promise.resolve(fetchProductionOrders(technical_sheet?.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchProductionOrders(technical_sheet?.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 200)
 
     return () => clearTimeout(handler)
@@ -148,8 +152,8 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
-                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                    !user_active?.permissions.some((p) => p.name === 'products.update')
+                    !hasPermission(user_active, 'products.find') ||
+                    !hasPermission(user_active, 'products.update')
                   }
                   onClick={() =>
                     onChangeView({
@@ -170,8 +174,8 @@ export const List = ({
                 <button
                   className="action-btn download-btn"
                   disabled={
-                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                    !user_active?.permissions.some((p) => p.name === 'products.update')
+                    !hasPermission(user_active, 'products.find') ||
+                    !hasPermission(user_active, 'products.update')
                   }
                   onClick={() => openPdf(production_order.pdf_url)}
                 >
@@ -186,8 +190,8 @@ export const List = ({
                 <button
                   className="action-btn sheet-pdf-btn"
                   disabled={
-                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                    !user_active?.permissions.some((p) => p.name === 'products.update')
+                    !hasPermission(user_active, 'products.find') ||
+                    !hasPermission(user_active, 'products.update')
                   }
                   onClick={() => openPdf(production_order.technical_sheet_pdf_url)}
                 >
@@ -201,7 +205,7 @@ export const List = ({
               <AppTooltip content="Ver productividad" placement="top">
                 <button
                   className="action-btn dashboard-btn"
-                  disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                  disabled={!hasPermission(user_active, 'products.find')}
                   onClick={() =>
                     onChangeView({
                       name: 'productivity',
@@ -221,6 +225,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -337,11 +343,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'technical_sheets.production_orders.store',
-                )
-              }
+              disabled={!hasPermission(user_active, 'technical_sheets.production_orders.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear orden de producción' })}
             >
               <CirclePlus size={18} />
@@ -362,7 +364,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

@@ -26,6 +26,7 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
 
 export const List = ({ data, loading, fetchMovements, onChangeView, errors }) => {
   const [params, setParams] = useState({
@@ -40,6 +41,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
   const [stockShown, setStockShown] = useState(true)
 
   useEffect(() => {
@@ -47,6 +49,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
       const currentParams = { ...params, search: searchInput }
       Promise.resolve(fetchMovements(currentParams)).finally(() => {
         setSearched(currentParams.search)
+        endSort(currentParams)
         setStockShown(currentParams.with_stock)
       })
     }, 500)
@@ -169,6 +172,8 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -306,7 +311,6 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
           onClick={() => handleSort('cantity')}
         >
           Cantidad
-          <SortArrows active={params.column === 'cantity'} dir={params.dir} />
         </div>
       ),
     },
@@ -318,7 +322,6 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
           onClick={() => handleSort('inventary')}
         >
           Inventario
-          <SortArrows active={params.column === 'inventary'} dir={params.dir} />
         </div>
       ),
     },
@@ -330,7 +333,6 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
           onClick={() => handleSort('pending')}
         >
           Pendiente
-          <SortArrows active={params.column === 'pending'} dir={params.dir} />
         </div>
       ),
     },
@@ -442,7 +444,8 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
               </button>
             </AppTooltip>
           </div>
-          <small className="d-flex align-items-center gap-2 text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {params.with_stock !== stockShown && (
               <CSpinner size="sm" className="list-footer-spinner" />
             )}

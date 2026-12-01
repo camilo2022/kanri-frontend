@@ -1,4 +1,6 @@
-const can = (user, permission) => !!user?.permissions?.some((item) => item.name === permission)
+import { hasPermission } from './permissions'
+
+const can = hasPermission
 
 export const isOperator = (user) =>
   can(user, 'productivity.workstation') && !can(user, 'productivity.store')

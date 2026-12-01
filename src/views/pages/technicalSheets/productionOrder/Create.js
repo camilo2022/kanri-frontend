@@ -50,6 +50,7 @@ import { Toast } from '@/components/Toast'
 import no_data from '../../../../assets/images/no-data.png'
 import DataLoader from '@/components/DataLoader'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
 import { thStyle } from '@/components/StyleManagementCollection'
 
 export const Create = ({
@@ -229,7 +230,11 @@ export const Create = ({
     ...dynamicColumns,
   ]
 
+  const { sorting, startSort, endSort } = useSortLock(paramsRolls)
+
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParamsRolls((prev) => ({
       ...prev,
       page: 1,
@@ -388,11 +393,19 @@ export const Create = ({
   useEffect(() => {
     if (!formData?.fabric_id || !supply_type) return
     const handler = setTimeout(() => {
-      fetchRolls(supply_type.id, {
+      const fetchedParams = {
         ...paramsRolls,
         search: searchInputRolls,
         supply_id: formData.fabric_id,
-      })
+      }
+      Promise.resolve(fetchRolls(supply_type.id, fetchedParams))
+        .catch((error) =>
+          Toast.fire({
+            icon: 'error',
+            title: error?.message || 'No fue posible cargar los rollos',
+          }),
+        )
+        .finally(() => endSort(fetchedParams))
     }, 500)
 
     return () => clearTimeout(handler)
@@ -1004,7 +1017,8 @@ export const Create = ({
                   {Object.keys(selectedRolls).length} seleccionados
                 </span>
               )}
-              <small className="text-muted font-inter">
+              <small className="text-muted font-inter list-summary-legend">
+                {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
                 {rolls?.meta?.pagination?.total
                   ? `Mostrando ${(currentPage - 1) * Number(paramsRolls.per_page) + 1}–${Math.min(
                       currentPage * Number(paramsRolls.per_page),

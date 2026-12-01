@@ -31,6 +31,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -53,13 +55,15 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchPensionFunds(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchPensionFunds(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -194,8 +198,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'pension_funds.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'pension_funds.update')
+                  !hasPermission(user_active, 'pension_funds.find') ||
+                  !hasPermission(user_active, 'pension_funds.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -213,7 +217,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'pension_funds.delete')}
+                disabled={!hasPermission(user_active, 'pension_funds.delete')}
                 onClick={() => handleConfirmDelete(pensionFund)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -223,7 +227,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'pension_funds.restore')}
+                disabled={!hasPermission(user_active, 'pension_funds.restore')}
                 onClick={() => handleConfirmRestore(pensionFund)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -236,6 +240,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -319,7 +325,7 @@ export const List = ({
           <CButton
             variant="outline"
             className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-            disabled={!user_active?.permissions.some((p) => p.name === 'pension_funds.store')}
+            disabled={!hasPermission(user_active, 'pension_funds.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Fondo de Pensión' })}
           >
             <CirclePlus size={18} />
@@ -340,7 +346,8 @@ export const List = ({
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

@@ -36,6 +36,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
 import ModalValidationRule from '@/components/ModalValidationRule'
 import DataLoader from '@/components/DataLoader'
+import { hasPermission } from '@/utils/permissions'
 
 const Show = ({
   trademark,
@@ -480,12 +481,8 @@ const Show = ({
                               <div className="d-flex justify-content-center">
                                 <CFormSwitch
                                   disabled={
-                                    !user_active?.permissions.some(
-                                      (p) => p.name === 'trademarks.size.assign',
-                                    ) ||
-                                    !user_active?.permissions.some(
-                                      (p) => p.name === 'trademarks.size.remove',
-                                    )
+                                    !hasPermission(user_active, 'trademarks.size.assign') ||
+                                    !hasPermission(user_active, 'trademarks.size.remove')
                                   }
                                   id={`size-${size.id}`}
                                   size="lg"

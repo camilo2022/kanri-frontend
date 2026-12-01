@@ -34,6 +34,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -57,15 +59,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!stop_type) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       stop_type &&
-        Promise.resolve(fetchStops(stop_type?.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchStops(stop_type?.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -196,8 +200,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'stop_types.stops.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'stop_types.stops.update')
+                  !hasPermission(user_active, 'stop_types.stops.find') ||
+                  !hasPermission(user_active, 'stop_types.stops.update')
                 }
                 onClick={() => onChangeView({ name: 'edit', title: 'Editar Parada', stop: stop })}
               >
@@ -209,9 +213,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'stop_types.stops.delete')
-                }
+                disabled={!hasPermission(user_active, 'stop_types.stops.delete')}
                 onClick={() => handleConfirmDelete(stop)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -221,9 +223,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'stop_types.stops.restore')
-                }
+                disabled={!hasPermission(user_active, 'stop_types.stops.restore')}
                 onClick={() => handleConfirmRestore(stop)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -236,6 +236,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -344,7 +346,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'stop_types.stops.store')}
+              disabled={!hasPermission(user_active, 'stop_types.stops.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Parada' })}
             >
               <CirclePlus /> Agregar Parada
@@ -364,7 +366,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

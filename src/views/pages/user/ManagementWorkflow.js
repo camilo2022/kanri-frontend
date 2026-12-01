@@ -28,6 +28,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
 import no_data from '../../../assets/images/no-data.png'
 import DataLoader from '@/components/DataLoader'
+import { hasPermission } from '@/utils/permissions'
 
 const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
@@ -221,12 +222,8 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                           className="table-switch"
                                           size="lg"
                                           disabled={
-                                            !user_active?.permissions.some(
-                                              (p) => p.name === 'users.workflow.assign',
-                                            ) ||
-                                            !user_active?.permissions.some(
-                                              (p) => p.name === 'users.workflow.remove',
-                                            )
+                                            !hasPermission(user_active, 'users.workflow.assign') ||
+                                            !hasPermission(user_active, 'users.workflow.remove')
                                           }
                                           checked={isProcessComplete}
                                           onChange={() =>
@@ -293,11 +290,13 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                 className="table-switch"
                                                 size="lg"
                                                 disabled={
-                                                  !user_active?.permissions.some(
-                                                    (p) => p.name === 'users.workflow.assign',
+                                                  !hasPermission(
+                                                    user_active,
+                                                    'users.workflow.assign',
                                                   ) ||
-                                                  !user_active?.permissions.some(
-                                                    (p) => p.name === 'users.workflow.remove',
+                                                  !hasPermission(
+                                                    user_active,
+                                                    'users.workflow.remove',
                                                   )
                                                 }
                                                 checked={isSubprocessComplete}
@@ -362,13 +361,13 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                         className="table-switch"
                                                         size="lg"
                                                         disabled={
-                                                          !user_active?.permissions.some(
-                                                            (p) =>
-                                                              p.name === 'users.workflow.assign',
+                                                          !hasPermission(
+                                                            user_active,
+                                                            'users.workflow.assign',
                                                           ) ||
-                                                          !user_active?.permissions.some(
-                                                            (p) =>
-                                                              p.name === 'users.workflow.remove',
+                                                          !hasPermission(
+                                                            user_active,
+                                                            'users.workflow.remove',
                                                           )
                                                         }
                                                         checked={isOperationAssigned}

@@ -28,6 +28,7 @@ import { Toast } from '@/components/Toast'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
+import { hasPermission } from '@/utils/permissions'
 
 const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign, remove }) => {
   const user_active = useSelector((state) => state.user)
@@ -247,11 +248,13 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                           className="table-switch"
                                           size="lg"
                                           disabled={
-                                            !user_active?.permissions.some(
-                                              (p) => p.name === 'users.authorization.assign',
+                                            !hasPermission(
+                                              user_active,
+                                              'users.authorization.assign',
                                             ) ||
-                                            !user_active?.permissions.some(
-                                              (p) => p.name === 'users.authorization.remove',
+                                            !hasPermission(
+                                              user_active,
+                                              'users.authorization.remove',
                                             )
                                           }
                                           id={`check-all-${role.id}`}
@@ -320,11 +323,13 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                           <CFormSwitch
                                             className="table-switch"
                                             disabled={
-                                              !user_active?.permissions.some(
-                                                (p) => p.name === 'users.authorization.assign',
+                                              !hasPermission(
+                                                user_active,
+                                                'users.authorization.assign',
                                               ) ||
-                                              !user_active?.permissions.some(
-                                                (p) => p.name === 'users.authorization.remove',
+                                              !hasPermission(
+                                                user_active,
+                                                'users.authorization.remove',
                                               )
                                             }
                                             id={`perm-${perm.id}`}

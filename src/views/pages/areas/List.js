@@ -32,8 +32,10 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
-export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, restore }) => {
+export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, restore, errors }) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
     search: '',
@@ -46,11 +48,15 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchAreas(currentParams)).finally(() => setSearched(currentParams.search))
+      Promise.resolve(fetchAreas(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
     return () => clearTimeout(handler)
   }, [params.page, params.per_page, params.column, params.dir, params.search])
@@ -66,6 +72,15 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
 
     return () => clearTimeout(handler)
   }, [searchInput])
+
+  useEffect(() => {
+    if (errors && Object.keys(errors).length !== 0) {
+      Toast.fire({
+        icon: 'error',
+        title: errors.message,
+      })
+    }
+  }, [errors])
 
   const handleConfirmDelete = (area) => {
     Swal.fire({
@@ -169,12 +184,8 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.update',
-                  )
+                  !hasPermission(user_active, 'organizational_structure.areas.find') ||
+                  !hasPermission(user_active, 'organizational_structure.areas.update')
                 }
                 onClick={() => onChangeView({ name: 'edit', title: 'Editar Área', area: area })}
               >
@@ -187,9 +198,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
               <button
                 className="action-btn permisos-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.positions.all',
-                  )
+                  !hasPermission(user_active, 'organizational_structure.areas.positions.all')
                 }
                 onClick={() => onChangeView({ name: 'show', title: 'Cargos', area: area })}
               >
@@ -201,11 +210,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'organizational_structure.areas.delete')}
                 onClick={() => handleConfirmDelete(area)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -215,11 +220,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'organizational_structure.areas.restore')}
                 onClick={() => handleConfirmRestore(area)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -232,6 +233,8 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -315,11 +318,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
           <CButton
             variant="outline"
             className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-            disabled={
-              !user_active?.permissions.some(
-                (p) => p.name === 'organizational_structure.areas.store',
-              )
-            }
+            disabled={!hasPermission(user_active, 'organizational_structure.areas.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Área' })}
           >
             <CirclePlus size={18} />
@@ -340,7 +339,8 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

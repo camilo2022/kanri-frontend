@@ -36,6 +36,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -74,13 +76,15 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchProcesses(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchProcesses(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
     return () => clearTimeout(handler)
   }, [params.page, params.per_page, params.column, params.dir, params.search])
@@ -215,8 +219,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'workflow.processes.update') ||
-                  !user_active?.permissions.some((p) => p.name === 'workflow.processes.find')
+                  !hasPermission(user_active, 'workflow.processes.update') ||
+                  !hasPermission(user_active, 'workflow.processes.find')
                 }
                 onClick={() =>
                   onChangeView({ name: 'edit', title: 'Editar Proceso', process: process })
@@ -230,11 +234,7 @@ export const List = ({
             <AppTooltip content="Gestionar Subprocesos" placement="top">
               <button
                 className="action-btn permisos-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.all',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.all')}
                 onClick={() =>
                   onChangeView({ name: 'show', title: 'Subprocesos', process: process })
                 }
@@ -247,11 +247,7 @@ export const List = ({
             <AppTooltip content="Ver líneas de proceso" placement="top">
               <button
                 className="action-btn gestion-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.all',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.all')}
                 onClick={() =>
                   onChangeView({ name: 'graph', title: 'Líneas de proceso', process: process })
                 }
@@ -264,9 +260,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'workflow.processes.delete')
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.delete')}
                 onClick={() => handleConfirmDelete(process)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -276,9 +270,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'workflow.processes.restore')
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.restore')}
                 onClick={() => handleConfirmRestore(process)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -288,9 +280,7 @@ export const List = ({
           <AppTooltip content="Configuraciones" placement="top">
             <button
               className="action-btn show-btn"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'workflow.processes.settings')
-              }
+              disabled={!hasPermission(user_active, 'workflow.processes.settings')}
               onClick={() =>
                 onChangeView({ name: 'settings', title: 'Configurar Proceso', process: process })
               }
@@ -313,6 +303,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -412,7 +404,7 @@ export const List = ({
           <CButton
             variant="outline"
             className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-            disabled={!user_active?.permissions.some((p) => p.name === 'workflow.processes.store')}
+            disabled={!hasPermission(user_active, 'workflow.processes.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Proceso' })}
           >
             <CirclePlus size={18} />
@@ -433,7 +425,8 @@ export const List = ({
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

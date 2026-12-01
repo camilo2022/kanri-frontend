@@ -31,8 +31,18 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
-export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypology, restore }) => {
+export const List = ({
+  data,
+  loading,
+  fetchTypologies,
+  onChangeView,
+  deleteTypology,
+  restore,
+  errors,
+}) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
     search: '',
@@ -45,13 +55,15 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchTypologies(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchTypologies(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -68,6 +80,15 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
 
     return () => clearTimeout(handler)
   }, [searchInput])
+
+  useEffect(() => {
+    if (errors && Object.keys(errors).length !== 0) {
+      Toast.fire({
+        icon: 'error',
+        title: errors.message,
+      })
+    }
+  }, [errors])
 
   const handleConfirmDelete = (typology) => {
     Swal.fire({
@@ -161,7 +182,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.typologies.audit"
+            permission="typologies.audit"
             disabled={!typology.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', typology: typology })
@@ -172,10 +193,8 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.typologies.find',
-                  ) ||
-                  !user_active?.permissions.some((p) => p.name === 'typification.typologies.update')
+                  !hasPermission(user_active, 'typologies.find') ||
+                  !hasPermission(user_active, 'typologies.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -193,9 +212,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'typification.typologies.delete')
-                }
+                disabled={!hasPermission(user_active, 'typologies.delete')}
                 onClick={() => handleConfirmDelete(typology)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -205,11 +222,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.typologies.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'typologies.restore')}
                 onClick={() => handleConfirmRestore(typology)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -222,6 +235,8 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -308,9 +323,7 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'typification.typologies.store')
-              }
+              disabled={!hasPermission(user_active, 'typologies.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Tipología' })}
             >
               <CirclePlus /> Agregar Tipología
@@ -330,7 +343,8 @@ export const List = ({ data, loading, fetchTypologies, onChangeView, deleteTypol
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

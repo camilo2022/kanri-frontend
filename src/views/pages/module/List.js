@@ -33,6 +33,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -55,11 +57,15 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchModules(currentParams)).finally(() => setSearched(currentParams.search))
+      Promise.resolve(fetchModules(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -190,8 +196,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'navegation.modules.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'navegation.modules.update')
+                  !hasPermission(user_active, 'navegation.modules.find') ||
+                  !hasPermission(user_active, 'navegation.modules.update')
                 }
                 onClick={() =>
                   onChangeView({ name: 'edit', title: 'Editar Módulo', module: modulo })
@@ -206,24 +212,12 @@ export const List = ({
               <button
                 className="action-btn permisos-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.all',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.store',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.update',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.delete',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'navegation.modules.submodules.restore',
-                  )
+                  !hasPermission(user_active, 'navegation.modules.submodules.all') ||
+                  !hasPermission(user_active, 'navegation.modules.submodules.find') ||
+                  !hasPermission(user_active, 'navegation.modules.submodules.store') ||
+                  !hasPermission(user_active, 'navegation.modules.submodules.update') ||
+                  !hasPermission(user_active, 'navegation.modules.submodules.delete') ||
+                  !hasPermission(user_active, 'navegation.modules.submodules.restore')
                 }
                 onClick={() => onChangeView({ name: 'show', title: 'Submódulos', module: modulo })}
               >
@@ -235,9 +229,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'navegation.modules.delete')
-                }
+                disabled={!hasPermission(user_active, 'navegation.modules.delete')}
                 onClick={() => handleConfirmDelete(modulo)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -247,9 +239,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'navegation.modules.restore')
-                }
+                disabled={!hasPermission(user_active, 'navegation.modules.restore')}
                 onClick={() => handleConfirmRestore(modulo)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -262,6 +252,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -336,9 +328,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'navegation.modules.store')
-              }
+              disabled={!hasPermission(user_active, 'navegation.modules.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Módulo' })}
             >
               <CirclePlus /> Agregar Módulo
@@ -358,7 +348,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

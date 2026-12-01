@@ -18,6 +18,7 @@ export const Show = ({
   cancel,
   onChangeView,
   status_details,
+  holding_processes,
   fethProductionOrderDetails,
   opt_details,
   productivity,
@@ -262,10 +263,12 @@ export const Show = ({
                   >
                     {`${
                       movement.production_order_detail?.production_order?.technical_sheet
-                        ?.collection?.settings?.code
-                    }-${
-                      movement.production_order_detail?.production_order?.technical_sheet
                         ?.collection?.name
+                    }${
+                      movement.production_order_detail?.production_order?.technical_sheet
+                        ?.collection?.description
+                        ? ` - ${movement.production_order_detail.production_order.technical_sheet.collection.description}`
+                        : ''
                     }`}
                   </td>
 
@@ -489,6 +492,7 @@ export const Show = ({
               curve_original={curve}
               before_processes={movement.model.before_processes || []}
               after_processes={movement.model.after_processes || []}
+              holding_processes={holding_processes || []}
               process={movement.model}
               save={save}
               opt_details={opt_details}

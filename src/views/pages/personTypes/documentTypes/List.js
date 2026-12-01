@@ -35,6 +35,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -58,15 +60,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!person_type) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       person_type &&
-        Promise.resolve(fetchDocumentTypes(person_type?.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchDocumentTypes(person_type?.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -187,7 +191,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.person_types.document_types.audit"
+            permission="person_types.document_types.audit"
             disabled={!document_type.has_audits}
             onClick={() =>
               onChangeView({
@@ -202,12 +206,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.person_types.document_types.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.person_types.document_types.update',
-                  )
+                  !hasPermission(user_active, 'person_types.document_types.find') ||
+                  !hasPermission(user_active, 'person_types.document_types.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -224,11 +224,7 @@ export const List = ({
           <AppTooltip content="Configuraciones" placement="top">
             <button
               className="action-btn show-btn"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.person_types.document_types.settings',
-                )
-              }
+              disabled={!hasPermission(user_active, 'person_types.document_types.settings')}
               onClick={() =>
                 onChangeView({
                   name: 'settings',
@@ -244,11 +240,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.person_types.document_types.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'person_types.document_types.delete')}
                 onClick={() => handleConfirmDelete(document_type)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -258,11 +250,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.person_types.document_types.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'person_types.document_types.restore')}
                 onClick={() => handleConfirmRestore(document_type)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -275,6 +263,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -375,11 +365,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.person_types.document_types.store',
-                )
-              }
+              disabled={!hasPermission(user_active, 'person_types.document_types.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Tipo de Documento' })}
             >
               <CirclePlus /> Agregar Tipo de Documento
@@ -399,7 +385,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

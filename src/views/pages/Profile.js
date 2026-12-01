@@ -31,12 +31,12 @@ import {
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
 import { useEffect, useRef, useState } from 'react'
-import RoleService from '../../services/roles.service'
 import AssistantService from '../../services/assistant.service'
 import { Toast } from '@/components/Toast'
 import { confirmAction } from '@/components/ConfirmDialog'
 import CellError from '@/components/CellError'
 import logoB from '../../assets/brand/logo-b.png'
+import { hasPermission } from '@/utils/permissions'
 
 const InfoBox = ({ icon: Icon, title, className = '', fill = false, children }) => (
   <div
@@ -219,30 +219,12 @@ const Profile = () => {
   const [assistantKey, setAssistantKey] = useState(null)
   const [assistantErrors, setAssistantErrors] = useState([])
   const [role, setRole] = useState()
-  const [permissions, setPermissions] = useState([])
-  const [loadingPermissions, setLoadingPermissions] = useState(false)
 
   useEffect(() => {
     if (user?.roles?.length > 0 && !role) {
       setRole(user.roles[0])
     }
   }, [user])
-
-  useEffect(() => {
-    if (!role) return
-    const getPermissions = async () => {
-      setLoadingPermissions(true)
-      try {
-        const infoRole = await RoleService.find(role.id)
-        setPermissions(infoRole.data.role.permissions)
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setLoadingPermissions(false)
-      }
-    }
-    getPermissions()
-  }, [role])
 
   const generateAssistantKey = async () => {
     setAssistantErrors([])
@@ -286,7 +268,7 @@ const Profile = () => {
 
   const person = user.employee.person
   const employee = user.employee
-  const rolePermissions = permissions.filter((p) => user?.permissions?.some((up) => up.id === p.id))
+  const rolePermissions = role?.permissions ?? []
 
   return (
     <div className="fade-in font-inter p-2 p-md-3 bg-kanri-gray-50">
@@ -324,7 +306,7 @@ const Profile = () => {
             </div>
           </div>
           <div className="profile-header-actions">
-            {user?.permissions?.some((p) => p.name === 'assistant.connect') && (
+            {hasPermission(user, 'assistant.connect') && (
               <AssistantKey
                 assistantKey={assistantKey}
                 errors={assistantErrors}
@@ -480,42 +462,28 @@ const Profile = () => {
             <CCol xs={12} lg={7}>
               <div className="small text-muted mb-3 fw-medium d-flex align-items-center gap-1">
                 <Lock size={14} /> Permisos de {role?.title}
-                {!loadingPermissions && (
-                  <CBadge color="light" className="text-muted ms-1" shape="rounded-pill">
-                    {rolePermissions.length}
-                  </CBadge>
-                )}
+                <CBadge color="light" className="text-muted ms-1" shape="rounded-pill">
+                  {rolePermissions.length}
+                </CBadge>
               </div>
               <div className="profile-scroll">
-                {!loadingPermissions ? (
-                  <CRow className="g-2">
-                    {rolePermissions.map((p, index) => (
-                      <CCol
-                        key={p.id}
-                        xs={12}
-                        md={6}
-                        className="permission-card-wrapper"
-                        style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
-                      >
-                        <PermissionCard
-                          title={p.title || p.name}
-                          name={p.name}
-                          description={p.description}
-                        />
-                      </CCol>
-                    ))}
-                  </CRow>
-                ) : (
-                  <div className="d-flex flex-column align-items-center justify-content-center py-5">
-                    <div className="gears-container mb-3">
-                      <Settings size={40} className="gear gear-large text-primary" />
-                      <Settings size={24} className="gear gear-small text-secondary" />
-                    </div>
-                    <span className="text-muted font-montserrat fw-bold small ls-1">
-                      SINCRONIZANDO PERMISOS...
-                    </span>
-                  </div>
-                )}
+                <CRow className="g-2">
+                  {rolePermissions.map((p, index) => (
+                    <CCol
+                      key={p.id}
+                      xs={12}
+                      md={6}
+                      className="permission-card-wrapper"
+                      style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
+                    >
+                      <PermissionCard
+                        title={p.title || p.name}
+                        name={p.name}
+                        description={p.description}
+                      />
+                    </CCol>
+                  ))}
+                </CRow>
               </div>
             </CCol>
           </CRow>
