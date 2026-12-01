@@ -28,6 +28,8 @@ const Countries = () => {
 
   const changeView = (newView) => {
     setTimeline({ audits: [], pagination: null })
+    if (newView.name === 'departments') setDepartments({})
+    if (newView.name === 'cities') setCities({})
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
@@ -35,7 +37,6 @@ const Countries = () => {
 
   const fetchCountries = async (params) => {
     try {
-      setLoading(true)
       const response = await LocationsService.countries(params)
       setData(response.data)
     } catch (error) {
@@ -47,7 +48,6 @@ const Countries = () => {
 
   const fetchDepartments = async (params) => {
     try {
-      setLoading(true)
       const response = await LocationsService.departments(view.country.id, params)
       setDepartments(response.data)
     } catch (error) {
@@ -59,7 +59,6 @@ const Countries = () => {
 
   const fetchCities = async (params) => {
     try {
-      setLoading(true)
       const response = await LocationsService.cities(view.department.id, params)
       setCities(response.data)
     } catch (error) {

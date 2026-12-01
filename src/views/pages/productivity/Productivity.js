@@ -16,6 +16,7 @@ import {
 } from '@coreui/react'
 import {
   FolderKanban,
+  MousePointerClick,
   ArrowDownUp,
   Plus,
   Save,
@@ -40,7 +41,8 @@ import CellError from '@/components/CellError'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
-import PageSkeleton from '@/components/PageSkeleton'
+import ManagementSkeleton from '@/components/ManagementSkeleton'
+import TableSkeleton from '@/components/TableSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
@@ -50,6 +52,27 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
 import { hasPermission } from '@/utils/permissions'
+
+const ProcessSkeleton = () => (
+  <div className="animate-fade-in">
+    <span className="skeleton rounded-2 d-block" style={{ width: '100%', height: 132 }} />
+    <div className="mt-4">
+      <span className="skeleton rounded-2 d-block mb-3" style={{ width: '100%', height: 28 }} />
+      <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div className="d-flex flex-wrap gap-2">
+          {[0, 1].map((item) => (
+            <div key={item} className="d-flex flex-column gap-1">
+              <span className="skeleton rounded-2" style={{ width: 44, height: 12 }} />
+              <span className="skeleton rounded-2" style={{ width: 160, height: 31 }} />
+            </div>
+          ))}
+        </div>
+        <span className="skeleton rounded-2" style={{ width: 200, height: 14 }} />
+      </div>
+      <TableSkeleton />
+    </div>
+  </div>
+)
 
 const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
   const currentPage = params.page
@@ -122,7 +145,6 @@ export const Productivity = ({
   process,
   findProcess,
   all,
-  loading,
   setLoading,
   store,
   find,
@@ -155,6 +177,8 @@ export const Productivity = ({
     goal_hour: '',
     start_time: '',
     end_time: '',
+    break_start: '',
+    break_end: '',
   })
 
   // Turno que se está editando (null = crear). En curso solo se puede cambiar la hora de fin
@@ -163,7 +187,14 @@ export const Productivity = ({
   const onlyEndTime = editing?.status === 'En curso'
 
   const closeModal = () => {
-    setShiftForm({ date: '', goal_hour: '', start_time: '', end_time: '' })
+    setShiftForm({
+      date: '',
+      goal_hour: '',
+      start_time: '',
+      end_time: '',
+      break_start: '',
+      break_end: '',
+    })
     setEditing(null)
     setValidated(false)
     setErrors({})
@@ -208,6 +239,8 @@ export const Productivity = ({
         goal_hour: shift.settings?.goal_hour ?? '',
         start_time: String(shift.start_time ?? '').slice(0, 5),
         end_time: String(shift.end_time ?? '').slice(0, 5),
+        break_start: String(shift.settings?.break?.start ?? '').slice(0, 5),
+        break_end: String(shift.settings?.break?.end ?? '').slice(0, 5),
       })
       setModalAddProgramation(true)
     } catch (error) {
@@ -292,6 +325,9 @@ export const Productivity = ({
           end_time: shiftForm.end_time,
           settings: {
             goal_hour: shiftForm.goal_hour || null,
+            ...(shiftForm.break_start || shiftForm.break_end
+              ? { break: { start: shiftForm.break_start, end: shiftForm.break_end } }
+              : {}),
           },
           model_type: 'App\\Models\\Process',
           model_id: process.id,
@@ -434,7 +470,7 @@ export const Productivity = ({
     value === null || value === undefined ? '-' : Number(value).toLocaleString('es-CO')
 
   if (!Array.isArray(processes)) {
-    return <PageSkeleton />
+    return <ManagementSkeleton />
   }
 
   return (
@@ -487,31 +523,15 @@ export const Productivity = ({
                 color: '#94A3B8',
               }}
             >
-              <FolderKanban size={60} strokeWidth={1.5} />
-              <div className="mt-3 fw-semibold fs-5">Ningún proceso seleccionado</div>
-              <div className="mt-2">Elige un proceso para comenzar la gestión</div>
+              <MousePointerClick size={60} strokeWidth={1.5} />
+              <div className="mt-3 fw-semibold fs-5 font-montserrat">
+                Ningún proceso seleccionado
+              </div>
+              <div className="mt-2 font-inter">Elige un proceso para comenzar la gestión</div>
             </div>
           </>
         ) : loadingProcess || !process ? (
-          <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
-            <CSpinner
-              size="sm"
-              style={{
-                color: '#24247f',
-                width: '24px',
-                height: '24px',
-                borderWidth: '3px',
-              }}
-            />
-            <div className="d-flex flex-column text-start mt-4">
-              <span
-                className="font-montserrat small fw-bold"
-                style={{ color: '#24247f', letterSpacing: '0.3px' }}
-              >
-                Cargando proceso...
-              </span>
-            </div>
-          </div>
+          <ProcessSkeleton />
         ) : (
           <div className="animate-fade-in">
             <div
@@ -602,70 +622,98 @@ export const Productivity = ({
                     Desde
                     <CellError messages={filterErrors.date_from} inline />
                   </label>
-                  <CFormInput
-                    type="date"
-                    size="sm"
-                    value={params.date_from}
-                    max={params.date_to || undefined}
-                    invalid={!!filterErrors.date_from}
-                    onChange={(e) =>
-                      setParams((prev) => ({ ...prev, page: 1, date_from: e.target.value }))
-                    }
-                  />
+                  <div className="position-relative">
+                    <CFormInput
+                      type="date"
+                      size="sm"
+                      style={{ paddingRight: 52 }}
+                      value={params.date_from}
+                      max={params.date_to || undefined}
+                      invalid={!!filterErrors.date_from}
+                      onChange={(e) =>
+                        setParams((prev) => ({ ...prev, page: 1, date_from: e.target.value }))
+                      }
+                    />
+                    {params.date_from && (
+                      <button
+                        type="button"
+                        aria-label="Quitar fecha"
+                        className="position-absolute border-0 bg-transparent p-0 d-flex align-items-center"
+                        style={{
+                          top: '50%',
+                          right: 34,
+                          transform: 'translateY(-50%)',
+                          color: '#94A3B8',
+                        }}
+                        onClick={() => setParams((prev) => ({ ...prev, page: 1, date_from: '' }))}
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
                     Hasta
                     <CellError messages={filterErrors.date_to} inline />
                   </label>
-                  <CFormInput
-                    type="date"
-                    size="sm"
-                    value={params.date_to}
-                    min={params.date_from || undefined}
-                    invalid={!!filterErrors.date_to}
-                    onChange={(e) =>
-                      setParams((prev) => ({ ...prev, page: 1, date_to: e.target.value }))
-                    }
-                  />
+                  <div className="position-relative">
+                    <CFormInput
+                      type="date"
+                      size="sm"
+                      style={{ paddingRight: 52 }}
+                      value={params.date_to}
+                      min={params.date_from || undefined}
+                      invalid={!!filterErrors.date_to}
+                      onChange={(e) =>
+                        setParams((prev) => ({ ...prev, page: 1, date_to: e.target.value }))
+                      }
+                    />
+                    {params.date_to && (
+                      <button
+                        type="button"
+                        aria-label="Quitar fecha"
+                        className="position-absolute border-0 bg-transparent p-0 d-flex align-items-center"
+                        style={{
+                          top: '50%',
+                          right: 34,
+                          transform: 'translateY(-50%)',
+                          color: '#94A3B8',
+                        }}
+                        onClick={() => setParams((prev) => ({ ...prev, page: 1, date_to: '' }))}
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                {(params.date_from || params.date_to) && (
-                  <CButton
-                    size="sm"
-                    color="secondary"
-                    variant="outline"
-                    className="d-flex align-items-center gap-1"
-                    onClick={() =>
-                      setParams((prev) => ({ ...prev, page: 1, date_from: '', date_to: '' }))
-                    }
-                  >
-                    <X size={14} /> Limpiar fechas
-                  </CButton>
+                {!data ? (
+                  <span className="skeleton rounded-2 ms-auto" style={{ width: 200, height: 14 }} />
+                ) : (
+                  <small className="text-muted font-inter ms-auto">
+                    {data?.meta?.pagination?.total
+                      ? `Mostrando ${(params.page - 1) * Number(params.per_page) + 1}–${Math.min(
+                          params.page * Number(params.per_page),
+                          data.meta.pagination.total,
+                        )} de ${data.meta.pagination.total} turnos`
+                      : 'Sin registros'}
+                  </small>
                 )}
               </div>
               <div
-                style={{
-                  border: '1px solid #DBDFE6',
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  backgroundColor: '#FFFFFF',
-                }}
+                style={
+                  !data
+                    ? undefined
+                    : {
+                        border: '1px solid #DBDFE6',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        backgroundColor: '#FFFFFF',
+                      }
+                }
               >
-                {loading ? (
-                  <div className="d-flex flex-column align-items-center justify-content-center p-5">
-                    <CSpinner
-                      size="sm"
-                      style={{
-                        color: '#24247f',
-                        width: '28px',
-                        height: '28px',
-                      }}
-                    />
-
-                    <span className="font-inter small fw-semibold mt-3 text-muted">
-                      Cargando registros...
-                    </span>
-                  </div>
+                {!data ? (
+                  <TableSkeleton />
                 ) : !data?.productivities?.length ? (
                   <div className="d-flex flex-column align-items-center justify-content-center p-5 text-center">
                     <div
@@ -1196,6 +1244,56 @@ export const Productivity = ({
                 </div>
               </CFormFeedback>
             </div>
+            <div className="col-6">
+              <label
+                className="form-label fw-semibold mb-1"
+                style={{ fontSize: '0.85rem', color: '#334155' }}
+              >
+                Inicio del descanso (opcional)
+              </label>
+              <CFormInput
+                type="time"
+                value={shiftForm.break_start}
+                onChange={(e) => setShiftForm({ ...shiftForm, break_start: e.target.value })}
+                disabled={onlyEndTime}
+                className="input-custom"
+                style={{ fontSize: '0.83rem' }}
+                invalid={errors?.['settings.break.start']}
+              />
+              <CFormFeedback invalid>
+                {errors?.['settings.break.start']?.map((error, i) => (
+                  <div key={i} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter fw-lighter">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+            </div>
+            <div className="col-6">
+              <label
+                className="form-label fw-semibold mb-1"
+                style={{ fontSize: '0.85rem', color: '#334155' }}
+              >
+                Fin del descanso (opcional)
+              </label>
+              <CFormInput
+                type="time"
+                value={shiftForm.break_end}
+                onChange={(e) => setShiftForm({ ...shiftForm, break_end: e.target.value })}
+                disabled={onlyEndTime}
+                className="input-custom"
+                style={{ fontSize: '0.83rem' }}
+                invalid={errors?.['settings.break.end']}
+              />
+              <CFormFeedback invalid>
+                {errors?.['settings.break.end']?.map((error, i) => (
+                  <div key={i} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter fw-lighter">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+            </div>
           </div>
         </CModalBody>
         <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
@@ -1214,6 +1312,7 @@ export const Productivity = ({
             disabled={Object.entries(shiftForm).some(
               ([key, value]) =>
                 !value &&
+                !key.startsWith('break_') &&
                 (key !== 'goal_hour' || process?.settings?.productivity_measurement === 'lots'),
             )}
             onClick={handleSubmit}

@@ -26,8 +26,7 @@ export const UnitTransferSection = ({
   after_processes,
   holding_processes,
   save,
-  opt_details,
-  transferable,
+  reassignment_options,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
@@ -50,11 +49,6 @@ export const UnitTransferSection = ({
     (total, quantity) => total + Number(quantity || 0),
     0,
   )
-
-  const transferCap =
-    !isReassignmentMode && transferable !== null && transferable !== undefined
-      ? Number(transferable)
-      : null
 
   const availableTotal = curveTotal
 
@@ -575,10 +569,7 @@ export const UnitTransferSection = ({
     })
   }
 
-  const exceedsTransferCap = transferCap !== null && requestedTotal > transferCap
-
-  const canTransferNormally =
-    hasUnitsToTransfer && !exceedsTransferCap && pendingDistributionTargets.length === 0
+  const canTransferNormally = hasUnitsToTransfer && pendingDistributionTargets.length === 0
 
   const canTransferToHolding = hasUnitsToTransfer && pendingDistributionTargets.length === 0
 
@@ -682,7 +673,7 @@ export const UnitTransferSection = ({
                   <div className="d-flex align-items-center gap-2">
                     <Select
                       noOptionsMessage={noOptions('opciones')}
-                      options={opt_details}
+                      options={reassignment_options}
                       filterOption={customFilterOption}
                       value={selectedReference}
                       onChange={handleReferenceChange}
@@ -703,7 +694,6 @@ export const UnitTransferSection = ({
                         indicatorsContainer: (provided) => ({ ...provided, opacity: 1 }),
                       }}
                     />
-
                     <CButton
                       size="sm"
                       color="light"
@@ -1119,37 +1109,6 @@ export const UnitTransferSection = ({
             </tbody>
           </table>
         </div>
-
-        {transferCap !== null && transferCap < curveTotal && (
-          <div
-            className="px-3 py-2 d-flex align-items-center"
-            style={{
-              borderTop: '1px solid var(--kanri-gray-200)',
-              backgroundColor: 'var(--kanri-amber-wash)',
-              gap: '8px',
-            }}
-          >
-            <AlertTriangle
-              className="flex-shrink-0"
-              size={17}
-              strokeWidth={2}
-              style={{ color: '#D97706' }}
-            />
-            <span className="font-poppins fs-xs" style={{ color: 'var(--kanri-warning-dark)' }}>
-              {transferCap > 0 ? (
-                <>
-                  Solo puedes trasladar <strong>{transferCap}</strong> unidades a otro proceso: las
-                  que ya pasaron por todos los puestos que exige la ficha técnica.
-                </>
-              ) : (
-                <>
-                  Aún no hay unidades para trasladar a otro proceso: el lote no ha pasado por todos
-                  los puestos que exige la ficha técnica.
-                </>
-              )}
-            </span>
-          </div>
-        )}
 
         {pendingDistributionTargets.length > 0 && (
           <div

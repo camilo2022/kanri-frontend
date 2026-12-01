@@ -184,7 +184,7 @@ export const Cities = ({
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {loading || !data?.cities ? (
                 <tr>
                   <td colSpan={columns.length} className="py-5 border-0">
                     <DataLoader />

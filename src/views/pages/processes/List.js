@@ -26,6 +26,7 @@ import {
   Route,
   FolderCog,
   QrCode,
+  Archive,
   Search,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
@@ -253,6 +254,23 @@ export const List = ({
                 }
               >
                 <Route size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          )}
+          {process.settings?.holding && !process.deleted_at && (
+            <AppTooltip content="Ver unidades almacenadas" placement="top">
+              <button
+                className="action-btn upload-btn"
+                disabled={!hasPermission(user_active, 'movements.all')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'holding',
+                    title: 'Unidades almacenadas',
+                    process: process,
+                  })
+                }
+              >
+                <Archive size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
           )}

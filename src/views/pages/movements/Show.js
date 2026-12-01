@@ -19,8 +19,8 @@ export const Show = ({
   onChangeView,
   status_details,
   holding_processes,
-  fethProductionOrderDetails,
-  opt_details,
+  fetchReassignmentOptions,
+  reassignment_options,
   productivity,
 }) => {
   if (!movement || !sizes || !status_details) {
@@ -32,7 +32,7 @@ export const Show = ({
       if (!movement?.id || !movement?.production_order_detail_id) return
 
       try {
-        await fethProductionOrderDetails({
+        await fetchReassignmentOptions({
           has_destination: true,
           production_order_detail_id: movement.production_order_detail_id,
         })
@@ -495,8 +495,7 @@ export const Show = ({
               holding_processes={holding_processes || []}
               process={movement.model}
               save={save}
-              opt_details={opt_details}
-              transferable={movement.transferable}
+              reassignment_options={reassignment_options}
             />
           )}
         </div>

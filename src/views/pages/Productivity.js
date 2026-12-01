@@ -137,14 +137,16 @@ const Productivity = () => {
 
   const all = async (params) => {
     try {
-      setLoading(true)
       const response = await ProductivityService.all(params)
       setData(response.data)
       setFilterErrors({})
     } catch (error) {
       setFilterErrors(error.errors ?? {})
       if (error.errors) setData((prev) => prev && { ...prev, productivities: [] })
-      else setErrors(error.error)
+      else {
+        setErrors(error.error)
+        setData((prev) => prev ?? { productivities: [] })
+      }
       throw error
     } finally {
       setLoading(false)
@@ -170,6 +172,7 @@ const Productivity = () => {
 
   const findProcess = async (process_id) => {
     try {
+      setData(null)
       const response = await ProcessesService.find(process_id)
       setProcess(response.data.process)
     } catch (error) {
@@ -462,7 +465,7 @@ const Productivity = () => {
             onBack={backToList}
           />
         ) : (
-          loadingShift
+          <PageSkeleton search={false} columns={11} />
         )
 
       default:

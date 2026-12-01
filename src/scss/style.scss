@@ -9969,20 +9969,162 @@ input[id^='react-select-'] {
   --dash-plan-tone: var(--kanri-danger);
 }
 
+// Plan con referencias: anillo | mensajes y tarjetas | pantalón. Se reorganiza por ancho
+.dash-plan:not(.dash-plan-empty) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'ring body jean';
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+
+  @media (max-width: 1399.98px) {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ring jean'
+      'body body';
+    gap: 1rem;
+
+    .dash-plan-ring {
+      justify-self: start;
+    }
+
+    .dash-jean-option {
+      margin: 0;
+      justify-self: end;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    padding: 1rem;
+
+    .dash-plan-ring {
+      width: 120px;
+      height: 120px;
+    }
+
+    .dash-plan-ring-value {
+      font-size: 1.8rem;
+    }
+
+    .dash-plan-ring-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.03em;
+    }
+
+    .dash-plan-tile {
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+    }
+
+    .dash-plan-tile-label {
+      font-size: 0.65rem;
+    }
+  }
+}
+
 .dash-plan-empty {
-  --dash-plan-tone: var(--kanri-gray-400, #9ca3af);
-  width: auto;
+  --dash-plan-tone: var(--kanri-blue);
+  flex: 1 1 200px;
   flex-direction: column;
   justify-content: center;
   gap: 0.5rem;
-  color: var(--kanri-gray-700);
-  font-size: 0.85rem;
-  font-weight: 700;
+  padding: 1rem;
   text-align: center;
+  color: var(--kanri-gray-700);
+
+  .dash-jean {
+    width: 76px;
+    height: 100px;
+    flex-shrink: 0;
+  }
+
+  .dash-plan-extra {
+    align-self: center;
+  }
+}
+
+.dash-plan-empty-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+// Pantalla muy grande (≥ 1400 px): eficiencia y meta ocupan ~75 % y el aviso sin programación el resto
+.dash-top:has(.dash-plan-empty) .dash-top-side {
+  flex: 3 1 420px;
+}
+
+// Hasta pantallas de portátil (la barra lateral le quita ancho): el aviso va debajo, a todo el ancho, en una franja horizontal compacta
+@media (max-width: 1399.98px) {
+  .dash-top:has(.dash-plan-empty) .dash-top-side {
+    flex: 1 1 100%;
+  }
+
+  .dash-plan-empty {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    text-align: left;
+
+    .dash-jean {
+      width: 72px;
+      height: 94px;
+    }
+
+    .dash-plan-empty-text {
+      align-items: flex-start;
+    }
+
+    .dash-plan-empty-title {
+      font-size: 1.15rem;
+    }
+
+    .dash-plan-extra {
+      align-self: flex-start;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dash-plan-empty {
+    flex-direction: column;
+    text-align: center;
+
+    .dash-plan-empty-text,
+    .dash-plan-extra {
+      align-items: center;
+      align-self: center;
+    }
+  }
+}
+
+.dash-plan-empty-title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--kanri-navy-text);
+}
+
+.dash-plan-empty-day {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kanri-gray-500);
 }
 
 .dash-plan-ring {
   position: relative;
+  grid-area: ring;
   width: 140px;
   height: 140px;
   flex-shrink: 0;
@@ -10060,6 +10202,7 @@ input[id^='react-select-'] {
 .dash-plan-body {
   display: flex;
   flex: 0 1 auto;
+  grid-area: body;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
@@ -10091,17 +10234,15 @@ input[id^='react-select-'] {
 }
 
 .dash-plan-tiles {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.6rem;
-
-  @media (max-width: 575.98px) {
-    justify-content: center;
-  }
 }
 
 .dash-plan-tile {
   display: flex;
+  justify-content: center;
+  min-width: 0;
   border: 0;
   cursor: pointer;
   align-items: center;
@@ -10136,11 +10277,19 @@ input[id^='react-select-'] {
   }
 }
 
-.dash-plan-empty .dash-plan-extra {
-  align-self: center;
+.dash-plan-extra-short {
+  margin-top: 0.6rem;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--kanri-blue) 30%, transparent);
+  background: var(--kanri-info-soft);
+  color: var(--kanri-blue);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: left;
 }
 
 .dash-jean-option {
+  grid-area: jean;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -10183,25 +10332,33 @@ input[id^='react-select-'] {
   overflow: visible;
 }
 
-.dash-jean-cloth {
+.dash-jean-line {
   fill: #3b5b92;
   stroke: #1f3560;
-  stroke-width: 2;
+  stroke-width: 4;
   stroke-linejoin: round;
+}
+
+.dash-jean-fill {
+  fill: #3b5b92;
+  stroke: none;
+}
+
+.dash-jean-cuff {
+  fill: #5d80bd;
 }
 
 .dash-jean-stitch {
   fill: none;
-  stroke: #f59e0b;
-  stroke-width: 1.4;
+  stroke: #14284f;
+  stroke-width: 1.3;
   stroke-dasharray: 2.5 2;
   stroke-linecap: round;
 }
 
-.dash-jean-seam {
-  fill: none;
-  stroke: #1f3560;
-  stroke-width: 1.5;
+.dash-jean-blush {
+  fill: #f9a8b8;
+  opacity: 0.55;
 }
 
 .dash-jean-loop {
@@ -10255,6 +10412,44 @@ input[id^='react-select-'] {
 
 .dash-jean-shadow {
   fill: rgba(15, 23, 42, 0.12);
+}
+
+.dash-jean-z {
+  fill: var(--kanri-blue);
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0;
+  animation: dash-jean-z 2.4s ease-in-out infinite;
+}
+
+.dash-jean-z-2 {
+  font-size: 9px;
+  animation-delay: 1.2s;
+}
+
+@keyframes dash-jean-z {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.dash-jean-rest .dash-jean-figure {
+  animation: dash-jean-breathe 3s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes dash-jean-breathe {
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 .dash-jean-drop {
@@ -11277,4 +11472,233 @@ input[id^='react-select-'] {
 
 .error-screen-button-outline {
   background: transparent;
+}
+
+// ----------------------------------------------------------------------------
+// Notificaciones (bandeja, tipos y configuración)
+// ----------------------------------------------------------------------------
+.notif-row:hover {
+  background: var(--kanri-gray-50) !important;
+}
+
+.notif-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--kanri-gray-200);
+  background: var(--kanri-surface);
+  color: var(--kanri-gray-600);
+  font-size: var(--kanri-fs-sm);
+  transition: all 0.15s ease;
+
+  &[data-active='true'] {
+    background: var(--kanri-navy);
+    border-color: var(--kanri-navy);
+    color: #fff;
+  }
+}
+
+.notif-filter-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--kanri-gray-100);
+  color: var(--kanri-gray-600);
+  font-size: var(--kanri-fs-2xs);
+  line-height: 18px;
+  text-align: center;
+
+  .notif-filter[data-active='true'] & {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+}
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--kanri-gray-200);
+  border-left: 4px solid var(--kanri-gray-200);
+  border-radius: 12px;
+  background: var(--kanri-surface);
+
+  &[data-unread='true'] {
+    border-left-color: var(--kanri-navy);
+    background: var(--kanri-info-soft);
+  }
+}
+
+.notif-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kanri-navy);
+}
+
+.notif-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--kanri-info-soft);
+  color: var(--kanri-navy-text);
+  font-size: var(--kanri-fs-sm);
+}
+
+.notif-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.notif-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 14px;
+  background: var(--kanri-surface);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.notif-type-description {
+  color: var(--kanri-gray-600);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif-channel {
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 12px;
+  background: var(--kanri-surface);
+}
+
+.notif-channel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--kanri-navy-text);
+  font-size: 1rem;
+}
+
+.notif-editor {
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.notif-editor-toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--kanri-gray-200);
+  background: var(--kanri-gray-50);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--kanri-gray-600);
+
+    &:hover {
+      background: var(--kanri-gray-100);
+      color: var(--kanri-navy-text);
+    }
+  }
+}
+
+.notif-editor-body {
+  min-height: 160px;
+  padding: 12px 14px;
+  background: var(--kanri-surface);
+  color: var(--kanri-gray-900);
+  font-size: var(--kanri-fs-base);
+  outline: none;
+}
+
+.var-chip {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--kanri-navy-text);
+  background: var(--kanri-info-soft);
+  color: var(--kanri-navy-text);
+  font-size: var(--kanri-fs-xs);
+  font-weight: 600;
+  user-select: all;
+}
+
+.info-chip {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--kanri-navy-text);
+  background: var(--kanri-surface);
+  color: var(--kanri-navy-text);
+  font-size: var(--kanri-fs-xs);
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--kanri-info-soft);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.notif-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--kanri-gray-200);
+
+  button {
+    flex: 1;
+    padding: 8px 6px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--kanri-gray-400);
+    font-size: var(--kanri-fs-sm);
+
+    &[data-active='true'] {
+      border-bottom-color: var(--kanri-navy-text);
+      background: var(--kanri-info-soft);
+      color: var(--kanri-navy-text);
+    }
+  }
+}
+
+.notif-bullet {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--kanri-navy);
+  opacity: 0.8;
 }

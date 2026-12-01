@@ -213,7 +213,7 @@ export const List = ({ data, loading, fetchCountries, onChangeView, errors }) =>
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {loading || !formattedData ? (
                 <tr>
                   <td colSpan={columns.length} className="py-5 border-0">
                     <DataLoader />

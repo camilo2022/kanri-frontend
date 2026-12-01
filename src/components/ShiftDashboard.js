@@ -1,15 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { CButton, CPopover } from '@coreui/react'
-import {
-  LayoutDashboard,
-  Layers,
-  Flag,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  CalendarX,
-  Shuffle,
-} from 'lucide-react'
+import { LayoutDashboard, Layers, Flag, CheckCircle2, Clock, XCircle, Shuffle } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
 import { buildDashboard, programmedGoal, subprocessTabs } from '@/utils/shiftDashboard'
@@ -232,6 +223,10 @@ const JEAN_FACES = {
     brows: ['M36 24 Q41 27 46 28', 'M54 28 Q59 27 64 24'],
     mouth: <path d="M44 44 Q47 41 50 44 Q53 47 56 44" className="dash-jean-mouth" />,
   },
+  rest: {
+    brows: ['M36 33 Q41 38 46 33', 'M54 33 Q59 38 64 33'],
+    mouth: <path d="M46 42 Q50 45 54 42" className="dash-jean-mouth" />,
+  },
   sit: {
     brows: ['M36 28 Q41 25 46 24', 'M54 24 Q59 25 64 28'],
     mouth: <path d="M44 46 Q50 40 56 46" className="dash-jean-mouth" />,
@@ -252,15 +247,41 @@ const JeanConfetti = () =>
     />
   ))
 
-const JeanStitches = () => (
+const JeanShapes = ({ layer }) => (
   <>
-    <path d="M20 21 L80 21" className="dash-jean-stitch" />
-    <path d="M23 26 Q27 39 34 40" className="dash-jean-stitch" />
-    <path d="M77 26 Q73 39 66 40" className="dash-jean-stitch" />
-    <path d="M50 22 L50 58" className="dash-jean-seam" />
-    <rect x="26" y="5" width="4" height="18" rx="1.5" className="dash-jean-loop" />
-    <rect x="70" y="5" width="4" height="18" rx="1.5" className="dash-jean-loop" />
-    <circle cx="50" cy="15" r="3.2" className="dash-jean-button" />
+    <path
+      d="M19 54 L50 54 L47.5 117 Q47.5 122 43 122 L22.5 122 Q18 122 18.3 117 Z"
+      className={`dash-jean-leg-left dash-jean-${layer}`}
+    />
+    <path
+      d="M50 54 L81 54 L81.7 117 Q82 122 77.5 122 L57 122 Q52.5 122 52.5 117 Z"
+      className={`dash-jean-leg-right dash-jean-${layer}`}
+    />
+    <path d="M21 20 L79 20 L81 62 L19 62 Z" className={`dash-jean-${layer}`} />
+    <rect x="18" y="8" width="64" height="15" rx="5" className={`dash-jean-${layer}`} />
+  </>
+)
+
+const JeanDetails = () => (
+  <>
+    <path
+      d="M18.4 111 L47.3 111 L47.5 117 Q47.5 122 43 122 L22.5 122 Q18 122 18.3 117 Z"
+      className="dash-jean-cuff dash-jean-leg-left"
+    />
+    <path
+      d="M52.7 111 L81.6 111 L81.7 117 Q82 122 77.5 122 L57 122 Q52.5 122 52.5 117 Z"
+      className="dash-jean-cuff dash-jean-leg-right"
+    />
+    <path d="M18.4 111 L47.3 111" className="dash-jean-stitch dash-jean-leg-left" />
+    <path d="M52.7 111 L81.6 111" className="dash-jean-stitch dash-jean-leg-right" />
+    <path d="M21 23 L79 23" className="dash-jean-stitch" />
+    <path d="M23 28 Q24 41 33 44" className="dash-jean-stitch" />
+    <path d="M77 28 Q76 41 67 44" className="dash-jean-stitch" />
+    <rect x="27" y="5" width="4.5" height="18" rx="2" className="dash-jean-loop" />
+    <rect x="68.5" y="5" width="4.5" height="18" rx="2" className="dash-jean-loop" />
+    <circle cx="50" cy="15.5" r="3.4" className="dash-jean-button" />
+    <ellipse cx="34" cy="42" rx="4.5" ry="2.6" className="dash-jean-blush" />
+    <ellipse cx="66" cy="42" rx="4.5" ry="2.6" className="dash-jean-blush" />
   </>
 )
 
@@ -272,21 +293,19 @@ const JeanBuddy = ({ mood }) => {
       <ellipse cx="50" cy="126" rx="34" ry="3.5" className="dash-jean-shadow" />
       {mood === 'party' && <JeanConfetti />}
       <g className="dash-jean-figure">
-        <path d="M19 58 L50 58 L44 120 L16 120 Z" className="dash-jean-cloth dash-jean-leg-left" />
-        <path d="M50 58 L81 58 L84 120 L56 120 Z" className="dash-jean-cloth dash-jean-leg-right" />
-        <path d="M20 22 L80 22 L81.5 60 L18.5 60 Z" className="dash-jean-cloth" />
-        <rect x="18" y="8" width="64" height="14" rx="3" className="dash-jean-cloth" />
-        <path d="M16 114 L44 114" className="dash-jean-stitch" />
-        <path d="M56 114 L84 114" className="dash-jean-stitch" />
-        <JeanStitches />
-        <g className="dash-jean-eyes">
-          <ellipse cx="41" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
-          <ellipse cx="59" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
-          <circle cx="41.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
-          <circle cx="58.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
-          <circle cx="42.6" cy="31" r="1" className="dash-jean-glint" />
-          <circle cx="59.6" cy="31" r="1" className="dash-jean-glint" />
-        </g>
+        <JeanShapes layer="line" />
+        <JeanShapes layer="fill" />
+        <JeanDetails />
+        {mood !== 'rest' && (
+          <g className="dash-jean-eyes">
+            <ellipse cx="41" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
+            <ellipse cx="59" cy="32" rx="5.5" ry="6.5" className="dash-jean-eye" />
+            <circle cx="41.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
+            <circle cx="58.5" cy={low ? 34 : 33} r="3" className="dash-jean-pupil" />
+            <circle cx="42.6" cy="31" r="1" className="dash-jean-glint" />
+            <circle cx="59.6" cy="31" r="1" className="dash-jean-glint" />
+          </g>
+        )}
         {face.brows.map((brow) => (
           <path key={brow} d={brow} className="dash-jean-brow" />
         ))}
@@ -295,6 +314,16 @@ const JeanBuddy = ({ mood }) => {
       {mood === 'tired' && (
         <path d="M72 12 Q69 18 72 20 Q75 18 72 12 Z" className="dash-jean-drop" />
       )}
+      {mood === 'rest' && (
+        <>
+          <text x="72" y="16" className="dash-jean-z dash-jean-z-1">
+            z
+          </text>
+          <text x="82" y="6" className="dash-jean-z dash-jean-z-2">
+            z
+          </text>
+        </>
+      )}
       {mood === 'sit' && (
         <path d="M38 38 Q36.5 41 38 42.5 Q39.5 41 38 38 Z" className="dash-jean-drop" />
       )}
@@ -302,7 +331,7 @@ const JeanBuddy = ({ mood }) => {
   )
 }
 
-const UnplannedNote = ({ references }) => {
+const UnplannedNote = ({ references, short = false }) => {
   const [open, setOpen] = useState(false)
   if (!references.length) return null
   return (
@@ -328,15 +357,24 @@ const UnplannedNote = ({ references }) => {
     >
       <button
         type="button"
-        className="dash-plan-extra"
+        className={`dash-plan-extra ${short ? 'dash-plan-extra-short' : ''}`}
         onClick={() => setOpen((current) => !current)}
         onBlur={() => setOpen(false)}
       >
         <Shuffle size={16} className="flex-shrink-0" />
         <span>
-          Además se {references.length === 1 ? 'trabajó' : 'trabajaron'}{' '}
-          <strong>{references.length}</strong>{' '}
-          {references.length === 1 ? 'referencia no programada' : 'referencias no programadas'}
+          {short ? (
+            <>
+              Se {references.length === 1 ? 'trabajó' : 'trabajaron'}{' '}
+              <strong>{references.length}</strong>{' '}
+              {references.length === 1 ? 'referencia no programada' : 'referencias no programadas'}
+            </>
+          ) : (
+            <>
+              <strong>{references.length}</strong> no{' '}
+              {references.length === 1 ? 'programada' : 'programadas'}
+            </>
+          )}
         </span>
       </button>
     </CPopover>
@@ -349,7 +387,7 @@ const Compliance = ({ shift }) => {
   const day = shift.date === new Date().toLocaleDateString('en-CA') ? 'hoy' : 'ese día'
   const missing = plan.total - plan.complete
   const level = plan.complete === plan.total ? 'high' : plan.complete === 0 ? 'low' : 'medium'
-  const missingText = missing === 1 ? 'Faltó 1 referencia' : `Faltaron ${missing} referencias`
+  const missingText = missing === 1 ? 'Falta 1' : `Faltan ${missing}`
   const mood =
     plan.complete === plan.total
       ? 'party'
@@ -359,33 +397,26 @@ const Compliance = ({ shift }) => {
           ? 'good'
           : 'tired'
   const bubble = {
-    party: '¡Cumplimos todo!',
+    party: '¡Todo cumplido!',
     good: `¡Vamos bien! ${missingText}`,
     tired: missingText,
-    sit: 'No terminamos ninguna',
+    sit: 'Ninguna aún',
   }[mood]
   const status =
     plan.complete === plan.total
-      ? plan.total === 1
-        ? 'Terminaron la referencia programada'
-        : `Terminaron las ${plan.total}: todo lo programado`
+      ? 'Todo terminado'
       : plan.complete === 0
-        ? plan.total === 1
-          ? 'No se terminó la referencia programada'
-          : `No se terminó ninguna de las ${plan.total}`
-        : `Terminaron ${plan.complete} de ${plan.total}: ${
-            plan.complete * 2 === plan.total
-              ? 'la mitad'
-              : plan.complete * 2 > plan.total
-                ? 'más de la mitad'
-                : 'menos de la mitad'
-          }`
+        ? 'Ninguna terminada'
+        : `${plan.complete} de ${plan.total} terminadas`
 
   return plan.total === 0 ? (
     <div className="dash-plan dash-plan-empty font-inter">
-      <CalendarX size={28} />
-      Gestión de Producción no programó referencias para {day}.
-      <UnplannedNote references={plan.unplanned} />
+      <JeanBuddy mood="rest" />
+      <div className="dash-plan-empty-text">
+        <span className="dash-plan-empty-title">No se programaron referencias</span>
+        <span className="dash-plan-empty-day">para {day}</span>
+        <UnplannedNote references={plan.unplanned} short />
+      </div>
     </div>
   ) : (
     <div className={`dash-plan dash-plan-${level} font-inter`}>
@@ -393,8 +424,8 @@ const Compliance = ({ shift }) => {
       <div className="dash-plan-body">
         <div className="d-flex flex-column gap-1">
           <span className="dash-plan-headline">
-            Gestión de Producción programó <strong>{plan.total}</strong>{' '}
-            {plan.total === 1 ? 'referencia' : 'referencias'} para {day}
+            <strong>{plan.total}</strong>{' '}
+            {plan.total === 1 ? 'referencia programada' : 'referencias programadas'}
           </span>
           <span className="dash-plan-status">{status}</span>
         </div>

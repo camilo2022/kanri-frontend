@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CButton, CCard, CSpinner } from '@coreui/react'
+import { CButton, CCard } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { ArrowLeftCircle, CalendarClock, ClipboardList } from 'lucide-react'
+import { ArrowLeftCircle, CalendarClock, ClipboardList, Workflow } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import ModalReprocess from '@/components/ModalReprocess'
+import TableSkeleton from '@/components/TableSkeleton'
 import useModalPresence from '@/hooks/useModalPresence'
 import ProductivityDetailList from './List'
 import ProductivityDetailSchedule from './Schedule'
@@ -54,24 +55,24 @@ const RecordsProductivity = ({
   }, [shift.id, version])
 
   return (
-    <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <div className="d-flex">
-          <IoMdArrowDropright style={{ color: '#C21111' }} size={32} />
-          <div className="d-flex flex-column">
-            <span
-              className="fw-bold font-montserrat"
-              style={{ fontSize: '1.2rem', color: '#0F172A', lineHeight: '1.1' }}
-            >
-              Registros de trabajo
-            </span>
-            <span
-              className="font-inter"
-              style={{ color: '#64748B', fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
-            >
-              {process?.name} · Turno del {shift.date} de {formatTime(shift.start_time)} a{' '}
-              {formatTime(shift.end_time)}
-            </span>
+    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+      <div className="list-header mb-3">
+        <div className="d-flex align-items-center">
+          <IoMdArrowDropright className="text-kanri-red" size={35} />
+          <div className="font-montserrat d-flex flex-column lh-1">
+            <span className="fw-bold fs-5 font-montserrat">Registros de trabajo</span>
+            <div className="d-flex flex-wrap gap-2">
+              <span className="list-parent-label">
+                <Workflow size={13} />
+                Proceso: <strong>{process?.name}</strong>
+              </span>
+              <span className="list-parent-label">
+                <CalendarClock size={13} />
+                Turno: <strong>{shift.date}</strong> de{' '}
+                <strong>{formatTime(shift.start_time)}</strong> a{' '}
+                <strong>{formatTime(shift.end_time)}</strong>
+              </span>
+            </div>
           </div>
         </div>
         <CButton
@@ -82,10 +83,7 @@ const RecordsProductivity = ({
         </CButton>
       </div>
       {!productivityDetails ? (
-        <div className="d-flex align-items-center justify-content-center gap-2 py-4 font-inter fs-sm fw-semibold text-kanri-muted animate-fade-in">
-          <CSpinner size="sm" className="text-kanri-navy" />
-          Consultando los registros de trabajo...
-        </div>
+        <TableSkeleton title={false} columns={14} columnWidth={125} />
       ) : (
         <>
           {process?.settings?.productivity_measurement === 'units' && (

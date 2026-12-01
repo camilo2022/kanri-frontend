@@ -19,6 +19,7 @@ import {
   lotUnits,
   producedUnits,
   ruleMinutes,
+  shiftBreakOf,
   toDate,
 } from '@/utils/productivityMetrics'
 import { programsChain } from '@/utils/processWorkstations'
@@ -50,7 +51,7 @@ export const shiftHours = (shift) => {
 
 export const ratio = (part, whole) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null)
 
-const record = (detail, process, hours, now, shiftEnd) => {
+const record = (detail, process, hours, now, shiftEnd, rest) => {
   const productionOrder = detail.production_order
   const people = Math.max(1, (detail.employees ?? []).length)
   const start = toDate(detail.start).getTime()
@@ -65,6 +66,29 @@ const record = (detail, process, hours, now, shiftEnd) => {
       open: !stop.settings?.end || toDate(stop.settings.end) > now,
     }))
     .filter((stop) => stop.from)
+  // El descanso del turno es una parada programada de todo registro que lo cruce, sin repetir lo que ya cubren sus paradas
+  if (rest) {
+    let gaps = [{ from: rest.from, to: rest.to }]
+    stops.forEach((stop) => {
+      gaps = gaps.flatMap((gap) =>
+        stop.to <= gap.from || stop.from >= gap.to
+          ? [gap]
+          : [
+              ...(stop.from > gap.from ? [{ from: gap.from, to: stop.from }] : []),
+              ...(stop.to < gap.to ? [{ from: stop.to, to: gap.to }] : []),
+            ],
+      )
+    })
+    gaps.forEach((gap) =>
+      stops.push({
+        from: gap.from,
+        to: gap.to,
+        name: 'DESCANSO DEL TURNO',
+        programmed: true,
+        open: false,
+      }),
+    )
+  }
   const clockIn = (from, to) =>
     Math.max(
       0,
@@ -222,9 +246,13 @@ export const buildDashboard = (shift, process, now = new Date()) => {
   const shiftStart = toDate(`${shift.date} ${shift.start_time}`).getTime()
   const shiftEnd = toDate(`${shift.date} ${shift.end_time}`).getTime()
   const anyWorkstation = !!process?.settings?.any_workstation
+  const rest = shiftBreakOf(shift)
+  const restMs = rest
+    ? Math.max(0, Math.min(rest.to, shiftEnd) - Math.max(rest.from, shiftStart))
+    : 0
   const records = (shift.productivity_details ?? [])
     .filter((detail) => detail.settings?.scanned_at)
-    .map((detail) => record(detail, process, hours, now, shiftEnd))
+    .map((detail) => record(detail, process, hours, now, shiftEnd, rest))
   const splitTone = Object.fromEntries(
     records
       .filter((item) => item.segments.length > 1)
@@ -296,9 +324,17 @@ export const buildDashboard = (shift, process, now = new Date()) => {
   const goal = goalHour
     ? {
         hour: goalHour,
-        total: Math.round((goalHour * (shiftEnd - shiftStart)) / HOUR),
+        total: Math.round((goalHour * (shiftEnd - shiftStart - restMs)) / HOUR),
         expected: Math.round(
-          (goalHour * Math.min(Math.max(now.getTime() - shiftStart, 0), shiftEnd - shiftStart)) /
+          (goalHour *
+            (Math.min(Math.max(now.getTime() - shiftStart, 0), shiftEnd - shiftStart) -
+              (rest
+                ? Math.max(
+                    0,
+                    Math.min(Math.min(now.getTime(), shiftEnd), rest.to) -
+                      Math.max(shiftStart, rest.from),
+                  )
+                : 0))) /
             HOUR,
         ),
         produced: total.produced,

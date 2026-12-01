@@ -79,8 +79,8 @@ const STATUS_CLASS = {
 
 const hasValue = (value) => value !== null && value !== undefined
 
-const prepare = (detail) => {
-  const metrics = detailMetrics(detail)
+const prepare = (detail, shift) => {
+  const metrics = detailMetrics(detail, { shift })
   const finished = !!detail.end && !!detail.settings?.scanned_at
   return {
     ...detail,
@@ -226,14 +226,17 @@ const DetailRow = ({ detail, status, people }) => {
             </thead>
             <tbody>
               {detail.destinations.map((destination) => (
-                <tr key={destination.production_order_detail_id} className="font-inter">
+                <tr
+                  key={destination.production_order_detail_id ?? destination.destination}
+                  className="font-inter"
+                >
                   <td className="text-center" style={{ ...thStyle, minWidth: '100px' }}>
                     {destination.destination || '-'}
                   </td>
                   <td className={`${cell}`}>{destination.reference || '-'}</td>
                   {sizes.map((size) => (
                     <td key={size.id} className={cell}>
-                      {formatNumber(quantity(destination, size.id))}
+                      {formatNumber(quantity(destination, size.id) ?? 0)}
                     </td>
                   ))}
                   <td className={`${cell} fw-bold`}>
@@ -296,7 +299,7 @@ const DetailRow = ({ detail, status, people }) => {
 
 const List = ({ loading, data, shift, onReprocess, canReprocess = false }) => {
   const [expanded, setExpanded] = useState(null)
-  const details = (data?.productivity_details ?? []).map(prepare)
+  const details = (data?.productivity_details ?? []).map((detail) => prepare(detail, shift))
   const people = Object.fromEntries(
     details.flatMap((detail) => detail.employees).map((employee) => [employee.id, employee]),
   )

@@ -1413,8 +1413,8 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                            {movement_detail.user_created?.employee?.person
-                              ? `${movement_detail.user_created.employee.person.names ?? ''} ${movement_detail.user_created.employee.person.last_names ?? ''}`
+                            {movement_detail.created_by?.employee?.person
+                              ? `${movement_detail.created_by.employee.person.names ?? ''} ${movement_detail.created_by.employee.person.last_names ?? ''}`
                               : '-'}
                           </td>
 
@@ -1447,8 +1447,8 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                            {movement_detail.user_updated?.employee?.person
-                              ? `${movement_detail.user_updated.employee.person.names ?? ''} ${movement_detail.user_updated.employee.person.last_names ?? ''}`
+                            {movement_detail.updated_by?.employee?.person
+                              ? `${movement_detail.updated_by.employee.person.names ?? ''} ${movement_detail.updated_by.employee.person.last_names ?? ''}`
                               : '-'}
                           </td>
 
@@ -2091,8 +2091,8 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                              {movement_detail.user_created?.employee?.person
-                                ? `${movement_detail.user_created.employee.person.names ?? ''} ${movement_detail.user_created.employee.person.last_names ?? ''}`
+                              {movement_detail.created_by?.employee?.person
+                                ? `${movement_detail.created_by.employee.person.names ?? ''} ${movement_detail.created_by.employee.person.last_names ?? ''}`
                                 : '-'}
                             </td>
 
@@ -2125,8 +2125,8 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                              {movement_detail.user_updated?.employee?.person
-                                ? `${movement_detail.user_updated.employee.person.names ?? ''} ${movement_detail.user_updated.employee.person.last_names ?? ''}`
+                              {movement_detail.updated_by?.employee?.person
+                                ? `${movement_detail.updated_by.employee.person.names ?? ''} ${movement_detail.updated_by.employee.person.last_names ?? ''}`
                                 : '-'}
                             </td>
 
