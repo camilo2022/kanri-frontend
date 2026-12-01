@@ -343,7 +343,7 @@ export const ProductionManagement = ({
   const [loadedSearch, setLoadedSearch] = useState('')
   const [searchError, setSearchError] = useState({ term: null, messages: [] })
   const [loadingSheets, setLoadingSheets] = useState(false)
-  const loadedSheets = useRef({ trademarks: null, keys: new Set() })
+  const loadedSheets = useRef({ trademarks: null, key: null })
   const sheetsRequest = useRef(0)
   const searched = useRef('')
   const [panel, setPanel] = useState(null)
@@ -783,11 +783,11 @@ export const ProductionManagement = ({
     if (!trademarks[selectedTrademark.id]?.categories[selectedCategory.id]) return
 
     if (loadedSheets.current.trademarks !== trademarks) {
-      loadedSheets.current = { trademarks, keys: new Set() }
+      loadedSheets.current = { trademarks, key: null }
     }
     const key = `${selectedTrademark.id}-${selectedCategory.id}`
-    if (loadedSheets.current.keys.has(key)) return
-    loadedSheets.current.keys.add(key)
+    if (loadedSheets.current.key === key) return
+    loadedSheets.current.key = key
 
     const trademark_id = selectedTrademark.id
     const category_id = selectedCategory.id
@@ -847,7 +847,7 @@ export const ProductionManagement = ({
     !!trademarks?.[selectedTrademark.id]?.categories[selectedCategory.id] &&
     (loadingSheets ||
       loadedSheets.current.trademarks !== trademarks ||
-      !loadedSheets.current.keys.has(`${selectedTrademark.id}-${selectedCategory.id}`))
+      loadedSheets.current.key !== `${selectedTrademark.id}-${selectedCategory.id}`)
 
   const changeCollection = async () => {
     const result = await Swal.fire({

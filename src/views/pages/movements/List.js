@@ -216,7 +216,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
       label: (
         <div
           className="sortable-header sortable-header-arrows"
-          style={{ width: '150px' }}
+          style={{ width: '170px' }}
           onClick={() => handleSort('garment_type')}
         >
           Tipo de Prenda
@@ -456,7 +456,7 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
         </div>
 
         <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
-          <div className="table-responsive">
+          <div className="table-responsive table-loader-scope">
             <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
               <thead>
                 <tr className="font-poppins">
@@ -475,7 +475,9 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
                 {loading ? (
                   <tr>
                     <td colSpan={columns.length} className="py-5 border-0">
-                      <DataLoader />
+                      <div className="table-loader-visible">
+                        <DataLoader />
+                      </div>
                     </td>
                   </tr>
                 ) : formattedData?.length > 0 ? (
