@@ -76,6 +76,21 @@ const cancel = async (data) => {
   }
 }
 
+const reassignmentOptions = async (params) => {
+  try {
+    const response = await api.get(`/movements/reassignment_options`, {
+      ...getConfig(),
+      params,
+    })
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const MovementsService = {
   all,
   find,
@@ -83,6 +98,7 @@ const MovementsService = {
   approve,
   decline,
   cancel,
+  reassignmentOptions,
 }
 
 export default MovementsService

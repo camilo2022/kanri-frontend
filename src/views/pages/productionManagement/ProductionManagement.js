@@ -4,6 +4,7 @@ import useModalPresence from '@/hooks/useModalPresence'
 import { CCard, CSpinner, CNav, CNavItem, CNavLink, CButton, CFormInput } from '@coreui/react'
 import {
   FolderKanban,
+  MousePointerClick,
   Bookmark,
   Folder,
   FolderOpen,
@@ -1336,9 +1337,11 @@ export const ProductionManagement = ({
                 color: 'var(--kanri-gray-400)',
               }}
             >
-              <FolderKanban size={60} strokeWidth={1.5} className="d-none d-md-block" />
-              <div className="mt-3 fw-semibold fs-5 font-inter">Ninguna colección seleccionada</div>
-              <div className="mt-2">Elige una colección para comenzar la gestión</div>
+              <MousePointerClick size={60} strokeWidth={1.5} className="d-none d-md-block" />
+              <div className="mt-3 fw-semibold fs-5 font-montserrat">
+                Ninguna colección seleccionada
+              </div>
+              <div className="mt-2 font-inter">Elige una colección para comenzar la gestión</div>
             </div>
           </>
         ) : !collection ? (

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import MovementsService from '../../services/movements.service'
-import ProductionOrderDetailsService from '../../services/production_order_details.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import List from './movements/List'
 import Show from './movements/Show'
@@ -39,7 +38,7 @@ const Movements = () => {
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [statusesDetails, setStatusesDetails] = useState()
   const [holdingProcesses, setHoldingProcesses] = useState([])
-  const [optionDetails, setOptionDetails] = useState()
+  const [reassignmentOptions, setReassignmentOptions] = useState()
 
   const [sizes, setSizes] = useState()
   const [curveOriginal, setCurveOriginal] = useState()
@@ -78,7 +77,11 @@ const Movements = () => {
     try {
       const response = await MovementsService.find(movement_id)
       setMovement(withProductivityOrigins(response.data.movement))
-      setSizes(response.data.movement.production_order_detail.model.trademark.sizes || [])
+      setSizes(
+        response.data.sizes ||
+          response.data.movement.production_order_detail.model.trademark.sizes ||
+          [],
+      )
       setCurveOriginal(
         response.data.movement.production_order_detail.production_order_detail_quantities.reduce(
           (acc, item) => {
@@ -168,10 +171,10 @@ const Movements = () => {
     }
   }
 
-  const fethProductionOrderDetails = async (param) => {
+  const fetchReassignmentOptions = async (param) => {
     try {
-      const response = await ProductionOrderDetailsService.all(param)
-      setOptionDetails([
+      const response = await MovementsService.reassignmentOptions(param)
+      setReassignmentOptions([
         ...response.data.production_order_details.map((item) => ({
           label: `${item.model.code}-${item.production_order.cut} | ${item.destination}`,
           value: item.id,
@@ -228,8 +231,8 @@ const Movements = () => {
             onChangeView={changeView}
             status_details={statusesDetails}
             holding_processes={holdingProcesses}
-            fethProductionOrderDetails={fethProductionOrderDetails}
-            opt_details={optionDetails}
+            fetchReassignmentOptions={fetchReassignmentOptions}
+            reassignment_options={reassignmentOptions}
             productivity={ProductivityDetailsService.movement}
           />
         )

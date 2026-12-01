@@ -6,6 +6,7 @@ import Select from 'react-select'
 import { useRef } from 'react'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
+import NoPhoto from '@/components/NoPhoto'
 import noOptions from '@/utils/noOptions'
 
 const EditableField = ({ label, is_required = true, editing, display, editor, error, valid }) => {
@@ -217,7 +218,7 @@ const InformationProductionOrder = ({
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_d" className="image-wrapper">
-                  {technical_sheet?.photo_d && (
+                  {technical_sheet?.photo_d ? (
                     <>
                       <div
                         style={{
@@ -249,6 +250,8 @@ const InformationProductionOrder = ({
                         }}
                       />
                     </>
+                  ) : (
+                    <NoPhoto width="100%" height={validated ? '270px' : '255px'} />
                   )}
                 </label>
                 {errors?.['photo_d.file'] && (
@@ -278,7 +281,7 @@ const InformationProductionOrder = ({
               </CFormLabel>
               <div className="image-upload-container">
                 <label htmlFor="photo_t" className="image-wrapper">
-                  {technical_sheet?.photo_t && (
+                  {technical_sheet?.photo_t ? (
                     <>
                       <div
                         style={{
@@ -310,6 +313,8 @@ const InformationProductionOrder = ({
                         }}
                       />
                     </>
+                  ) : (
+                    <NoPhoto width="100%" height={validated ? '270px' : '255px'} />
                   )}
                 </label>
                 {errors?.['photo_t.file'] && (
