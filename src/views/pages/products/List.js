@@ -48,6 +48,8 @@ import FloatingMenu from '@/components/FloatingMenu'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -72,6 +74,7 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [showEditMenu, setShowEditMenu] = useState(null)
   const [showTransforMenu, setShowTransforMenu] = useState(null)
@@ -87,6 +90,8 @@ export const List = ({
   const [transforAnchor, setTransforAnchor] = useState(null)
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -97,7 +102,10 @@ export const List = ({
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchProducts(currentParams)).finally(() => setSearched(currentParams.search))
+      Promise.resolve(fetchProducts(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 200)
 
     return () => clearTimeout(handler)
@@ -323,8 +331,8 @@ export const List = ({
                 <button
                   className="action-btn edit-btn"
                   disabled={
-                    !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                    !user_active?.permissions.some((p) => p.name === 'products.update')
+                    !hasPermission(user_active, 'products.find') ||
+                    !hasPermission(user_active, 'products.update')
                   }
                   onClick={(event) => {
                     closeProcessMenu()
@@ -428,8 +436,8 @@ export const List = ({
                 className="action-btn show-btn"
                 hidden={product.technical_sheet}
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                  !hasPermission(user_active, 'products.find') ||
+                  !hasPermission(user_active, 'products.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -450,8 +458,8 @@ export const List = ({
                 className="action-btn gestion-btn"
                 hidden={!product.technical_sheet}
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                  !hasPermission(user_active, 'products.find') ||
+                  !hasPermission(user_active, 'products.update')
                 }
                 onClick={() => {
                   setChangeStatus(true)
@@ -470,8 +478,8 @@ export const List = ({
                   <button
                     className="action-btn btn-teal"
                     disabled={
-                      !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                      !user_active?.permissions.some((p) => p.name === 'products.update')
+                      !hasPermission(user_active, 'products.find') ||
+                      !hasPermission(user_active, 'products.update')
                     }
                     onClick={(event) =>
                       toggleMenu(
@@ -524,8 +532,8 @@ export const List = ({
                 className="action-btn restore-btn"
                 hidden={!product.technical_sheet}
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'products.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'products.update')
+                  !hasPermission(user_active, 'products.find') ||
+                  !hasPermission(user_active, 'products.update')
                 }
                 onClick={() => {
                   onChangeView({
@@ -544,7 +552,7 @@ export const List = ({
             <AppTooltip content="Descargar ficha de procesos" placement="top">
               <button
                 className="action-btn download-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'products.find')}
+                disabled={!hasPermission(user_active, 'products.find')}
                 onClick={() => openPdf(product.process_pdf_url)}
               >
                 <FileDown size={18} strokeWidth={1.5} />
@@ -671,7 +679,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'products.store')}
+              disabled={!hasPermission(user_active, 'products.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Producto' })}
             >
               <CirclePlus size={18} />
@@ -692,7 +700,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

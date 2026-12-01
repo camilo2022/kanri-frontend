@@ -41,6 +41,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -51,6 +53,7 @@ export const List = ({
   restore,
   generateExcel,
   importExcel,
+  errors,
 }) => {
   const [modalUpload, setModalUpload] = useState(false)
   const [file, setFile] = useState(null)
@@ -67,13 +70,15 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchSupplyTypes(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchSupplyTypes(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -90,6 +95,15 @@ export const List = ({
 
     return () => clearTimeout(handler)
   }, [searchInput])
+
+  useEffect(() => {
+    if (errors && Object.keys(errors).length !== 0) {
+      Toast.fire({
+        icon: 'error',
+        title: errors.message,
+      })
+    }
+  }, [errors])
 
   const handleConfirmDelete = (supply_type) => {
     Swal.fire({
@@ -197,7 +211,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.supply_types.audit"
+            permission="supply_types.audit"
             disabled={!supply_type.has_audits}
             onClick={() =>
               onChangeView({
@@ -212,12 +226,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.update',
-                  )
+                  !hasPermission(user_active, 'supply_types.find') ||
+                  !hasPermission(user_active, 'supply_types.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -235,11 +245,7 @@ export const List = ({
             <AppTooltip content="Gestionar Insumos" placement="top">
               <button
                 className="action-btn permisos-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.supplies.all',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'supply_types.supplies.all')}
                 onClick={() =>
                   onChangeView({ name: 'show', title: 'Insumos', supply_type: supply_type })
                 }
@@ -251,11 +257,7 @@ export const List = ({
           <AppTooltip content="Configuraciones" placement="top">
             <button
               className="action-btn show-btn"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.supply_types.settings',
-                )
-              }
+              disabled={!hasPermission(user_active, 'supply_types.settings')}
               onClick={() =>
                 onChangeView({
                   name: 'settings',
@@ -271,11 +273,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'supply_types.delete')}
                 onClick={() => handleConfirmDelete(supply_type)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -285,11 +283,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'supply_types.restore')}
                 onClick={() => handleConfirmRestore(supply_type)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -301,12 +295,8 @@ export const List = ({
               <button
                 className="action-btn upload-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.update',
-                  )
+                  !hasPermission(user_active, 'supply_types.find') ||
+                  !hasPermission(user_active, 'supply_types.update')
                 }
                 onClick={() => {
                   setSupplyTypeSelected(supply_type)
@@ -322,12 +312,8 @@ export const List = ({
               <button
                 className="action-btn download-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.update',
-                  )
+                  !hasPermission(user_active, 'supply_types.find') ||
+                  !hasPermission(user_active, 'supply_types.update')
                 }
                 onClick={() => generateExcel(supply_type.id, supply_type.name)}
               >
@@ -341,6 +327,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -423,9 +411,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'typification.supply_types.store')
-              }
+              disabled={!hasPermission(user_active, 'supply_types.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Tipo de Insumo' })}
             >
               <CirclePlus /> Agregar Tipo de Insumo
@@ -445,7 +431,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

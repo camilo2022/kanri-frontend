@@ -156,6 +156,7 @@ const PersonTypes = () => {
       default:
         return (
           <List
+            errors={errors}
             data={data}
             loading={loading}
             fetchPersonTypes={fetchPersonTypes}

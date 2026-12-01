@@ -34,6 +34,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -57,15 +59,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!file_type) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       file_type &&
-        Promise.resolve(fetchFileSubtypes(file_type?.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchFileSubtypes(file_type?.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -186,7 +190,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.file_types.file_subtypes.audit"
+            permission="file_types.file_subtypes.audit"
             disabled={!file_subtype.has_audits}
             onClick={() =>
               onChangeView({
@@ -201,12 +205,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.file_subtypes.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.file_subtypes.update',
-                  )
+                  !hasPermission(user_active, 'file_types.file_subtypes.find') ||
+                  !hasPermission(user_active, 'file_types.file_subtypes.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -224,11 +224,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.file_subtypes.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'file_types.file_subtypes.delete')}
                 onClick={() => handleConfirmDelete(file_subtype)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -238,11 +234,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.file_subtypes.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'file_types.file_subtypes.restore')}
                 onClick={() => handleConfirmRestore(file_subtype)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -255,6 +247,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -355,11 +349,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.file_types.file_subtypes.store',
-                )
-              }
+              disabled={!hasPermission(user_active, 'file_types.file_subtypes.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Subtipo de Archivo' })}
             >
               <CirclePlus /> Agregar Subtipo de Archivo
@@ -379,7 +369,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

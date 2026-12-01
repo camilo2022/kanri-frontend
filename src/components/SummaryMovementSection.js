@@ -20,6 +20,7 @@ import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
+import { hasPermission } from '@/utils/permissions'
 
 export const SummaryMovementSection = ({
   movement,
@@ -1309,9 +1310,7 @@ export const SummaryMovementSection = ({
                                   }}
                                   disabled={
                                     bulkActionLoading !== null ||
-                                    !(user_active?.permissions ?? []).some(
-                                      (p) => p.name === 'movements.decline',
-                                    ) ||
+                                    !hasPermission(user_active, 'movements.decline') ||
                                     !(user_active?.processes ?? []).some(
                                       (p) => p.id === movement?.model_id,
                                     )
@@ -1350,9 +1349,7 @@ export const SummaryMovementSection = ({
                                   }}
                                   disabled={
                                     bulkActionLoading !== null ||
-                                    !(user_active?.permissions ?? []).some(
-                                      (p) => p.name === 'movements.approve',
-                                    ) ||
+                                    !hasPermission(user_active, 'movements.approve') ||
                                     !(user_active?.processes ?? []).some(
                                       (p) => p.id === movement?.model_id,
                                     )
@@ -1400,13 +1397,7 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
-                            {`${
-                              movement_detail.model?.production_order_detail?.production_order
-                                ?.technical_sheet?.collection?.settings?.code
-                            }-${
-                              movement_detail.model?.production_order_detail?.production_order
-                                ?.technical_sheet?.collection?.name
-                            }`}
+                            {`${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`}
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
@@ -1586,9 +1577,7 @@ export const SummaryMovementSection = ({
                                       }}
                                       disabled={
                                         bulkActionLoading !== null ||
-                                        !(user_active?.permissions ?? []).some(
-                                          (p) => p.name === 'movements.decline',
-                                        ) ||
+                                        !hasPermission(user_active, 'movements.decline') ||
                                         !(user_active?.processes ?? []).some(
                                           (p) => p.id === movement?.model_id,
                                         )
@@ -1611,9 +1600,7 @@ export const SummaryMovementSection = ({
                                       }}
                                       disabled={
                                         bulkActionLoading !== null ||
-                                        !(user_active?.permissions ?? []).some(
-                                          (p) => p.name === 'movements.approve',
-                                        ) ||
+                                        !hasPermission(user_active, 'movements.approve') ||
                                         !(user_active?.processes ?? []).some(
                                           (p) => p.id === movement?.model_id,
                                         )
@@ -2040,9 +2027,7 @@ export const SummaryMovementSection = ({
                                     }}
                                     disabled={
                                       bulkActionLoading !== null ||
-                                      !(user_active?.permissions ?? []).some(
-                                        (p) => p.name === 'movements.cancel',
-                                      ) ||
+                                      !hasPermission(user_active, 'movements.cancel') ||
                                       !(user_active?.processes ?? []).some(
                                         (p) => p.id === movement?.model_id,
                                       )
@@ -2090,13 +2075,7 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
-                              {`${
-                                movement_detail.model?.production_order_detail?.production_order
-                                  ?.technical_sheet?.collection?.settings?.code
-                              }-${
-                                movement_detail.model?.production_order_detail?.production_order
-                                  ?.technical_sheet?.collection?.name
-                              }`}
+                              {`${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`}
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
@@ -2221,9 +2200,7 @@ export const SummaryMovementSection = ({
                                         onClick={() => handleConfirmCancel(movement_detail)}
                                         disabled={
                                           bulkActionLoading !== null ||
-                                          !(user_active?.permissions ?? []).some(
-                                            (p) => p.name === 'movements.cancel',
-                                          ) ||
+                                          !hasPermission(user_active, 'movements.cancel') ||
                                           !(user_active?.processes ?? []).some(
                                             (p) => p.id === movement?.model_id,
                                           )

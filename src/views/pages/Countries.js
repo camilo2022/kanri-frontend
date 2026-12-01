@@ -5,11 +5,15 @@ import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
 import List from './countries/List'
 import Setting from './countries/Settings'
+import Departments from './countries/Departments'
+import Cities from './countries/Cities'
 
 const Countries = () => {
   const dispatch = useDispatch()
   const [view, setView] = useState({ name: 'list', title: 'Listar Países' })
   const [data, setData] = useState({})
+  const [departments, setDepartments] = useState({})
+  const [cities, setCities] = useState({})
   const [country, setCountry] = useState(null)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
@@ -34,6 +38,30 @@ const Countries = () => {
       setLoading(true)
       const response = await LocationsService.countries(params)
       setData(response.data)
+    } catch (error) {
+      setErrors(error.error ?? {})
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchDepartments = async (params) => {
+    try {
+      setLoading(true)
+      const response = await LocationsService.departments(view.country.id, params)
+      setDepartments(response.data)
+    } catch (error) {
+      setErrors(error.error ?? {})
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchCities = async (params) => {
+    try {
+      setLoading(true)
+      const response = await LocationsService.cities(view.department.id, params)
+      setCities(response.data)
     } catch (error) {
       setErrors(error.error ?? {})
     } finally {
@@ -82,6 +110,29 @@ const Countries = () => {
             errors={errors}
             fetchTimeline={fetchTimeline}
             onBack={() => changeView({ name: 'list', title: 'Listar Países' })}
+          />
+        )
+      case 'departments':
+        return (
+          <Departments
+            country={view.country}
+            data={departments}
+            loading={loading}
+            fetchDepartments={fetchDepartments}
+            onChangeView={changeView}
+            errors={errors}
+          />
+        )
+      case 'cities':
+        return (
+          <Cities
+            country={view.country}
+            department={view.department}
+            data={cities}
+            loading={loading}
+            fetchCities={fetchCities}
+            onChangeView={changeView}
+            errors={errors}
           />
         )
       case 'settings':

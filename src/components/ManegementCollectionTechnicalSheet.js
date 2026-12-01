@@ -466,6 +466,7 @@ const ManagementCollectionTechnicalSheet = ({
               }}
             >
               {inf?.collection?.name}
+              {inf?.collection?.description ? ` - ${inf.collection.description}` : ''}
             </div>
           </div>
           <div className="mb-3">

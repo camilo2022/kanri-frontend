@@ -35,6 +35,7 @@ import PageSkeleton from '@/components/PageSkeleton'
 import { capacitiesFromSettings } from '@/components/RuleCapacitiesField'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import { hasPermission } from '@/utils/permissions'
 
 const SpecificityMeter = ({ fields, rule }) => {
   const total_points = fields.reduce((acc, f) => acc + (f.weight || 1), 0)
@@ -342,8 +343,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'rules.update') ||
-                  !user_active?.permissions.some((p) => p.name === 'rules.find')
+                  !hasPermission(user_active, 'rules.update') ||
+                  !hasPermission(user_active, 'rules.find')
                 }
                 onClick={() => onChangeView({ name: 'edit', title: 'Editar Regla', rule: rule })}
               >
@@ -355,7 +356,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'rules.delete')}
+                disabled={!hasPermission(user_active, 'rules.delete')}
                 onClick={() => handleConfirmDelete(rule)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -366,7 +367,7 @@ export const List = ({
               <AppTooltip content="Activar" placement="top">
                 <button
                   className={`action-btn restore-btn ${restoreErrors[rule.id] ? 'text-danger border-danger' : ''}`}
-                  disabled={!user_active?.permissions.some((p) => p.name === 'rules.restore')}
+                  disabled={!hasPermission(user_active, 'rules.restore')}
                   onClick={() => handleConfirmRestore(rule)}
                 >
                   <RotateCcw size={18} strokeWidth={1.5} />
@@ -452,7 +453,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-item-settings list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'rules.setting')}
+              disabled={!hasPermission(user_active, 'rules.setting')}
               onClick={() => setModalSettings(true)}
             >
               <Settings2 size={18} />
@@ -462,7 +463,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={!user_active?.permissions.some((p) => p.name === 'rules.store')}
+              disabled={!hasPermission(user_active, 'rules.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Regla' })}
             >
               <CirclePlus /> Agregar Regla

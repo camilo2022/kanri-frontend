@@ -26,6 +26,7 @@ import {
   Undo2,
   GitBranch,
   Palette,
+  Archive,
   X,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
@@ -101,6 +102,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               }),
               any_workstation: !!formData.settings.any_workstation,
               reprocesses: !!formData.settings.reprocesses,
+              holding: !!formData.settings.holding,
             },
           }
           const response = await onSubmit(process?.id, inf)
@@ -517,6 +519,32 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
                   settings: {
                     ...prev.settings,
                     reprocesses: e.target.checked,
+                  },
+                }))
+              }}
+            />
+          </div>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Archive size={15} /> ¿Es proceso de resguardo?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="holding"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si guarda unidades fuera de la cadena del lote y cualquier proceso
+                  puede trasladarle unidades
+                </span>
+              }
+              checked={!!formData?.settings?.holding}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  settings: {
+                    ...prev.settings,
+                    holding: e.target.checked,
                   },
                 }))
               }}

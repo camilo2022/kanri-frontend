@@ -9,7 +9,7 @@ import {
   CModalFooter,
   CSpinner,
 } from '@coreui/react'
-import { Group, AlertTriangle, Save, ArrowRight, RefreshCcw, X } from 'lucide-react'
+import { Group, AlertTriangle, Save, ArrowRight, RefreshCcw, X, Archive } from 'lucide-react'
 import { thStyle, thStyleGroup, tableSelectStyles } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
@@ -24,6 +24,7 @@ export const UnitTransferSection = ({
   process,
   before_processes,
   after_processes,
+  holding_processes,
   save,
   opt_details,
   transferable,
@@ -55,7 +56,7 @@ export const UnitTransferSection = ({
       ? Number(transferable)
       : null
 
-  const availableTotal = transferCap === null ? curveTotal : Math.min(curveTotal, transferCap)
+  const availableTotal = curveTotal
 
   const requestedTotal = Object.values(transferQuantities).reduce(
     (total, quantity) => total + Number(quantity || 0),
@@ -574,7 +575,16 @@ export const UnitTransferSection = ({
     })
   }
 
-  const canTransferNormally = hasUnitsToTransfer && pendingDistributionTargets.length === 0
+  const exceedsTransferCap = transferCap !== null && requestedTotal > transferCap
+
+  const canTransferNormally =
+    hasUnitsToTransfer && !exceedsTransferCap && pendingDistributionTargets.length === 0
+
+  const canTransferToHolding = hasUnitsToTransfer && pendingDistributionTargets.length === 0
+
+  const holdingDestinations = process.settings?.holding
+    ? []
+    : holding_processes.filter((holding) => holding.id !== process.id)
 
   const canTransferInReassignment =
     Boolean(selectedReference) && hasUnitsToTransfer && pendingDistributionTargets.length === 0
@@ -830,6 +840,50 @@ export const UnitTransferSection = ({
                       <span className="transfer-content">
                         {process.name}
                         <ArrowRight size={14} strokeWidth={2.5} />
+                      </span>
+                    </CButton>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!isReassignmentMode && holdingDestinations.length > 0 && (
+              <div
+                className="d-flex flex-column"
+                style={{
+                  gap: '7px',
+                  padding: '4px 0px 4px 16px',
+                  marginLeft: 16,
+                  borderLeft: '1px solid var(--kanri-gray-200)',
+                }}
+              >
+                <span
+                  className="font-inter fw-semibold text-kanri-muted"
+                  style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
+                >
+                  RESGUARDO
+                </span>
+
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  {holdingDestinations.map((holding) => (
+                    <CButton
+                      key={holding.id}
+                      size="sm"
+                      className="transfer-button transfer-button--next d-flex align-items-center justify-content-center gap-2 font-inter"
+                      style={{
+                        '--button-color': holding.settings.color,
+                        backgroundColor: holding.settings.color,
+                        borderColor: holding.settings.color,
+                        color: '#FFFFFF',
+                        padding: '6px 10px',
+                        fontSize: '.7rem',
+                      }}
+                      disabled={!canTransferToHolding}
+                      onClick={() => handleTransferToProcess(holding)}
+                    >
+                      <span className="transfer-content">
+                        {holding.name}
+                        <Archive size={14} strokeWidth={2.5} />
                       </span>
                     </CButton>
                   ))}

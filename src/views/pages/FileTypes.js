@@ -152,6 +152,7 @@ const FileTypes = () => {
       default:
         return (
           <List
+            errors={errors}
             data={data}
             loading={loading}
             fetchFileTypes={fetchFileTypes}

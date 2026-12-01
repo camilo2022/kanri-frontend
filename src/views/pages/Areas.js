@@ -148,6 +148,7 @@ const Areas = () => {
       default:
         return (
           <List
+            errors={errors}
             data={data}
             loading={loading}
             fetchAreas={fetchAreas}

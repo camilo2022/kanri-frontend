@@ -38,6 +38,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -77,12 +79,14 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     process &&
-      Promise.resolve(fetchSubprocesses(process?.id, params)).finally(() =>
-        setSearched(params.search),
-      )
+      Promise.resolve(fetchSubprocesses(process?.id, params)).finally(() => {
+        setSearched(params.search)
+        endSort(params)
+      })
   }, [params.page, process.id, params.per_page, params.column, params.dir, params.search])
 
   useEffect(() => {
@@ -216,12 +220,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.update',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.find',
-                  )
+                  !hasPermission(user_active, 'workflow.processes.subprocesses.update') ||
+                  !hasPermission(user_active, 'workflow.processes.subprocesses.find')
                 }
                 onClick={() =>
                   onChangeView({
@@ -240,9 +240,7 @@ export const List = ({
               <button
                 className="action-btn permisos-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.operations.all',
-                  )
+                  !hasPermission(user_active, 'workflow.processes.subprocesses.operations.all')
                 }
                 onClick={() =>
                   onChangeView({ name: 'show', title: 'Operaciones', subprocess: subprocess })
@@ -256,11 +254,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.delete')}
                 onClick={() => handleConfirmDelete(subprocess)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -270,11 +264,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'workflow.processes.subprocesses.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.restore')}
                 onClick={() => handleConfirmRestore(subprocess)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -284,11 +274,7 @@ export const List = ({
           <AppTooltip content="Configuraciones" placement="top">
             <button
               className="action-btn show-btn"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'workflow.processes.subprocesses.settings',
-                )
-              }
+              disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.settings')}
               onClick={() =>
                 onChangeView({
                   name: 'settings',
@@ -318,6 +304,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -431,11 +419,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'workflow.processes.subprocesses.store',
-                )
-              }
+              disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Subproceso' })}
             >
               <CirclePlus size={18} />
@@ -456,7 +440,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

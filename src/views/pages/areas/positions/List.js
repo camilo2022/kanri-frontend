@@ -35,6 +35,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -58,14 +60,16 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       area &&
-        Promise.resolve(fetchPositions(area.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchPositions(area.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -194,12 +198,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.positions.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.positions.update',
-                  )
+                  !hasPermission(user_active, 'organizational_structure.areas.positions.find') ||
+                  !hasPermission(user_active, 'organizational_structure.areas.positions.update')
                 }
                 onClick={() =>
                   onChangeView({ name: 'edit', title: 'Editar Cargo', position: position })
@@ -214,13 +214,13 @@ export const List = ({
               <button
                 className="action-btn gestion-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) =>
-                      p.name === 'organizational_structure.areas.positions.authorization.assign',
+                  !hasPermission(
+                    user_active,
+                    'organizational_structure.areas.positions.authorization.assign',
                   ) ||
-                  !user_active?.permissions.some(
-                    (p) =>
-                      p.name === 'organizational_structure.areas.positions.authorization.remove',
+                  !hasPermission(
+                    user_active,
+                    'organizational_structure.areas.positions.authorization.remove',
                   )
                 }
                 onClick={() =>
@@ -236,9 +236,7 @@ export const List = ({
               <button
                 className="action-btn delete-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.positions.delete',
-                  )
+                  !hasPermission(user_active, 'organizational_structure.areas.positions.delete')
                 }
                 onClick={() => handleConfirmDelete(position)}
               >
@@ -250,9 +248,7 @@ export const List = ({
               <button
                 className="action-btn restore-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'organizational_structure.areas.positions.restore',
-                  )
+                  !hasPermission(user_active, 'organizational_structure.areas.positions.restore')
                 }
                 onClick={() => handleConfirmRestore(position)}
               >
@@ -266,6 +262,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -366,11 +364,7 @@ export const List = ({
           <CButton
             variant="outline"
             className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-            disabled={
-              !user_active?.permissions.some(
-                (p) => p.name === 'organizational_structure.areas.positions.store',
-              )
-            }
+            disabled={!hasPermission(user_active, 'organizational_structure.areas.positions.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Cargo' })}
           >
             <CirclePlus size={18} />
@@ -391,7 +385,8 @@ export const List = ({
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

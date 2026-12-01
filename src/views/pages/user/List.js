@@ -35,6 +35,8 @@ import LoadingImage from '@/components/LoadingImage'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, restore, errors }) => {
   const user_active = useSelector((state) => state.user)
@@ -49,12 +51,16 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
   const [photoPreview, setPhotoPreview] = useState(null)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchUsers(currentParams)).finally(() => setSearched(currentParams.search))
+      Promise.resolve(fetchUsers(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -196,8 +202,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             <button
               className="action-btn edit-btn"
               disabled={
-                !user_active?.permissions.some((p) => p.name === 'users.find') ||
-                !user_active?.permissions.some((p) => p.name === 'users.update')
+                !hasPermission(user_active, 'users.find') ||
+                !hasPermission(user_active, 'users.update')
               }
               onClick={() => onChangeView({ name: 'edit', title: 'Editar Usuario', user: user })}
             >
@@ -210,8 +216,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             <button
               className="action-btn gestion-btn"
               disabled={
-                !user_active?.permissions.some((p) => p.name === 'users.authorization.assign') ||
-                !user_active?.permissions.some((p) => p.name === 'users.authorization.remove')
+                !hasPermission(user_active, 'users.authorization.assign') ||
+                !hasPermission(user_active, 'users.authorization.remove')
               }
               onClick={() =>
                 onChangeView({
@@ -230,8 +236,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             <button
               className="action-btn show-btn"
               disabled={
-                !user_active?.permissions.some((p) => p.name === 'users.workflow.assign') ||
-                !user_active?.permissions.some((p) => p.name === 'users.workflow.remove')
+                !hasPermission(user_active, 'users.workflow.assign') ||
+                !hasPermission(user_active, 'users.workflow.remove')
               }
               onClick={() =>
                 onChangeView({
@@ -249,7 +255,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           <AppTooltip content="Desactivar" placement="top">
             <button
               className="action-btn delete-btn"
-              disabled={!user_active?.permissions.some((p) => p.name === 'users.delete')}
+              disabled={!hasPermission(user_active, 'users.delete')}
               onClick={() => handleConfirmDelete(user)}
             >
               <Trash2 size={18} strokeWidth={1.5} />
@@ -259,7 +265,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           <AppTooltip content="Activar" placement="top">
             <button
               className="action-btn restore-btn"
-              disabled={!user_active?.permissions.some((p) => p.name === 'users.restore')}
+              disabled={!hasPermission(user_active, 'users.restore')}
               onClick={() => handleConfirmRestore(user)}
             >
               <RotateCcw size={18} strokeWidth={1.5} />
@@ -271,6 +277,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
   }))
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -356,7 +364,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           <CButton
             variant="outline"
             className="me-md-2 font-poppins btn-primary-dark list-header-action"
-            disabled={!user_active?.permissions.some((p) => p.name === 'users.store')}
+            disabled={!hasPermission(user_active, 'users.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Usuario', usuario: null })}
           >
             <CirclePlus /> Agregar Usuario
@@ -376,7 +384,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

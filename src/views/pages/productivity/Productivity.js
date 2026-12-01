@@ -49,6 +49,7 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
+import { hasPermission } from '@/utils/permissions'
 
 const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
   const currentPage = params.page
@@ -139,7 +140,7 @@ export const Productivity = ({
 }) => {
   const dispath = useDispatch()
   const user_active = useSelector((state) => state.user)
-  const can = (permission) => !!user_active?.permissions?.some((p) => p.name === permission)
+  const can = (permission) => hasPermission(user_active, permission)
   const [selectedBrand, setSelectedBrand] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [collection, setCollection] = useState(null)

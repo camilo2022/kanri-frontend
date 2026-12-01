@@ -34,6 +34,8 @@ import PageSkeleton from '@/components/PageSkeleton'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({
   data,
@@ -57,15 +59,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!supply_type) return
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
       supply_type &&
-        Promise.resolve(fetchSupplies(supply_type?.id, currentParams)).finally(() =>
-          setSearched(currentParams.search),
-        )
+        Promise.resolve(fetchSupplies(supply_type?.id, currentParams)).finally(() => {
+          setSearched(currentParams.search)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -234,7 +238,7 @@ export const List = ({
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.supply_types.supplies.audit"
+            permission="supply_types.supplies.audit"
             disabled={!supply.has_audits}
             onClick={() =>
               onChangeView({ name: 'timeline', title: 'Historial de cambios', supply: supply })
@@ -245,12 +249,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.supplies.find',
-                  ) ||
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.supplies.update',
-                  )
+                  !hasPermission(user_active, 'supply_types.supplies.find') ||
+                  !hasPermission(user_active, 'supply_types.supplies.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -268,11 +268,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.supplies.delete',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'supply_types.supplies.delete')}
                 onClick={() => handleConfirmDelete(supply)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -282,11 +278,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.supply_types.supplies.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'supply_types.supplies.restore')}
                 onClick={() => handleConfirmRestore(supply)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -299,6 +291,8 @@ export const List = ({
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -414,11 +408,7 @@ export const List = ({
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.supply_types.supplies.store',
-                )
-              }
+              disabled={!hasPermission(user_active, 'supply_types.supplies.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Insumo' })}
             >
               <CirclePlus /> Agregar Insumo
@@ -438,7 +428,8 @@ export const List = ({
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

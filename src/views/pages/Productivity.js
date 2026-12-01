@@ -19,11 +19,12 @@ import ProductionOrdersService from '../../services/production_orders.service'
 import StopsService from '../../services/stops.service'
 import { referenceLabel } from '@/utils/shiftDashboard'
 import { isOperator } from '@/utils/homePath'
+import { hasPermission } from '@/utils/permissions'
 
 const Productivity = () => {
   const dispatch = useDispatch()
   const userActive = useSelector((state) => state.user)
-  const can = (permission) => !!userActive?.permissions?.some((p) => p.name === permission)
+  const can = (permission) => hasPermission(userActive, permission)
   const [view, setView] = useState({ name: 'list' })
   const [productivity, setProductivity] = useState(null)
   const [selected, setSelected] = useState(null)

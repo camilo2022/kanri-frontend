@@ -29,6 +29,8 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
   const user_active = useSelector((state) => state.user)
@@ -43,11 +45,15 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchRoles(currentParams)).finally(() => setSearched(currentParams.search))
+      Promise.resolve(fetchRoles(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -90,8 +96,8 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
             <button
               className="action-btn edit-btn"
               disabled={
-                !user_active?.permissions.some((p) => p.name === 'authorization.roles.find') ||
-                !user_active?.permissions.some((p) => p.name === 'authorization.roles.update')
+                !hasPermission(user_active, 'authorization.roles.find') ||
+                !hasPermission(user_active, 'authorization.roles.update')
               }
               onClick={() => onChangeView({ name: 'edit', title: 'Editar Rol', rol: rol })}
             >
@@ -104,8 +110,8 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
             <button
               className="action-btn btn-teal"
               disabled={
-                !user_active?.permissions.some((p) => p.name === 'authorization.roles.find') ||
-                !user_active?.permissions.some((p) => p.name === 'authorization.permissions.all')
+                !hasPermission(user_active, 'authorization.roles.find') ||
+                !hasPermission(user_active, 'authorization.permissions.all')
               }
               onClick={() => onChangeView({ name: 'show', title: 'Ver Rol', role: rol })}
             >
@@ -118,6 +124,8 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
   }))
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -209,9 +217,7 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'authorization.roles.store')
-              }
+              disabled={!hasPermission(user_active, 'authorization.roles.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Rol' })}
             >
               <CirclePlus /> Agregar Rol
@@ -231,7 +237,8 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

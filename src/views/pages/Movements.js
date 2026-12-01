@@ -38,6 +38,7 @@ const Movements = () => {
   const [errors, setErrors] = useState({})
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [statusesDetails, setStatusesDetails] = useState()
+  const [holdingProcesses, setHoldingProcesses] = useState([])
   const [optionDetails, setOptionDetails] = useState()
 
   const [sizes, setSizes] = useState()
@@ -88,6 +89,7 @@ const Movements = () => {
         ),
       )
       setStatusesDetails(response.data.statuses)
+      setHoldingProcesses(response.data.holding_processes)
       return response
     } catch (error) {
       setErrors(error.error)
@@ -225,6 +227,7 @@ const Movements = () => {
             cancel={cancel}
             onChangeView={changeView}
             status_details={statusesDetails}
+            holding_processes={holdingProcesses}
             fethProductionOrderDetails={fethProductionOrderDetails}
             opt_details={optionDetails}
             productivity={ProductivityDetailsService.movement}

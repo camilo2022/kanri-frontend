@@ -36,6 +36,8 @@ import LoadingImage from '@/components/LoadingImage'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
 dayjs.extend(utc)
 
@@ -60,15 +62,17 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [formattedData, setFormattedData] = useState([])
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchEmployees(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchEmployees(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -231,8 +235,8 @@ export const List = ({
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some((p) => p.name === 'employees.find') ||
-                  !user_active?.permissions.some((p) => p.name === 'employees.update')
+                  !hasPermission(user_active, 'employees.find') ||
+                  !hasPermission(user_active, 'employees.update')
                 }
                 onClick={() => {
                   onChangeView({ name: 'edit', title: 'Editar Empleado', employee: employee })
@@ -246,7 +250,7 @@ export const List = ({
             <AppTooltip content="Visualizar" placement="top">
               <button
                 className="action-btn btn-teal"
-                disabled={!user_active?.permissions.some((p) => p.name === 'employees.find')}
+                disabled={!hasPermission(user_active, 'employees.find')}
                 onClick={() =>
                   onChangeView({ name: 'show', title: 'Visualizar Empleado', employee: employee })
                 }
@@ -259,7 +263,7 @@ export const List = ({
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'employees.delete')}
+                disabled={!hasPermission(user_active, 'employees.delete')}
                 onClick={() => handleConfirmDelete(employee)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -269,7 +273,7 @@ export const List = ({
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={!user_active?.permissions.some((p) => p.name === 'employees.restore')}
+                disabled={!hasPermission(user_active, 'employees.restore')}
                 onClick={() => handleConfirmRestore(employee)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -284,6 +288,8 @@ export const List = ({
   }, [data])
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -394,7 +400,7 @@ export const List = ({
           <CButton
             variant="outline"
             className="me-md-2 font-poppins btn-primary-dark list-header-action"
-            disabled={!user_active?.permissions.some((p) => p.name === 'employees.store')}
+            disabled={!hasPermission(user_active, 'employees.store')}
             onClick={() => onChangeView({ name: 'create', title: 'Crear Empleado' })}
           >
             <CirclePlus /> Agregar Empleado
@@ -414,7 +420,8 @@ export const List = ({
             <CSpinner size="sm" className="list-header-search-spinner" />
           )}
         </div>
-        <small className="text-muted font-inter">
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
           {data?.meta?.pagination?.total
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),

@@ -2318,6 +2318,25 @@ json-container pre {
   color: var(--kanri-gray-500);
 }
 
+// Al lado de «Mostrando…» mientras llega el nuevo orden; las flechas se bloquean hasta que responda
+.list-summary-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-header-legend-spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  color: var(--kanri-gray-500);
+}
+
+.list-summary:has(.list-header-legend-spinner) ~ * .sortable-header {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
 .list-row-fade {
   animation: list-row-fade-in 0.3s ease both;
 }

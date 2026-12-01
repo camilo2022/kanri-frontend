@@ -32,8 +32,18 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
 
-export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileType, restore }) => {
+export const List = ({
+  data,
+  loading,
+  fetchFileTypes,
+  onChangeView,
+  deleteFileType,
+  restore,
+  errors,
+}) => {
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
     search: '',
@@ -46,13 +56,15 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchFileTypes(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(fetchFileTypes(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -69,6 +81,15 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
 
     return () => clearTimeout(handler)
   }, [searchInput])
+
+  useEffect(() => {
+    if (errors && Object.keys(errors).length !== 0) {
+      Toast.fire({
+        icon: 'error',
+        title: errors.message,
+      })
+    }
+  }, [errors])
 
   const handleConfirmDelete = (file_type) => {
     Swal.fire({
@@ -162,7 +183,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
-            permission="typification.file_types.audit"
+            permission="file_types.audit"
             disabled={!file_type.has_audits}
             onClick={() =>
               onChangeView({
@@ -177,10 +198,8 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
               <button
                 className="action-btn edit-btn"
                 disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.find',
-                  ) ||
-                  !user_active?.permissions.some((p) => p.name === 'typification.file_types.update')
+                  !hasPermission(user_active, 'file_types.find') ||
+                  !hasPermission(user_active, 'file_types.update')
                 }
                 onClick={() =>
                   onChangeView({
@@ -197,11 +216,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
           <AppTooltip content="Gestionar Subtipos de Archivos" placement="top">
             <button
               className="action-btn permisos-btn"
-              disabled={
-                !user_active?.permissions.some(
-                  (p) => p.name === 'typification.file_types.file_subtypes.all',
-                )
-              }
+              disabled={!hasPermission(user_active, 'file_types.file_subtypes.all')}
               onClick={() =>
                 onChangeView({
                   name: 'show',
@@ -217,9 +232,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
-                disabled={
-                  !user_active?.permissions.some((p) => p.name === 'typification.file_types.delete')
-                }
+                disabled={!hasPermission(user_active, 'file_types.delete')}
                 onClick={() => handleConfirmDelete(file_type)}
               >
                 <Trash2 size={18} strokeWidth={1.5} />
@@ -229,11 +242,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
-                disabled={
-                  !user_active?.permissions.some(
-                    (p) => p.name === 'typification.file_types.restore',
-                  )
-                }
+                disabled={!hasPermission(user_active, 'file_types.restore')}
                 onClick={() => handleConfirmRestore(file_type)}
               >
                 <RotateCcw size={18} strokeWidth={1.5} />
@@ -246,6 +255,8 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
   })
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -328,9 +339,7 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
             <CButton
               variant="outline"
               className="me-md-2 font-poppins btn-primary-dark list-header-action"
-              disabled={
-                !user_active?.permissions.some((p) => p.name === 'typification.file_types.store')
-              }
+              disabled={!hasPermission(user_active, 'file_types.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Tipo de Archivo' })}
             >
               <CirclePlus /> Agregar Tipo de Archivo
@@ -350,7 +359,8 @@ export const List = ({ data, loading, fetchFileTypes, onChangeView, deleteFileTy
               <CSpinner size="sm" className="list-header-search-spinner" />
             )}
           </div>
-          <small className="text-muted font-inter">
+          <small className="text-muted font-inter list-summary-legend">
+            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

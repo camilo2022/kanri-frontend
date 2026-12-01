@@ -29,6 +29,7 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
 
 const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermissions }) => {
   const [params, setParams] = useState({
@@ -42,6 +43,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
   useScrollTopOnPageChange(params.page, permissions?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!role) return
@@ -49,9 +51,10 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
 
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(allPermissions(currentParams)).finally(() =>
-        setSearched(currentParams.search),
-      )
+      Promise.resolve(allPermissions(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
@@ -67,6 +70,8 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
   }, [errors])
 
   const handleSort = (column) => {
+    if (sorting) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       column: column,
@@ -239,7 +244,8 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                         <CSpinner size="sm" className="list-header-search-spinner" />
                       )}
                     </div>
-                    <small className="text-muted font-inter">
+                    <small className="text-muted font-inter list-summary-legend">
+                      {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
                       {permissions?.meta?.pagination?.total
                         ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                             currentPage * Number(params.per_page),

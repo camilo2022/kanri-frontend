@@ -51,6 +51,7 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import get from 'lodash/get'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import noOptions from '@/utils/noOptions'
+import { userPermissions } from '@/utils/permissions'
 
 registerLocale('es', es)
 
@@ -243,7 +244,10 @@ const Show = ({
 
       return Object.values(catalog).map((option) => ({
         value: option.id,
-        label: dataGet(config.option, option, option.name),
+        label:
+          item.data === 'collections'
+            ? `${option.name}${option.description ? ` - ${option.description}` : ''}`
+            : dataGet(config.option, option, option.name),
       }))
     }
 
@@ -266,7 +270,10 @@ const Show = ({
 
     return Object.values(mergedCatalog).map((option) => ({
       value: option.id,
-      label: dataGet(config.option, option, option.name),
+      label:
+        item.data === 'collections'
+          ? `${option.name}${option.description ? ` - ${option.description}` : ''}`
+          : dataGet(config.option, option, option.name),
     }))
   }
 
@@ -302,7 +309,9 @@ const Show = ({
         ? data.reduce((acc, item) => {
             acc[item.id] = {
               id: item.id,
-              ...(!item.person ? { name: item.name } : { person: item.person }),
+              ...(!item.person
+                ? { name: item.name, description: item.description }
+                : { person: item.person }),
             }
 
             return acc
@@ -1223,11 +1232,11 @@ const Show = ({
                       ? reports
                           .filter((report) =>
                             report.permissions?.some((permission) =>
-                              (
-                                user_active?.permissions?.map((permission) => permission.name) || []
-                              ).includes(
-                                typeof permission === 'string' ? permission : permission.name,
-                              ),
+                              userPermissions(user_active)
+                                .map((permission) => permission.name)
+                                .includes(
+                                  typeof permission === 'string' ? permission : permission.name,
+                                ),
                             ),
                           )
                           .map((report) => ({
@@ -1428,7 +1437,10 @@ const Show = ({
                                   className="font-inter"
                                   options={options.map((item) => ({
                                     value: item.id,
-                                    label: item.name,
+                                    label:
+                                      hierarchyItem.data === 'collections'
+                                        ? `${item.name}${item.description ? ` - ${item.description}` : ''}`
+                                        : item.name,
                                     data: item,
                                     isDisabled: !hasContextTable(item, level),
                                   }))}
@@ -1456,7 +1468,10 @@ const Show = ({
                                     selected
                                       ? {
                                           value: selected.id,
-                                          label: selected.name,
+                                          label:
+                                            hierarchyItem.data === 'collections'
+                                              ? `${selected.name}${selected.description ? ` - ${selected.description}` : ''}`
+                                              : selected.name,
                                         }
                                       : null
                                   }
