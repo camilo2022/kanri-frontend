@@ -12,6 +12,7 @@ export const Show = ({
   movement,
   sizes,
   curve_original,
+  errors,
   save,
   approve,
   decline,
@@ -87,6 +88,19 @@ export const Show = ({
       }, 0)
 
     acc[size.id] = totalInput - totalOutput
+
+    return acc
+  }, {})
+
+  const receivedBySize = sizes.reduce((acc, size) => {
+    acc[size.id] = movement.movement_details_input
+      ?.filter((detail) => detail.status === 'Aprobado')
+      ?.reduce((total, detail) => {
+        const quantity =
+          detail.movement_detail_quantities?.find((item) => item.size_id === size.id)?.quantity ?? 0
+
+        return total + Number(quantity)
+      }, 0)
 
     return acc
   }, {})
@@ -491,6 +505,8 @@ export const Show = ({
               movement={movement}
               sizes={sizes}
               curve_original={curve}
+              received_by_size={receivedBySize}
+              errors={errors}
               before_processes={movement.model.before_processes || []}
               after_processes={movement.model.after_processes || []}
               holding_processes={holding_processes || []}
