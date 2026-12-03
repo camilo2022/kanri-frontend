@@ -817,6 +817,7 @@ const InformationTechnicalSheet = ({
                     ref={(el) => (inputRefs.current.measure_of_waistband = el)}
                     type="number"
                     min={1}
+                    step="0.01"
                     name="measure_of_waistband"
                     value={formData?.measure_of_waistband}
                     onChange={(e) => handleChange('measure_of_waistband', e.target.value)}

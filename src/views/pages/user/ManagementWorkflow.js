@@ -150,22 +150,6 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
 
                   const isProcessAssigned = user?.processes?.some((item) => item.id === process.id)
 
-                  const isProcessComplete =
-                    isProcessAssigned &&
-                    subprocesses.every((subprocess) => {
-                      const isSubprocessAssigned = user?.subprocesses?.some(
-                        (item) => item.id === subprocess.id,
-                      )
-
-                      const operations = subprocess.operations ?? []
-
-                      const areOperationsAssigned = operations.every((operation) =>
-                        user?.operations?.some((item) => item.id === operation.id),
-                      )
-
-                      return isSubprocessAssigned && areOperationsAssigned
-                    })
-
                   return (
                     <CCard key={process.id} className="mb-3 border-0 shadow-sm overflow-hidden">
                       <div
@@ -173,7 +157,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                         onClick={() => toggleProcess(process.id)}
                       >
                         <div className="d-flex align-items-center gap-3 flex-grow-1">
-                          {isProcessComplete ? (
+                          {isProcessAssigned ? (
                             <CheckCircle2 size={22} className="text-success flex-shrink-0" />
                           ) : (
                             <CircleX size={22} className="text-danger flex-shrink-0" />
@@ -225,10 +209,10 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                             !hasPermission(user_active, 'users.workflow.assign') ||
                                             !hasPermission(user_active, 'users.workflow.remove')
                                           }
-                                          checked={isProcessComplete}
+                                          checked={isProcessAssigned}
                                           onChange={() =>
                                             toggleWorkflow(
-                                              isProcessComplete,
+                                              isProcessAssigned,
                                               {
                                                 model_type: 'App\\Models\\Process',
                                                 model_id: process.id,
@@ -255,20 +239,17 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                       (item) => item.id === subprocess.id,
                                     )
 
-                                    const isSubprocessComplete =
-                                      isSubprocessAssigned &&
-                                      operations.every((operation) =>
-                                        user?.operations?.some((item) => item.id === operation.id),
-                                      )
-                                    const isSubprocessOpen = expandedSubprocesses.includes(
-                                      subprocess.id,
-                                    )
+                                    const hasOperations = operations.length > 0
+                                    const isSubprocessOpen =
+                                      hasOperations && expandedSubprocesses.includes(subprocess.id)
 
                                     return (
                                       <React.Fragment key={subprocess.id}>
                                         <tr
-                                          className={`cursor-pointer ${isSubprocessOpen ? 'bg-kanri-gray-50' : ''}`}
-                                          onClick={() => toggleSubprocess(subprocess.id)}
+                                          className={`${hasOperations ? 'cursor-pointer' : ''} ${isSubprocessOpen ? 'bg-kanri-gray-50' : ''}`}
+                                          onClick={() =>
+                                            hasOperations && toggleSubprocess(subprocess.id)
+                                          }
                                         >
                                           <td className="table-cell text-center">
                                             <span className="fw-bold text-primary font-montserrat">
@@ -299,10 +280,10 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                     'users.workflow.remove',
                                                   )
                                                 }
-                                                checked={isSubprocessComplete}
+                                                checked={isSubprocessAssigned}
                                                 onChange={() =>
                                                   toggleWorkflow(
-                                                    isSubprocessComplete,
+                                                    isSubprocessAssigned,
                                                     {
                                                       model_type: 'App\\Models\\Subprocess',
                                                       model_id: subprocess.id,
@@ -312,96 +293,92 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                 }
                                               />
 
-                                              <button
-                                                type="button"
-                                                className="btn btn-link p-0 border-0 d-flex align-items-center justify-content-center size-24 text-kanri-muted flex-shrink-0 text-decoration-none"
-                                                aria-label={
-                                                  isSubprocessOpen
-                                                    ? 'Ocultar operaciones'
-                                                    : 'Mostrar operaciones'
-                                                }
-                                                onClick={() => toggleSubprocess(subprocess.id)}
-                                              >
-                                                {isSubprocessOpen ? (
-                                                  <ChevronUp size={18} />
-                                                ) : (
-                                                  <ChevronDown size={18} />
-                                                )}
-                                              </button>
+                                              {hasOperations ? (
+                                                <button
+                                                  type="button"
+                                                  className="btn btn-link p-0 border-0 d-flex align-items-center justify-content-center size-24 text-kanri-muted flex-shrink-0 text-decoration-none"
+                                                  aria-label={
+                                                    isSubprocessOpen
+                                                      ? 'Ocultar operaciones'
+                                                      : 'Mostrar operaciones'
+                                                  }
+                                                  onClick={() => toggleSubprocess(subprocess.id)}
+                                                >
+                                                  {isSubprocessOpen ? (
+                                                    <ChevronUp size={18} />
+                                                  ) : (
+                                                    <ChevronDown size={18} />
+                                                  )}
+                                                </button>
+                                              ) : (
+                                                <span
+                                                  className="size-24 flex-shrink-0"
+                                                  aria-hidden="true"
+                                                />
+                                              )}
                                             </div>
                                           </td>
                                         </tr>
 
                                         {isSubprocessOpen &&
-                                          (operations.length > 0 ? (
-                                            operations.map((operation) => {
-                                              const isOperationAssigned = user?.operations?.some(
-                                                (item) => item.id === operation.id,
-                                              )
+                                          operations.map((operation) => {
+                                            const isOperationAssigned = user?.operations?.some(
+                                              (item) => item.id === operation.id,
+                                            )
 
-                                              return (
-                                                <tr
-                                                  key={operation.id}
-                                                  className="font-inter bg-kanri-gray-50"
-                                                >
-                                                  <td className="table-cell text-center">
-                                                    <span className="fw-semibold text-primary">
-                                                      {operation.name}
-                                                    </span>
-                                                  </td>
-
-                                                  <td className="table-cell text-center text-muted">
-                                                    {operation.description || 'Sin descripción'}
-                                                  </td>
-
-                                                  <td className="table-cell text-center">
-                                                    <div className="d-flex align-items-center justify-content-center gap-2">
-                                                      <CFormSwitch
-                                                        id={`operation-${operation.id}`}
-                                                        className="table-switch"
-                                                        size="lg"
-                                                        disabled={
-                                                          !hasPermission(
-                                                            user_active,
-                                                            'users.workflow.assign',
-                                                          ) ||
-                                                          !hasPermission(
-                                                            user_active,
-                                                            'users.workflow.remove',
-                                                          )
-                                                        }
-                                                        checked={isOperationAssigned}
-                                                        onChange={() =>
-                                                          toggleWorkflow(
-                                                            isOperationAssigned,
-                                                            {
-                                                              model_type: 'App\\Models\\Operation',
-                                                              model_id: operation.id,
-                                                            },
-                                                            operation.name,
-                                                          )
-                                                        }
-                                                      />
-
-                                                      <span
-                                                        className="size-24 flex-shrink-0"
-                                                        aria-hidden="true"
-                                                      />
-                                                    </div>
-                                                  </td>
-                                                </tr>
-                                              )
-                                            })
-                                          ) : (
-                                            <tr>
-                                              <td
-                                                colSpan={3}
-                                                className="text-center text-muted py-3"
+                                            return (
+                                              <tr
+                                                key={operation.id}
+                                                className="font-inter bg-kanri-gray-50"
                                               >
-                                                Este subproceso no tiene operaciones registradas.
-                                              </td>
-                                            </tr>
-                                          ))}
+                                                <td className="table-cell text-center">
+                                                  <span className="fw-semibold text-primary">
+                                                    {operation.name}
+                                                  </span>
+                                                </td>
+
+                                                <td className="table-cell text-center text-muted">
+                                                  {operation.description || 'Sin descripción'}
+                                                </td>
+
+                                                <td className="table-cell text-center">
+                                                  <div className="d-flex align-items-center justify-content-center gap-2">
+                                                    <CFormSwitch
+                                                      id={`operation-${operation.id}`}
+                                                      className="table-switch"
+                                                      size="lg"
+                                                      disabled={
+                                                        !hasPermission(
+                                                          user_active,
+                                                          'users.workflow.assign',
+                                                        ) ||
+                                                        !hasPermission(
+                                                          user_active,
+                                                          'users.workflow.remove',
+                                                        )
+                                                      }
+                                                      checked={isOperationAssigned}
+                                                      onChange={() =>
+                                                        toggleWorkflow(
+                                                          isOperationAssigned,
+                                                          {
+                                                            model_type: 'App\\Models\\Operation',
+                                                            model_id: operation.id,
+                                                          },
+                                                          operation.name,
+                                                        )
+                                                      }
+                                                    />
+
+                                                    <span
+                                                      className="size-24 flex-shrink-0"
+                                                      aria-hidden="true"
+                                                    />
+                                                  </div>
+                                                </td>
+                                              </tr>
+                                            )
+                                          })}
                                       </React.Fragment>
                                     )
                                   })}

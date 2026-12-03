@@ -6,6 +6,7 @@ import ProductivityDetailRegister from './productivity/productivityDetails/Creat
 import MyWorkstations from './productivity/productivityDetails/MyWorkstations'
 import ScheduleProductivity from './productivity/productivityDetails/ScheduleProductivity'
 import RecordsProductivity from './productivity/productivityDetails/RecordsProductivity'
+import ScheduledProductivity from './productivity/productivityDetails/ScheduledProductivity'
 import DashboardProductivity from './productivity/productivityDetails/DashboardProductivity'
 import PageSkeleton from '@/components/PageSkeleton'
 import AuditTimeline from '@/components/AuditTimeline'
@@ -427,6 +428,25 @@ const Productivity = () => {
             scheduleProductivityDetails={scheduleProductivityDetails}
             references={references}
             fetchReferences={fetchReferences}
+            can={can}
+            onBack={backToList}
+          />
+        ) : (
+          loadingShift
+        )
+
+      case 'scheduled':
+        return productivity ? (
+          <ScheduledProductivity
+            shift={productivity}
+            process={process}
+            productivityDetails={productivityDetails}
+            productivityDetailOptions={productivityDetailOptions}
+            fetchProductivityDetails={fetchProductivityDetails}
+            fetchProductivityDetailOptions={fetchProductivityDetailOptions}
+            storeProductivityDetail={storeProductivityDetail}
+            updateProductivityDetail={updateProductivityDetail}
+            removeProductivityDetail={removeProductivityDetail}
             can={can}
             onBack={backToList}
           />

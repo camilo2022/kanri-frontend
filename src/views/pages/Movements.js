@@ -38,6 +38,7 @@ const Movements = () => {
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
   const [statusesDetails, setStatusesDetails] = useState()
   const [holdingProcesses, setHoldingProcesses] = useState([])
+  const [freeProcesses, setFreeProcesses] = useState([])
   const [reassignmentOptions, setReassignmentOptions] = useState()
 
   const [sizes, setSizes] = useState()
@@ -93,6 +94,7 @@ const Movements = () => {
       )
       setStatusesDetails(response.data.statuses)
       setHoldingProcesses(response.data.holding_processes)
+      setFreeProcesses(response.data.free_processes)
       return response
     } catch (error) {
       setErrors(error.error)
@@ -231,6 +233,7 @@ const Movements = () => {
             onChangeView={changeView}
             status_details={statusesDetails}
             holding_processes={holdingProcesses}
+            free_processes={freeProcesses}
             fetchReassignmentOptions={fetchReassignmentOptions}
             reassignment_options={reassignmentOptions}
             productivity={ProductivityDetailsService.movement}

@@ -1,102 +1,349 @@
-import { useState, useMemo } from 'react'
-import { CCard, CFormInput } from '@coreui/react'
-import { IoMdArrowDropright } from 'react-icons/io'
+import { useState, useEffect } from 'react'
+import {
+  CCard,
+  CFormInput,
+  CPagination,
+  CPaginationItem,
+  CFormSelect,
+  CSpinner,
+} from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import AuditTimelineButton from '@/components/AuditTimelineButton'
+import { IoMdArrowDropright } from 'react-icons/io'
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Settings2,
+} from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
-import { BellRing, Search, Settings2 } from 'lucide-react'
+import { Toast } from '@/components/Toast'
+import { useSelector } from 'react-redux'
+import { thStyle } from '@/components/StyleManagementCollection'
+import DataLoader from '@/components/DataLoader'
+import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import SortArrows from '@/components/SortArrows'
+import useSortLock from '@/hooks/useSortLock'
+import { hasPermission } from '@/utils/permissions'
+import { getNotificationIcon, notificationColorStyle } from '@/utils/notificationAppearance'
 
-const List = ({ types, onChangeView }) => {
-  const [search, setSearch] = useState('')
+export const List = ({ data, loading, fetchNotificationTypes, onChangeView, errors }) => {
+  const user_active = useSelector((state) => state.user)
+  const [params, setParams] = useState({
+    search: '',
+    per_page: 10,
+    page: 1,
+    column: 'id',
+    dir: 'asc',
+  })
+  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
+  const [searchInput, setSearchInput] = useState('')
+  const [searched, setSearched] = useState('')
+  const { sorting, startSort, endSort } = useSortLock(params)
 
-  const visible = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    return types.filter(
-      (type) => !term || `${type.name} ${type.description}`.toLowerCase().includes(term),
-    )
-  }, [types, search])
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      const currentParams = { ...params, search: searchInput }
+      Promise.resolve(fetchNotificationTypes(currentParams)).finally(() => {
+        setSearched(currentParams.search)
+        endSort(currentParams)
+      })
+    }, 500)
+
+    return () => clearTimeout(handler)
+  }, [params.page, params.per_page, params.column, params.dir, params.search])
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setParams((prev) => ({
+        ...prev,
+        search: searchInput,
+        page: 1,
+      }))
+    }, 500)
+
+    return () => clearTimeout(handler)
+  }, [searchInput])
+
+  useEffect(() => {
+    if (Object.keys(errors).length !== 0) {
+      Toast.fire({
+        icon: 'error',
+        title: errors.message,
+      })
+    }
+  }, [errors])
+
+  const formattedData = data?.notification_types?.map((type) => {
+    const Icon = getNotificationIcon(type.settings.icon)
+    return {
+      ...type,
+      icono: (
+        <div className="d-flex justify-content-center">
+          <span
+            className="notif-icon notif-tile"
+            style={notificationColorStyle(type.settings.color)}
+          >
+            <Icon size={18} />
+          </span>
+        </div>
+      ),
+      name: type.name || '-',
+      description: type.description || '-',
+      acciones: (
+        <div className="d-flex gap-2 justify-content-center">
+          <AuditTimelineButton
+            permission="notification_types.audit"
+            disabled={!type.has_audits}
+            onClick={() =>
+              onChangeView({ name: 'timeline', title: 'Historial de cambios', type: type })
+            }
+          />
+          <AppTooltip content="Configurar" placement="top">
+            <button
+              className="action-btn edit-btn"
+              disabled={
+                !hasPermission(user_active, 'notification_types.find') ||
+                !hasPermission(user_active, 'notification_types.update')
+              }
+              onClick={() =>
+                onChangeView({
+                  name: 'settings',
+                  title: 'Configurar Notificación',
+                  type: type,
+                })
+              }
+            >
+              <Settings2 size={18} strokeWidth={1.5} />
+            </button>
+          </AppTooltip>
+        </div>
+      ),
+    }
+  })
+
+  const handleSort = (column) => {
+    if (sorting) return
+    startSort()
+    setParams((prev) => ({
+      ...prev,
+      column: column,
+      dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
+    }))
+  }
+
+  const columns = [
+    {
+      key: 'id',
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('id')}>
+          #<SortArrows active={params.column === 'id'} dir={params.dir} />
+        </div>
+      ),
+    },
+    {
+      key: 'icono',
+      label: <div className="sortable-header text-center">Icono</div>,
+    },
+    {
+      key: 'name',
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
+          Nombre
+          <SortArrows active={params.column === 'name'} dir={params.dir} />
+        </div>
+      ),
+    },
+    {
+      key: 'description',
+      label: (
+        <div
+          className="sortable-header sortable-header-arrows"
+          onClick={() => handleSort('description')}
+        >
+          Descripción
+          <SortArrows active={params.column === 'description'} dir={params.dir} />
+        </div>
+      ),
+    },
+    {
+      key: 'acciones',
+      label: <div className="sortable-header text-center">Acciones </div>,
+    },
+  ]
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
+  )
+  const currentPage = params.page
+
+  const getPages = () => {
+    const pages = []
+    const maxVisible = 5
+
+    let start = Math.max(1, currentPage - Math.floor(maxVisible / 2))
+    let end = start + maxVisible - 1
+
+    if (end > totalPages) {
+      end = totalPages
+      start = Math.max(1, end - maxVisible + 1)
+    }
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i)
+    }
+
+    return { pages, start, end }
+  }
+
+  const { pages, start, end } = getPages()
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="list-header mb-3">
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <div className="font-montserrat d-flex flex-column lh-1">
-            <span className="fw-bold fs-5 font-montserrat">Tipos de Notificación</span>
-            <span className="list-parent-label">
-              Define qué avisos existen y qué mensaje recibe cada persona.
-            </span>
-          </div>
+          <span className="fw-bold fs-5 font-montserrat">Tipos de notificaciones</span>
         </div>
       </div>
-
       <div className="list-summary">
-        <span className="notif-count font-montserrat fw-semibold">
-          <BellRing size={15} /> {types.length} tipos de notificación
-        </span>
         <div className="list-header-search">
           <Search size={15} className="list-header-search-icon" />
           <CFormInput
             className="font-inter"
             placeholder="Buscar tipo de notificación..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value.toUpperCase())}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
           />
+          {searchInput !== searched && (
+            <CSpinner size="sm" className="list-header-search-spinner" />
+          )}
+        </div>
+        <small className="text-muted font-inter list-summary-legend">
+          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+          {data?.meta?.pagination?.total
+            ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
+                currentPage * Number(params.per_page),
+                data.meta.pagination.total,
+              )} de ${data.meta.pagination.total} tipos de notificaciones`
+            : 'Sin registros'}
+        </small>
+      </div>
+      <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+        <div className="table-responsive">
+          <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+            <thead>
+              <tr className="font-poppins">
+                {columns.map((col) => (
+                  <th
+                    key={col.key}
+                    className="text-center align-middle text-uppercase"
+                    style={thStyle}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={columns.length} className="py-5 border-0">
+                    <DataLoader />
+                  </td>
+                </tr>
+              ) : formattedData?.length > 0 ? (
+                formattedData.map((item, index) => (
+                  <tr
+                    key={item.id}
+                    className="list-row-fade"
+                    style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                  >
+                    {columns.map((col) => (
+                      <td key={col.key} className="table-cell text-center">
+                        {item[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={columns.length} className="text-muted p-4">
+                    <img src={no_data} className="img-fluid empty-state-img" />
+                    <br />
+                    No hay datos para mostrar
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      {visible.length === 0 ? (
-        <div className="text-muted p-4 text-center">
-          <img src={no_data} className="img-fluid empty-state-img" />
-          <br />
-          No hay tipos de notificación para mostrar
+      <div className="list-footer font-poppins">
+        <div className="d-flex align-items-center gap-2 text-muted small">
+          Ver
+          <CFormSelect
+            className="per-page-select"
+            size="sm"
+            value={params.per_page}
+            onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
+          >
+            <option value="10">10</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </CFormSelect>
+          registros por página
         </div>
-      ) : (
-        <div className="notif-type-grid">
-          {visible.map((type, index) => (
-            <div
-              key={type.id}
-              className="notif-type-card list-row-fade"
-              style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+        <div className="d-flex align-items-center gap-2">
+          {data?.meta?.pagination &&
+            (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+              Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+              <CSpinner size="sm" className="list-footer-spinner" />
+            )}
+          <CPagination size="sm" aria-label="Navegación de páginas">
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
             >
-              <div className="d-flex align-items-start justify-content-between gap-2">
-                <span
-                  className="fw-bold font-montserrat"
-                  style={{ color: 'var(--kanri-gray-900)', fontSize: '0.98rem' }}
-                >
-                  {type.name}
-                </span>
-                <AppTooltip content="Configurar" placement="top">
-                  <button
-                    className="action-btn show-btn flex-shrink-0"
-                    onClick={() =>
-                      onChangeView({
-                        name: 'settings',
-                        title: 'Configurar Tipo de Notificación',
-                        type,
-                      })
-                    }
-                  >
-                    <Settings2 size={18} strokeWidth={1.5} />
-                  </button>
-                </AppTooltip>
-              </div>
-              <p className="fs-sm font-inter mb-0 notif-type-description">{type.description}</p>
-              <div className="d-flex flex-wrap align-items-center gap-2 fs-xs font-inter mt-auto">
-                <span style={{ color: 'var(--kanri-gray-500)' }}>Canal de comunicación:</span>
-                {type.channels.length ? (
-                  type.channels.map((channel) => (
-                    <span key={channel.id} className="badge bg-success-subtle text-success">
-                      {channel.name}
-                    </span>
-                  ))
-                ) : (
-                  <span className="badge bg-light text-muted border">Sin canales</span>
-                )}
-              </div>
-            </div>
-          ))}
+              <ChevronsLeft size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === 1}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+            >
+              <ChevronLeft size={14} />
+            </CPaginationItem>
+            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+            {pages.map((p) => (
+              <CPaginationItem
+                className="cursor-pointer"
+                key={p}
+                active={p === currentPage}
+                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+              >
+                {p}
+              </CPaginationItem>
+            ))}
+            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+            >
+              <ChevronRight size={14} />
+            </CPaginationItem>
+            <CPaginationItem
+              disabled={currentPage === totalPages}
+              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+            >
+              <ChevronsRight size={14} />
+            </CPaginationItem>
+          </CPagination>
         </div>
-      )}
+      </div>
     </CCard>
   )
 }

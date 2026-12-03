@@ -3,14 +3,12 @@ import { useDispatch } from 'react-redux'
 import ProcessesService from '../../services/processes.service'
 import WashTonesService from '../../services/wash_tones.service'
 import CatalogsService from '../../services/catalogs.service'
-import MovementsService from '../../services/movements.service'
 import List from './processes/List'
 import Create from './processes/Create'
 import Edit from './processes/Edit'
 import Settings from './processes/Settings'
 import Subprocesses from './Subprocesses'
 import Graph from './processes/Graph'
-import Holding from './processes/Holding'
 import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
 
@@ -22,7 +20,6 @@ const Processes = () => {
   const [process, setProcess] = useState({})
   const [processes, setProcesses] = useState({})
   const [tones, setTones] = useState([])
-  const [holding, setHolding] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
@@ -164,27 +161,6 @@ const Processes = () => {
     }
   }
 
-  const fetchHolding = async (params) => {
-    try {
-      const response = await MovementsService.all({
-        ...params,
-        process_id: view.process.id,
-        with_stock: true,
-      })
-      setHolding(response.data)
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchLotMovements = (production_order_detail_id) =>
-    MovementsService.all({ production_order_detail_id })
-
-  const saveMovement = (data) => MovementsService.save(data)
-
   const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
 
   const fetchTimeline = async (page) => {
@@ -250,20 +226,6 @@ const Processes = () => {
             tones={tones}
             loading={loading}
             onChangeView={changeView}
-          />
-        )
-
-      case 'holding':
-        return (
-          <Holding
-            process={view.process}
-            data={holding}
-            loading={loading}
-            fetchHolding={fetchHolding}
-            fetchLotMovements={fetchLotMovements}
-            save={saveMovement}
-            onChangeView={changeView}
-            errors={errors}
           />
         )
 

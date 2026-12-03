@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
-import { CButton, CCard } from '@coreui/react'
+import { CButton, CCard, CFormSelect, CPagination, CPaginationItem } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { ArrowLeftCircle, CalendarClock, ClipboardList, Workflow } from 'lucide-react'
+import {
+  ArrowLeftCircle,
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Workflow,
+} from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import ModalReprocess from '@/components/ModalReprocess'
 import TableSkeleton from '@/components/TableSkeleton'
 import useModalPresence from '@/hooks/useModalPresence'
 import ProductivityDetailList from './List'
-import ProductivityDetailSchedule from './Schedule'
 
 const formatTime = (time) => {
   if (!time) return ''
@@ -31,10 +38,20 @@ const RecordsProductivity = ({
   can,
   onBack,
 }) => {
-  const [view, setView] = useState('records')
   const [version, setVersion] = useState(0)
   const [reprocess, setReprocess] = useState(null)
   const reprocessModal = useModalPresence(reprocess)
+  const [page, setPage] = useState(1)
+  const [perPage, setPerPage] = useState(10)
+
+  const records = productivityDetails?.productivity_details ?? []
+  const totalPages = Math.max(1, Math.ceil(records.length / perPage))
+  const currentPage = Math.min(page, totalPages)
+  const from = (currentPage - 1) * perPage
+  let start = Math.max(1, currentPage - 2)
+  const end = Math.min(totalPages, start + 4)
+  start = Math.max(1, end - 4)
+  const pages = Array.from({ length: end - start + 1 }, (_, index) => start + index)
 
   useEffect(() => {
     let active = true
@@ -86,51 +103,77 @@ const RecordsProductivity = ({
         <TableSkeleton title={false} columns={14} columnWidth={125} />
       ) : (
         <>
-          {process?.settings?.productivity_measurement === 'units' && (
-            <div className="d-flex flex-wrap gap-2 mb-3">
-              <CButton
+          <div className="d-flex justify-content-end mb-2">
+            <small className="text-muted font-inter">
+              {records.length
+                ? `Mostrando ${from + 1}–${Math.min(from + perPage, records.length)} de ${records.length} registros`
+                : 'Sin registros'}
+            </small>
+          </div>
+          <ProductivityDetailList
+            loading={false}
+            data={{
+              ...productivityDetails,
+              productivity_details: records.slice(from, from + perPage),
+            }}
+            shift={shift}
+            onReprocess={process?.settings?.reprocesses ? setReprocess : null}
+            canReprocess={can('productivity.reprocess')}
+          />
+          <div className="list-footer font-poppins">
+            <div className="d-flex align-items-center gap-2 text-muted small">
+              Ver
+              <CFormSelect
+                className="per-page-select"
                 size="sm"
-                color="secondary"
-                variant={view === 'scheduled' ? undefined : 'outline'}
-                className="font-inter fw-semibold d-flex align-items-center gap-2"
-                onClick={() => setView('scheduled')}
+                value={perPage}
+                onChange={(e) => {
+                  setPerPage(Number(e.target.value))
+                  setPage(1)
+                }}
               >
-                <CalendarClock size={15} /> Programado
-              </CButton>
-              <CButton
-                size="sm"
-                color="secondary"
-                variant={view === 'records' ? undefined : 'outline'}
-                className="font-inter fw-semibold d-flex align-items-center gap-2"
-                onClick={() => setView('records')}
-              >
-                <ClipboardList size={15} /> Registros de trabajo
-              </CButton>
+                <option value="10">10</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </CFormSelect>
+              registros por página
             </div>
-          )}
-          {view === 'scheduled' ? (
-            <ProductivityDetailSchedule
-              key={`view-${shift.id}`}
-              shift={shift}
-              productivityDetails={productivityDetails}
-              productivityDetailOptions={productivityDetailOptions}
-              fetchProductivityDetails={fetchProductivityDetails}
-              fetchProductivityDetailOptions={fetchProductivityDetailOptions}
-              storeProductivityDetail={storeProductivityDetail}
-              updateProductivityDetail={updateProductivityDetail}
-              removeProductivityDetail={removeProductivityDetail}
-              can={can}
-              readOnly
-            />
-          ) : (
-            <ProductivityDetailList
-              loading={false}
-              data={productivityDetails}
-              shift={shift}
-              onReprocess={process?.settings?.reprocesses ? setReprocess : null}
-              canReprocess={can('productivity.reprocess')}
-            />
-          )}
+            <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0">
+              <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
+                <ChevronsLeft size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((item) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={item}
+                  active={item === currentPage}
+                  onClick={() => setPage(item)}
+                >
+                  {item}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setPage(totalPages)}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
         </>
       )}
       {reprocessModal && (

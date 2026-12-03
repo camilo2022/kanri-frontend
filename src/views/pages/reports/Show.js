@@ -38,7 +38,6 @@ import {
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import AppTooltip from '@/components/AppTooltip'
-import PageSkeleton from '@/components/PageSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
@@ -54,6 +53,63 @@ import noOptions from '@/utils/noOptions'
 import { userPermissions } from '@/utils/permissions'
 
 registerLocale('es', es)
+
+const ReportsHeader = () => (
+  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div className="d-flex">
+      <IoMdArrowDropright className="text-kanri-red" size={32} />
+      <div className="d-flex flex-column">
+        <span
+          className="fw-bold font-montserrat text-kanri-strong"
+          style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
+        >
+          Reportes
+        </span>
+        <span
+          className="font-inter text-kanri-muted"
+          style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
+        >
+          Visualiza los reportes
+        </span>
+      </div>
+    </div>
+  </div>
+)
+
+const ReportPanelSkeleton = () => (
+  <div className="animate-fade-in">
+    <span className="skeleton mb-4" style={{ width: '100%', height: 150 }} />
+    <span className="skeleton" style={{ width: '100%', height: 150 }} />
+  </div>
+)
+
+const ReportTableSkeleton = ({ columns = 6, rows = 8 }) => (
+  <div
+    className="mt-4 animate-fade-in rounded-3 overflow-hidden"
+    style={{ border: '1px solid var(--kanri-gray-200)', backgroundColor: 'var(--kanri-surface)' }}
+  >
+    <div className="d-flex flex-wrap align-items-center gap-2" style={{ padding: '14px 18px' }}>
+      <span className="skeleton" style={{ width: 220, height: 18 }} />
+      <span className="skeleton" style={{ width: 90, height: 22, borderRadius: 11 }} />
+    </div>
+    <div className="skeleton-row skeleton-row-head">
+      {Array.from({ length: columns }, (_, index) => (
+        <span key={index} className="skeleton" style={{ height: 14 }} />
+      ))}
+    </div>
+    {Array.from({ length: rows }, (_, row) => (
+      <div key={row} className="skeleton-row">
+        {Array.from({ length: columns }, (_, index) => (
+          <span
+            key={index}
+            className="skeleton"
+            style={{ height: 12, width: `${55 + ((row + index) % 3) * 15}%` }}
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+)
 
 export const ReportPagination = ({ pagination, onChange, unit, loading = false }) => {
   const { current_page: currentPage, total_pages: totalPages } = pagination
@@ -1006,7 +1062,14 @@ const Show = ({
   }, [openFilterMenu])
 
   if (!reports) {
-    return <PageSkeleton />
+    return (
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+        <ReportsHeader />
+        <div className="px-0 px-md-4">
+          <span className="skeleton" style={{ width: '100%', height: 38 }} />
+        </div>
+      </CCard>
+    )
   }
 
   const activeFilterCount = visibleFilterKeys.filter((key) => {
@@ -1202,25 +1265,7 @@ const Show = ({
   return (
     <>
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-          <div className="d-flex">
-            <IoMdArrowDropright className="text-kanri-red" size={32} />
-            <div className="d-flex flex-column">
-              <span
-                className="fw-bold font-montserrat text-kanri-strong"
-                style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
-              >
-                Reportes
-              </span>
-              <span
-                className="font-inter text-kanri-muted"
-                style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
-              >
-                Visualiza los reportes
-              </span>
-            </div>
-          </div>
-        </div>
+        <ReportsHeader />
         <div className="animate-fade-in px-0 px-md-4">
           {!selectedReport ? (
             <>
@@ -1263,21 +1308,7 @@ const Show = ({
               </div>
             </>
           ) : !report ? (
-            <div className="d-flex flex-column align-items-center text-center p-4 animate-fade-in">
-              <CSpinner
-                className="size-24 text-kanri-navy"
-                size="sm"
-                style={{ borderWidth: '3px' }}
-              />
-              <div className="d-flex flex-column text-start mt-4">
-                <span
-                  className="font-montserrat small fw-bold text-kanri-navy"
-                  style={{ letterSpacing: '0.3px' }}
-                >
-                  Cargando reporte...
-                </span>
-              </div>
-            </div>
+            <ReportPanelSkeleton />
           ) : (
             <div className="animate-fade-in">
               <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 p-md-4 rounded-2 bg-white border border-dashed border-1 position-relative overflow-hidden mb-3 border-kanri bg-kanri-gray-50">
@@ -1328,7 +1359,7 @@ const Show = ({
                         onClick={handleGenerateReport}
                         disabled={loading}
                       >
-                        {loading && !pageLoading ? <CSpinner size="sm" /> : <Filter size={14} />}
+                        <Filter size={14} />
                         <span>{loading && !pageLoading ? 'Filtrando...' : 'Filtrar'}</span>
                       </CButton>
                       <CButton
@@ -1337,7 +1368,7 @@ const Show = ({
                         onClick={handleExportReport}
                         disabled={loading_export}
                       >
-                        {loading_export ? <CSpinner size="sm" /> : <Download size={14} />}
+                        <Download size={14} />
                         <span>{loading_export ? 'Generando Excel...' : 'Descargar Excel'}</span>
                       </CButton>
                     </>
@@ -2267,189 +2298,188 @@ const Show = ({
                   </div>
                 </div>
               </div>
-              {data && (
-                <div
-                  ref={tableRef}
-                  className="mt-4 animate-fade-in rounded-3 overflow-hidden"
-                  style={{
-                    border: '1px solid var(--kanri-gray-200)',
-                    backgroundColor: 'var(--kanri-surface)',
-                    scrollMarginTop: '90px',
-                  }}
-                >
+              {loading && !pageLoading ? (
+                <ReportTableSkeleton columns={Math.min(Math.max(selectedFields.length, 4), 8)} />
+              ) : (
+                data && (
                   <div
-                    className="d-flex flex-wrap align-items-center gap-2 font-poppins modal-header-soft"
-                    style={{ padding: '14px 18px' }}
+                    ref={tableRef}
+                    className="mt-4 animate-fade-in rounded-3 overflow-hidden"
+                    style={{
+                      border: '1px solid var(--kanri-gray-200)',
+                      backgroundColor: 'var(--kanri-surface)',
+                      scrollMarginTop: '90px',
+                    }}
                   >
-                    <span className="fw-bold fs-base" style={{ color: 'var(--kanri-gray-800)' }}>
-                      {report.name}
-                    </span>
-                    <CBadge
-                      shape="rounded-pill"
-                      className="px-2 py-1 font-inter fw-semibold fs-xs"
-                      style={{
-                        backgroundColor: 'var(--kanri-gray-100)',
-                        color: 'var(--kanri-gray-600)',
-                      }}
+                    <div
+                      className="d-flex flex-wrap align-items-center gap-2 font-poppins modal-header-soft"
+                      style={{ padding: '14px 18px' }}
                     >
-                      {pagination
-                        ? `${pagination.total} ${report?.settings?.source ? (pagination.total === 1 ? 'referencia' : 'referencias') : pagination.total === 1 ? 'registro' : 'registros'}`
-                        : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
-                    </CBadge>
-                  </div>
-                  <div className="p-0">
-                    {loading && !pageLoading ? (
-                      <div className="d-flex flex-column align-items-center justify-content-center p-5">
-                        <CSpinner
-                          className="text-kanri-navy"
-                          size="sm"
-                          style={{ width: '28px', height: '28px' }}
-                        />
-                        <span className="font-inter small fw-semibold mt-3 text-muted">
-                          Generando reporte...
-                        </span>
-                      </div>
-                    ) : !data || data.length === 0 ? (
-                      <div className="d-flex flex-column align-items-center justify-content-center p-5 text-center">
-                        <div
-                          className="d-flex align-items-center justify-content-center rounded-circle mb-3"
-                          style={{
-                            width: '56px',
-                            height: '56px',
-                            backgroundColor: 'var(--kanri-gray-100)',
-                            color: 'var(--kanri-gray-400)',
-                          }}
-                        >
-                          <FileSpreadsheet size={28} />
+                      <span className="fw-bold fs-base" style={{ color: 'var(--kanri-gray-800)' }}>
+                        {report.name}
+                      </span>
+                      <CBadge
+                        shape="rounded-pill"
+                        className="px-2 py-1 font-inter fw-semibold fs-xs"
+                        style={{
+                          backgroundColor: 'var(--kanri-gray-100)',
+                          color: 'var(--kanri-gray-600)',
+                        }}
+                      >
+                        {pagination
+                          ? `${pagination.total} ${report?.settings?.source ? (pagination.total === 1 ? 'referencia' : 'referencias') : pagination.total === 1 ? 'registro' : 'registros'}`
+                          : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
+                      </CBadge>
+                    </div>
+                    <div className="p-0">
+                      {!data || data.length === 0 ? (
+                        <div className="d-flex flex-column align-items-center justify-content-center p-5 text-center">
+                          <div
+                            className="d-flex align-items-center justify-content-center rounded-circle mb-3"
+                            style={{
+                              width: '56px',
+                              height: '56px',
+                              backgroundColor: 'var(--kanri-gray-100)',
+                              color: 'var(--kanri-gray-400)',
+                            }}
+                          >
+                            <FileSpreadsheet size={28} />
+                          </div>
+                          <span
+                            className="font-montserrat fw-semibold text-dark"
+                            style={{ fontSize: '0.95rem' }}
+                          >
+                            No hay datos para mostrar
+                          </span>
+                          <p
+                            className="font-inter text-muted mb-0 mt-1 fs-xs"
+                            style={{ maxWidth: '360px' }}
+                          >
+                            {selectedFields.length > 0
+                              ? 'Ajusta los filtros o columnas y haz clic en "Filtrar" para generar la información.'
+                              : 'Elige las columnas del reporte para poder filtrar y generar la información.'}
+                          </p>
                         </div>
-                        <span
-                          className="font-montserrat fw-semibold text-dark"
-                          style={{ fontSize: '0.95rem' }}
+                      ) : (
+                        <div
+                          key={pagination?.current_page ?? 1}
+                          className="table-responsive"
+                          style={{ maxHeight: '560px' }}
                         >
-                          No hay datos para mostrar
-                        </span>
-                        <p
-                          className="font-inter text-muted mb-0 mt-1 fs-xs"
-                          style={{ maxWidth: '360px' }}
-                        >
-                          {selectedFields.length > 0
-                            ? 'Ajusta los filtros o columnas y haz clic en "Filtrar" para generar la información.'
-                            : 'Elige las columnas del reporte para poder filtrar y generar la información.'}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="table-responsive">
-                        <table
-                          className="table align-middle mb-0"
-                          style={{
-                            tableLayout: 'auto',
-                            width: 'max-content',
-                            minWidth: '100%',
-                            borderCollapse: 'separate',
-                            borderSpacing: 0,
-                          }}
-                        >
-                          <thead>
-                            <tr className="font-poppins">
-                              {data_fields.map((field, index) => (
-                                <th
-                                  key={index}
-                                  className="text-center align-middle"
-                                  style={{
-                                    ...thStyle,
-                                    width: 'auto',
-                                    minWidth: '60px',
-                                    maxWidth: '160px',
-                                    padding: '12px 10px',
-                                  }}
-                                >
-                                  {field}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {buildRows().map(({ row, index, details, color, parent }, rowIndex) => (
-                              <tr
-                                key={`${pagination?.current_page ?? 1}-${index}`}
-                                className={
-                                  closingRows.includes(parent)
-                                    ? 'list-row-collapse'
-                                    : 'list-row-fade'
-                                }
-                                data-parent={parent}
-                                style={{
-                                  animationDelay: closingRows.includes(parent)
-                                    ? '0ms'
-                                    : `${Math.min(rowIndex, 15) * 25}ms`,
-                                }}
-                              >
-                                {data_fields.map((field, fieldIndex) => {
-                                  const cell = row[field] ?? {}
-                                  const value = cell.value ?? '-'
-                                  const styles = cell.style ?? {}
-
-                                  const selectedField = selectedFields.find(
-                                    (item) => item.label === field,
-                                  )
-
-                                  const isProcess =
-                                    selectedField?.groupLabel === 'Procesos' ||
-                                    selectedField?.label === 'Estado'
-
-                                  return (
-                                    <td
-                                      key={field.data_key}
-                                      className="table-cell"
-                                      style={{
-                                        backgroundColor: styles.background ?? color,
-                                        color: styles.color,
-                                        borderLeft: styles.borderLeft,
-                                      }}
-                                    >
-                                      <div className="d-flex align-items-center justify-content-center gap-2 h-100">
-                                        {fieldIndex === 0 && details?.length > 0 && (
-                                          <button
-                                            type="button"
-                                            className="border-0 d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0 cursor-pointer"
-                                            style={{
-                                              backgroundColor: 'var(--kanri-surface)',
-                                              border: '1px solid var(--kanri-gray-200)',
-                                              color: 'var(--kanri-navy-text)',
-                                            }}
-                                            title={
-                                              openRows.includes(index)
-                                                ? 'Ocultar detalle'
-                                                : 'Ver detalle'
-                                            }
-                                            onClick={() => toggleRow(index)}
-                                          >
-                                            {openRows.includes(index) ? (
-                                              <Minus size={12} strokeWidth={2.5} />
-                                            ) : (
-                                              <Plus size={12} strokeWidth={2.5} />
-                                            )}
-                                          </button>
-                                        )}
-                                        <span
-                                          className={`font-inter text-center ${styles.color ? 'fs-sm' : 'table-input'}`}
-                                        >
-                                          {isProcess && typeof value === 'string'
-                                            ? value.toUpperCase()
-                                            : value}
-                                        </span>
-                                      </div>
-                                    </td>
-                                  )
-                                })}
+                          <table
+                            className="table align-middle mb-0"
+                            style={{
+                              tableLayout: 'auto',
+                              width: 'max-content',
+                              minWidth: '100%',
+                              borderCollapse: 'separate',
+                              borderSpacing: 0,
+                            }}
+                          >
+                            <thead className="table-sticky-head">
+                              <tr className="font-poppins">
+                                {data_fields.map((field, index) => (
+                                  <th
+                                    key={index}
+                                    className="text-center align-middle"
+                                    style={{
+                                      ...thStyle,
+                                      width: 'auto',
+                                      minWidth: '60px',
+                                      maxWidth: '160px',
+                                      padding: '12px 10px',
+                                    }}
+                                  >
+                                    {field}
+                                  </th>
+                                ))}
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
+                            </thead>
+                            <tbody>
+                              {buildRows().map(
+                                ({ row, index, details, color, parent }, rowIndex) => (
+                                  <tr
+                                    key={`${pagination?.current_page ?? 1}-${index}`}
+                                    className={
+                                      closingRows.includes(parent)
+                                        ? 'list-row-collapse'
+                                        : 'list-row-fade'
+                                    }
+                                    data-parent={parent}
+                                    style={{
+                                      animationDelay: closingRows.includes(parent)
+                                        ? '0ms'
+                                        : `${Math.min(rowIndex, 15) * 25}ms`,
+                                    }}
+                                  >
+                                    {data_fields.map((field, fieldIndex) => {
+                                      const cell = row[field] ?? {}
+                                      const value = cell.value ?? '-'
+                                      const styles = cell.style ?? {}
+
+                                      const selectedField = selectedFields.find(
+                                        (item) => item.label === field,
+                                      )
+
+                                      const isProcess =
+                                        selectedField?.groupLabel === 'Procesos' ||
+                                        selectedField?.label === 'Estado'
+
+                                      return (
+                                        <td
+                                          key={field.data_key}
+                                          className="table-cell"
+                                          style={{
+                                            backgroundColor: styles.background ?? color,
+                                            color: styles.color,
+                                            borderLeft: styles.borderLeft,
+                                          }}
+                                        >
+                                          <div className="d-flex align-items-center justify-content-center gap-2 h-100">
+                                            {fieldIndex === 0 && details?.length > 0 && (
+                                              <button
+                                                type="button"
+                                                className="border-0 d-flex align-items-center justify-content-center rounded-circle size-24 flex-shrink-0 cursor-pointer"
+                                                style={{
+                                                  backgroundColor: 'var(--kanri-surface)',
+                                                  border: '1px solid var(--kanri-gray-200)',
+                                                  color: 'var(--kanri-navy-text)',
+                                                }}
+                                                title={
+                                                  openRows.includes(index)
+                                                    ? 'Ocultar detalle'
+                                                    : 'Ver detalle'
+                                                }
+                                                onClick={() => toggleRow(index)}
+                                              >
+                                                {openRows.includes(index) ? (
+                                                  <Minus size={12} strokeWidth={2.5} />
+                                                ) : (
+                                                  <Plus size={12} strokeWidth={2.5} />
+                                                )}
+                                              </button>
+                                            )}
+                                            <span
+                                              className={`font-inter text-center ${styles.color ? 'fs-sm' : 'table-input'}`}
+                                            >
+                                              {isProcess && typeof value === 'string'
+                                                ? value.toUpperCase()
+                                                : value}
+                                            </span>
+                                          </div>
+                                        </td>
+                                      )
+                                    })}
+                                  </tr>
+                                ),
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )
               )}
               {data && pagination?.total_pages > 1 && (
                 <div className="mt-3">

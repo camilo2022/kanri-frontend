@@ -97,13 +97,7 @@ const prepare = (detail, shift) => {
 }
 
 const produced = (detail) =>
-  hasValue(detail.units)
-    ? detail.settings?.scheduled
-      ? `${formatNumber(detail.units)} / ${formatNumber(detail.settings?.scheduled.units)}`
-      : formatNumber(detail.units)
-    : detail.settings?.scheduled
-      ? `0 / ${formatNumber(detail.settings?.scheduled.units)}`
-      : '—'
+  hasValue(detail.units) ? formatNumber(detail.units) : detail.settings?.scheduled ? '0' : '—'
 
 const referenceOf = (detail) =>
   [detail.production_order?.technical_sheet?.product?.code, detail.production_order?.cut]
