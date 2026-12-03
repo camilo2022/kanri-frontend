@@ -35,6 +35,7 @@ import {
   LayoutDashboard,
   Info,
   CalendarClock,
+  CalendarCheck,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
@@ -49,6 +50,7 @@ import { selectStyles } from '@/components/StyleManagementCollection'
 import { useSelector, useDispatch } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
+import useSortLock from '@/hooks/useSortLock'
 import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
 import { hasPermission } from '@/utils/permissions'
@@ -74,14 +76,17 @@ const ProcessSkeleton = () => (
   </div>
 )
 
-const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
+const ShiftPagination = ({ params, setParams, totalPages, loadedPage, busy }) => {
   const currentPage = params.page
   useScrollTopOnPageChange(params.page, loadedPage)
   let start = Math.max(1, currentPage - 2)
   const end = Math.min(totalPages, start + 4)
   start = Math.max(1, end - 4)
   const pages = Array.from({ length: end - start + 1 }, (_, index) => start + index)
-  const go = (page) => setParams((prev) => ({ ...prev, page }))
+  const go = (page) => {
+    if (busy) return
+    setParams((prev) => ({ ...prev, page }))
+  }
 
   return (
     <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
@@ -91,6 +96,7 @@ const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
           className="per-page-select"
           size="sm"
           value={params.per_page}
+          disabled={busy}
           onChange={(e) =>
             setParams((prev) => ({ ...prev, per_page: Number(e.target.value), page: 1 }))
           }
@@ -102,10 +108,12 @@ const ShiftPagination = ({ params, setParams, totalPages, loadedPage }) => {
         turnos por página
       </div>
       <div className="d-flex align-items-center gap-2">
-        {loadedPage != null && Number(params.page) !== Number(loadedPage) && (
-          <CSpinner size="sm" className="list-footer-spinner" />
-        )}
-        <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0 font-poppins">
+        {busy && <CSpinner size="sm" className="list-footer-spinner" />}
+        <CPagination
+          size="sm"
+          aria-label="Navegación de páginas"
+          className={`mb-0 font-poppins ${busy ? 'pagination-locked' : ''}`}
+        >
           <CPaginationItem disabled={currentPage === 1} onClick={() => go(1)}>
             <ChevronsLeft size={14} />
           </CPaginationItem>
@@ -214,17 +222,29 @@ export const Productivity = ({
 
   const refresh = () => all(listParams())
 
-  const handleSort = (column) =>
+  const { sorting, startSort, endSort } = useSortLock(params)
+  const pagination = data?.meta?.pagination
+  const busy =
+    !!pagination &&
+    (Number(params.page) !== Number(pagination.current_page) ||
+      Number(params.per_page) !== Number(pagination.per_page))
+  const locked = sorting || busy
+
+  const handleSort = (column) => {
+    if (locked) return
+    startSort()
     setParams((prev) => ({
       ...prev,
       page: 1,
       column,
       dir: prev.column === column && prev.dir === 'desc' ? 'asc' : 'desc',
     }))
+  }
 
   const sortIcon = (column) => <SortArrows active={params.column === column} dir={params.dir} />
 
   const handleShowBoard = (row) => onChangeView({ name: 'board', productivity: row })
+  const handleShowScheduled = (row) => onChangeView({ name: 'scheduled', productivity: row })
   const handleShowDetails = (row) => onChangeView({ name: 'records', productivity: row })
   const handleShowSchedule = (row) => onChangeView({ name: 'schedule', productivity: row })
   const handleShowTimeline = (row) => onChangeView({ name: 'timeline', shift: row })
@@ -400,7 +420,9 @@ export const Productivity = ({
     if (!process) return
     setLoading(true)
     const handler = setTimeout(() => {
-      all(listParams())
+      Promise.resolve(all(listParams()))
+        .catch(() => {})
+        .finally(() => endSort(params))
     }, 500)
     return () => clearTimeout(handler)
   }, [process, params])
@@ -690,7 +712,8 @@ export const Productivity = ({
                 {!data ? (
                   <span className="skeleton rounded-2 ms-auto" style={{ width: 200, height: 14 }} />
                 ) : (
-                  <small className="text-muted font-inter ms-auto">
+                  <small className="text-muted font-inter ms-auto list-summary-legend">
+                    {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
                     {data?.meta?.pagination?.total
                       ? `Mostrando ${(params.page - 1) * Number(params.per_page) + 1}–${Math.min(
                           params.page * Number(params.per_page),
@@ -749,7 +772,7 @@ export const Productivity = ({
                     </p>
                   </div>
                 ) : (
-                  <div className="table-responsive">
+                  <div className={`table-responsive ${locked ? 'sort-locked' : ''}`}>
                     <table
                       className="table align-middle mb-0"
                       style={{
@@ -994,6 +1017,17 @@ export const Productivity = ({
                                     </button>
                                   </AppTooltip>
                                 )}
+                                {process?.settings?.productivity_measurement === 'units' && (
+                                  <AppTooltip content="Ver programación del turno" placement="top">
+                                    <button
+                                      className="action-btn scheduled-btn"
+                                      disabled={!can('productivity.find')}
+                                      onClick={() => handleShowScheduled(row)}
+                                    >
+                                      <CalendarCheck size={18} strokeWidth={1.5} />
+                                    </button>
+                                  </AppTooltip>
+                                )}
                                 <AppTooltip content="Ver registros de trabajo" placement="top">
                                   <button
                                     className="action-btn show-btn"
@@ -1069,6 +1103,7 @@ export const Productivity = ({
                 setParams={setParams}
                 totalPages={data?.meta?.pagination?.total_pages || 1}
                 loadedPage={data?.meta?.pagination?.current_page}
+                busy={busy}
               />
             </div>
           </div>

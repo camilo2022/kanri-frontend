@@ -19,6 +19,7 @@ export const Show = ({
   onChangeView,
   status_details,
   holding_processes,
+  free_processes,
   fetchReassignmentOptions,
   reassignment_options,
   productivity,
@@ -493,6 +494,7 @@ export const Show = ({
               before_processes={movement.model.before_processes || []}
               after_processes={movement.model.after_processes || []}
               holding_processes={holding_processes || []}
+              free_processes={free_processes || []}
               process={movement.model}
               save={save}
               reassignment_options={reassignment_options}

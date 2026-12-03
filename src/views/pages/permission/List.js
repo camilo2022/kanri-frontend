@@ -169,7 +169,7 @@ export const List = ({ data, loading, fetchPermissions, onChangeView, errors }) 
     },
     {
       key: 'acciones',
-      label: <div className="sortable-header text-center">Acciones </div>,
+      label: <div className="sortable-header text-center">Acciones</div>,
     },
   ]
 

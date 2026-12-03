@@ -6,8 +6,6 @@ import {
   FolderKanban,
   MousePointerClick,
   Bookmark,
-  Folder,
-  FolderOpen,
   ArrowDownUp,
   Save,
   Search,
@@ -24,6 +22,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
+import PillRow from '@/components/PillRow'
 import CellError from '@/components/CellError'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
@@ -380,6 +379,7 @@ export const ProductionManagement = ({
   )
 
   const [selectedCategory, setSelectedCategory] = useState(null)
+  const [selectedSubcategory, setSelectedSubcategory] = useState(null)
   const [productionChanges, setProductionChanges] = useState({})
   const productionChangesRef = useRef(productionChanges)
 
@@ -850,6 +850,11 @@ export const ProductionManagement = ({
       loadedSheets.current.trademarks !== trademarks ||
       loadedSheets.current.key !== `${selectedTrademark.id}-${selectedCategory.id}`)
 
+  const categorySubcategories = Object.values(selectedCategory?.subcategories ?? {})
+  const currentSubcategory =
+    categorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory?.id) ??
+    (loadedSearch ? categorySubcategories[0] : null)
+
   const changeCollection = async () => {
     const result = await Swal.fire({
       title: 'Cambiar Colección',
@@ -880,6 +885,7 @@ export const ProductionManagement = ({
     setSelectedCollection(null)
     setSelectedTrademark(null)
     setSelectedCategory(null)
+    setSelectedSubcategory(null)
   }
 
   const getCurveActualized = useCallback(
@@ -1458,6 +1464,7 @@ export const ProductionManagement = ({
                 onSelect={(trademark) => {
                   setSelectedTrademark(trademark)
                   setSelectedCategory(null)
+                  setSelectedSubcategory(null)
                 }}
                 search={search}
                 onSearch={setSearch}
@@ -1466,63 +1473,53 @@ export const ProductionManagement = ({
               />
               {selectedTrademark ? (
                 <>
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                    <div className="d-flex align-items-center gap-2 px-1">
-                      <Bookmark className="text-kanri-navy" size={18} />
-                      <span
-                        className="font-montserrat fw-bold text-dark"
-                        style={{ fontSize: '0.95rem' }}
-                      >
-                        Categorías asociadas a la marca
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    key={selectedTrademark.id}
-                    className="d-flex flex-wrap align-items-center gap-2 mb-4"
-                  >
-                    {Object.values(
+                  <PillRow
+                    title="Categorías asociadas a la marca"
+                    singular="categoría"
+                    plural="categorías"
+                    items={Object.values(
                       trademark_tabs[selectedTrademark.id]?.categories ??
                         selectedTrademark.categories,
-                    ).map((category, index) => {
-                      const isEmpty =
+                    ).map((category) => ({
+                      id: category.id,
+                      name: category.name,
+                      disabled:
                         !trademarks[selectedTrademark.id]?.categories[category.id] ||
-                        !selectedTrademark.categories[category.id]
-                      const isCatSelected = selectedCategory?.id === category.id && !isEmpty
-                      return (
-                        <button
-                          key={category.id}
-                          type="button"
-                          disabled={isEmpty}
-                          onClick={() => {
-                            if (isCatSelected) {
-                              setSelectedCategory(null)
-                            } else {
-                              setSelectedCategory(selectedTrademark.categories[category.id])
-                            }
-                          }}
-                          className={`border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold category-pill-in ${
-                            isEmpty ? 'filter-empty' : ''
-                          }`}
-                          style={{
-                            animationDelay: `${index * 45}ms`,
-                            backgroundColor: isCatSelected
-                              ? 'var(--kanri-info-soft)'
-                              : 'var(--kanri-gray-50)',
-                            color: isCatSelected
-                              ? 'var(--kanri-navy-text)'
-                              : 'var(--kanri-gray-600)',
-                            border: isCatSelected
-                              ? '1px solid var(--kanri-gray-300)'
-                              : '1px solid var(--kanri-gray-200)',
-                          }}
-                        >
-                          {isCatSelected ? <FolderOpen size={16} /> : <Folder size={16} />}
-                          {category.name}
-                        </button>
+                        !selectedTrademark.categories[category.id],
+                    }))}
+                    selectedId={selectedCategory?.id}
+                    empty="No hay categorías asociadas a esta marca."
+                    onSelect={(item) => {
+                      setSelectedSubcategory(null)
+                      setSelectedCategory(
+                        selectedCategory?.id === item.id
+                          ? null
+                          : selectedTrademark.categories[item.id],
                       )
-                    })}
-                  </div>
+                    }}
+                  />
+                  {selectedCategory && (
+                    <PillRow
+                      title="Subcategorías asociadas a la categoría"
+                      singular="subcategoría"
+                      plural="subcategorías"
+                      items={categorySubcategories.map((subcategory) => ({
+                        id: subcategory.id,
+                        name: subcategory.name,
+                      }))}
+                      selectedId={currentSubcategory?.id}
+                      empty="No hay subcategorías asociadas a esta categoría."
+                      onSelect={(item) =>
+                        setSelectedSubcategory(
+                          currentSubcategory?.id === item.id
+                            ? null
+                            : categorySubcategories.find(
+                                (subcategory) => subcategory.id === item.id,
+                              ),
+                        )
+                      }
+                    />
+                  )}
                   <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
                       <div
@@ -1531,69 +1528,66 @@ export const ProductionManagement = ({
                       >
                         {sheetsPending ? (
                           <TableSkeleton />
-                        ) : selectedCategory &&
-                          Object.values(selectedCategory.subcategories)?.length > 0 ? (
+                        ) : currentSubcategory ? (
                           <div className="d-flex flex-column gap-4">
-                            {Object.values(selectedCategory.subcategories).map(
-                              (subcategory, index) => (
+                            {[currentSubcategory].map((subcategory, index) => (
+                              <div
+                                key={subcategory.id}
+                                className="bg-white border rounded-3 border-kanri subcategory-card-in"
+                                style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
+                              >
                                 <div
-                                  key={subcategory.id}
-                                  className="bg-white border rounded-3 border-kanri subcategory-card-in"
-                                  style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
+                                  className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
+                                  style={{
+                                    borderBottom: '1px solid var(--kanri-gray-200)',
+                                    backgroundColor: 'var(--kanri-gray-50)',
+                                  }}
                                 >
-                                  <div
-                                    className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
-                                    style={{
-                                      borderBottom: '1px solid var(--kanri-gray-200)',
-                                      backgroundColor: 'var(--kanri-gray-50)',
-                                    }}
-                                  >
-                                    <div className="d-flex align-items-center text-center gap-2">
-                                      <span
-                                        className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
-                                        style={{ fontSize: '.88rem' }}
-                                      >
-                                        {subcategory.name}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div className="table-responsive">
-                                    <ManagementProductionOrders
-                                      technical_sheets={subcategory.technical_sheets}
-                                      sizes={selectedTrademark.sizes}
-                                      onCreateOrder={handleCreateOrder}
-                                      onDeleteOrder={handleDeleteOrder}
-                                      onOrderChange={handleOrderChange}
-                                      onReassignmentsChange={handleReassignmentsChange}
-                                      production_changes={productionChanges}
-                                      production_reassignments={productionReassignments}
-                                      fabrics={fabrics}
-                                      suppliers={suppliers}
-                                      products={products}
-                                      fetchProducts={fetchProducts}
-                                      aux_trademarks={aux_trademarks}
-                                      errors_create={errors_create}
-                                      createProduct={createProduct}
-                                      getCurveActualized={getCurveActualized}
-                                      getProductionChanges={getProductionChanges}
-                                      onDeleteReassignment={handleDeleteReassignment}
-                                      productionOriginReassignments={productionOriginReassignments}
-                                      errors={errors}
-                                      opt_status={opt_status}
-                                      builders={builders}
-                                      processes={processes}
-                                      hasReassignment={hasReassignment}
-                                      setHasReassignment={setHasReassignment}
-                                      priority_checks={priority_checks}
-                                      priority_levels={priority_levels}
-                                      priority_rules={priority_rules}
-                                      unworked_dates={unworked_dates}
-                                      worked_processes={worked_processes}
-                                    />
+                                  <div className="d-flex align-items-center text-center gap-2">
+                                    <span
+                                      className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
+                                      style={{ fontSize: '.88rem' }}
+                                    >
+                                      {subcategory.name}
+                                    </span>
                                   </div>
                                 </div>
-                              ),
-                            )}
+                                <div className="table-responsive">
+                                  <ManagementProductionOrders
+                                    technical_sheets={subcategory.technical_sheets}
+                                    sizes={selectedTrademark.sizes}
+                                    onCreateOrder={handleCreateOrder}
+                                    onDeleteOrder={handleDeleteOrder}
+                                    onOrderChange={handleOrderChange}
+                                    onReassignmentsChange={handleReassignmentsChange}
+                                    production_changes={productionChanges}
+                                    production_reassignments={productionReassignments}
+                                    fabrics={fabrics}
+                                    suppliers={suppliers}
+                                    products={products}
+                                    fetchProducts={fetchProducts}
+                                    aux_trademarks={aux_trademarks}
+                                    errors_create={errors_create}
+                                    createProduct={createProduct}
+                                    getCurveActualized={getCurveActualized}
+                                    getProductionChanges={getProductionChanges}
+                                    onDeleteReassignment={handleDeleteReassignment}
+                                    productionOriginReassignments={productionOriginReassignments}
+                                    errors={errors}
+                                    opt_status={opt_status}
+                                    builders={builders}
+                                    processes={processes}
+                                    hasReassignment={hasReassignment}
+                                    setHasReassignment={setHasReassignment}
+                                    priority_checks={priority_checks}
+                                    priority_levels={priority_levels}
+                                    priority_rules={priority_rules}
+                                    unworked_dates={unworked_dates}
+                                    worked_processes={worked_processes}
+                                  />
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         ) : (
                           <div className="d-flex flex-column align-items-center text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed border-kanri">
@@ -1604,8 +1598,9 @@ export const ProductionManagement = ({
                               </p>
                             ) : (
                               <p className="mb-0 small fw-medium">
-                                No se encontraron subcategorías asociadas a la categoría{' '}
-                                <span className="fw-bold">{selectedCategory.name}</span>.
+                                {categorySubcategories.length
+                                  ? 'Selecciona una de las subcategorías para cargar sus programaciones de producción.'
+                                  : 'Esta categoría aún no tiene subcategorías asociadas.'}
                               </p>
                             )}
                           </div>
@@ -1620,8 +1615,7 @@ export const ProductionManagement = ({
                           </p>
                         ) : (
                           <p className="mb-0 small fw-medium">
-                            Selecciona una de las categorías para cargar las programaciones de
-                            producción.
+                            Selecciona una de las categorías para ver sus subcategorías.
                           </p>
                         )}
                       </div>

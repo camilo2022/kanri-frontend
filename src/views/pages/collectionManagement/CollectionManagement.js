@@ -17,8 +17,6 @@ import {
   FolderKanban,
   MousePointerClick,
   Bookmark,
-  Folder,
-  FolderOpen,
   ArrowDownUp,
   Plus,
   Save,
@@ -32,6 +30,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
+import PillRow from '@/components/PillRow'
 import { updateSheets } from '@/utils/collectionData'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
@@ -216,6 +215,7 @@ export const CollectionManagement = ({
   const [selected, setSelected] = useState(null)
   const [selectedBrand, setSelectedBrand] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState(null)
+  const [selectedSubcategory, setSelectedSubcategory] = useState(null)
   const [collection, setCollection] = useState(null)
   const [loadingCollection, setLoadingCollection] = useState(false)
   const [loadingSheets, setLoadingSheets] = useState(false)
@@ -534,6 +534,11 @@ export const CollectionManagement = ({
     )
   }, [data, selectedCategory])
 
+  const currentSubcategory = useMemo(
+    () => subcategories.find((subcategory) => subcategory.id === selectedSubcategory?.id) ?? null,
+    [subcategories, selectedSubcategory],
+  )
+
   const changeCollection = async () => {
     const result = await Swal.fire({
       title: 'Cambiar Colección',
@@ -560,6 +565,7 @@ export const CollectionManagement = ({
     setCollection(null)
     setSelectedBrand(null)
     setSelectedCategory(null)
+    setSelectedSubcategory(null)
     setErrors({})
     dispath({
       type: 'DELETE_ERRORS',
@@ -836,90 +842,84 @@ export const CollectionManagement = ({
                 onSelect={(trademark) => {
                   setSelectedBrand(trademark)
                   setSelectedCategory(null)
+                  setSelectedSubcategory(null)
                 }}
               />
               {selectedBrand ? (
                 <>
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                    <div className="d-flex align-items-center gap-2 px-1">
-                      <Bookmark className="text-kanri-navy" size={18} />
-                      <span
-                        className="font-montserrat fw-bold text-dark"
-                        style={{ fontSize: '0.95rem' }}
+                  <PillRow
+                    title="Categorías asociadas a la marca"
+                    singular="categoría"
+                    plural="categorías"
+                    items={categories.map((category) => ({
+                      id: category.id,
+                      name: category.name,
+                      hasErrors: Object.values(category.subcategories ?? {}).some((subcategory) =>
+                        Object.values(subcategory.technical_sheets || {}).some(
+                          (sheet) => errors[sheet.id],
+                        ),
+                      ),
+                    }))}
+                    selectedId={selectedCategory?.id}
+                    errorTip="Esta categoría tiene fichas tecnicas con errores pendientes por corregir"
+                    empty="No hay categorías asociadas a esta marca."
+                    onSelect={(item) => {
+                      setSelectedSubcategory(null)
+                      setSelectedCategory(
+                        selectedCategory?.id === item.id
+                          ? null
+                          : categories.find((category) => category.id === item.id),
+                      )
+                    }}
+                    action={
+                      <CButton
+                        color="primary"
+                        variant="outline"
+                        size="sm"
+                        className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                        onClick={() => setCategoryModalOpen(true)}
                       >
-                        Categorías asociadas a la marca
-                      </span>
-                    </div>
-                    <CButton
-                      color="primary"
-                      variant="outline"
-                      size="sm"
-                      className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                      onClick={() => setCategoryModalOpen(true)}
-                    >
-                      <Plus size={16} />
-                      Agregar Categoría
-                    </CButton>
-                  </div>
-                  <div key={selectedBrand.id} className="d-flex flex-wrap gap-2 mb-4">
-                    {categories.map((category, index) => {
-                      const isCatSelected = selectedCategory?.id === category.id
-                      const hasErrors = Object.values(category.subcategories ?? {}).some(
-                        (subcategory) =>
-                          Object.values(subcategory.technical_sheets || {}).some(
-                            (sheet) => errors[sheet.id],
-                          ),
-                      )
-                      return (
-                        <button
-                          key={category.id}
-                          onClick={() => {
-                            if (isCatSelected) {
-                              setSelectedCategory(null)
-                            } else {
-                              setSelectedCategory(category)
-                            }
-                          }}
-                          className="border-0 rounded-pill px-3 py-2 d-flex align-items-center gap-2 transition-all font-inter fs-sm fw-semibold category-pill-in"
-                          style={{
-                            animationDelay: `${index * 45}ms`,
-                            backgroundColor: hasErrors
-                              ? 'var(--kanri-danger-soft)'
-                              : isCatSelected
-                                ? 'var(--kanri-info-soft)'
-                                : 'var(--kanri-gray-50)',
-                            color: hasErrors
-                              ? '#b42318'
-                              : isCatSelected
-                                ? 'var(--kanri-navy-text)'
-                                : 'var(--kanri-gray-600)',
-                            border:
-                              hasErrors && isCatSelected
-                                ? '1px solid #f87171'
-                                : isCatSelected
-                                  ? '1px solid var(--kanri-gray-300)'
-                                  : '1px solid var(--kanri-gray-200)',
-                          }}
+                        <Plus size={16} />
+                        Agregar Categoría
+                      </CButton>
+                    }
+                  />
+                  {selectedCategory && (
+                    <PillRow
+                      title="Subcategorías asociadas a la categoría"
+                      singular="subcategoría"
+                      plural="subcategorías"
+                      items={subcategories.map((subcategory) => ({
+                        id: subcategory.id,
+                        name: subcategory.name,
+                        hasErrors: Object.values(subcategory.technical_sheets || {}).some(
+                          (sheet) => errors[sheet.id],
+                        ),
+                      }))}
+                      selectedId={selectedSubcategory?.id}
+                      errorTip="Esta subcategoría tiene fichas tecnicas con errores pendientes por corregir"
+                      empty="No hay subcategorías asociadas a esta categoría."
+                      onSelect={(item) =>
+                        setSelectedSubcategory(
+                          selectedSubcategory?.id === item.id
+                            ? null
+                            : subcategories.find((subcategory) => subcategory.id === item.id),
+                        )
+                      }
+                      action={
+                        <CButton
+                          color="primary"
+                          variant="outline"
+                          size="sm"
+                          className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
+                          onClick={() => setSubcategoryModalOpen(true)}
                         >
-                          {isCatSelected ? <FolderOpen size={16} /> : <Folder size={16} />}
-                          {category.name}
-                          {hasErrors && (
-                            <AppTooltip
-                              className="font-inter"
-                              content="Esta categoría tiene fichas tecnicas con errores pendientes por corregir"
-                            >
-                              <span
-                                className="cursor-pointer"
-                                style={{ color: '#ef4444', marginLeft: '2px' }}
-                              >
-                                <BadgeAlert size={17} className="style-badge-alerts" />
-                              </span>
-                            </AppTooltip>
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
+                          <Plus size={16} />
+                          Agregar Subcategoría
+                        </CButton>
+                      }
+                    />
+                  )}
                   <div className="mt-4 p-3 rounded-4 border bg-white border-kanri">
                     {selectedCategory ? (
                       <div
@@ -928,20 +928,9 @@ export const CollectionManagement = ({
                       >
                         {loadingSheets ? (
                           <TableSkeleton />
-                        ) : subcategories && Object.values(subcategories)?.length > 0 ? (
+                        ) : currentSubcategory ? (
                           <div className="d-flex flex-column gap-4">
-                            <CButton
-                              color="primary"
-                              variant="outline"
-                              size="sm"
-                              className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                              style={{ width: '214px' }}
-                              onClick={() => setSubcategoryModalOpen(true)}
-                            >
-                              <Plus size={16} />
-                              Agregar Subcategoría
-                            </CButton>
-                            {Object.values(subcategories).map((subcategory, index) => (
+                            {[currentSubcategory].map((subcategory, index) => (
                               <div
                                 key={subcategory.id}
                                 className="bg-white border rounded-3 overflow-hidden border-kanri subcategory-card-in"
@@ -1083,29 +1072,19 @@ export const CollectionManagement = ({
                             ))}
                           </div>
                         ) : (
-                          <div className="d-flex flex-column align-items-center text-center py-5 text-muted font-inter bg-white border rounded-3 border-dashed border-kanri">
-                            <p className="mb-3 small fw-medium">
-                              No se encontraron subcategorías asociadas a la categoría{' '}
-                              <span className="fw-bold">{selectedCategory.name}</span>.
+                          <div className="text-center py-5 text-muted font-inter">
+                            <p className="mb-0 small fw-medium">
+                              {subcategories.length
+                                ? 'Selecciona una de las subcategorías para cargar la tabla de referencias.'
+                                : 'Esta categoría aún no tiene subcategorías asociadas.'}
                             </p>
-
-                            <CButton
-                              color="primary"
-                              variant="outline"
-                              size="sm"
-                              className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
-                              onClick={() => setSubcategoryModalOpen(true)}
-                            >
-                              <Plus size={16} />
-                              Agregar Subcategoría
-                            </CButton>
                           </div>
                         )}
                       </div>
                     ) : (
                       <div className="text-center py-5 text-muted font-inter">
                         <p className="mb-0 small fw-medium">
-                          Selecciona una de las categorías para cargar las tablas de datos.
+                          Selecciona una de las categorías para ver sus subcategorías.
                         </p>
                       </div>
                     )}

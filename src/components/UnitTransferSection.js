@@ -25,6 +25,7 @@ export const UnitTransferSection = ({
   before_processes,
   after_processes,
   holding_processes,
+  free_processes = [],
   save,
   reassignment_options,
 }) => {
@@ -829,6 +830,48 @@ export const UnitTransferSection = ({
                     >
                       <span className="transfer-content">
                         {process.name}
+                        <ArrowRight size={14} strokeWidth={2.5} />
+                      </span>
+                    </CButton>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {process.settings?.holding && free_processes.length > 0 && (
+              <div
+                className="d-flex flex-column"
+                style={{
+                  gap: '7px',
+                  padding: '4px 0px 4px 16px',
+                }}
+              >
+                <span
+                  className="font-inter fw-semibold text-kanri-muted"
+                  style={{ fontSize: '.65rem', letterSpacing: '.045em' }}
+                >
+                  DEVOLVER A
+                </span>
+
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  {free_processes.map((free_process) => (
+                    <CButton
+                      key={free_process.id}
+                      size="sm"
+                      className="transfer-button transfer-button--next d-flex align-items-center justify-content-center gap-2 font-inter"
+                      style={{
+                        '--button-color': free_process.settings.color,
+                        backgroundColor: free_process.settings.color,
+                        borderColor: free_process.settings.color,
+                        color: '#FFFFFF',
+                        padding: '6px 10px',
+                        fontSize: '.7rem',
+                      }}
+                      disabled={!canTransferProcesses}
+                      onClick={() => handleTransferToProcess(free_process, selectedReference)}
+                    >
+                      <span className="transfer-content">
+                        {free_process.name}
                         <ArrowRight size={14} strokeWidth={2.5} />
                       </span>
                     </CButton>

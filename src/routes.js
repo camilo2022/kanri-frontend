@@ -55,7 +55,6 @@ const ManagementProduction = React.lazy(() => import('./views/pages/ManagementPr
 const FileTypes = React.lazy(() => import('./views/pages/FileTypes'))
 const PersonTypes = React.lazy(() => import('./views/pages/PersonTypes'))
 const Countries = React.lazy(() => import('./views/pages/Countries'))
-const Notifications = React.lazy(() => import('./views/pages/Notifications'))
 const NotificationTypes = React.lazy(() => import('./views/pages/NotificationTypes'))
 const Banks = React.lazy(() => import('./views/pages/Banks'))
 const AccountTypes = React.lazy(() => import('./views/pages/AccountTypes'))
@@ -118,13 +117,7 @@ const routes = [
   { path: '/permissions', name: 'Permisos', element: Permissions },
   { path: '/person_types', name: 'Tipos de Personas', element: PersonTypes },
   { path: '/countries', name: 'Países', element: Countries },
-  {
-    path: '/notifications',
-    name: 'Notificaciones',
-    element: Notifications,
-    skeleton: ManagementSkeleton,
-  },
-  { path: '/notification_types', name: 'Tipos de Notificación', element: NotificationTypes },
+  { path: '/notification_types', name: 'Tipos de Notificaciones', element: NotificationTypes },
   { path: '/pieces', name: 'Piezas', element: Pieces },
   { path: '/processes', name: 'Procesos', element: Processes },
   { path: '/production_schedule', name: 'Cronograma de Producción', element: ProductionSchedules },
