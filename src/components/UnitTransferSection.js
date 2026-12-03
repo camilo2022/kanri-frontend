@@ -16,11 +16,14 @@ import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import CellError from '@/components/CellError'
 
 export const UnitTransferSection = ({
   movement,
   sizes,
   curve_original,
+  received_by_size,
+  errors,
   process,
   before_processes,
   after_processes,
@@ -1053,6 +1056,10 @@ export const UnitTransferSection = ({
                         >
                           {remaining}
                         </span>
+
+                        <span className="text-muted fs-xs">
+                          de {received_by_size?.[size.id] ?? 0}
+                        </span>
                       </div>
                     </td>
                   )
@@ -1097,6 +1104,8 @@ export const UnitTransferSection = ({
 
                 {sizes.map((size) => {
                   const requested = Number(transferQuantities[size.id] || 0)
+                  const quantityIndex = Object.keys(transferQuantities).indexOf(String(size.id))
+                  const quantityErrors = errors?.[`quantities.${quantityIndex}.quantity`]
 
                   return (
                     <td
@@ -1141,6 +1150,8 @@ export const UnitTransferSection = ({
                             : ' not-allowed',
                         }}
                       />
+
+                      <CellError messages={quantityErrors} />
                     </td>
                   )
                 })}

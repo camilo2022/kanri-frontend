@@ -226,6 +226,7 @@ const Movements = () => {
             movement={movement}
             sizes={sizes}
             curve_original={curveOriginal}
+            errors={errors}
             save={save}
             approve={approve}
             decline={decline}
