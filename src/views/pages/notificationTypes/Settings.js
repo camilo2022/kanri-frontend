@@ -18,6 +18,7 @@ import {
   ArrowLeftCircle,
   BadgeAlert,
   Bell,
+  Briefcase,
   ChevronDown,
   Layers,
   Plus,
@@ -31,6 +32,7 @@ import {
 
 const ruleModels = {
   permission: { title: 'Roles', icon: ShieldCheck, tone: 'navy', parent: 'Rol' },
+  position: { title: 'Áreas', icon: Briefcase, tone: 'blue', parent: 'Área' },
 
   user: { title: 'Usuarios', icon: User, tone: 'green' },
   process: { title: 'Procesos', icon: Layers, tone: 'amber', parent: 'Proceso' },
@@ -136,6 +138,13 @@ const Settings = ({
   const [triggerKey, setTriggerKey] = useState('')
   const [conditionValues, setConditionValues] = useState({})
   const trigger = event?.settings.triggers.find((item) => item.key === triggerKey)
+  const triggerParameters = isCreate
+    ? (trigger?.parameters ?? [])
+    : (notificationType.trigger?.parameters ?? [])
+  const [parameterValues, setParameterValues] = useState(
+    Object.fromEntries(Object.entries(settings.parameters ?? {})),
+  )
+  const [focusedParameter, setFocusedParameter] = useState(null)
   const variables = isCreate
     ? [...event.settings.variables, ...(trigger?.variables ?? [])]
     : settings.variables
@@ -367,6 +376,16 @@ const Settings = ({
         color,
         title,
         message,
+        ...(triggerParameters.length
+          ? {
+              parameters: Object.fromEntries(
+                triggerParameters.map((parameter) => [
+                  parameter.key,
+                  Number(parameterValues[parameter.key] || 0),
+                ]),
+              ),
+            }
+          : {}),
         recipients: payload,
       })
       Toast.fire({ icon: 'success', title: isCreate ? 'Alerta creada' : 'Configuración guardada' })
@@ -388,9 +407,9 @@ const Settings = ({
   const messageHtml = previewHtml(message)
   const plainMessage = new DOMParser().parseFromString(messageHtml, 'text/html').body.textContent
 
-  const nounOf = { permission: 'permisos', process: 'elementos' }
+  const nounOf = { permission: 'permisos', position: 'cargos', process: 'elementos' }
 
-  const summaryRows = ['permission', 'process'].flatMap((key) =>
+  const summaryRows = ['permission', 'position', 'process'].flatMap((key) =>
     (groupsOf(key) ?? [])
       .map((group) => {
         const chosen = group.children.filter((child) => (selected[key] ?? []).includes(child.value))
@@ -469,6 +488,14 @@ const Settings = ({
                     onChange={(option) => {
                       setTriggerKey(option.value)
                       setConditionValues({})
+                      setParameterValues(
+                        Object.fromEntries(
+                          (
+                            event.settings.triggers.find((item) => item.key === option.value)
+                              ?.parameters ?? []
+                          ).map((parameter) => [parameter.key, parameter.default ?? '']),
+                        ),
+                      )
                       dropError('settings.trigger')
                     }}
                     className="w-100 font-montserrat"
@@ -518,6 +545,31 @@ const Settings = ({
                     </div>
                   )
                 })}
+              {triggerParameters.map((parameter) => {
+                const key = `settings.parameters.${parameter.key}`
+                const value = parameterValues[parameter.key] ?? ''
+
+                return (
+                  <div key={parameter.key}>
+                    <FieldLabel required>{parameter.label}</FieldLabel>
+                    <CFormInput
+                      type="number"
+                      min={parameter.min ?? 1}
+                      className="font-montserrat fs-sm input-custom"
+                      value={focusedParameter === parameter.key ? value : value === '' ? 0 : value}
+                      invalid={!!errors[key]}
+                      onFocus={() => setFocusedParameter(parameter.key)}
+                      onBlur={() => setFocusedParameter(null)}
+                      onChange={(e) => {
+                        setParameterValues((prev) => ({ ...prev, [parameter.key]: e.target.value }))
+                        dropError(key)
+                        dropError('settings.trigger')
+                      }}
+                    />
+                    {feedback(key)}
+                  </div>
+                )
+              })}
               <div>
                 <FieldLabel required={isCreate}>
                   {isCreate ? 'Nombre de la alerta' : 'Notificación'}
