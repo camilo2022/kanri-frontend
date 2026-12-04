@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
 import { CDropdown, CDropdownMenu, CDropdownToggle, CSpinner } from '@coreui/react'
 import DOMPurify from 'dompurify'
 import AppTooltip from '@/components/AppTooltip'
 import useNotificationSocket from '@/hooks/useNotificationSocket'
 import NotificationsService from '@/services/notifications.service'
 import { requestNotificationPermission, showBrowserNotification } from '@/utils/browserNotification'
+import { playNotificationSound } from '@/utils/notificationSound'
+import { Toast } from '@/components/Toast'
 import { getNotificationIcon, notificationColorStyle } from '@/utils/notificationAppearance'
 import { Bell, BellRing, CheckCheck } from 'lucide-react'
 
@@ -48,7 +49,6 @@ const plainText = (html) =>
   new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
 
 const NotificationBell = () => {
-  const navigate = useNavigate()
   const user_active = useSelector((state) => state.user)
   const isLogged = !!user_active?.id
   const [items, setItems] = useState([])
@@ -121,15 +121,39 @@ const NotificationBell = () => {
     if (isLogged) loadFirstPage()
   }, [isLogged])
 
-  useNotificationSocket(isLogged ? user_active?.id : null, (notification) => {
+  const syncRead = ({ ids = [], all = false }) => {
+    const readAt = new Date().toISOString()
+    setItems((prev) =>
+      prev.map((row) =>
+        !row.read_at && (all || ids.includes(row.id)) ? { ...row, read_at: readAt } : row,
+      ),
+    )
+    if (all) setUnread(0)
     refreshFirstPage()
-    showBrowserNotification({
-      id: notification.id,
-      title: notification.title,
-      body: plainText(notification.message),
-      onClick: () => navigate(notification.path ?? '/'),
-    })
-  })
+  }
+
+  useNotificationSocket(
+    isLogged ? user_active?.id : null,
+    (notification) => {
+      playNotificationSound()
+      refreshFirstPage()
+      showBrowserNotification({
+        id: notification.id,
+        title: notification.title,
+        body: plainText(notification.message),
+      })
+    },
+    syncRead,
+  )
+
+  useEffect(() => {
+    if (!isLogged) return undefined
+    const refreshWhenVisible = () => {
+      if (!document.hidden) refreshFirstPage()
+    }
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => document.removeEventListener('visibilitychange', refreshWhenVisible)
+  }, [isLogged])
 
   const markAsRead = async (item) => {
     if (item.read_at) return
@@ -147,9 +171,9 @@ const NotificationBell = () => {
   }
 
   const openItem = async (item) => {
+    if (item.read_at) return
     await markAsRead(item)
-    setVisible(false)
-    if (item.path) navigate(item.path)
+    Toast.fire({ icon: 'success', title: 'Notificación leída' })
   }
 
   const handleScroll = (event) => {
@@ -178,7 +202,9 @@ const NotificationBell = () => {
           style={{ color: 'var(--kanri-gray-500)' }}
           onClickCapture={requestNotificationPermission}
         >
-          {unread > 0 ? <BellRing size={20} /> : <Bell size={20} />}
+          <span className={`d-inline-flex${unread > 0 ? ' notif-bell-ring' : ''}`}>
+            {unread > 0 ? <BellRing size={20} /> : <Bell size={20} />}
+          </span>
           {unread > 0 && (
             <span
               className="position-absolute d-flex align-items-center justify-content-center font-inter fw-bold text-white"
@@ -200,7 +226,7 @@ const NotificationBell = () => {
       </AppTooltip>
       <CDropdownMenu
         className="p-0 font-inter overflow-hidden"
-        style={{ width: 400, maxWidth: '92vw' }}
+        style={{ width: 480, maxWidth: '92vw' }}
       >
         <div
           className="d-flex align-items-center justify-content-between px-3 py-3"

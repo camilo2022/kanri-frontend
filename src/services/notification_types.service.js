@@ -28,6 +28,18 @@ const find = async (id) => {
   }
 }
 
+const store = async (data) => {
+  try {
+    const response = await api.post('/notification_types/store', data, getConfig())
+    return response.data
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data
+    }
+    throw { message: 'Error desconocido' }
+  }
+}
+
 const update = async (id, data) => {
   try {
     const response = await api.put(`/notification_types/update/${id}`, data, getConfig())
@@ -40,6 +52,6 @@ const update = async (id, data) => {
   }
 }
 
-const NotificationTypesService = { all, find, update }
+const NotificationTypesService = { all, find, store, update }
 
 export default NotificationTypesService
