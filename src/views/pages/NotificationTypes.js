@@ -10,7 +10,7 @@ import Settings from './notificationTypes/Settings'
 
 const NotificationTypes = () => {
   const dispatch = useDispatch()
-  const [view, setView] = useState({ name: 'list', title: 'Listar Tipos de Notificaciones' })
+  const [view, setView] = useState({ name: 'list', title: 'Eventos' })
   const [data, setData] = useState({})
   const [notificationType, setNotificationType] = useState(null)
   const [modelTypes, setModelTypes] = useState(null)
@@ -23,7 +23,10 @@ const NotificationTypes = () => {
   useEffect(() => {
     if (view.name === 'list') {
       setLoading(true)
-      dispatch({ type: 'set', action: 'Listar Tipos de Notificaciones' })
+      dispatch({ type: 'set', action: 'Eventos' })
+    }
+    if (view.name === 'create') {
+      setSettingsReady(false)
     }
     if (view.name === 'settings') {
       setNotificationType(null)
@@ -72,6 +75,13 @@ const NotificationTypes = () => {
     return response
   }
 
+  const storeNotificationType = async (id, data) => {
+    const { name, ...settings } = data
+    const response = await NotificationTypesService.store({ name, settings })
+    setErrors({})
+    return response
+  }
+
   const fetchTimeline = async (page) => {
     try {
       setLoading(true)
@@ -100,8 +110,42 @@ const NotificationTypes = () => {
             loading={loading}
             errors={errors}
             fetchTimeline={fetchTimeline}
-            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Notificaciones' })}
+            onBack={() => changeView({ name: 'list', title: 'Eventos' })}
           />
+        )
+      case 'create':
+        return (
+          <>
+            {!settingsReady && (
+              <LoadingForm
+                title="Cargando formulario"
+                subtitle="Un momento mientras se carga la información..."
+                height="400px"
+              />
+            )}
+            <Settings
+              notificationType={{
+                id: null,
+                name: '',
+                settings: {
+                  icon: 'FaBell',
+                  color: '#3B82F6',
+                  title: '',
+                  message: '',
+                  recipients: [],
+                  variables: [],
+                },
+                recipients: {},
+              }}
+              event={view.event}
+              modelTypes={data.model_types}
+              formats={data.formats}
+              fetchCatalog={fetchCatalog}
+              onReady={() => setSettingsReady(true)}
+              onChangeView={changeView}
+              onSubmit={storeNotificationType}
+            />
+          </>
         )
       case 'settings':
         return (

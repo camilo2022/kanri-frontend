@@ -1,67 +1,27 @@
 import { useState, useEffect } from 'react'
-import {
-  CCard,
-  CFormInput,
-  CPagination,
-  CPaginationItem,
-  CFormSelect,
-  CSpinner,
-} from '@coreui/react'
+import { CBadge, CCard, CFormInput, CSpinner } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
-import {
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  Settings2,
-} from 'lucide-react'
+import { Plus, Search, Settings2 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
-import { thStyle } from '@/components/StyleManagementCollection'
+import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import DataLoader from '@/components/DataLoader'
-import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
-import SortArrows from '@/components/SortArrows'
-import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { getNotificationIcon, notificationColorStyle } from '@/utils/notificationAppearance'
 
 export const List = ({ data, loading, fetchNotificationTypes, onChangeView, errors }) => {
   const user_active = useSelector((state) => state.user)
-  const [params, setParams] = useState({
-    search: '',
-    per_page: 10,
-    page: 1,
-    column: 'id',
-    dir: 'asc',
-  })
-  useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
-  const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchNotificationTypes(currentParams)).finally(() => {
-        setSearched(currentParams.search)
-        endSort(currentParams)
-      })
-    }, 500)
-
-    return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setParams((prev) => ({
-        ...prev,
-        search: searchInput,
-        page: 1,
-      }))
+      Promise.resolve(fetchNotificationTypes({ search: searchInput })).finally(() =>
+        setSearched(searchInput),
+      )
     }, 500)
 
     return () => clearTimeout(handler)
@@ -76,137 +36,55 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
     }
   }, [errors])
 
-  const formattedData = data?.notification_types?.map((type) => {
-    const Icon = getNotificationIcon(type.settings.icon)
-    return {
-      ...type,
-      icono: (
-        <div className="d-flex justify-content-center">
-          <span
-            className="notif-icon notif-tile"
-            style={notificationColorStyle(type.settings.color)}
-          >
-            <Icon size={18} />
-          </span>
-        </div>
-      ),
-      name: type.name || '-',
-      description: type.description || '-',
-      acciones: (
-        <div className="d-flex gap-2 justify-content-center">
-          <AuditTimelineButton
-            permission="notification_types.audit"
-            disabled={!type.has_audits}
-            onClick={() =>
-              onChangeView({ name: 'timeline', title: 'Historial de cambios', type: type })
-            }
-          />
-          <AppTooltip content="Configurar" placement="top">
-            <button
-              className="action-btn edit-btn"
-              disabled={
-                !hasPermission(user_active, 'notification_types.find') ||
-                !hasPermission(user_active, 'notification_types.update')
-              }
-              onClick={() =>
-                onChangeView({
-                  name: 'settings',
-                  title: 'Configurar Notificación',
-                  type: type,
-                })
-              }
-            >
-              <Settings2 size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
-        </div>
-      ),
-    }
-  })
+  const columns = ['Evento', 'Icono', 'Título', 'Acciones', 'Acciones']
 
-  const handleSort = (column) => {
-    if (sorting) return
-    startSort()
-    setParams((prev) => ({
-      ...prev,
-      column: column,
-      dir: prev.column === column && prev.dir === 'asc' ? 'desc' : 'asc',
+  const groups = (data?.events ?? [])
+    .map((event) => ({
+      event,
+      alerts: (data?.notification_types ?? []).filter(
+        (alert) => alert.settings.event === event.settings.key,
+      ),
     }))
+    .filter((group) => group.alerts.length > 0)
+
+  const totalAlerts = groups.reduce((total, group) => total + group.alerts.length, 0)
+
+  const triggerOf = (event, alert) =>
+    event.settings.triggers.find((trigger) => trigger.key === alert.settings.trigger)
+
+  const conditionText = (event, alert) => {
+    const conditions = alert.settings.conditions ?? []
+
+    if (conditions.length === 0) return 'Siempre'
+
+    const fields = triggerOf(event, alert)?.fields ?? []
+
+    return conditions
+      .map((condition) => {
+        const field = fields.find((item) => item.key === condition.field)
+        const option = field?.options?.find((item) => (item.value ?? item) === condition.value)
+
+        return `${field?.label ?? condition.field} ${condition.operator === '!=' ? '≠' : '='} ${option?.label ?? option ?? condition.value}`
+      })
+      .join(' y ')
   }
 
-  const columns = [
-    {
-      key: 'id',
-      label: (
-        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('id')}>
-          #<SortArrows active={params.column === 'id'} dir={params.dir} />
-        </div>
-      ),
-    },
-    {
-      key: 'icono',
-      label: <div className="sortable-header text-center">Icono</div>,
-    },
-    {
-      key: 'name',
-      label: (
-        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
-          Nombre
-          <SortArrows active={params.column === 'name'} dir={params.dir} />
-        </div>
-      ),
-    },
-    {
-      key: 'description',
-      label: (
-        <div
-          className="sortable-header sortable-header-arrows"
-          onClick={() => handleSort('description')}
-        >
-          Descripción
-          <SortArrows active={params.column === 'description'} dir={params.dir} />
-        </div>
-      ),
-    },
-    {
-      key: 'acciones',
-      label: <div className="sortable-header text-center">Acciones </div>,
-    },
-  ]
+  const renderTile = (icon, color) => {
+    const Icon = getNotificationIcon(icon)
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil((data?.meta?.pagination?.total || 0) / Number(params.per_page)),
-  )
-  const currentPage = params.page
-
-  const getPages = () => {
-    const pages = []
-    const maxVisible = 5
-
-    let start = Math.max(1, currentPage - Math.floor(maxVisible / 2))
-    let end = start + maxVisible - 1
-
-    if (end > totalPages) {
-      end = totalPages
-      start = Math.max(1, end - maxVisible + 1)
-    }
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i)
-    }
-
-    return { pages, start, end }
+    return (
+      <span className="notif-icon notif-tile" style={notificationColorStyle(color)}>
+        <Icon size={18} />
+      </span>
+    )
   }
-
-  const { pages, start, end } = getPages()
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="list-header mb-3">
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Tipos de notificaciones</span>
+          <span className="fw-bold fs-5 font-montserrat">Eventos</span>
         </div>
       </div>
       <div className="list-summary">
@@ -214,7 +92,7 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
           <Search size={15} className="list-header-search-icon" />
           <CFormInput
             className="font-inter"
-            placeholder="Buscar tipo de notificación..."
+            placeholder="Buscar evento o alerta..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
           />
@@ -223,12 +101,8 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
           )}
         </div>
         <small className="text-muted font-inter list-summary-legend">
-          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
-          {data?.meta?.pagination?.total
-            ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
-                currentPage * Number(params.per_page),
-                data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} tipos de notificaciones`
+          {totalAlerts > 0
+            ? `${totalAlerts} ${totalAlerts === 1 ? 'alerta' : 'alertas'} en ${groups.length} ${groups.length === 1 ? 'evento' : 'eventos'}`
             : 'Sin registros'}
         </small>
       </div>
@@ -237,13 +111,24 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
           <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
             <thead>
               <tr className="font-poppins">
-                {columns.map((col) => (
+                <th rowSpan={2} className="text-center align-middle text-uppercase" style={thStyle}>
+                  <div className="sortable-header text-center">Evento</div>
+                </th>
+                <th colSpan={3} className="text-center align-middle text-uppercase" style={thStyle}>
+                  <div className="sortable-header text-center">Alerta</div>
+                </th>
+                <th rowSpan={2} className="text-center align-middle text-uppercase" style={thStyle}>
+                  <div className="sortable-header text-center">Acciones</div>
+                </th>
+              </tr>
+              <tr className="font-poppins">
+                {['Icono', 'Título', 'Acciones'].map((label) => (
                   <th
-                    key={col.key}
+                    key={label}
                     className="text-center align-middle text-uppercase"
-                    style={thStyle}
+                    style={thStyleGroup}
                   >
-                    {col.label}
+                    {label}
                   </th>
                 ))}
               </tr>
@@ -255,20 +140,87 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
                     <DataLoader />
                   </td>
                 </tr>
-              ) : formattedData?.length > 0 ? (
-                formattedData.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className="list-row-fade"
-                    style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
-                  >
-                    {columns.map((col) => (
-                      <td key={col.key} className="table-cell text-center">
-                        {item[col.key]}
+              ) : groups.length > 0 ? (
+                groups.flatMap(({ event, alerts }) =>
+                  alerts.map((alert, index) => (
+                    <tr key={alert.id} className="list-row-fade">
+                      {index === 0 && (
+                        <td
+                          className="table-cell table-cell-static text-center"
+                          rowSpan={alerts.length}
+                        >
+                          <div className="d-flex flex-column align-items-center gap-1">
+                            <span>{event.settings.label}</span>
+                          </div>
+                        </td>
+                      )}
+                      <td
+                        className="table-cell text-center"
+                        style={
+                          index > 0 ? { borderLeft: '1px solid var(--kanri-gray-200)' } : undefined
+                        }
+                      >
+                        <div className="d-flex justify-content-center">
+                          {renderTile(alert.settings.icon, alert.settings.color)}
+                        </div>
                       </td>
-                    ))}
-                  </tr>
-                ))
+                      <td className="table-cell text-center">{alert.name}</td>
+                      <td className="table-cell text-center">
+                        <div className="d-flex gap-2 justify-content-center">
+                          <AuditTimelineButton
+                            permission="notification_types.audit"
+                            disabled={!alert.has_audits}
+                            onClick={() =>
+                              onChangeView({
+                                name: 'timeline',
+                                title: 'Historial de cambios',
+                                type: alert,
+                              })
+                            }
+                          />
+                          <AppTooltip content="Configurar" placement="top">
+                            <button
+                              className="action-btn edit-btn"
+                              disabled={
+                                !hasPermission(user_active, 'notification_types.find') ||
+                                !hasPermission(user_active, 'notification_types.update')
+                              }
+                              onClick={() =>
+                                onChangeView({
+                                  name: 'settings',
+                                  title: 'Configurar Alerta',
+                                  type: alert,
+                                })
+                              }
+                            >
+                              <Settings2 size={18} strokeWidth={1.5} />
+                            </button>
+                          </AppTooltip>
+                        </div>
+                      </td>
+                      {index === 0 && (
+                        <td
+                          className="table-cell table-cell-static text-center"
+                          rowSpan={alerts.length}
+                        >
+                          <div className="d-flex justify-content-center">
+                            <AppTooltip content="Nueva alerta" placement="top">
+                              <button
+                                className="action-btn restore-btn"
+                                disabled={!hasPermission(user_active, 'notification_types.store')}
+                                onClick={() =>
+                                  onChangeView({ name: 'create', title: 'Nueva Alerta', event })
+                                }
+                              >
+                                <Plus size={18} strokeWidth={1.5} />
+                              </button>
+                            </AppTooltip>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  )),
+                )
               ) : (
                 <tr>
                   <td colSpan={columns.length} className="text-muted p-4">
@@ -280,68 +232,6 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
               )}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <div className="list-footer font-poppins">
-        <div className="d-flex align-items-center gap-2 text-muted small">
-          Ver
-          <CFormSelect
-            className="per-page-select"
-            size="sm"
-            value={params.per_page}
-            onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
-          >
-            <option value="10">10</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </CFormSelect>
-          registros por página
-        </div>
-        <div className="d-flex align-items-center gap-2">
-          {data?.meta?.pagination &&
-            (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
-              Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
-              <CSpinner size="sm" className="list-footer-spinner" />
-            )}
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
-              <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-              >
-                {p}
-              </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
         </div>
       </div>
     </CCard>

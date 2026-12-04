@@ -117,7 +117,7 @@ const routes = [
   { path: '/permissions', name: 'Permisos', element: Permissions },
   { path: '/person_types', name: 'Tipos de Personas', element: PersonTypes },
   { path: '/countries', name: 'Países', element: Countries },
-  { path: '/notification_types', name: 'Tipos de Notificaciones', element: NotificationTypes },
+  { path: '/notification_types', name: 'Eventos', element: NotificationTypes },
   { path: '/pieces', name: 'Piezas', element: Pieces },
   { path: '/processes', name: 'Procesos', element: Processes },
   { path: '/production_schedule', name: 'Cronograma de Producción', element: ProductionSchedules },

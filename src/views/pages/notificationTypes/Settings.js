@@ -120,6 +120,7 @@ const Chip = ({ on, onClick, children }) => (
 
 const Settings = ({
   notificationType,
+  event,
   modelTypes,
   formats,
   fetchCatalog,
@@ -130,12 +131,18 @@ const Settings = ({
   const user_active = useSelector((state) => state.user)
   const saving = useSelector((state) => state.saving)
   const settings = notificationType.settings
+  const isCreate = !!event
+  const [name, setName] = useState('')
+  const [triggerKey, setTriggerKey] = useState('')
+  const [conditionValues, setConditionValues] = useState({})
+  const trigger = event?.settings.triggers.find((item) => item.key === triggerKey)
+  const variables = isCreate
+    ? [...event.settings.variables, ...(trigger?.variables ?? [])]
+    : settings.variables
   const [icon, setIcon] = useState(settings.icon)
   const [color, setColor] = useState(settings.color)
   const [title, setTitle] = useState(settings.title)
   const [message, setMessage] = useState(settings.message)
-  const [days, setDays] = useState(settings.days ?? '')
-  const [daysFocused, setDaysFocused] = useState(false)
   const [selected, setSelected] = useState({})
   const [adding, setAdding] = useState(false)
   const [catalogs, setCatalogs] = useState({})
@@ -291,8 +298,16 @@ const Settings = ({
     }))
 
   const fieldTypes = Object.fromEntries(
-    settings.variables.flatMap((tab) =>
+    variables.flatMap((tab) =>
       tab.groups.flatMap((group) => group.fields.map((field) => [field.key, field.type])),
+    ),
+  )
+
+  const fieldFormats = Object.fromEntries(
+    variables.flatMap((tab) =>
+      tab.groups.flatMap((group) =>
+        group.fields.filter((field) => field.formats).map((field) => [field.key, field.formats]),
+      ),
     ),
   )
 
@@ -328,29 +343,40 @@ const Settings = ({
   const save = async () => {
     const confirmed = await confirmAction({
       variant: 'save',
-      title: 'Guardar configuración',
-      html: `Se guardará la configuración de <strong>${notificationType.name}</strong>.`,
-      confirmText: 'Sí, guardar',
+      title: isCreate ? 'Crear alerta' : 'Guardar configuración',
+      html: isCreate
+        ? `Se creará la alerta <strong>${name || 'sin nombre'}</strong>.`
+        : `Se guardará la configuración de <strong>${notificationType.name}</strong>.`,
+      confirmText: isCreate ? 'Sí, crear' : 'Sí, guardar',
     })
     if (!confirmed) return
 
     try {
       await onSubmit(notificationType.id, {
+        ...(isCreate
+          ? {
+              name,
+              event: event.settings.key,
+              trigger: triggerKey,
+              conditions: Object.entries(conditionValues)
+                .filter(([, value]) => value)
+                .map(([field, value]) => ({ field, operator: '=', value })),
+            }
+          : {}),
         icon,
         color,
         title,
         message,
-        ...(settings.days !== undefined ? { days: days === '' ? null : Number(days) } : {}),
         recipients: payload,
       })
-      Toast.fire({ icon: 'success', title: 'Configuración guardada' })
-      onChangeView({ name: 'list', title: 'Listar Tipos de Notificaciones' })
+      Toast.fire({ icon: 'success', title: isCreate ? 'Alerta creada' : 'Configuración guardada' })
+      onChangeView({ name: 'list', title: 'Eventos' })
     } catch (error) {
       setErrors(error?.errors ?? {})
     }
   }
 
-  const goBack = () => onChangeView({ name: 'list', title: 'Listar Tipos de Notificaciones' })
+  const goBack = () => onChangeView({ name: 'list', title: 'Eventos' })
 
   if (!ready) return null
 
@@ -397,7 +423,12 @@ const Settings = ({
       <div className="notif-head">
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Configurar notificación</span>
+          <div className="d-flex flex-column lh-sm">
+            <span className="fw-bold fs-5 font-montserrat">
+              {isCreate ? 'Nueva alerta' : 'Configurar notificación'}
+            </span>
+            {isCreate && <span className="notif-event-tag font-inter">{event.settings.label}</span>}
+          </div>
         </div>
         <div className="d-flex align-items-center gap-2">
           <CButton
@@ -408,7 +439,13 @@ const Settings = ({
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-add list-header-action"
-            disabled={saving || !hasPermission(user_active, 'notification_types.update')}
+            disabled={
+              saving ||
+              !hasPermission(
+                user_active,
+                isCreate ? 'notification_types.store' : 'notification_types.update',
+              )
+            }
             onClick={save}
           >
             {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
@@ -420,18 +457,88 @@ const Settings = ({
         <div className="notif-top" data-vars={varsOpen}>
           <Section number={1} title="Datos generales">
             <div className="notif-stack">
+              {isCreate && (
+                <div>
+                  <FieldLabel required>Disparador</FieldLabel>
+                  <Select
+                    options={event.settings.triggers.map((item) => ({
+                      value: item.key,
+                      label: item.label,
+                    }))}
+                    value={trigger ? { value: trigger.key, label: trigger.label } : null}
+                    onChange={(option) => {
+                      setTriggerKey(option.value)
+                      setConditionValues({})
+                      dropError('settings.trigger')
+                    }}
+                    className="w-100 font-montserrat"
+                    classNamePrefix="react-select"
+                    placeholder="Seleccione un disparador"
+                    noOptionsMessage={noOptions('disparadores')}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={getSelectStyles({ isInvalid: !!errors['settings.trigger'] })}
+                  />
+                  {feedback('settings.trigger')}
+                </div>
+              )}
+              {isCreate &&
+                trigger?.fields.map((field) => {
+                  const options = field.options.map((option) => ({
+                    value: option.value ?? option,
+                    label: option.label ?? option,
+                  }))
+
+                  return (
+                    <div key={field.key}>
+                      <FieldLabel required>{field.label}</FieldLabel>
+                      <Select
+                        options={options}
+                        value={
+                          options.find((option) => option.value === conditionValues[field.key]) ??
+                          null
+                        }
+                        onChange={(option) => {
+                          setConditionValues((prev) => ({
+                            ...prev,
+                            [field.key]: option?.value ?? '',
+                          }))
+                          dropError('settings.conditions')
+                          dropError('settings.trigger')
+                        }}
+                        className="w-100 font-montserrat"
+                        classNamePrefix="react-select"
+                        placeholder="Seleccione una opción"
+                        noOptionsMessage={noOptions('opciones')}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
+                        styles={getSelectStyles({ isInvalid: !!errors['settings.conditions'] })}
+                      />
+                      {feedback('settings.conditions')}
+                    </div>
+                  )
+                })}
               <div>
-                <FieldLabel>Notificación</FieldLabel>
+                <FieldLabel required={isCreate}>
+                  {isCreate ? 'Nombre de la alerta' : 'Notificación'}
+                </FieldLabel>
                 <CFormInput
-                  value={notificationType.name}
-                  disabled
-                  className="font-montserrat fs-sm"
+                  value={isCreate ? name : notificationType.name}
+                  disabled={!isCreate}
+                  invalid={!!errors.name}
+                  placeholder="Nombre de la alerta"
+                  className="font-montserrat fs-sm input-custom"
+                  onChange={(e) => {
+                    setName(e.target.value.toUpperCase())
+                    dropError('name')
+                  }}
                 />
+                {feedback('name')}
               </div>
               <div>
                 <FieldLabel required>Título</FieldLabel>
                 <CFormInput
-                  className="font-montserrat fs-sm"
+                  className="font-montserrat fs-sm input-custom"
                   value={title}
                   invalid={!!errors['settings.title']}
                   placeholder="Título de la notificación"
@@ -491,25 +598,6 @@ const Settings = ({
                   {feedback('settings.color')}
                 </div>
               </div>
-              {settings.days !== undefined && (
-                <div>
-                  <FieldLabel required>Días sin movimiento</FieldLabel>
-                  <CFormInput
-                    type="number"
-                    min={1}
-                    className="font-montserrat fs-sm"
-                    value={daysFocused ? days : days === '' ? 0 : days}
-                    invalid={!!errors['settings.days']}
-                    onFocus={() => setDaysFocused(true)}
-                    onBlur={() => setDaysFocused(false)}
-                    onChange={(e) => {
-                      setDays(e.target.value)
-                      dropError('settings.days')
-                    }}
-                  />
-                  {feedback('settings.days')}
-                </div>
-              )}
             </div>
           </Section>
 
@@ -518,6 +606,7 @@ const Settings = ({
               <MessageEditor
                 html={message}
                 fieldTypes={fieldTypes}
+                fieldFormats={fieldFormats}
                 formats={formats}
                 invalid={!!errors['settings.message']}
                 onFocus={() => setVarsOpen(true)}
@@ -534,7 +623,7 @@ const Settings = ({
             <div className="notif-vars-panel" aria-hidden={!varsOpen} inert={!varsOpen}>
               <div className="notif-vars-title font-poppins mb-3">Variables</div>
               <div className="notif-vars-grid">
-                {settings.variables.map((variable, index) => (
+                {variables.map((variable, index) => (
                   <div key={variable.label} className="notif-var-card" data-tone={index % 4}>
                     <button
                       type="button"
@@ -601,7 +690,7 @@ const Settings = ({
                 }
               >
                 {totalRecipients === 0 ? (
-                  <div className="notif-empty">
+                  <div className="notif-empty" data-invalid={recipientErrors.length > 0}>
                     <span className="notif-empty-icon">
                       <UserX size={28} />
                     </span>

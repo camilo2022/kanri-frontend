@@ -363,13 +363,16 @@ const Toolbar = ({ editor }) => {
   )
 }
 
-const FormatPopover = ({ editor, fieldTypes, formats }) => {
+const FormatPopover = ({ editor, fieldTypes, fieldFormats, formats }) => {
   const { selection } = editor.state
   const node = selection.node
   if (!node || node.type.name !== 'variable') return null
 
   const type = fieldTypes[node.attrs.key]
-  const base = formats?.[type]
+  const allowed = fieldFormats?.[node.attrs.key]
+  const base = allowed
+    ? formats?.[type]?.filter((option) => allowed.includes(option.value))
+    : formats?.[type]
   if (!base) return null
 
   const options = type === 'number' ? [{ value: '', label: 'Sin formato' }, ...base] : base
@@ -409,7 +412,16 @@ const FormatPopover = ({ editor, fieldTypes, formats }) => {
   )
 }
 
-const MessageEditor = ({ html, fieldTypes, formats, onChange, onFocus, setEditor, invalid }) => {
+const MessageEditor = ({
+  html,
+  fieldTypes,
+  fieldFormats,
+  formats,
+  onChange,
+  onFocus,
+  setEditor,
+  invalid,
+}) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -463,7 +475,12 @@ const MessageEditor = ({ html, fieldTypes, formats, onChange, onFocus, setEditor
       style={invalid ? { borderColor: 'var(--kanri-danger)' } : undefined}
     >
       <Toolbar editor={editor} />
-      <FormatPopover editor={editor} fieldTypes={fieldTypes} formats={formats} />
+      <FormatPopover
+        editor={editor}
+        fieldTypes={fieldTypes}
+        fieldFormats={fieldFormats}
+        formats={formats}
+      />
       <EditorContent editor={editor} className="notif-editor-body font-inter" />
       <div className="notif-editor-count font-inter">{editor.getText().length} caracteres</div>
     </div>
