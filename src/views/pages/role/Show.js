@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {
   CCard,
   CRow,
@@ -43,6 +43,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
   useScrollTopOnPageChange(params.page, permissions?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
@@ -50,8 +51,10 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
     params.role_id = role.id
 
     const handler = setTimeout(() => {
+      const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
       Promise.resolve(allPermissions(currentParams)).finally(() => {
+        if (request !== searchRequest.current) return
         setSearched(currentParams.search)
         endSort(currentParams)
       })

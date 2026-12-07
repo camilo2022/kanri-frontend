@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import {
   CCard,
   CFormInput,
@@ -61,13 +61,16 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     const handler = setTimeout(() => {
+      const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
       module &&
         Promise.resolve(fetchSubmodules(module.id, currentParams)).finally(() => {
+          if (request !== searchRequest.current) return
           setSearched(currentParams.search)
           endSort(currentParams)
         })

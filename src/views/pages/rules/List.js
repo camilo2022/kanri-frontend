@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import {
   CCard,
   CFormInput,
@@ -94,6 +94,7 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const [modalSettings, setModalSettings] = useState(false)
   const [configItems, setConfigItems] = useState([])
   const [restoreErrors, setRestoreErrors] = useState({})
@@ -111,7 +112,11 @@ export const List = ({
   useEffect(() => {
     const handler = setTimeout(() => {
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchRules(currentParams)).finally(() => setSearched(currentParams.search))
+      const request = ++searchRequest.current
+      Promise.resolve(fetchRules(currentParams)).finally(() => {
+        if (request !== searchRequest.current) return
+        setSearched(currentParams.search)
+      })
     }, 500)
     return () => clearTimeout(handler)
   }, [params.page, params.per_page, params.column, params.dir, params.search])

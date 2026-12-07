@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   CButton,
   CCard,
@@ -40,10 +40,12 @@ export const Departments = ({ country, data, loading, fetchDepartments, onChange
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     Promise.resolve(fetchDepartments(params)).finally(() => {
+      if (request !== searchRequest.current) return
       setSearched(params.search)
       endSort(params)
     })
@@ -51,6 +53,7 @@ export const Departments = ({ country, data, loading, fetchDepartments, onChange
 
   useEffect(() => {
     const handler = setTimeout(() => {
+      const request = ++searchRequest.current
       setParams((prev) => ({ ...prev, search: searchInput, page: 1 }))
     }, 500)
 
