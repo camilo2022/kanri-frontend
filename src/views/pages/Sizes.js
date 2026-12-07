@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import SizesService from '../../services/sizes.service'
 import List from './sizes/List'
@@ -34,15 +34,20 @@ const Sizes = () => {
     setView(newView)
   }
 
+  const fetchSizesRequest = useRef(0)
+
   const fetchSizes = async (params) => {
+    const request = ++fetchSizesRequest.current
     try {
       const response = await SizesService.all(params)
+      if (request !== fetchSizesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchSizesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchSizesRequest.current) setLoading(false)
     }
   }
 

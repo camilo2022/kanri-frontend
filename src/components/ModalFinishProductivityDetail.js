@@ -61,14 +61,16 @@ const initialQuantities = (destinations) =>
   Object.fromEntries(
     (destinations ?? []).map((destination) => [
       destination.production_order_detail_id,
-      Object.fromEntries(destination.sizes.map((size) => [size.size_id, String(size.quantity)])),
+      Object.fromEntries(
+        (destination.sizes ?? []).map((size) => [size.size_id, String(size.quantity)]),
+      ),
     ]),
   )
 
 const allSizes = (destinations) => {
   const sizes = new Map()
   ;(destinations ?? []).forEach((destination) =>
-    destination.sizes.forEach((size) => {
+    (destination.sizes ?? []).forEach((size) => {
       if (!sizes.has(size.size_id)) sizes.set(size.size_id, { id: size.size_id, name: size.name })
     }),
   )
@@ -155,7 +157,7 @@ const ModalFinishProductivityDetail = ({
     onConfirm(
       createsIngress
         ? destinations.flatMap((destination) =>
-            destination.sizes.map((size) => ({
+            (destination.sizes ?? []).map((size) => ({
               production_order_detail_id: destination.production_order_detail_id,
               size_id: size.size_id,
               quantity: quantity(destination.production_order_detail_id, size.size_id),
@@ -415,7 +417,7 @@ const ModalFinishProductivityDetail = ({
                 <tbody>
                   {destinations.map((destination) => {
                     const detailId = destination.production_order_detail_id
-                    const own = new Set(destination.sizes.map((size) => size.size_id))
+                    const own = new Set((destination.sizes ?? []).map((size) => size.size_id))
                     return (
                       <tr key={detailId} className="font-inter">
                         <td

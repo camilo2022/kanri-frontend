@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import CategoriesService from '../../services/categories.service'
 import List from './categories/List'
@@ -38,15 +38,20 @@ const Categories = () => {
     setView(newView)
   }
 
+  const fetchCategoriesRequest = useRef(0)
+
   const fetchCategories = async (params) => {
+    const request = ++fetchCategoriesRequest.current
     try {
       const response = await CategoriesService.all(params)
+      if (request !== fetchCategoriesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchCategoriesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchCategoriesRequest.current) setLoading(false)
     }
   }
 

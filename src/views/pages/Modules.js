@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import ModuleService from '../../services/modules.service'
 import List from './module/List'
@@ -35,15 +35,20 @@ const Modules = () => {
     setView(newView)
   }
 
+  const fetchModulesRequest = useRef(0)
+
   const fetchModules = async (params) => {
+    const request = ++fetchModulesRequest.current
     try {
       const response = await ModuleService.all(params)
+      if (request !== fetchModulesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchModulesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchModulesRequest.current) setLoading(false)
     }
   }
 

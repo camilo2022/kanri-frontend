@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import GendersService from '../../services/genders.service'
 import List from './genders/List'
@@ -34,15 +34,20 @@ const Genders = () => {
     setView(newView)
   }
 
+  const fetchGendersRequest = useRef(0)
+
   const fetchGenders = async (params) => {
+    const request = ++fetchGendersRequest.current
     try {
       const response = await GendersService.all(params)
+      if (request !== fetchGendersRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchGendersRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchGendersRequest.current) setLoading(false)
     }
   }
 

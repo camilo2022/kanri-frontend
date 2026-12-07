@@ -15,6 +15,7 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import nextDay from '@/utils/nextDay'
 
 const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -248,17 +249,7 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
             type="date"
             name="end_date"
             disabled={!formData.start_date}
-            min={
-              formData.start_date
-                ? new Date(
-                    new Date(formData.start_date).setDate(
-                      new Date(formData.start_date).getDate() + 1,
-                    ),
-                  )
-                    .toISOString()
-                    .split('T')[0]
-                : ''
-            }
+            min={formData.start_date ? nextDay(formData.start_date) : ''}
             value={formData.end_date}
             onChange={handleChange}
             invalid={!!errorsOf('settings.end_date')}

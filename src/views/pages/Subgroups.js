@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import SubgroupsService from '../../services/subgroups.service'
 import List from './subgroups/List'
@@ -34,15 +34,20 @@ const Subgroups = () => {
     setView(newView)
   }
 
+  const fetchSubgroupsRequest = useRef(0)
+
   const fetchSubgroups = async (params) => {
+    const request = ++fetchSubgroupsRequest.current
     try {
       const response = await SubgroupsService.all(params)
+      if (request !== fetchSubgroupsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchSubgroupsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchSubgroupsRequest.current) setLoading(false)
     }
   }
 

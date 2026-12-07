@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import GarmentTypesService from '../../services/garment_types.service'
 import List from './garmentTypes/List'
@@ -34,15 +34,20 @@ const GarmentTypes = () => {
     setView(newView)
   }
 
+  const fetchGarmentTypesRequest = useRef(0)
+
   const fetchGarmentTypes = async (params) => {
+    const request = ++fetchGarmentTypesRequest.current
     try {
       const response = await GarmentTypesService.all(params)
+      if (request !== fetchGarmentTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchGarmentTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchGarmentTypesRequest.current) setLoading(false)
     }
   }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import WaistbandTypesService from '../../services/waistband_types.service'
 import List from './waistbandTypes/List'
@@ -34,15 +34,20 @@ const WaistbandTypes = () => {
     setView(newView)
   }
 
+  const fetchWaistbandTypesRequest = useRef(0)
+
   const fetchWaistbandTypes = async (params) => {
+    const request = ++fetchWaistbandTypesRequest.current
     try {
       const response = await WaistbandTypesService.all(params)
+      if (request !== fetchWaistbandTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchWaistbandTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchWaistbandTypesRequest.current) setLoading(false)
     }
   }
 

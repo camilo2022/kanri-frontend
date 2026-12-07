@@ -200,7 +200,7 @@ const ProductionOrderRow = ({
       const detail = production_order.production_order_details?.find(
         (item) => item.model_id === process.id,
       )
-      
+
       if (!detail) {
         acc[process.id] = {
           id: null,
@@ -1253,7 +1253,7 @@ const ProductionOrderRow = ({
                       options={Object.values(fabrics)}
                       onChange={(selected) => handleChange('fabric_id', selected.value)}
                       isSearchable
-                      isDisabled={is_reference_reasigned}
+                      isDisabled={is_reference_reasigned || !Object.keys(fabrics).length}
                       className="font-inter w-100"
                       placeholder="Seleccione tela..."
                       menuPortalTarget={document.body}
@@ -2585,6 +2585,7 @@ const ProductionOrderRow = ({
                     <Select
                       noOptionsMessage={noOptions('satélites')}
                       options={Object.values(suppliers)}
+                      isDisabled={!Object.keys(suppliers).length}
                       value={suppliers[changePlaceData.supplier_id] ?? null}
                       onChange={(selected) => {
                         setChangePlaceData((prev) => ({

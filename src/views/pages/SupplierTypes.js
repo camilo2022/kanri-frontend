@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import SupplierTypesService from '../../services/supplier_types.service'
 import List from './supplierTypes/List'
@@ -38,15 +38,20 @@ const SupplierTypes = () => {
     setView(newView)
   }
 
+  const fetchSupplierTypesRequest = useRef(0)
+
   const fetchSupplierTypes = async (params) => {
+    const request = ++fetchSupplierTypesRequest.current
     try {
       const response = await SupplierTypesService.all(params)
+      if (request !== fetchSupplierTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchSupplierTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchSupplierTypesRequest.current) setLoading(false)
     }
   }
 

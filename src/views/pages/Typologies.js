@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import TypologiesService from '../../services/typologies.service'
 import ProcessesService from '../../services/processes.service'
@@ -48,15 +48,20 @@ const Typologies = () => {
     }
   }
 
+  const fetchTypologiesRequest = useRef(0)
+
   const fetchTypologies = async (params) => {
+    const request = ++fetchTypologiesRequest.current
     try {
       const response = await TypologiesService.all(params)
+      if (request !== fetchTypologiesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchTypologiesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchTypologiesRequest.current) setLoading(false)
     }
   }
 

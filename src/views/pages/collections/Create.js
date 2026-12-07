@@ -14,6 +14,7 @@ import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'luci
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import { useSelector } from 'react-redux'
+import nextDay from '@/utils/nextDay'
 
 const Create = ({ onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -231,17 +232,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             type="date"
             name="end_date"
             disabled={!formData.start_date}
-            min={
-              formData.start_date
-                ? new Date(
-                    new Date(formData.start_date).setDate(
-                      new Date(formData.start_date).getDate() + 1,
-                    ),
-                  )
-                    .toISOString()
-                    .split('T')[0]
-                : ''
-            }
+            min={formData.start_date ? nextDay(formData.start_date) : ''}
             value={formData.end_date}
             onChange={handleChange}
             invalid={!!errorsOf('settings.end_date')}

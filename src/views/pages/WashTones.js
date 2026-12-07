@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import WashTonesService from '../../services/wash_tones.service'
 import List from './washTones/List'
@@ -34,15 +34,20 @@ const WashTones = () => {
     setView(newView)
   }
 
+  const fetchWashTonesRequest = useRef(0)
+
   const fetchWashTones = async (params) => {
+    const request = ++fetchWashTonesRequest.current
     try {
       const response = await WashTonesService.all(params)
+      if (request !== fetchWashTonesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchWashTonesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchWashTonesRequest.current) setLoading(false)
     }
   }
 

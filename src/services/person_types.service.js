@@ -9,7 +9,6 @@ const all = async (params) => {
     })
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -70,7 +69,6 @@ const restore = async (id) => {
     const response = await api.patch(`/typification/person_types/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

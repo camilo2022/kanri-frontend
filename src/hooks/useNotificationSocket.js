@@ -14,6 +14,8 @@ const useNotificationSocket = (userId, onNotification, onRead) => {
     const channelName = `App.Models.User.${userId}`
     const echo = connectEcho()
 
+    if (!echo) return undefined
+
     echo
       .private(channelName)
       .listen('.notification.sent', (event) => {

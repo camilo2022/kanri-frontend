@@ -9,6 +9,7 @@ import {
   CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import ActionSlot from '@/components/ActionSlot'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -200,7 +201,7 @@ export const List = ({
               })
             }
           />
-          {!submodulo.deleted_at && (
+          <ActionSlot show={!submodulo.deleted_at}>
             <AppTooltip content="Editar" placement="top">
               <button
                 className="action-btn edit-btn"
@@ -212,8 +213,8 @@ export const List = ({
                 <Pencil size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
-          {submodulo.deleted_at === null ? (
+          </ActionSlot>
+          <ActionSlot show={submodulo.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
@@ -223,7 +224,8 @@ export const List = ({
                 <Trash2 size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          ) : (
+          </ActionSlot>
+          <ActionSlot show={submodulo.deleted_at !== null}>
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
@@ -233,7 +235,7 @@ export const List = ({
                 <RotateCcw size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
+          </ActionSlot>
         </div>
       ),
     }

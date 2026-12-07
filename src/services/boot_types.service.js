@@ -69,7 +69,6 @@ const restore = async (id) => {
     const response = await api.patch(`/typification/boot_types/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

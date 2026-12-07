@@ -74,7 +74,13 @@ const ModalAddReassignmentCurveProgramation = ({
   }
 
   useEffect(() => {
-    fetchProducts()
+    fetchProducts({
+      original: true,
+      with_orders: true,
+      sheet_not_pending: true,
+      subcategory_id: product?.subcategory_id,
+      group_id: product?.trademark?.group?.[0]?.id,
+    })
   }, [])
 
   useEffect(() => {
@@ -323,7 +329,10 @@ const ModalAddReassignmentCurveProgramation = ({
           }))
           setOpenModalReasigned(false)
         } catch (error) {
-          console.log(error)
+          Toast.fire({
+            icon: 'error',
+            title: 'No se pudo aplicar la reasignación. Inténtalo de nuevo.',
+          })
         }
       } else {
         Toast.fire({

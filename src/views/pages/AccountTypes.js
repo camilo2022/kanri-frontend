@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import AccountTypesService from '../../services/account_types.service'
 import List from './accountTypes/List'
@@ -34,15 +34,20 @@ const AccountTypes = () => {
     setView(newView)
   }
 
+  const fetchAccountTypesRequest = useRef(0)
+
   const fetchAccountTypes = async (params) => {
+    const request = ++fetchAccountTypesRequest.current
     try {
       const response = await AccountTypesService.all(params)
+      if (request !== fetchAccountTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchAccountTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchAccountTypesRequest.current) setLoading(false)
     }
   }
 

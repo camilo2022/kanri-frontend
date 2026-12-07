@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import Select from 'react-select'
 import { useRef } from 'react'
+import { revokePreview } from '@/utils/revokePreview'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
@@ -144,6 +145,8 @@ const InformationTechnicalSheet = ({
     if (!file) return
 
     const preview = URL.createObjectURL(file)
+
+    revokePreview((field === 'photo_d' ? photoDPreview : photoTPreview)?.preview)
 
     if (field === 'photo_d') {
       setPhotoDPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 11 })

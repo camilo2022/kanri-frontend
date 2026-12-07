@@ -51,7 +51,7 @@ const Edit = ({
         subcategory_id: product.subcategory_id || '',
       })
 
-      setCategorySelected(product.subcategory.category[0].id)
+      setCategorySelected(product.subcategory?.category?.[0]?.id ?? null)
     }
   }, [product])
 

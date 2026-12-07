@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import MovementsService from '../../services/movements.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
@@ -62,15 +62,20 @@ const Movements = () => {
     setView(newView)
   }
 
+  const fetchMovementsRequest = useRef(0)
+
   const fetchMovements = async (params) => {
+    const request = ++fetchMovementsRequest.current
     try {
       const response = await MovementsService.all(params)
+      if (request !== fetchMovementsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchMovementsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchMovementsRequest.current) setLoading(false)
     }
   }
 

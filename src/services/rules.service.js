@@ -21,7 +21,6 @@ const setting = async (id, data) => {
     const response = await api.put(`/rules/setting/${id}`, data, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -82,7 +81,6 @@ const restore = async (id) => {
     const response = await api.patch(`/rules/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

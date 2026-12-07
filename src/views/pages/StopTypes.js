@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import StopTypesService from '../../services/stop_types.service'
 import List from './stopTypes/List'
@@ -38,15 +38,20 @@ const StopTypes = () => {
     setView(newView)
   }
 
+  const fetchStopTypesRequest = useRef(0)
+
   const fetchStopTypes = async (params) => {
+    const request = ++fetchStopTypesRequest.current
     try {
       const response = await StopTypesService.all(params)
+      if (request !== fetchStopTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchStopTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchStopTypesRequest.current) setLoading(false)
     }
   }
 

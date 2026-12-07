@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CButton, CCard, CSpinner } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { ArrowLeftCircle } from 'lucide-react'
+import { ArrowLeftCircle, WifiOff } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import ShiftDashboard from '@/components/ShiftDashboard'
 
@@ -13,16 +13,23 @@ const formatTime = (time) => {
 
 const DashboardProductivity = ({ shift, process, find, onBack }) => {
   const [board, setBoard] = useState(() => ({ data: shift, updatedAt: Date.now() }))
+  const [offline, setOffline] = useState(false)
 
   useEffect(() => {
     let active = true
     const load = () =>
       find(shift.id)
         .then((response) => {
-          if (active) setBoard({ data: response.data.productivity, updatedAt: Date.now() })
+          if (!active) return
+          setBoard({ data: response.data.productivity, updatedAt: Date.now() })
+          setOffline(false)
         })
         .catch((error) => {
           if (!active) return
+          if (error?.offline) {
+            setOffline(true)
+            return
+          }
           Toast.fire({
             icon: 'error',
             title:
@@ -33,9 +40,13 @@ const DashboardProductivity = ({ shift, process, find, onBack }) => {
           onBack()
         })
     const timer = shift.status === 'En curso' ? setInterval(load, 60000) : null
+    if (timer) window.addEventListener('online', load)
     return () => {
       active = false
-      if (timer) clearInterval(timer)
+      if (timer) {
+        clearInterval(timer)
+        window.removeEventListener('online', load)
+      }
     }
   }, [shift.id])
 
@@ -67,6 +78,17 @@ const DashboardProductivity = ({ shift, process, find, onBack }) => {
           <ArrowLeftCircle size={16} /> Volver
         </CButton>
       </div>
+      {offline && (
+        <div className="d-flex align-items-center gap-2 mb-3 px-3 py-2 rounded-3 font-inter fs-sm fw-semibold text-kanri-muted border">
+          <WifiOff size={16} />
+          Sin conexión con el servidor. Se muestran los datos de las{' '}
+          {new Date(board.updatedAt).toLocaleTimeString('es-CO', {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+          ; se reintenta solo.
+        </div>
+      )}
       {board.data ? (
         <ShiftDashboard shift={board.data} process={process} updatedAt={board.updatedAt} />
       ) : (

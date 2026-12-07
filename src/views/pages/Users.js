@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import AuditService from '../../services/audits.service'
 import UserService from '../../services/users.service'
@@ -53,15 +53,20 @@ const Users = () => {
     dispatch({ type: 'set', action: newView.title })
   }
 
+  const fetchUsersRequest = useRef(0)
+
   const fetchUsers = async (params) => {
+    const request = ++fetchUsersRequest.current
     try {
       const response = await UserService.all(params)
+      if (request !== fetchUsersRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchUsersRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchUsersRequest.current) setLoading(false)
     }
   }
 

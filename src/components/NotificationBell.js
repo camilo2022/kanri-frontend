@@ -34,10 +34,9 @@ const purifyConfig = {
 }
 
 const timeAgo = (value) => {
-  const minutes = Math.max(
-    1,
-    Math.round((Date.now() - new Date(value.replace(' ', 'T')).getTime()) / 60000),
-  )
+  const time = value ? new Date(String(value).replace(' ', 'T')).getTime() : NaN
+  if (Number.isNaN(time)) return ''
+  const minutes = Math.max(1, Math.round((Date.now() - time) / 60000))
   if (minutes < 60) return `hace ${minutes} min`
   const hours = Math.round(minutes / 60)
   if (hours < 24) return `hace ${hours} h`

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import ProcessesService from '../../services/processes.service'
 import WashTonesService from '../../services/wash_tones.service'
@@ -58,16 +58,21 @@ const Processes = () => {
     setView(newView)
   }
 
+  const fetchProcessesRequest = useRef(0)
+
   const fetchProcesses = async (params) => {
+    const request = ++fetchProcessesRequest.current
     try {
       const response = await ProcessesService.all(params)
+      if (request !== fetchProcessesRequest.current) return
       setData(response.data)
       setProcesses(response.data.processes)
     } catch (error) {
+      if (request !== fetchProcessesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchProcessesRequest.current) setLoading(false)
     }
   }
 
@@ -155,7 +160,6 @@ const Processes = () => {
       setProcess(response.data.process)
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error)
       throw error
     }

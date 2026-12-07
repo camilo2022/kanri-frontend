@@ -9,6 +9,7 @@ import {
   CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import ActionSlot from '@/components/ActionSlot'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -60,18 +61,6 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
   }, [params.page, params.per_page, params.column, params.dir, params.search])
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setParams((prev) => ({
-        ...prev,
-        search: searchInput,
-        page: 1,
-      }))
-    }, 500)
-
-    return () => clearTimeout(handler)
-  }, [searchInput])
-
-  useEffect(() => {
     if (Object.keys(errors).length !== 0) {
       Toast.fire({
         icon: 'error',
@@ -91,7 +80,7 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
             onChangeView({ name: 'timeline', title: 'Historial de cambios', rol: rol })
           }
         />
-        {!rol.deleted_at && (
+        <ActionSlot show={!rol.deleted_at}>
           <AppTooltip content="Editar" placement="top">
             <button
               className="action-btn edit-btn"
@@ -104,8 +93,8 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
               <Pencil size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
-        {!rol.deleted_at && (
+        </ActionSlot>
+        <ActionSlot show={!rol.deleted_at}>
           <AppTooltip content="Visualizar" placement="top">
             <button
               className="action-btn btn-teal"
@@ -118,7 +107,7 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
               <Eye size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
+        </ActionSlot>
       </div>
     ),
   }))
@@ -231,7 +220,11 @@ export const List = ({ data, loading, fetchRoles, onChangeView, errors }) => {
               className="font-inter"
               placeholder="Buscar rol..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
+              onChange={(e) => {
+                const search = e.target.value.toUpperCase()
+                setSearchInput(search)
+                setParams((prev) => ({ ...prev, search, page: 1 }))
+              }}
             />
             {searchInput !== searched && (
               <CSpinner size="sm" className="list-header-search-spinner" />

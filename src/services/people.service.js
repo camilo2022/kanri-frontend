@@ -25,7 +25,7 @@ const store = async (data) => {
         if (data.photo) {
           formData.append('photo', data.photo)
         }
-      } else {
+      } else if (data[key] !== null && data[key] !== undefined) {
         formData.append(key, data[key])
       }
     })
@@ -34,7 +34,6 @@ const store = async (data) => {
 
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -51,7 +50,7 @@ const update = async (id, data) => {
         if (data.photo) {
           formData.append('photo', data.photo)
         }
-      } else {
+      } else if (data[key] !== null && data[key] !== undefined) {
         formData.append(key, data[key])
       }
     })
@@ -61,7 +60,6 @@ const update = async (id, data) => {
     const response = await api.post(`/people/update/${id}`, formData, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -98,7 +96,6 @@ const restore = async (id) => {
     const response = await api.patch(`/people/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

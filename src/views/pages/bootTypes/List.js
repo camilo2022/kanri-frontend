@@ -9,6 +9,7 @@ import {
   CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import ActionSlot from '@/components/ActionSlot'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -68,18 +69,6 @@ export const List = ({
 
     return () => clearTimeout(handler)
   }, [params.page, params.per_page, params.column, params.dir, params.search])
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setParams((prev) => ({
-        ...prev,
-        search: searchInput,
-        page: 1,
-      }))
-    }, 500)
-
-    return () => clearTimeout(handler)
-  }, [searchInput])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -192,7 +181,7 @@ export const List = ({
               })
             }
           />
-          {!boot_type.deleted_at && (
+          <ActionSlot show={!boot_type.deleted_at}>
             <AppTooltip content="Editar" placement="top">
               <button
                 className="action-btn edit-btn"
@@ -211,8 +200,8 @@ export const List = ({
                 <Pencil size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
-          {boot_type.deleted_at === null ? (
+          </ActionSlot>
+          <ActionSlot show={boot_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
                 className="action-btn delete-btn"
@@ -222,7 +211,8 @@ export const List = ({
                 <Trash2 size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          ) : (
+          </ActionSlot>
+          <ActionSlot show={boot_type.deleted_at !== null}>
             <AppTooltip content="Activar" placement="top">
               <button
                 className="action-btn restore-btn"
@@ -232,7 +222,7 @@ export const List = ({
                 <RotateCcw size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
+          </ActionSlot>
         </div>
       ),
     }
@@ -344,7 +334,11 @@ export const List = ({
               className="font-inter"
               placeholder="Buscar tipo de bota..."
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
+              onChange={(e) => {
+                const search = e.target.value.toUpperCase()
+                setSearchInput(search)
+                setParams((prev) => ({ ...prev, search, page: 1 }))
+              }}
             />
             {searchInput !== searched && (
               <CSpinner size="sm" className="list-header-search-spinner" />

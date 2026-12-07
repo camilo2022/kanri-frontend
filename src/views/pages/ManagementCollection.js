@@ -11,6 +11,7 @@ import CategoriesService from '../../services/categories.service'
 import SubcategoriesService from '../../services/subcategories.service'
 import CollectionManagementService from '../../services/collection_management.service'
 import TypologiesService from '../../services/typologies.service'
+import ErrorScreen from '@/components/ErrorScreen'
 
 const ManagementCollections = () => {
   const [collections, setCollections] = useState(null)
@@ -24,6 +25,7 @@ const ManagementCollections = () => {
   const [auxCategories, setAuxCategories] = useState(null)
   const [auxSubcategories, setAuxSubcategories] = useState(null)
   const [typologies, setTypologies] = useState()
+  const [loadError, setLoadError] = useState(false)
 
   const fetchCollections = async (params) => {
     try {
@@ -163,7 +165,7 @@ const ManagementCollections = () => {
           ? response.data.typologies.map((item) => ({
               value: item.id,
               label: item.name,
-              processes: item?.processes.map((item) => item.id),
+              processes: (item?.processes ?? []).map((item) => item.id),
             }))
           : [],
       )
@@ -173,16 +175,31 @@ const ManagementCollections = () => {
   }
 
   useEffect(() => {
-    fetchCollections()
-    fetchProcesses({ in_technical_sheet: true })
-    fetchSupplyTypes({ in_technical_sheet: true })
-    fetchGarmentTypes()
-    fetchWashTones()
-    fetchBootTypes()
-    fetchTrademarks()
-    fetchCategories()
-    fetchTypologies()
+    const loadInitial = async () => {
+      try {
+        await Promise.all([
+          fetchCollections(),
+          fetchProcesses({ in_technical_sheet: true }),
+          fetchSupplyTypes({ in_technical_sheet: true }),
+          fetchGarmentTypes(),
+          fetchWashTones(),
+          fetchBootTypes(),
+          fetchTrademarks(),
+          fetchCategories(),
+          fetchTypologies(),
+        ])
+      } catch (error) {
+        console.error('Error en la carga inicial:', error)
+        setLoadError(true)
+      }
+    }
+
+    loadInitial()
   }, [])
+
+  if (loadError) {
+    return <ErrorScreen code="500" />
+  }
 
   return (
     <div>

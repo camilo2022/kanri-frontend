@@ -117,7 +117,6 @@ const SupplyTypes = () => {
       setSupplyType(response.data.supply_type)
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error)
       throw error
     }

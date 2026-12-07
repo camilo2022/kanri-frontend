@@ -19,7 +19,7 @@
  * <Route path="*" element={<DefaultLayout />} />
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect } from 'react'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import FloatingScrollbar from '../components/FloatingScrollbar'
 import ErrorScreen from '../components/ErrorScreen'
@@ -57,7 +57,7 @@ const DefaultLayout = () => {
     n.submodules?.some((s) => currentPath.startsWith(s.url.startsWith('/') ? s.url : `/${s.url}`)),
   )
 
-  useEffect(
+  useLayoutEffect(
     () =>
       setupInterceptors(
         setServerError,

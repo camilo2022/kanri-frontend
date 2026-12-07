@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CCard,
   CFormInput,
@@ -12,6 +12,7 @@ import {
 import { IoMdArrowDropright } from 'react-icons/io'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { revokePreview } from '@/utils/revokePreview'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
@@ -29,6 +30,9 @@ const ERROR_KEYS = {
 const Create = ({ onChangeView, onSubmit, errors, groups }) => {
   const saving = useSelector((state) => state.saving)
   const [previews, setPreviews] = useState({ logo: null, cover: null })
+
+  useEffect(() => () => revokePreview(previews.cover), [previews.cover])
+  useEffect(() => () => revokePreview(previews.logo), [previews.logo])
   const [validated, setValidated] = useState(false)
   const [changed, setChanged] = useState({})
   const markChanged = (field) => setChanged((prev) => ({ ...prev, [field]: true }))

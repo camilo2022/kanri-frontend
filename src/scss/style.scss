@@ -488,6 +488,33 @@ body {
     transform 0.15s ease;
 }
 
+.action-slot {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-left: -0.5rem;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    grid-template-columns 0.28s ease,
+    margin-left 0.28s ease,
+    opacity 0.2s ease,
+    transform 0.28s ease;
+}
+
+.action-slot-open {
+  grid-template-columns: 1fr;
+  margin-left: 0;
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.action-slot-inner {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .action-btn:disabled {
   background-color: var(--kanri-gray-100) !important;
   color: var(--kanri-gray-400) !important;

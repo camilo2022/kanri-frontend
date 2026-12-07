@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import AreasService from '../../services/areas.service'
 import List from './areas/List'
@@ -35,15 +35,20 @@ const Areas = () => {
     setView(newView)
   }
 
+  const fetchAreasRequest = useRef(0)
+
   const fetchAreas = async (params) => {
+    const request = ++fetchAreasRequest.current
     try {
       const response = await AreasService.all(params)
+      if (request !== fetchAreasRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchAreasRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchAreasRequest.current) setLoading(false)
     }
   }
 

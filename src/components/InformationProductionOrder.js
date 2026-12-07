@@ -496,7 +496,12 @@ const InformationProductionOrder = ({
                 <EditableField
                   label={'Satélite'}
                   editing={editingField === 'supplier_id'}
-                  error={errors?.supplier_id}
+                  error={
+                    errors?.supplier_id ??
+                    (suppliers && !Object.keys(suppliers).length
+                      ? ['No hay un tipo de proveedor configurado.']
+                      : undefined)
+                  }
                   valid={formData?.supplier_id !== '' && validated}
                   editor={
                     <Select
@@ -518,6 +523,7 @@ const InformationProductionOrder = ({
                         label: item.label,
                         value: item.value,
                       }))}
+                      isDisabled={!suppliers || !Object.keys(suppliers).length}
                       isSearchable
                       filterOption={customFilterOption}
                       className="w-100 font-montserrat"
@@ -711,7 +717,12 @@ const InformationProductionOrder = ({
               <EditableField
                 label={'Tela'}
                 editing={editingField === 'fabric'}
-                error={errors?.fabric_id}
+                error={
+                  errors?.fabric_id ??
+                  (fabrics && !Object.keys(fabrics).length
+                    ? ['No hay un tipo de tela configurado.']
+                    : undefined)
+                }
                 valid={formData?.fabric_id !== '' && validated}
                 editor={
                   <Select
@@ -726,7 +737,7 @@ const InformationProductionOrder = ({
                     invalid={!!errors?.fabric_id}
                     valid={!errors?.fabric_id && formData?.fabric_id !== '' && validated}
                     options={fabrics ? Object.values(fabrics) : []}
-                    isDisabled={!fabrics}
+                    isDisabled={!fabrics || !Object.keys(fabrics).length}
                     isSearchable
                     filterOption={customFilterOption}
                     className="w-100 font-montserrat"

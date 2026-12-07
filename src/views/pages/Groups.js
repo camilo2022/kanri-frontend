@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import GroupsService from '../../services/groups.service'
 import List from './groups/List'
@@ -34,15 +34,20 @@ const Groups = () => {
     setView(newView)
   }
 
+  const fetchGroupsRequest = useRef(0)
+
   const fetchGroups = async (params) => {
+    const request = ++fetchGroupsRequest.current
     try {
       const response = await GroupsService.all(params)
+      if (request !== fetchGroupsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchGroupsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchGroupsRequest.current) setLoading(false)
     }
   }
 

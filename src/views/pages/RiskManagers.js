@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import RiskManagersService from '../../services/risk_managers.service'
 import List from './riskManagers/List'
@@ -37,15 +37,20 @@ const RiskManagers = () => {
     setView(newView)
   }
 
+  const fetchRiskManagersRequest = useRef(0)
+
   const fetchRiskManagers = async (params) => {
+    const request = ++fetchRiskManagersRequest.current
     try {
       const response = await RiskManagersService.all(params)
+      if (request !== fetchRiskManagersRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchRiskManagersRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchRiskManagersRequest.current) setLoading(false)
     }
   }
 

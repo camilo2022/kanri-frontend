@@ -1877,7 +1877,10 @@ const Show = ({
                         if (!item) return null
 
                         const isDefault = item.show_by_default === true
-                        const filterError = errors?.[`filters.${key}`]
+                        const filterError =
+                          errors?.[`filters.${key}`] ??
+                          errors?.[`filters.${key}.from`] ??
+                          errors?.[`filters.${key}.to`]
 
                         return (
                           <div key={key} className="col-12 col-md-3">

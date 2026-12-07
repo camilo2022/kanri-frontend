@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import CollectionsService from '../../services/collections.service'
 import List from './collections/List'
@@ -34,15 +34,20 @@ const Collections = () => {
     setView(newView)
   }
 
+  const fetchCollectionsRequest = useRef(0)
+
   const fetchCollections = async (params) => {
+    const request = ++fetchCollectionsRequest.current
     try {
       const response = await CollectionsService.all(params)
+      if (request !== fetchCollectionsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchCollectionsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchCollectionsRequest.current) setLoading(false)
     }
   }
 

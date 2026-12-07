@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import CompensationFundsService from '../../services/compensation_funds.service'
 import List from './compensationFunds/List'
@@ -34,15 +34,20 @@ const CompensationFunds = () => {
     setView(newView)
   }
 
+  const fetchCompensationFundsRequest = useRef(0)
+
   const fetchCompensationFunds = async (params) => {
+    const request = ++fetchCompensationFundsRequest.current
     try {
       const response = await CompensationFundsService.all(params)
+      if (request !== fetchCompensationFundsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchCompensationFundsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchCompensationFundsRequest.current) setLoading(false)
     }
   }
 

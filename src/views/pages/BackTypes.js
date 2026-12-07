@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import BackTypesService from '../../services/back_types.service'
 import List from './backTypes/List'
@@ -34,15 +34,20 @@ const BackTypes = () => {
     setView(newView)
   }
 
+  const fetchBackTypesRequest = useRef(0)
+
   const fetchBackTypes = async (params) => {
+    const request = ++fetchBackTypesRequest.current
     try {
       const response = await BackTypesService.all(params)
+      if (request !== fetchBackTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchBackTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchBackTypesRequest.current) setLoading(false)
     }
   }
 

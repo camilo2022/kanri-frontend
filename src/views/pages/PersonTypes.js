@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import PersonTypesService from '../../services/person_types.service'
 import List from './personTypes/List'
@@ -38,15 +38,20 @@ const PersonTypes = () => {
     setView(newView)
   }
 
+  const fetchPersonTypesRequest = useRef(0)
+
   const fetchPersonTypes = async (params) => {
+    const request = ++fetchPersonTypesRequest.current
     try {
       const response = await PersonTypesService.all(params)
+      if (request !== fetchPersonTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchPersonTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchPersonTypesRequest.current) setLoading(false)
     }
   }
 

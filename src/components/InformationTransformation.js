@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import Select from 'react-select'
 import { useRef } from 'react'
+import { revokePreview } from '@/utils/revokePreview'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
@@ -105,6 +106,9 @@ const InformationTransformation = ({
 
   const [photoDPreview, setPhotoDPreview] = useState(null)
   const [photoTPreview, setPhotoTPreview] = useState(null)
+
+  useEffect(() => () => revokePreview(photoDPreview?.preview), [photoDPreview?.preview])
+  useEffect(() => () => revokePreview(photoTPreview?.preview), [photoTPreview?.preview])
 
   const [showFullscreen, setShowFullscreen] = useState(false)
 
