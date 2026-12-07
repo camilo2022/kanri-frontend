@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import {
   CCard,
   CFormInput,
@@ -58,18 +58,21 @@ export const List = ({
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
     if (!technical_sheet) return
     const handler = setTimeout(() => {
+      const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
       technical_sheet &&
         Promise.resolve(fetchProductionOrders(technical_sheet?.id, currentParams)).finally(() => {
+          if (request !== searchRequest.current) return
           setSearched(currentParams.search)
           endSort(currentParams)
         })
-    }, 200)
+    }, 500)
 
     return () => clearTimeout(handler)
   }, [technical_sheet, params.page, params.per_page, params.column, params.dir, params.search])
@@ -329,15 +332,17 @@ export const List = ({
             >
               <ArrowLeftCircle size={16} /> Volver
             </CButton>
-            <CButton
-              variant="outline"
-              className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
-              disabled={!hasPermission(user_active, 'technical_sheets.production_orders.store')}
-              onClick={() => onChangeView({ name: 'create', title: 'Crear orden de producción' })}
-            >
-              <CirclePlus size={18} />
-              <span>Crear Orden</span>
-            </CButton>
+            {technical_sheet.status !== 'Pendiente' && (
+              <CButton
+                variant="outline"
+                className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
+                disabled={!hasPermission(user_active, 'technical_sheets.production_orders.store')}
+                onClick={() => onChangeView({ name: 'create', title: 'Crear orden de producción' })}
+              >
+                <CirclePlus size={18} />
+                <span>Crear Orden</span>
+              </CButton>
+            )}
           </div>
         </div>
         <div className="list-summary">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { CBadge, CCard, CFormInput, CSpinner } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
@@ -16,12 +16,15 @@ export const List = ({ data, loading, fetchNotificationTypes, onChangeView, erro
   const user_active = useSelector((state) => state.user)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      Promise.resolve(fetchNotificationTypes({ search: searchInput })).finally(() =>
-        setSearched(searchInput),
-      )
+      const request = ++searchRequest.current
+      Promise.resolve(fetchNotificationTypes({ search: searchInput })).finally(() => {
+        if (request !== searchRequest.current) return
+        setSearched(searchInput)
+      })
     }, 500)
 
     return () => clearTimeout(handler)
