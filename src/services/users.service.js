@@ -21,7 +21,6 @@ const store = async (data) => {
     const response = await api.post(`/users/store`, data, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -70,7 +69,6 @@ const restore = async (id) => {
     const response = await api.patch(`/users/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

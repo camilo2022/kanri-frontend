@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import BloodTypesService from '../../services/blood_types.service'
 import List from './bloodTypes/List'
@@ -34,15 +34,20 @@ const BloodTypes = () => {
     setView(newView)
   }
 
+  const fetchBloodTypesRequest = useRef(0)
+
   const fetchBloodTypes = async (params) => {
+    const request = ++fetchBloodTypesRequest.current
     try {
       const response = await BloodTypesService.all(params)
+      if (request !== fetchBloodTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchBloodTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchBloodTypesRequest.current) setLoading(false)
     }
   }
 

@@ -146,7 +146,6 @@ const Subprocesses = ({ process }) => {
       setSubprocess(response.data.subprocess)
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error)
       throw error
     }

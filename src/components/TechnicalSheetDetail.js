@@ -437,7 +437,10 @@ export const TechnicalSheetDetail = ({
         title: 'Tipología asignada',
       })
     } catch (error) {
-      console.log(error)
+      Toast.fire({
+        icon: 'error',
+        title: 'No se pudo asignar la tipología. Inténtalo de nuevo.',
+      })
     }
   }
 

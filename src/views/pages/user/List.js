@@ -9,6 +9,7 @@ import {
   CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import ActionSlot from '@/components/ActionSlot'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -197,7 +198,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             onChangeView({ name: 'timeline', title: 'Historial de cambios', user: user })
           }
         />
-        {!user.deleted_at && (
+        <ActionSlot show={!user.deleted_at}>
           <AppTooltip content="Editar" placement="top">
             <button
               className="action-btn edit-btn"
@@ -210,8 +211,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               <Pencil size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
-        {!user.deleted_at && (
+        </ActionSlot>
+        <ActionSlot show={!user.deleted_at}>
           <AppTooltip content="Gestionar permisos" placement="top">
             <button
               className="action-btn gestion-btn"
@@ -230,8 +231,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               <ShieldCheck size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
-        {!user.deleted_at && (
+        </ActionSlot>
+        <ActionSlot show={!user.deleted_at}>
           <AppTooltip content="Gestionar producción" placement="top">
             <button
               className="action-btn show-btn"
@@ -250,8 +251,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               <ShieldCog size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
-        {user.deleted_at === null ? (
+        </ActionSlot>
+        <ActionSlot show={user.deleted_at === null}>
           <AppTooltip content="Desactivar" placement="top">
             <button
               className="action-btn delete-btn"
@@ -261,7 +262,8 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               <Trash2 size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        ) : (
+        </ActionSlot>
+        <ActionSlot show={user.deleted_at !== null}>
           <AppTooltip content="Activar" placement="top">
             <button
               className="action-btn restore-btn"
@@ -271,7 +273,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               <RotateCcw size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
-        )}
+        </ActionSlot>
       </div>
     ),
   }))

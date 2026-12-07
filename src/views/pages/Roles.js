@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import RoleService from '../../services/roles.service'
 import PermissionService from '../../services/permissions.service'
@@ -37,15 +37,20 @@ const Roles = () => {
     setView(newView)
   }
 
+  const fetchRolesRequest = useRef(0)
+
   const fetchRoles = async (params) => {
+    const request = ++fetchRolesRequest.current
     try {
       const response = await RoleService.all(params)
+      if (request !== fetchRolesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchRolesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchRolesRequest.current) setLoading(false)
     }
   }
 

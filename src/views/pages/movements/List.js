@@ -58,18 +58,6 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
   }, [params.page, params.per_page, params.column, params.dir, params.search, params.with_stock])
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setParams((prev) => ({
-        ...prev,
-        search: searchInput,
-        page: 1,
-      }))
-    }, 500)
-
-    return () => clearTimeout(handler)
-  }, [searchInput])
-
-  useEffect(() => {
     if (Object.keys(errors).length !== 0) {
       Toast.fire({
         icon: 'error',
@@ -413,7 +401,11 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
                 className="font-inter"
                 placeholder="Buscar movimiento..."
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
               />
               {searchInput !== searched && (
                 <CSpinner size="sm" className="list-header-search-spinner" />

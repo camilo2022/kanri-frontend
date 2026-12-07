@@ -20,6 +20,14 @@ import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollectio
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 
+export const reassignableProductsParams = (product, includeProductId = product?.id) => ({
+  original: true,
+  with_orders: true,
+  subcategory_id: product?.subcategory_id,
+  group_id: product?.trademark?.group?.[0]?.id,
+  include_product_id: includeProductId,
+})
+
 export const getReassignableOrders = (products, product, origin_production_order_id) => {
   const aux = new Map()
 
@@ -294,7 +302,10 @@ const ModalAddReassignmentCurve = ({
 
           setModalAddSpecification(false)
         } catch (error) {
-          console.log(error)
+          Toast.fire({
+            icon: 'error',
+            title: 'No se pudo aplicar la reasignación. Inténtalo de nuevo.',
+          })
         }
       } else {
         Toast.fire({

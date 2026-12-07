@@ -12,6 +12,7 @@ import CategoriesService from '../../services/categories.service'
 import SubcategoriesService from '../../services/subcategories.service'
 import BuildersService from '../../services/builders.service'
 import ProcessesService from '../../services/processes.service'
+import ErrorScreen from '@/components/ErrorScreen'
 
 const ManagementProduction = () => {
   const [errorsCreate, setErrorsCreate] = useState({})
@@ -38,6 +39,7 @@ const ManagementProduction = () => {
   const [workedProcesses, setWorkedProcesses] = useState([])
   const [readyReferences, setReadyReferences] = useState([])
   const lastRequest = useRef(0)
+  const [loadError, setLoadError] = useState(false)
 
   const fetchCollections = async (params) => {
     try {
@@ -113,6 +115,7 @@ const ManagementProduction = () => {
       setTrademarks(trademarks)
       if (!params?.search) setTrademarkTabs(trademarks)
     } catch (error) {
+      if (request !== lastRequest.current) return
       throw error
     }
   }
@@ -133,8 +136,12 @@ const ManagementProduction = () => {
 
   const fetchFabrics = async () => {
     try {
-      const aux = supplyTypes.find((item) => item.settings.paragraph === 'fabric').id || 218
-      const response = await SuppliesService.all(aux)
+      const fabricType = supplyTypes.find((item) => item.settings?.paragraph === 'fabric')
+      if (!fabricType) {
+        setFabrics({})
+        return
+      }
+      const response = await SuppliesService.all(fabricType.id)
       setFabrics(
         Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {
@@ -163,8 +170,12 @@ const ManagementProduction = () => {
 
   const fetchSuppliers = async () => {
     try {
-      const aux = supplierTypes.find((item) => item.settings.paragraph === 'production').id || 423
-      const response = await SuppliersService.all(aux)
+      const productionType = supplierTypes.find((item) => item.settings?.paragraph === 'production')
+      if (!productionType) {
+        setSuppliers({})
+        return
+      }
+      const response = await SuppliersService.all(productionType.id)
       setSuppliers(
         Array.isArray(response.data.suppliers)
           ? response.data.suppliers.reduce((acc, supplier) => {
@@ -182,9 +193,9 @@ const ManagementProduction = () => {
     }
   }
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (params) => {
     try {
-      const response = await ProductsService.all()
+      const response = await ProductsService.all(params)
       setProducts(response.data.products)
     } catch (error) {
       throw error
@@ -224,7 +235,6 @@ const ManagementProduction = () => {
       setErrorsCreate({})
       return response
     } catch (error) {
-      console.log(error)
       setErrorsCreate(error.errors)
       throw error
     }
@@ -288,24 +298,59 @@ const ManagementProduction = () => {
   }
 
   useEffect(() => {
-    fetchCollections()
-    fetchSupplyTypes({ in_production_order: 'true' })
-    fetchSupplierTypes({ in_production_order: 'true' })
-    fetchTrademarks()
-    fetchCategories()
-    fetchBuilders()
-    fetchProcesses({ in_production_order: true })
+    const loadInitial = async () => {
+      try {
+        await Promise.all([
+          fetchCollections(),
+          fetchSupplyTypes({ in_production_order: 'true' }),
+          fetchSupplierTypes({ in_production_order: 'true' }),
+          fetchTrademarks(),
+          fetchCategories(),
+          fetchBuilders(),
+          fetchProcesses({ in_production_order: true }),
+        ])
+      } catch (error) {
+        console.error('Error en la carga inicial:', error)
+        setLoadError(true)
+      }
+    }
+
+    loadInitial()
   }, [])
 
   useEffect(() => {
     if (!supplyTypes) return
-    fetchFabrics()
+
+    const loadFabrics = async () => {
+      try {
+        await fetchFabrics()
+      } catch (error) {
+        console.error('Error obteniendo telas:', error)
+        setLoadError(true)
+      }
+    }
+
+    loadFabrics()
   }, [supplyTypes])
 
   useEffect(() => {
     if (!supplierTypes) return
-    fetchSuppliers()
+
+    const loadSuppliers = async () => {
+      try {
+        await fetchSuppliers()
+      } catch (error) {
+        console.error('Error obteniendo proveedores:', error)
+        setLoadError(true)
+      }
+    }
+
+    loadSuppliers()
   }, [supplierTypes])
+
+  if (loadError) {
+    return <ErrorScreen code="500" />
+  }
 
   return (
     <div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CButton, CForm, CFormInput, CInputGroup, CInputGroupText, CSpinner } from '@coreui/react'
 import AuthService from '../../services/auth.service'
@@ -10,7 +10,7 @@ import { GoLock } from 'react-icons/go'
 import { FiArrowRight } from 'react-icons/fi'
 import logoB from '../../assets/brand/logo-b.png'
 import { useDispatch } from 'react-redux'
-import { setToken } from '../../utils/token'
+import { clearToken, setToken } from '../../utils/token'
 import { homePath } from '../../utils/homePath'
 
 const LoginWaves = () => (
@@ -27,6 +27,9 @@ const Login = () => {
   const [errors, setErrors] = useState([])
   const [showPassword, setShowPassword] = useState(false)
   const [signingIn, setSigningIn] = useState(false)
+  const redirect = useRef(null)
+
+  useEffect(() => () => clearTimeout(redirect.current), [])
 
   useEffect(() => {
     if (!sessionStorage.getItem('logout')) return
@@ -55,10 +58,11 @@ const Login = () => {
           icon: 'success',
           title: response.message,
         })
-        setTimeout(() => {
+        redirect.current = setTimeout(() => {
           navigate(homePath(user.data.user))
-        }, '2520')
+        }, 2520)
       } catch (error) {
+        clearToken()
         setSigningIn(false)
         setErrors(error.errors)
         if (!error.errors) {

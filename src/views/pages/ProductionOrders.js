@@ -50,6 +50,7 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
   useEffect(() => {
     if (!technical_sheet_id) return
     setProductionOrder(null)
+    setProducts(null)
     setTimeline({ audits: [], pagination: null })
     setLoading(true)
     setLoadingRolls(true)
@@ -130,8 +131,12 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
 
   const fetchFabrics = async () => {
     try {
-      const aux = supplyTypes.find((item) => item.name === 'TELA').id || 218
-      const response = await SuppliesService.all(aux)
+      const fabricType = supplyTypes.find((item) => item.settings?.paragraph === 'fabric')
+      if (!fabricType) {
+        setFabrics({})
+        return
+      }
+      const response = await SuppliesService.all(fabricType.id)
       setFabrics(
         Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {
@@ -170,23 +175,14 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
       const response = await PiecesService.all(params)
       setPieces(
         Array.isArray(response.data.pieces)
-          ? response.data.pieces.reduce(
-              (acc, piece) => {
-                acc[piece.id] = {
-                  label: piece.name,
-                  value: piece.id,
-                  data: piece,
-                }
-                return acc
-              },
-              {
-                [101]: {
-                  label: 'Prueba',
-                  value: 101,
-                  data: '',
-                },
-              },
-            )
+          ? response.data.pieces.reduce((acc, piece) => {
+              acc[piece.id] = {
+                label: piece.name,
+                value: piece.id,
+                data: piece,
+              }
+              return acc
+            }, {})
           : {},
       )
     } catch (error) {
@@ -209,9 +205,9 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
     }
   }
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (params) => {
     try {
-      const response = await ProductsService.all()
+      const response = await ProductsService.all(params)
       setProducts(response.data.products)
     } catch (error) {
       setErrors(error.error)
@@ -235,8 +231,12 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
 
   const fetchSuppliers = async () => {
     try {
-      const aux = supplierTypes.find((item) => item.settings.paragraph === 'production').id || 423
-      const response = await SuppliersService.all(aux)
+      const productionType = supplierTypes.find((item) => item.settings?.paragraph === 'production')
+      if (!productionType) {
+        setSuppliers({})
+        return
+      }
+      const response = await SuppliersService.all(productionType.id)
       setSuppliers(
         Array.isArray(response.data.suppliers)
           ? response.data.suppliers.reduce((acc, supplier) => {
@@ -309,7 +309,6 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
       setErrorsCreate({})
       return response
     } catch (error) {
-      console.log(error)
       setErrorsCreate(error.errors)
       throw error
     }

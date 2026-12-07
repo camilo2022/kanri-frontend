@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import AuditService from '../../services/audits.service'
 import ProductsService from '../../services/products.service'
@@ -57,16 +57,21 @@ const Products = () => {
     setView(newView)
   }
 
+  const fetchProductsRequest = useRef(0)
+
   const fetchProducts = async (params) => {
+    const request = ++fetchProductsRequest.current
     try {
       const response = await ProductsService.all(params)
+      if (request !== fetchProductsRequest.current) return
       setData(response.data)
       setStatus(response.data.status_technical_sheet)
     } catch (error) {
+      if (request !== fetchProductsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchProductsRequest.current) setLoading(false)
     }
   }
 

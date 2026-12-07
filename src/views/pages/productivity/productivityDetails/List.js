@@ -35,7 +35,7 @@ const efficiencyClass = (efficiency) =>
 const allSizes = (destinations) => {
   const sizes = new Map()
   ;(destinations ?? []).forEach((destination) =>
-    destination.sizes.forEach((size) => {
+    (destination.sizes ?? []).forEach((size) => {
       if (!sizes.has(size.size_id)) sizes.set(size.size_id, { id: size.size_id, name: size.name })
     }),
   )
@@ -116,9 +116,9 @@ const groupByReference = (details) =>
 const DetailRow = ({ detail, status, people }) => {
   const sizes = allSizes(detail.destinations)
   const quantity = (destination, sizeId) =>
-    destination.sizes.find((size) => size.size_id === sizeId)?.quantity
+    (destination.sizes ?? []).find((size) => size.size_id === sizeId)?.quantity
   const destinationTotal = (destination) =>
-    destination.sizes.reduce((total, size) => total + size.quantity, 0)
+    (destination.sizes ?? []).reduce((total, size) => total + size.quantity, 0)
   const sizeTotal = (sizeId) =>
     detail.destinations.reduce(
       (total, destination) => total + (quantity(destination, sizeId) ?? 0),

@@ -22,7 +22,7 @@ const user = async () => {
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
-      throw error.response.data
+      throw { ...error.response.data, status: error.response.status }
     }
     throw { message: 'Error desconocido' }
   }

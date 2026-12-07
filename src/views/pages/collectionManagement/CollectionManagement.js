@@ -28,6 +28,7 @@ import {
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
+import ErrorScreen from '@/components/ErrorScreen'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
 import PillRow from '@/components/PillRow'
@@ -230,6 +231,9 @@ export const CollectionManagement = ({
   const [modified, setModified] = useState({})
   const [validated, setValidated] = useState({})
   const [errors, setErrors] = useState({})
+  const collectionRequest = useRef(0)
+  const sheetsRequest = useRef(0)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
     if (!selectedCategory) return
@@ -237,12 +241,14 @@ export const CollectionManagement = ({
   }, [selectedCategory])
 
   useEffect(() => {
+    const request = ++collectionRequest.current
     if (!selected) return
 
     const getCollection = async () => {
       try {
         setLoadingCollection(true)
         const response = await CollectionManagementService.find(selected.value)
+        if (request !== collectionRequest.current) return
         setCollection(response.data.collection)
         const map = {}
 
@@ -268,8 +274,9 @@ export const CollectionManagement = ({
         setData(map)
       } catch (error) {
         console.error('Error obteniendo colecciones:', error)
+        if (request === collectionRequest.current) setLoadFailed(true)
       } finally {
-        setLoadingCollection(false)
+        if (request === collectionRequest.current) setLoadingCollection(false)
       }
     }
 
@@ -277,6 +284,7 @@ export const CollectionManagement = ({
   }, [selected])
 
   useEffect(() => {
+    const request = ++sheetsRequest.current
     if (!selectedCategory || !selectedBrand || !collection) return
     const brandId = selectedBrand.id
     const categoryId = selectedCategory.id
@@ -288,6 +296,7 @@ export const CollectionManagement = ({
           trademark_id: brandId,
           category_id: categoryId,
         })
+        if (request !== sheetsRequest.current) return
 
         const fetched = response.data.collection.technical_sheets.reduce((acc, aux) => {
           const subcategoryId = aux.product?.subcategory?.id
@@ -297,7 +306,8 @@ export const CollectionManagement = ({
             [aux.id]: {
               ...aux,
               supplies: aux.supplies.reduce((suppliesAcc, supply) => {
-                suppliesAcc[supply.supply_type[0].id] = supply
+                const supplyTypeId = supply.supply_type?.[0]?.id
+                if (supplyTypeId) suppliesAcc[supplyTypeId] = supply
                 return suppliesAcc
               }, {}),
               technical_sheet_details: aux.technical_sheet_details.reduce(
@@ -351,7 +361,7 @@ export const CollectionManagement = ({
       } catch (error) {
         console.error('Error obteniendo fichas técnicas:', error)
       } finally {
-        setLoadingSheets(false)
+        if (request === sheetsRequest.current) setLoadingSheets(false)
       }
     }
 
@@ -416,12 +426,6 @@ export const CollectionManagement = ({
                 id: sheet.id,
               },
             })
-            dispath({
-              type: 'REMOVE_ERRORS',
-              payload: {
-                id: sheet.id,
-              },
-            })
             setErrors((prev) => {
               const update = { ...prev }
               delete update[sheet.id]
@@ -441,7 +445,8 @@ export const CollectionManagement = ({
             setData((prev) => {
               const suppliesBySupplyType = result.data?.technical_sheet?.supplies?.reduce(
                 (suppliesAcc, supply) => {
-                  suppliesAcc[supply.supply_type[0].id] = supply
+                  const supplyTypeId = supply.supply_type?.[0]?.id
+                  if (supplyTypeId) suppliesAcc[supplyTypeId] = supply
                   return suppliesAcc
                 },
                 {},
@@ -457,7 +462,8 @@ export const CollectionManagement = ({
                 )
 
               const subcategoryId = sheet?.product?.subcategory?.id
-              const categoryId = sheet?.product?.subcategory?.category[0]?.id
+              const categoryId =
+                sheet?.product?.subcategory?.category?.[0]?.id ?? selectedCategory?.id
 
               return updateSheets(prev, selectedBrand.id, categoryId, subcategoryId, (sheets) => {
                 const rest = { ...sheets }
@@ -485,16 +491,12 @@ export const CollectionManagement = ({
               ...prev,
               [sheet.id]: true,
             }))
-            dispath({
-              type: 'ADD_ERRORS',
-              payload: {
-                id: sheet.id,
-                errors: result.error,
-              },
-            })
           }
         } catch (error) {
-          console.log('ERROR CAPTURADO', error)
+          Toast.fire({
+            icon: 'error',
+            title: 'No se pudo validar la ficha técnica. Inténtalo de nuevo.',
+          })
         }
       }
 
@@ -539,6 +541,15 @@ export const CollectionManagement = ({
     [subcategories, selectedSubcategory],
   )
 
+  const resetWork = () => {
+    setErrors({})
+    setValidated({})
+    setModified({})
+    dispath({
+      type: 'DELETE_TECHNICAL_SHEETS',
+    })
+  }
+
   const changeCollection = async () => {
     const result = await Swal.fire({
       title: 'Cambiar Colección',
@@ -566,14 +577,7 @@ export const CollectionManagement = ({
     setSelectedBrand(null)
     setSelectedCategory(null)
     setSelectedSubcategory(null)
-    setErrors({})
-    dispath({
-      type: 'DELETE_ERRORS',
-    })
-    dispath({
-      type: 'DELETE_TECHNICAL_SHEETS',
-    })
-    setModified({})
+    resetWork()
   }
 
   const garmentTypesMap = useMemo(() => {
@@ -677,6 +681,10 @@ export const CollectionManagement = ({
     setSubcategoryModalOpen(false)
   }, [selectedNewSubcategory, selectedBrand, selectedCategory, collection, processes])
 
+  if (loadFailed) {
+    return <ErrorScreen code="500" />
+  }
+
   if (!Array.isArray(collections)) {
     return <ManagementSkeleton />
   }
@@ -731,7 +739,10 @@ export const CollectionManagement = ({
                 noOptionsMessage={noOptions('colecciones')}
                 options={collections}
                 value={selected}
-                onChange={setSelected}
+                onChange={(option) => {
+                  resetWork()
+                  setSelected(option)
+                }}
                 placeholder="Seleccionar colección..."
                 isSearchable
                 styles={selectStyles}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import PeopleService from '../../services/people.service'
 import GenderService from '../../services/gender.service'
@@ -75,15 +75,20 @@ const People = () => {
     dispatch({ type: 'set', action: newView.title })
   }
 
+  const fetchPeopleRequest = useRef(0)
+
   const fetchPeople = async (params) => {
+    const request = ++fetchPeopleRequest.current
     try {
       const response = await PeopleService.all(params)
+      if (request !== fetchPeopleRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchPeopleRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchPeopleRequest.current) setLoading(false)
     }
   }
 
@@ -93,7 +98,6 @@ const People = () => {
       setErrors({})
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error.errors)
       throw error
     }

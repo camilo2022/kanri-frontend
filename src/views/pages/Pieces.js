@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import PiecesService from '../../services/pieces.service'
 import List from './pieces/List'
@@ -34,15 +34,20 @@ const Pieces = () => {
     setView(newView)
   }
 
+  const fetchPiecesRequest = useRef(0)
+
   const fetchPieces = async (params) => {
+    const request = ++fetchPiecesRequest.current
     try {
       const response = await PiecesService.all(params)
+      if (request !== fetchPiecesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchPiecesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchPiecesRequest.current) setLoading(false)
     }
   }
 

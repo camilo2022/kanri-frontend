@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import FileTypesService from '../../services/file_types.service'
 import List from './fileTypes/List'
@@ -38,15 +38,20 @@ const FileTypes = () => {
     setView(newView)
   }
 
+  const fetchFileTypesRequest = useRef(0)
+
   const fetchFileTypes = async (params) => {
+    const request = ++fetchFileTypesRequest.current
     try {
       const response = await FileTypesService.all(params)
+      if (request !== fetchFileTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchFileTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchFileTypesRequest.current) setLoading(false)
     }
   }
 

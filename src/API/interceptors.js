@@ -33,7 +33,7 @@ const setupInterceptors = (onServerError, onSaving, onSaveError) => {
     (error) => {
       finish(error.config)
       const serverFailed =
-        error.code !== 'ERR_CANCELED' && (!error.response || error.response.status >= 500)
+        error.code !== 'ERR_CANCELED' && (!error.response?.status || error.response.status >= 500)
       if (serverFailed && isSaving(error.config)) {
         onSaveError()
       } else if (

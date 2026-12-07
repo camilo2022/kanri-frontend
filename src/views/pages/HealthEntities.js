@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import HealthEntitiesService from '../../services/health_entities.service'
 import List from './healthEntities/List'
@@ -34,15 +34,20 @@ const HealtEntities = () => {
     setView(newView)
   }
 
+  const fetchHealtEntitiesRequest = useRef(0)
+
   const fetchHealtEntities = async (params) => {
+    const request = ++fetchHealtEntitiesRequest.current
     try {
       const response = await HealthEntitiesService.all(params)
+      if (request !== fetchHealtEntitiesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchHealtEntitiesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchHealtEntitiesRequest.current) setLoading(false)
     }
   }
 

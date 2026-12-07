@@ -69,7 +69,6 @@ const restore = async (id) => {
     const response = await api.patch(`/workflow/processes/restore/${id}`, {}, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -82,7 +81,6 @@ const setting = async (id, data) => {
     const response = await api.put(`/workflow/processes/setting/${id}`, data, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -95,7 +93,6 @@ const qr = async (id) => {
     const response = await api.get(`/workflow/processes/qr/${id}`, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

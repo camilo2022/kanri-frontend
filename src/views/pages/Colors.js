@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import ColorsService from '../../services/colors.service'
 import List from './colors/List'
@@ -34,15 +34,20 @@ const Colors = () => {
     setView(newView)
   }
 
+  const fetchColorsRequest = useRef(0)
+
   const fetchColors = async (params) => {
+    const request = ++fetchColorsRequest.current
     try {
       const response = await ColorsService.all(params)
+      if (request !== fetchColorsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchColorsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchColorsRequest.current) setLoading(false)
     }
   }
 

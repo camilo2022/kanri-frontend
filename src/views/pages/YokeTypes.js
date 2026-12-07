@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import YokeTypesService from '../../services/yoke_types.service'
 import List from './yokeTypes/List'
@@ -34,15 +34,20 @@ const YokeTypes = () => {
     setView(newView)
   }
 
+  const fetchYokeTypesRequest = useRef(0)
+
   const fetchYokeTypes = async (params) => {
+    const request = ++fetchYokeTypesRequest.current
     try {
       const response = await YokeTypesService.all(params)
+      if (request !== fetchYokeTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchYokeTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchYokeTypesRequest.current) setLoading(false)
     }
   }
 

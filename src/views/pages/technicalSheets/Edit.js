@@ -374,7 +374,6 @@ export const Edit = ({
       }))
     } catch (error) {
       delete loadingCatalogs.current[cacheKey]
-      console.log(error)
     }
   }
 

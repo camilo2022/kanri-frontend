@@ -3,11 +3,14 @@ import { CButton, CCard } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import { Images, ImageUp, ZoomIn, X, ImageMinus } from 'lucide-react'
 import LoadingImage from '@/components/LoadingImage'
+import { revokePreview } from '@/utils/revokePreview'
 
 const PreviewPopover = ({ image, original, field, updateSheetField, isLocked }) => {
   const [open, setOpen] = useState(false)
   const popoverRef = useRef(null)
   const [preview, setPreview] = useState(null)
+
+  useEffect(() => () => revokePreview(preview), [preview])
   const buttonRef = useRef(null)
   const [position, setPosition] = useState({
     top: 0,

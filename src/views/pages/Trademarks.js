@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import TrademarksService from '../../services/trademarks.service'
 import GroupsService from '../../services/groups.service'
@@ -52,15 +52,20 @@ const Trademarks = () => {
     setView(newView)
   }
 
+  const fetchTrademarksRequest = useRef(0)
+
   const fetchTrademarks = async (params) => {
+    const request = ++fetchTrademarksRequest.current
     try {
       const response = await TrademarksService.all(params)
+      if (request !== fetchTrademarksRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchTrademarksRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchTrademarksRequest.current) setLoading(false)
     }
   }
 
@@ -125,7 +130,6 @@ const Trademarks = () => {
       setTrademark(response.data.trademark)
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error)
       throw error
     }
@@ -149,7 +153,6 @@ const Trademarks = () => {
       const response = await SizesService.all(params)
       setSizes(response.data)
     } catch (error) {
-      console.log(error)
       setErrors(error)
     } finally {
       setLoadingSizes(false)

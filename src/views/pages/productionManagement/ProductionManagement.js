@@ -20,6 +20,7 @@ import {
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import ManagementSkeleton from '@/components/ManagementSkeleton'
+import ErrorScreen from '@/components/ErrorScreen'
 import CollectionSkeleton from '@/components/CollectionSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
 import PillRow from '@/components/PillRow'
@@ -345,6 +346,7 @@ export const ProductionManagement = ({
   const [loadingSheets, setLoadingSheets] = useState(false)
   const loadedSheets = useRef({ trademarks: null, key: null })
   const sheetsRequest = useRef(0)
+  const [loadFailed, setLoadFailed] = useState(false)
   const searched = useRef('')
   const [panel, setPanel] = useState(null)
   const toggleReady = useCallback((open) => setPanel(open ? 'ready' : null), [])
@@ -741,7 +743,9 @@ export const ProductionManagement = ({
 
     setSearch('')
     searched.current = ''
-    findCollection(selectedCollection.value).finally(() => setLoadedSearch(''))
+    findCollection(selectedCollection.value)
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoadedSearch(''))
   }, [selectedCollection])
 
   useEffect(() => {
@@ -855,6 +859,15 @@ export const ProductionManagement = ({
     categorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory?.id) ??
     (loadedSearch ? categorySubcategories[0] : null)
 
+  const resetWork = () => {
+    setProductionChanges({})
+    setProductionReassignments({})
+    setProductionOriginReassignments({})
+    setHasReassignment({})
+    setErrors({})
+    setValidated({})
+  }
+
   const changeCollection = async () => {
     const result = await Swal.fire({
       title: 'Cambiar Colección',
@@ -878,6 +891,7 @@ export const ProductionManagement = ({
       return false
     }
 
+    resetWork()
     setSearch('')
     searched.current = ''
     setPanel(null)
@@ -1298,6 +1312,10 @@ export const ProductionManagement = ({
     }
   }
 
+  if (loadFailed) {
+    return <ErrorScreen code="500" />
+  }
+
   if (!Array.isArray(collections)) {
     return <ManagementSkeleton />
   }
@@ -1331,7 +1349,10 @@ export const ProductionManagement = ({
                 noOptionsMessage={noOptions('colecciones')}
                 options={collections}
                 value={selectedCollection}
-                onChange={setSelectedCollection}
+                onChange={(option) => {
+                  resetWork()
+                  setSelectedCollection(option)
+                }}
                 placeholder="Seleccionar colección..."
                 isSearchable
                 styles={selectStyles}

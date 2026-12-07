@@ -24,7 +24,7 @@ const percent = (value) =>
   value === null || value === undefined ? '—' : `${formatNumber(value)} %`
 
 const GoalCard = ({ goal, final }) => {
-  const top = Math.max(goal.total, goal.produced, 1)
+  const top = Math.max(Number(goal.total) || 0, Number(goal.produced) || 0, 1)
   const reached = goal.total > 0 ? Math.round((goal.produced / goal.total) * 1000) / 10 : null
   const pace = goal.produced - goal.expected
   const tone = reached >= 100 ? 'good' : reached >= 90 ? 'near' : 'far'
@@ -515,7 +515,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
               </span>
             </div>
           </div>
-          {active.key === 'general' && goal && (
+          {active.key === 'general' && goal?.total > 0 && (
             <GoalCard
               key={`${shift.id}-${goal.total}`}
               goal={goal}

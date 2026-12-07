@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import BootTypesService from '../../services/boot_types.service'
 import List from './bootTypes/List'
@@ -34,15 +34,20 @@ const BootTypes = () => {
     setView(newView)
   }
 
+  const fetchBootTypesRequest = useRef(0)
+
   const fetchBootTypes = async (params) => {
+    const request = ++fetchBootTypesRequest.current
     try {
       const response = await BootTypesService.all(params)
+      if (request !== fetchBootTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchBootTypesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchBootTypesRequest.current) setLoading(false)
     }
   }
 

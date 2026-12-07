@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import PensionFundsService from '../../services/pension_funds.service'
 import List from './pensionFunds/List'
@@ -34,15 +34,20 @@ const PensionFunds = () => {
     setView(newView)
   }
 
+  const fetchPensionFundsRequest = useRef(0)
+
   const fetchPensionFunds = async (params) => {
+    const request = ++fetchPensionFundsRequest.current
     try {
       const response = await PensionFundsService.all(params)
+      if (request !== fetchPensionFundsRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchPensionFundsRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchPensionFundsRequest.current) setLoading(false)
     }
   }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import BanksService from '../../services/banks.service'
 import AccountTypesService from '../../services/account_types.service'
@@ -36,15 +36,20 @@ const Banks = () => {
     setView(newView)
   }
 
+  const fetchBanksRequest = useRef(0)
+
   const fetchBanks = async (params) => {
+    const request = ++fetchBanksRequest.current
     try {
       const response = await BanksService.all(params)
+      if (request !== fetchBanksRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchBanksRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchBanksRequest.current) setLoading(false)
     }
   }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import ProductivityPage from './productivity/Productivity'
@@ -136,12 +136,17 @@ const Productivity = () => {
     }
   }
 
+  const allRequest = useRef(0)
+
   const all = async (params) => {
+    const request = ++allRequest.current
     try {
       const response = await ProductivityService.all(params)
+      if (request !== allRequest.current) return
       setData(response.data)
       setFilterErrors({})
     } catch (error) {
+      if (request !== allRequest.current) return
       setFilterErrors(error.errors ?? {})
       if (error.errors) setData((prev) => prev && { ...prev, productivities: [] })
       else {
@@ -150,7 +155,7 @@ const Productivity = () => {
       }
       throw error
     } finally {
-      setLoading(false)
+      if (request === allRequest.current) setLoading(false)
     }
   }
 
@@ -188,7 +193,6 @@ const Productivity = () => {
       setErrors({})
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error.errors)
       throw error
     }

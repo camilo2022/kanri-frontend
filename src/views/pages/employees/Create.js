@@ -29,6 +29,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import nextDay from '@/utils/nextDay'
 import noOptions from '@/utils/noOptions'
 
 const workstationOptions = (processes) =>
@@ -328,17 +329,7 @@ const Create = ({
             type="date"
             name="end_date"
             disabled={!formData.start_date}
-            min={
-              formData.start_date
-                ? new Date(
-                    new Date(formData.start_date).setDate(
-                      new Date(formData.start_date).getDate() + 1,
-                    ),
-                  )
-                    .toISOString()
-                    .split('T')[0]
-                : ''
-            }
+            min={formData.start_date ? nextDay(formData.start_date) : ''}
             value={formData.end_date}
             onChange={handleChange}
             invalid={!!errorsOf('end_date')}

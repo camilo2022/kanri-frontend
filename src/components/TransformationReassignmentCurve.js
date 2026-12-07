@@ -26,6 +26,7 @@ import { useEffect, useMemo, useState } from 'react'
 import useModalPresence from '@/hooks/useModalPresence'
 import ModalAddReassignmentCurve, {
   getReassignableOrders,
+  reassignableProductsParams,
 } from '@/components/ModalAddReassignmentCurve'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Select from 'react-select'
@@ -169,7 +170,9 @@ const TransformationReassignmentCurve = ({
   )
 
   useEffect(() => {
-    if (!products) fetchProducts()
+    if (!products) {
+      fetchProducts(reassignableProductsParams(targetProduct, technical_sheet.product.id))
+    }
   }, [])
 
   const openReassignment = () => {

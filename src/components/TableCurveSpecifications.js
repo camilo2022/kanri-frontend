@@ -30,7 +30,9 @@ import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
-import ModalAddReassignmentCurve from '@/components/ModalAddReassignmentCurve'
+import ModalAddReassignmentCurve, {
+  reassignableProductsParams,
+} from '@/components/ModalAddReassignmentCurve'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 
@@ -88,7 +90,7 @@ const TableCurveSpecifications = ({
   const loadReferences = async () => {
     if (products) return
     try {
-      await fetchProducts()
+      await fetchProducts(reassignableProductsParams(product))
     } catch (error) {
       console.error(error)
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import RulesService from '../../services/rules.service'
 import ProcessesService from '../../services/processes.service'
@@ -49,17 +49,22 @@ const Rules = () => {
     setView(newView)
   }
 
+  const fetchRulesRequest = useRef(0)
+
   const fetchRules = async (params) => {
+    const request = ++fetchRulesRequest.current
     try {
       const response = await RulesService.all(params)
+      if (request !== fetchRulesRequest.current) return
       setData(response.data)
       setItem(response.data.item)
       setModels(response.data.model_types)
     } catch (error) {
+      if (request !== fetchRulesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchRulesRequest.current) setLoading(false)
     }
   }
 
@@ -84,16 +89,21 @@ const Rules = () => {
     }
   }
 
+  const fetchProcessesRequest = useRef(0)
+
   const fetchProcesses = async (params) => {
+    const request = ++fetchProcessesRequest.current
     try {
       const response = await ProcessesService.all(params)
+      if (request !== fetchProcessesRequest.current) return
       setData(response.data)
       setProcesses(response.data.processes)
     } catch (error) {
+      if (request !== fetchProcessesRequest.current) return
       setErrors(error.error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchProcessesRequest.current) setLoading(false)
     }
   }
 

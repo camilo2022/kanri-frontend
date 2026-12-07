@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import NotificationTypesService from '../../services/notification_types.service'
 import CatalogsService from '../../services/catalogs.service'
@@ -44,15 +44,20 @@ const NotificationTypes = () => {
     setView(newView)
   }
 
+  const fetchNotificationTypesRequest = useRef(0)
+
   const fetchNotificationTypes = async (params) => {
+    const request = ++fetchNotificationTypesRequest.current
     try {
       const response = await NotificationTypesService.all(params)
+      if (request !== fetchNotificationTypesRequest.current) return
       setData(response.data)
     } catch (error) {
+      if (request !== fetchNotificationTypesRequest.current) return
       setErrors(error)
       throw error
     } finally {
-      setLoading(false)
+      if (request === fetchNotificationTypesRequest.current) setLoading(false)
     }
   }
 

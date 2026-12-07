@@ -19,6 +19,12 @@ api.interceptors.response.use(
     ) {
       data.error = { message: Object.values(data.errors ?? {}).flat()[0] ?? data.message }
     }
+    if (error.code !== 'ERR_CANCELED' && (!data || typeof data !== 'object')) {
+      const message = error.response
+        ? 'El servidor no respondió. Inténtalo de nuevo en unos segundos.'
+        : 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+      error.response = { ...error.response, data: { message, error: { message }, offline: true } }
+    }
     return Promise.reject(error)
   },
 )

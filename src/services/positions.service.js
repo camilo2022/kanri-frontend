@@ -119,7 +119,6 @@ const restore = async (id) => {
     )
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

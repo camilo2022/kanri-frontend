@@ -379,7 +379,6 @@ export const Create = ({
       }))
     } catch (error) {
       delete loadingCatalogs.current[cacheKey]
-      console.log(error)
     }
   }
 
@@ -577,7 +576,6 @@ export const Create = ({
             onChangeView({ name: 'back', title: 'Listar Productos' })
           }, 2510)*/
         } catch (error) {
-          console.log(error)
           setValidated(true)
         }
       } else {

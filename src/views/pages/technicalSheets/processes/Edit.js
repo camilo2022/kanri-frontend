@@ -332,7 +332,6 @@ export const EditProcess = ({
       }))
     } catch (error) {
       delete loadingCatalogs.current[cacheKey]
-      console.log(error)
     }
   }
 
@@ -446,7 +445,6 @@ export const EditProcess = ({
           })
           onChangeView({ name: 'back', title: 'Listar Productos' })
         } catch (error) {
-          console.log(error)
           setValidated(true)
         }
       } else {

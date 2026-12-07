@@ -77,7 +77,6 @@ const restore = async (id) => {
     )
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -94,7 +93,6 @@ const setting = async (id, data) => {
     )
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }
@@ -107,7 +105,6 @@ const qr = async (id) => {
     const response = await api.get(`/workflow/processes/subprocesses/qr/${id}`, getConfig())
     return response.data
   } catch (error) {
-    console.log(error)
     if (error.response && error.response.data) {
       throw error.response.data
     }

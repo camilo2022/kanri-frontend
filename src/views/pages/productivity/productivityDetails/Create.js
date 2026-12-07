@@ -1067,7 +1067,8 @@ const Create = ({
       (productivityDetail.counts_at_finish
         ? (productivityDetail.destinations ?? []).reduce(
             (total, destination) =>
-              total + destination.sizes.reduce((sum, size) => sum + Number(size.quantity || 0), 0),
+              total +
+              (destination.sizes ?? []).reduce((sum, size) => sum + Number(size.quantity || 0), 0),
             0,
           )
         : undefined))

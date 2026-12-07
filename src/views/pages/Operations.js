@@ -141,7 +141,6 @@ const Operations = ({ subprocess }) => {
       setOperation(response.data.operation)
       return response
     } catch (error) {
-      console.log(error)
       setErrors(error)
       throw error
     }

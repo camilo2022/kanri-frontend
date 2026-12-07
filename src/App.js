@@ -16,6 +16,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Route, Routes, Navigate, useParams } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
 import ErrorScreen from './components/ErrorScreen'
 import { useSelector } from 'react-redux'
 import PrivateRoute from './PrivateRoute'
@@ -24,7 +25,7 @@ import { useDispatch } from 'react-redux'
 import { CSpinner, useColorModes } from '@coreui/react'
 import './scss/style.scss'
 import { homePath } from './utils/homePath'
-import { getToken } from './utils/token'
+import { clearToken, getToken } from './utils/token'
 
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -61,27 +62,41 @@ const App = () => {
   const storedTheme = useSelector((state) => state.theme)
   const token = getToken()
   const [valid, setValid] = useState(null)
+  const [failure, setFailure] = useState(null)
   const dispatch = useDispatch()
   const user = useSelector((state) => state.user)
 
   useEffect(() => {
     const checkToken = async () => {
-      try {
-        const res = await AuthService.user()
-        dispatch({
-          type: 'set',
-          user: res.data.user,
-          navegation: res.data.navegation,
-        })
-        setValid(true)
-      } catch (err) {
-        setValid(false)
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await AuthService.user()
+          dispatch({
+            type: 'set',
+            user: res.data.user,
+            navegation: res.data.navegation,
+          })
+          setValid(true)
+          return
+        } catch (err) {
+          if (err?.status === 401) {
+            clearToken()
+            setValid(false)
+            return
+          }
+          const transient = !err?.status || [408, 429].includes(err.status) || err.status >= 500
+          if (!transient || attempt === 3) {
+            setFailure([408, 429].includes(err?.status) ? err.status : 500)
+            setValid(false)
+            return
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+        }
       }
     }
     checkToken()
-    const urlParams = new URLSearchParams(window.location.href.split('?')[1])
-    const theme = urlParams.get('theme') && urlParams.get('theme').match(/^[A-Za-z0-9\s]+/)[0]
-    if (theme) {
+    const theme = new URLSearchParams(window.location.search).get('theme')
+    if (['light', 'dark', 'auto'].includes(theme)) {
       setColorMode(theme)
     }
 
@@ -100,19 +115,25 @@ const App = () => {
     )
   }
 
+  if (failure) {
+    return <ErrorScreen code={failure} />
+  }
+
   return (
-    <Routes>
-      {import.meta.env.DEV && <Route path="/errores/:code" element={<ErrorPreview />} />}
-      <Route path="/" element={token && valid ? <Navigate to={homePath(user)} /> : <Login />} />
-      <Route
-        path="/*"
-        element={
-          <PrivateRoute>
-            <DefaultLayout />
-          </PrivateRoute>
-        }
-      />
-    </Routes>
+    <ErrorBoundary>
+      <Routes>
+        {import.meta.env.DEV && <Route path="/errores/:code" element={<ErrorPreview />} />}
+        <Route path="/" element={token && valid ? <Navigate to={homePath(user)} /> : <Login />} />
+        <Route
+          path="/*"
+          element={
+            <PrivateRoute>
+              <DefaultLayout />
+            </PrivateRoute>
+          }
+        />
+      </Routes>
+    </ErrorBoundary>
   )
 }
 

@@ -94,9 +94,9 @@ const Transformation = ({ product_id, action, production_order_id }) => {
     }
   }
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (params) => {
     try {
-      const response = await ProductsService.all()
+      const response = await ProductsService.all(params)
       setProducts(response.data.products)
     } catch (error) {
       setErrors(error.error)
@@ -150,7 +150,6 @@ const Transformation = ({ product_id, action, production_order_id }) => {
       )
       return response
     } catch (error) {
-      console.log(error)
       throw error
     }
   }

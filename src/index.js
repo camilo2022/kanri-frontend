@@ -3,6 +3,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import 'core-js'
 
+import './utils/safeSwal'
 import App from './App'
 import store from './store'
 

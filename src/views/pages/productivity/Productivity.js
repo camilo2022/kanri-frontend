@@ -185,8 +185,6 @@ export const Productivity = ({
     goal_hour: '',
     start_time: '',
     end_time: '',
-    break_start: '',
-    break_end: '',
   })
 
   // Turno que se está editando (null = crear). En curso solo se puede cambiar la hora de fin
@@ -200,8 +198,6 @@ export const Productivity = ({
       goal_hour: '',
       start_time: '',
       end_time: '',
-      break_start: '',
-      break_end: '',
     })
     setEditing(null)
     setValidated(false)
@@ -259,8 +255,6 @@ export const Productivity = ({
         goal_hour: shift.settings?.goal_hour ?? '',
         start_time: String(shift.start_time ?? '').slice(0, 5),
         end_time: String(shift.end_time ?? '').slice(0, 5),
-        break_start: String(shift.settings?.break?.start ?? '').slice(0, 5),
-        break_end: String(shift.settings?.break?.end ?? '').slice(0, 5),
       })
       setModalAddProgramation(true)
     } catch (error) {
@@ -345,9 +339,6 @@ export const Productivity = ({
           end_time: shiftForm.end_time,
           settings: {
             goal_hour: shiftForm.goal_hour || null,
-            ...(shiftForm.break_start || shiftForm.break_end
-              ? { break: { start: shiftForm.break_start, end: shiftForm.break_end } }
-              : {}),
           },
           model_type: 'App\\Models\\Process',
           model_id: process.id,
@@ -407,9 +398,6 @@ export const Productivity = ({
     setSelectedBrand(null)
     setSelectedCategory(null)
     setErrors({})
-    dispath({
-      type: 'DELETE_ERRORS',
-    })
     dispath({
       type: 'DELETE_TECHNICAL_SHEETS',
     })
@@ -948,14 +936,18 @@ export const Productivity = ({
                                 <td className="table-cell cell-width-160">
                                   <div className="d-flex align-items-center justify-content-center h-100">
                                     <span className="font-inter text-center table-input">
-                                      {`${row?.settings?.goal_hour} UNIDADES`}
+                                      {row?.settings?.goal_hour
+                                        ? `${row.settings.goal_hour} UNIDADES`
+                                        : '-'}
                                     </span>
                                   </div>
                                 </td>
                                 <td className="table-cell cell-width-160">
                                   <div className="d-flex align-items-center justify-content-center h-100">
                                     <span className="font-inter text-center table-input">
-                                      {`${formatNumber(row?.goal_day)} UNIDADES`}
+                                      {row?.goal_day
+                                        ? `${formatNumber(row.goal_day)} UNIDADES`
+                                        : '-'}
                                     </span>
                                   </div>
                                 </td>
@@ -1279,56 +1271,6 @@ export const Productivity = ({
                 </div>
               </CFormFeedback>
             </div>
-            <div className="col-6">
-              <label
-                className="form-label fw-semibold mb-1"
-                style={{ fontSize: '0.85rem', color: '#334155' }}
-              >
-                Inicio del descanso (opcional)
-              </label>
-              <CFormInput
-                type="time"
-                value={shiftForm.break_start}
-                onChange={(e) => setShiftForm({ ...shiftForm, break_start: e.target.value })}
-                disabled={onlyEndTime}
-                className="input-custom"
-                style={{ fontSize: '0.83rem' }}
-                invalid={errors?.['settings.break.start']}
-              />
-              <CFormFeedback invalid>
-                {errors?.['settings.break.start']?.map((error, i) => (
-                  <div key={i} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter fw-lighter">{error}</small>
-                  </div>
-                ))}
-              </CFormFeedback>
-            </div>
-            <div className="col-6">
-              <label
-                className="form-label fw-semibold mb-1"
-                style={{ fontSize: '0.85rem', color: '#334155' }}
-              >
-                Fin del descanso (opcional)
-              </label>
-              <CFormInput
-                type="time"
-                value={shiftForm.break_end}
-                onChange={(e) => setShiftForm({ ...shiftForm, break_end: e.target.value })}
-                disabled={onlyEndTime}
-                className="input-custom"
-                style={{ fontSize: '0.83rem' }}
-                invalid={errors?.['settings.break.end']}
-              />
-              <CFormFeedback invalid>
-                {errors?.['settings.break.end']?.map((error, i) => (
-                  <div key={i} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter fw-lighter">{error}</small>
-                  </div>
-                ))}
-              </CFormFeedback>
-            </div>
           </div>
         </CModalBody>
         <CModalFooter style={{ borderTop: '1px solid #E2E8F0', gap: '8px' }}>
@@ -1347,7 +1289,6 @@ export const Productivity = ({
             disabled={Object.entries(shiftForm).some(
               ([key, value]) =>
                 !value &&
-                !key.startsWith('break_') &&
                 (key !== 'goal_hour' || process?.settings?.productivity_measurement === 'lots'),
             )}
             onClick={handleSubmit}

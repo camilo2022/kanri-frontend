@@ -48,18 +48,21 @@ const ManagementCollectionTechnicalSheet = ({
 
   const tableRef = useRef(null)
 
-  const handleOpenModal = useCallback((sheet) => {
-    setSelectedSheet(sheet)
+  const handleOpenModal = useCallback(
+    (sheet) => {
+      setSelectedSheet(sheet)
 
-    setInf({
-      collection: sheet?.collection,
-      trademark: sheet?.product?.trademark,
-      category: sheet?.product?.subcategory?.category[0],
-      subcategory: sheet?.product?.subcategory,
-    })
+      setInf({
+        collection: sheet?.collection,
+        trademark: sheet?.product?.trademark,
+        category: sheet?.product?.subcategory?.category?.[0] ?? category,
+        subcategory: sheet?.product?.subcategory,
+      })
 
-    setRechangeModal(true)
-  }, [])
+      setRechangeModal(true)
+    },
+    [category],
+  )
 
   useEffect(() => {
     if (!inf) return
@@ -93,16 +96,15 @@ const ManagementCollectionTechnicalSheet = ({
       const newData = structuredClone(prev)
 
       const trademarkAuxSelf = newData[selectedSheet.product.trademark.id]
-      const categoryAuxSelf =
-        trademarkAuxSelf.categories[selectedSheet.product.subcategory.category[0].id]
+      const categoryAuxSelf = trademarkAuxSelf.categories[category.id]
       const subcategoryAuxSelf = categoryAuxSelf.subcategories[selectedSheet.product.subcategory.id]
       const technicalSheetsAuxSelf = subcategoryAuxSelf.technical_sheets
 
       const { [selectedSheet.id]: deleted, ...restTechnicalSheets } = technicalSheetsAuxSelf
 
-      newData[trademark.id].categories[
-        selectedSheet.product.subcategory.category[0].id
-      ].subcategories[selectedSheet.product.subcategory.id].technical_sheets = restTechnicalSheets
+      newData[trademark.id].categories[category.id].subcategories[
+        selectedSheet.product.subcategory.id
+      ].technical_sheets = restTechnicalSheets
 
       const trademarkAux = newData[inf.trademark.id]
       const categoryAux = trademarkAux.categories[inf.category.id]
