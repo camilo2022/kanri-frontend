@@ -314,7 +314,12 @@ const TableDinamicTechnicalSheet = ({
                                   }
                                 })
 
-                      const isParamReady = !field.param || !!value?.[modelParam]
+                      const optionsLoaded =
+                        field.type !== 'selectdinamic' ||
+                        catalogsData?.[
+                          field.param ? `${field.model}_${dependencyValue}` : field.model
+                        ] !== undefined
+                      const isParamReady = (!field.param || !!value?.[modelParam]) && optionsLoaded
 
                       const modelDepend = Object.values(models).find(
                         (model) => model.field === field.depend,

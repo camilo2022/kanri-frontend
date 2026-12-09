@@ -13,11 +13,17 @@ const innerOf = (id, processes) => {
   return Object.values(subprocess?.operations ?? {})
 }
 
+const withStatus = (detail, status) => ({
+  ...detail,
+  status,
+  ...(detail?.status === 'Aprobado' && status !== 'Aprobado' ? { reopened: true } : {}),
+})
+
 export const inheritStatus = (details, id, status, processes) =>
   innerOf(id, processes).reduce(
     (next, model) =>
-      details[model.id] ? { ...next, [model.id]: { ...details[model.id], status } } : next,
-    { ...details, [id]: { ...details[id], status } },
+      details[model.id] ? { ...next, [model.id]: withStatus(details[model.id], status) } : next,
+    { ...details, [id]: withStatus(details[id], status) },
   )
 
 export const isAutomatic = (subprocess) => !subprocess?.settings?.in_technical_sheet
