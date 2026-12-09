@@ -305,6 +305,7 @@ const BrandRow = ({
 }
 
 export const ProductionManagement = ({
+  linked_view,
   collection,
   collections,
   setCollection,
@@ -746,6 +747,26 @@ export const ProductionManagement = ({
       }
     })
   }, [])
+
+  const pendingLinkedSearch = useRef('')
+
+  useEffect(() => {
+    if (!linked_view || !Array.isArray(collections)) return
+    const option = collections.find((item) => item.value === linked_view.collection_id)
+    if (!option) return
+    if (selectedCollection?.value === option.value) {
+      setSearch(linked_view.search)
+      return
+    }
+    pendingLinkedSearch.current = linked_view.search
+    setSelectedCollection(option)
+  }, [linked_view, collections])
+
+  useEffect(() => {
+    if (!collection || !pendingLinkedSearch.current) return
+    setSearch(pendingLinkedSearch.current)
+    pendingLinkedSearch.current = ''
+  }, [collection])
 
   useEffect(() => {
     if (!selectedCollection) return
