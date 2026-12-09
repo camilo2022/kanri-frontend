@@ -183,6 +183,13 @@
     color: var(--kanri-warning-dark) !important;
   }
 
+  .td-button-reasigned:disabled,
+  .td-button-reasigned:disabled:hover {
+    background-color: var(--kanri-gray-100) !important;
+    color: var(--kanri-gray-400) !important;
+    border-color: var(--kanri-gray-200) !important;
+  }
+
   // Estados de los movimientos: rechazado (rosa) y cancelado (naranja)
   .process-declined {
     background-color: var(--kanri-red-wash) !important;
@@ -2903,6 +2910,14 @@ json-container pre {
 .td-button-reasigned:hover {
   background: #fef3c7;
   color: #b45309;
+}
+
+.td-button-reasigned:disabled,
+.td-button-reasigned:disabled:hover {
+  background: var(--kanri-gray-100) !important;
+  color: var(--kanri-gray-400) !important;
+  border-color: var(--kanri-gray-200) !important;
+  cursor: not-allowed;
 }
 
 .td-button-reasigned-edit {
