@@ -1,6 +1,7 @@
 import api from '../../../API/api'
 import { getConfig } from '../../../axiosConfig'
-import React, { useEffect, useState, useMemo, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useState, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import {
   CCard,
   CSpinner,
@@ -235,6 +236,8 @@ const Show = ({
   const [pageLoading, setPageLoading] = useState(false)
 
   const filterMenuRef = useRef(null)
+  const filterButtonRef = useRef(null)
+  const [filterMenuPosition, setFilterMenuPosition] = useState(null)
 
   const catalogKey = (model, params) =>
     params ? `${model}?${new URLSearchParams(params).toString()}` : model
@@ -1048,7 +1051,8 @@ const Show = ({
       if (
         openFilterMenu &&
         filterMenuRef.current &&
-        !filterMenuRef.current.contains(event.target)
+        !filterMenuRef.current.contains(event.target) &&
+        !filterButtonRef.current?.contains(event.target)
       ) {
         setOpenFilterMenu(false)
       }
@@ -1058,6 +1062,35 @@ const Show = ({
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [openFilterMenu])
+
+  useLayoutEffect(() => {
+    if (!openFilterMenu) return
+
+    const placeFilterMenu = () => {
+      const box = filterButtonRef.current?.getBoundingClientRect()
+      if (!box) return
+
+      const below = window.innerHeight - box.bottom - 24
+      const above = box.top - 24
+      const opensUp = below < 280 && above > below
+
+      setFilterMenuPosition({
+        ...(opensUp
+          ? { bottom: window.innerHeight - box.top + 8, maxHeight: Math.max(160, above) }
+          : { top: box.bottom + 8, maxHeight: Math.max(160, below) }),
+        right: Math.max(16, window.innerWidth - box.right),
+      })
+    }
+
+    placeFilterMenu()
+    window.addEventListener('resize', placeFilterMenu)
+    window.addEventListener('scroll', placeFilterMenu, true)
+
+    return () => {
+      window.removeEventListener('resize', placeFilterMenu)
+      window.removeEventListener('scroll', placeFilterMenu, true)
     }
   }, [openFilterMenu])
 
@@ -1792,7 +1825,7 @@ const Show = ({
                       )}
                     </div>
 
-                    <div className="position-relative">
+                    <div className="position-relative" ref={filterButtonRef}>
                       <CButton
                         size="sm"
                         className="report-config-button d-flex align-items-center gap-2 px-3 py-1"
@@ -1807,66 +1840,79 @@ const Show = ({
                         <span className="report-filter-count">{visibleFilterKeys.length}</span>
                       </CButton>
 
-                      {openFilterMenu && (
-                        <div ref={filterMenuRef} className="report-filter-menu font-inter">
-                          <div className="report-filter-menu-header">
-                            <div className="d-flex align-items-center justify-content-between gap-2">
-                              <span className="report-filter-menu-title font-poppins">
-                                FILTROS DEL REPORTE
-                              </span>
-                              <span className="report-filter-menu-total">
-                                {visibleFilterKeys.length} de {filterMenu.total} en pantalla
-                              </span>
-                            </div>
-                            <div className="report-filter-search">
-                              <Search size={15} className="report-filter-search-icon" />
-                              <input
-                                type="text"
-                                value={filterSearch}
-                                onChange={(e) => setFilterSearch(e.target.value)}
-                                placeholder="Buscar filtro..."
-                                aria-label="Buscar filtro"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="report-filter-menu-body">
-                            {filterMenu.visible.length > 0 && (
-                              <>
-                                <div className="report-filter-section">EN PANTALLA</div>
-                                {filterMenu.visible.map((filter) => (
-                                  <FilterMenuRow
-                                    key={filter.key}
-                                    filter={filter}
-                                    active
-                                    onToggle={() => removeFilter(filter.key)}
-                                  />
-                                ))}
-                              </>
-                            )}
-                            {filterMenu.available.length > 0 && (
-                              <>
-                                <div className="report-filter-section">DISPONIBLES</div>
-                                {filterMenu.available.map((filter) => (
-                                  <FilterMenuRow
-                                    key={filter.key}
-                                    filter={filter}
-                                    active={false}
-                                    onToggle={() => addFilter(filter.key)}
-                                  />
-                                ))}
-                              </>
-                            )}
-                            {!filterMenu.visible.length && !filterMenu.available.length && (
-                              <div className="report-filter-empty">
-                                {filterSearch
-                                  ? `No hay filtros que coincidan con «${filterSearch}»`
-                                  : 'Este reporte no tiene filtros configurados'}
+                      {openFilterMenu &&
+                        filterMenuPosition &&
+                        createPortal(
+                          <div
+                            ref={filterMenuRef}
+                            className="report-filter-menu font-inter"
+                            style={{
+                              position: 'fixed',
+                              top: filterMenuPosition.top ?? 'auto',
+                              bottom: filterMenuPosition.bottom ?? 'auto',
+                              right: filterMenuPosition.right,
+                              maxHeight: filterMenuPosition.maxHeight,
+                            }}
+                          >
+                            <div className="report-filter-menu-header">
+                              <div className="d-flex align-items-center justify-content-between gap-2">
+                                <span className="report-filter-menu-title font-poppins">
+                                  FILTROS DEL REPORTE
+                                </span>
+                                <span className="report-filter-menu-total">
+                                  {visibleFilterKeys.length} de {filterMenu.total} en pantalla
+                                </span>
                               </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
+                              <div className="report-filter-search">
+                                <Search size={15} className="report-filter-search-icon" />
+                                <input
+                                  type="text"
+                                  value={filterSearch}
+                                  onChange={(e) => setFilterSearch(e.target.value)}
+                                  placeholder="Buscar filtro..."
+                                  aria-label="Buscar filtro"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="report-filter-menu-body">
+                              {filterMenu.visible.length > 0 && (
+                                <>
+                                  <div className="report-filter-section">EN PANTALLA</div>
+                                  {filterMenu.visible.map((filter) => (
+                                    <FilterMenuRow
+                                      key={filter.key}
+                                      filter={filter}
+                                      active
+                                      onToggle={() => removeFilter(filter.key)}
+                                    />
+                                  ))}
+                                </>
+                              )}
+                              {filterMenu.available.length > 0 && (
+                                <>
+                                  <div className="report-filter-section">DISPONIBLES</div>
+                                  {filterMenu.available.map((filter) => (
+                                    <FilterMenuRow
+                                      key={filter.key}
+                                      filter={filter}
+                                      active={false}
+                                      onToggle={() => addFilter(filter.key)}
+                                    />
+                                  ))}
+                                </>
+                              )}
+                              {!filterMenu.visible.length && !filterMenu.available.length && (
+                                <div className="report-filter-empty">
+                                  {filterSearch
+                                    ? `No hay filtros que coincidan con «${filterSearch}»`
+                                    : 'Este reporte no tiene filtros configurados'}
+                                </div>
+                              )}
+                            </div>
+                          </div>,
+                          document.body,
+                        )}
                     </div>
                   </div>
                   <div className="font-inter">
