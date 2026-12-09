@@ -32,7 +32,7 @@ const EVENTS = {
 const ORIGINS = {
   web: { label: 'Web', color: 'info' },
   mobile: { label: 'Móvil', color: 'success' },
-  mcp: { label: 'IA', color: 'primary' },
+  mcp: { label: 'MCP', color: 'primary' },
   api: { label: 'API', color: 'secondary' },
   system: { label: 'Sistema', color: 'dark' },
 }
