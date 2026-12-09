@@ -20,6 +20,7 @@ const ManagementProductionOrders = ({
   production_reassignments,
   productionOriginReassignments,
   aux_trademarks,
+  fetchTrademarks,
   errors_create,
   createProduct,
   getCurveActualized,
@@ -250,6 +251,7 @@ const ManagementProductionOrders = ({
               products={products}
               fetchProducts={fetchProducts}
               aux_trademarks={aux_trademarks}
+              fetchTrademarks={fetchTrademarks}
               errors_create={errors_create}
               createProduct={createProduct}
               getCurveActualized={getCurveActualized}
