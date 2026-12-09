@@ -853,6 +853,8 @@ const ProductionOrderRow = ({
   }
 
   const orderCancelled = formData.status === 'Cancelado'
+  const curveLocked = !!production_order.in_traceability
+  const curveLockedMessage = 'Esta referencia ya tiene trabajo: sus unidades no se pueden cambiar.'
   const cancelledMessage = 'Una orden cancelada no admite este cambio.'
 
   const unworkedOf = (process) =>
@@ -1775,7 +1777,8 @@ const ProductionOrderRow = ({
                         handleQuantityChange(destination, size.id, value)
                       }
                     }}
-                    disabled={!curveRow?.reference_id || is_reference_reasigned}
+                    disabled={!curveRow?.reference_id || is_reference_reasigned || curveLocked}
+                    title={curveLocked ? curveLockedMessage : undefined}
                   />
                 </td>
               )
@@ -1794,8 +1797,10 @@ const ProductionOrderRow = ({
                   step={1}
                   disabled={
                     is_reference_reasigned ||
+                    curveLocked ||
                     (!curveRow?.reference_id && !getDefaultReference(destination))
                   }
+                  title={curveLocked ? curveLockedMessage : undefined}
                   value={
                     editingTotal?.destination === destination
                       ? editingTotal.value

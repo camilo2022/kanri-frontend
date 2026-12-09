@@ -327,7 +327,7 @@ const TableCurveSpecifications = ({
             </span>
           </div>
           <div className="table-card-actions font-inter">
-            {!is_reasigned && (
+            {!is_reasigned && !production_order?.in_traceability && (
               <CButton
                 size="sm"
                 className="d-flex align-items-center gap-2 px-3 shadow-sm text-white fw-normal btn-reasignar-lote smooth-transition"
@@ -548,7 +548,12 @@ const TableCurveSpecifications = ({
                             handleChange(rowIndex, size.id, value)
                           }
                         }}
-                        disabled={!row.product_id}
+                        disabled={!row.product_id || !!production_order?.in_traceability}
+                        title={
+                          production_order?.in_traceability
+                            ? 'Esta referencia ya tiene trabajo: sus unidades no se pueden cambiar.'
+                            : undefined
+                        }
                       />
                     </td>
                   ))}
