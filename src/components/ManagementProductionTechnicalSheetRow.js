@@ -217,7 +217,11 @@ const ManagementProductionTechnicalSheetRow = ({
           />
         ))
       ) : (
-        <TechnicalSheetWithoutOrder technical_sheet={technical_sheet} sizes={sizes} />
+        <TechnicalSheetWithoutOrder
+          technical_sheet={technical_sheet}
+          sizes={sizes}
+          processes={processes}
+        />
       )}
     </>
   )
