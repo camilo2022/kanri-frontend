@@ -497,6 +497,7 @@ body {
 
 .action-slot {
   display: grid;
+  flex-shrink: 0;
   grid-template-columns: 0fr;
   margin-left: -0.5rem;
   opacity: 0;
