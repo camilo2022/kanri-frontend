@@ -852,6 +852,9 @@ const ProductionOrderRow = ({
     return processIds
   }
 
+  const orderCancelled = formData.status === 'Cancelado'
+  const cancelledMessage = 'Una orden cancelada no admite este cambio.'
+
   const unworkedOf = (process) =>
     formData.status !== 'Cancelado' &&
     unworked_dates?.find(
@@ -2127,12 +2130,15 @@ const ProductionOrderRow = ({
 
                 <td rowSpan={4} className="table-cell text-center align-middle">
                   <div className="d-flex align-items-center justify-content-center gap-2">
-                    <AppTooltip content="Cambiar lugar de producción" placement="top">
+                    <AppTooltip
+                      content={orderCancelled ? cancelledMessage : 'Cambiar lugar de producción'}
+                      placement="top"
+                    >
                       <button
                         type="button"
                         className="action-btn edit-btn"
                         onClick={handleOpenChangePlace}
-                        disabled={is_reference_reasigned}
+                        disabled={is_reference_reasigned || orderCancelled}
                       >
                         <div className="position-relative d-inline-flex">
                           <Package size={16} />
@@ -2150,11 +2156,15 @@ const ProductionOrderRow = ({
                       </button>
                     </AppTooltip>
 
-                    <AppTooltip content="Definir de Prioridad" placement="top">
+                    <AppTooltip
+                      content={orderCancelled ? cancelledMessage : 'Definir de Prioridad'}
+                      placement="top"
+                    >
                       <button
                         type="button"
                         className="action-btn restore-btn"
                         onClick={() => setOpenModalPriority(true)}
+                        disabled={orderCancelled}
                       >
                         <div className="position-relative d-inline-flex">
                           <OctagonAlert size={16} />
@@ -2184,11 +2194,24 @@ const ProductionOrderRow = ({
                         </>
                       ) : (
                         <>
-                          <AppTooltip content="Reasignar" placement="top">
+                          <AppTooltip
+                            content={
+                              orderCancelled
+                                ? cancelledMessage
+                                : production_order.in_traceability
+                                  ? 'Esta referencia ya tiene trazabilidad o productividad: sus unidades solo se pueden mover desde la trazabilidad.'
+                                  : 'Reasignar'
+                            }
+                            placement="top"
+                          >
                             <button
                               className="td-button-reasigned"
                               onClick={() => setOpenModalReasigned(true)}
-                              disabled={is_reference_reasigned}
+                              disabled={
+                                is_reference_reasigned ||
+                                orderCancelled ||
+                                !!production_order.in_traceability
+                              }
                             >
                               <ArrowRightLeft size={16} />
                             </button>
