@@ -126,7 +126,10 @@ export const List = ({
         </div>
       ),
       acciones: (
-        <div className="d-flex gap-2 justify-content-center">
+        <div
+          className="d-flex flex-nowrap gap-2 justify-content-center"
+          style={{ minWidth: 'max-content' }}
+        >
           <AuditTimelineButton
             permission="technical_sheets.production_orders.audit"
             disabled={!production_order.has_audits}
@@ -138,7 +141,7 @@ export const List = ({
               })
             }
           />
-          <div className="position-relative">
+          <div className="position-relative flex-shrink-0">
             <ActionSlot show={!production_order.deleted_at}>
               <AppTooltip content="Editar" placement="top">
                 <button
@@ -160,7 +163,7 @@ export const List = ({
               </AppTooltip>
             </ActionSlot>
           </div>
-          <div className="position-relative">
+          <div className="position-relative flex-shrink-0">
             <ActionSlot show={!production_order.deleted_at && production_order.uuid}>
               <AppTooltip content="Descargar orden de producción" placement="top">
                 <button
@@ -176,7 +179,7 @@ export const List = ({
               </AppTooltip>
             </ActionSlot>
           </div>
-          <div className="position-relative">
+          <div className="position-relative flex-shrink-0">
             <ActionSlot show={!production_order.deleted_at && production_order.uuid}>
               <AppTooltip content="Descargar ficha técnica" placement="top">
                 <button
@@ -192,7 +195,7 @@ export const List = ({
               </AppTooltip>
             </ActionSlot>
           </div>
-          <div className="position-relative">
+          <div className="position-relative flex-shrink-0">
             <ActionSlot show={!production_order.deleted_at}>
               <AppTooltip content="Ver productividad" placement="top">
                 <button
