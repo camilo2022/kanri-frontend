@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import MovementsService from '../../services/movements.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import List from './movements/List'
@@ -61,6 +62,15 @@ const Movements = () => {
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
   }
+
+  const [searchParams, setSearchParams] = useSearchParams()
+  const movementParam = searchParams.get('movement')
+
+  useEffect(() => {
+    if (!movementParam) return
+    changeView({ name: 'show', title: 'Visualizar Movimiento', movement: { id: movementParam } })
+    setSearchParams({}, { replace: true })
+  }, [movementParam])
 
   const fetchMovementsRequest = useRef(0)
 

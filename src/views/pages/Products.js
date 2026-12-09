@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import AuditService from '../../services/audits.service'
 import ProductsService from '../../services/products.service'
 import ProcessesService from '../../services/processes.service'
@@ -56,6 +57,25 @@ const Products = () => {
     dispatch({ type: 'set', action: newView.title })
     setView(newView)
   }
+
+  const [searchParams, setSearchParams] = useSearchParams()
+  const productParam = searchParams.get('product')
+  const actionParam = searchParams.get('action')
+
+  useEffect(() => {
+    const titles = {
+      edit_technical_sheet: 'Editar Ficha Técnica',
+      list_production_orders: 'Listar ordenes de producción',
+    }
+    if (!productParam || !titles[actionParam]) return
+    changeView({
+      name: 'technical_sheet',
+      title: titles[actionParam],
+      product: { id: Number(productParam) },
+      action: actionParam,
+    })
+    setSearchParams({}, { replace: true })
+  }, [productParam, actionParam])
 
   const fetchProductsRequest = useRef(0)
 
@@ -273,6 +293,7 @@ const Products = () => {
       case 'technical_sheet':
         return (
           <TechnicalSheets
+            key={`${view.product?.id}-${view.action}`}
             product_id={view.product?.id ?? product.id}
             action={view.action}
             process_id={view.process?.id ?? process.id}

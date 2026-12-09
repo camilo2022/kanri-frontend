@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { CDropdown, CDropdownMenu, CDropdownToggle, CSpinner } from '@coreui/react'
 import DOMPurify from 'dompurify'
 import AppTooltip from '@/components/AppTooltip'
@@ -48,6 +49,7 @@ const plainText = (html) =>
   new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
 
 const NotificationBell = () => {
+  const navigate = useNavigate()
   const user_active = useSelector((state) => state.user)
   const isLogged = !!user_active?.id
   const [items, setItems] = useState([])
@@ -170,9 +172,14 @@ const NotificationBell = () => {
   }
 
   const openItem = async (item) => {
-    if (item.read_at) return
-    await markAsRead(item)
-    Toast.fire({ icon: 'success', title: 'Notificación leída' })
+    if (!item.read_at) {
+      await markAsRead(item)
+      Toast.fire({ icon: 'success', title: 'Notificación leída' })
+    }
+    if (item.path) {
+      setVisible(false)
+      navigate(item.path)
+    }
   }
 
   const handleScroll = (event) => {

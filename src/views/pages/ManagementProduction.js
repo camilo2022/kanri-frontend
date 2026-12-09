@@ -13,6 +13,7 @@ import SubcategoriesService from '../../services/subcategories.service'
 import BuildersService from '../../services/builders.service'
 import ProcessesService from '../../services/processes.service'
 import ErrorScreen from '@/components/ErrorScreen'
+import { useSearchParams } from 'react-router-dom'
 
 const ManagementProduction = () => {
   const [errorsCreate, setErrorsCreate] = useState({})
@@ -43,6 +44,15 @@ const ManagementProduction = () => {
   const trademarksRequest = useRef(null)
   const categoriesRequest = useRef(null)
   const [loadError, setLoadError] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [linkedView] = useState(() => {
+    const collection_id = Number(searchParams.get('collection'))
+    return collection_id ? { collection_id, search: searchParams.get('search') ?? '' } : null
+  })
+
+  useEffect(() => {
+    if (linkedView) setSearchParams({}, { replace: true })
+  }, [])
 
   const fetchCollections = async (params) => {
     try {
@@ -374,6 +384,7 @@ const ManagementProduction = () => {
   return (
     <div>
       <ProductionManagement
+        linked_view={linkedView}
         collections={collections}
         collection={collection}
         setCollection={setCollection}
