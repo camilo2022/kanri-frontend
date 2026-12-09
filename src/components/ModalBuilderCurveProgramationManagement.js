@@ -158,7 +158,7 @@ const ModalBuilderCurveProgramationManagement = ({
   }, [trademarks, selectedTrademarks])
 
   const categoryOptions = useMemo(() => {
-    const opts = categories.map((c) => ({ value: c.id, label: c.name }))
+    const opts = (categories ?? []).map((c) => ({ value: c.id, label: c.name }))
     return opts.length > 0
       ? [{ value: 'SELECT_ALL', label: '--- Seleccionar Todo ---' }, ...opts]
       : []
@@ -252,7 +252,7 @@ const ModalBuilderCurveProgramationManagement = ({
     if (!selectedTrademarks || selectedTrademarks.length === 0) return []
 
     const trademarkIds = selectedTrademarks.map((t) => String(t.value))
-    const selectedTrademarkObjects = trademarks.filter((t) =>
+    const selectedTrademarkObjects = (trademarks ?? []).filter((t) =>
       trademarkIds.includes(String(t.id || t.value)),
     )
 
@@ -529,6 +529,8 @@ const ModalBuilderCurveProgramationManagement = ({
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
                 options={trademarkOptions}
+                isLoading={!trademarks}
+                isDisabled={!trademarks}
                 value={selectedTrademarks}
                 onChange={(opts) =>
                   handleMultiSelectChange(opts, trademarkOptions, setSelectedTrademarks)
@@ -603,6 +605,8 @@ const ModalBuilderCurveProgramationManagement = ({
                 closeMenuOnSelect={false}
                 hideSelectedOptions={false}
                 options={categoryOptions}
+                isLoading={!categories}
+                isDisabled={!categories}
                 value={selectedCategories}
                 onChange={handleCategoryChange}
                 placeholder="Seleccionar categoría(s)..."

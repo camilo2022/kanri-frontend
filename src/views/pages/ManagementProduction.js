@@ -39,6 +39,9 @@ const ManagementProduction = () => {
   const [workedProcesses, setWorkedProcesses] = useState([])
   const [readyReferences, setReadyReferences] = useState([])
   const lastRequest = useRef(0)
+  const catalogsRequested = useRef(false)
+  const trademarksRequest = useRef(null)
+  const categoriesRequest = useRef(null)
   const [loadError, setLoadError] = useState(false)
 
   const fetchCollections = async (params) => {
@@ -64,8 +67,26 @@ const ManagementProduction = () => {
     setWorkedProcesses(response.data.worked_processes ?? [])
   }
 
+  const loadCatalogs = async () => {
+    try {
+      await Promise.all([
+        fetchSupplyTypes({ in_production_order: 'true' }),
+        fetchSupplierTypes({ in_production_order: 'true' }),
+        fetchBuilders(),
+        fetchProcesses({ in_production_order: true }),
+      ])
+    } catch (error) {
+      console.error('Error obteniendo los catálogos de la colección:', error)
+      setLoadError(true)
+    }
+  }
+
   const findCollection = async (collection_id, params) => {
     const request = ++lastRequest.current
+    if (!catalogsRequested.current) {
+      catalogsRequested.current = true
+      loadCatalogs()
+    }
     try {
       const response = await ProductionManagementService.find(collection_id, params)
       if (request !== lastRequest.current) return
@@ -202,22 +223,28 @@ const ManagementProduction = () => {
     }
   }
 
-  const fetchTrademarks = async () => {
-    try {
-      const response = await TrademarksService.all()
-      setTrademarksAux(response.data.trademarks)
-    } catch (error) {
-      throw error
+  const fetchTrademarks = () => {
+    if (!trademarksRequest.current) {
+      trademarksRequest.current = TrademarksService.all()
+        .then((response) => setTrademarksAux(response.data.trademarks))
+        .catch((error) => {
+          trademarksRequest.current = null
+          throw error
+        })
     }
+    return trademarksRequest.current
   }
 
-  const fetchCategories = async () => {
-    try {
-      const response = await CategoriesService.all()
-      setCategories(response.data.categories)
-    } catch (error) {
-      throw error
+  const fetchCategories = () => {
+    if (!categoriesRequest.current) {
+      categoriesRequest.current = CategoriesService.all()
+        .then((response) => setCategories(response.data.categories))
+        .catch((error) => {
+          categoriesRequest.current = null
+          throw error
+        })
     }
+    return categoriesRequest.current
   }
 
   const fetchSubcategories = async (category_id) => {
@@ -300,15 +327,7 @@ const ManagementProduction = () => {
   useEffect(() => {
     const loadInitial = async () => {
       try {
-        await Promise.all([
-          fetchCollections(),
-          fetchSupplyTypes({ in_production_order: 'true' }),
-          fetchSupplierTypes({ in_production_order: 'true' }),
-          fetchTrademarks(),
-          fetchCategories(),
-          fetchBuilders(),
-          fetchProcesses({ in_production_order: true }),
-        ])
+        await fetchCollections()
       } catch (error) {
         console.error('Error en la carga inicial:', error)
         setLoadError(true)
@@ -367,6 +386,8 @@ const ManagementProduction = () => {
         products={products}
         fetchProducts={fetchProducts}
         aux_trademarks={trademarksAux}
+        fetchTrademarks={fetchTrademarks}
+        fetchCategories={fetchCategories}
         errors_create={errorsCreate}
         createProduct={createProduct}
         save={save}

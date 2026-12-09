@@ -317,6 +317,8 @@ export const ProductionManagement = ({
   products,
   fetchProducts,
   aux_trademarks,
+  fetchTrademarks,
+  fetchCategories,
   errors_create,
   createProduct,
   save,
@@ -392,6 +394,13 @@ export const ProductionManagement = ({
   const [productionOriginReassignments, setProductionOriginReassignments] = useState({})
   const [openModalBuilder, setOpenModalBuilder] = useState(false)
   const showModalBuilder = useModalPresence(openModalBuilder)
+
+  useEffect(() => {
+    if (!openModalBuilder) return
+
+    fetchTrademarks().catch((error) => console.error('Error obteniendo marcas:', error))
+    fetchCategories().catch((error) => console.error('Error obteniendo categorías:', error))
+  }, [openModalBuilder])
 
   const [validated, setValidated] = useState({})
   const [errors, setErrors] = useState({})
@@ -783,19 +792,32 @@ export const ProductionManagement = ({
     }
   }, [trademarks])
 
+  const categorySubcategories = Object.values(selectedCategory?.subcategories ?? {})
+  const currentSubcategory =
+    categorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory?.id) ??
+    (loadedSearch ? categorySubcategories[0] : null)
+
   useEffect(() => {
-    if (!selectedCollection || !trademarks || !selectedTrademark || !selectedCategory) return
+    if (
+      !selectedCollection ||
+      !trademarks ||
+      !selectedTrademark ||
+      !selectedCategory ||
+      !currentSubcategory
+    )
+      return
     if (!trademarks[selectedTrademark.id]?.categories[selectedCategory.id]) return
 
     if (loadedSheets.current.trademarks !== trademarks) {
       loadedSheets.current = { trademarks, key: null }
     }
-    const key = `${selectedTrademark.id}-${selectedCategory.id}`
+    const key = `${selectedTrademark.id}-${selectedCategory.id}-${currentSubcategory.id}`
     if (loadedSheets.current.key === key) return
     loadedSheets.current.key = key
 
     const trademark_id = selectedTrademark.id
     const category_id = selectedCategory.id
+    const subcategory_id = currentSubcategory.id
     const request = ++sheetsRequest.current
     const fillCategory = (category, sheets) => ({
       ...category,
@@ -804,9 +826,12 @@ export const ProductionManagement = ({
           subcategoryId,
           {
             ...subcategory,
-            technical_sheets: sheets.filter(
-              (sheet) => Number(sheet.product?.subcategory?.id) === Number(subcategoryId),
-            ),
+            technical_sheets:
+              Number(subcategoryId) === Number(subcategory_id)
+                ? sheets.filter(
+                    (sheet) => Number(sheet.product?.subcategory?.id) === Number(subcategoryId),
+                  )
+                : [],
           },
         ]),
       ),
@@ -819,6 +844,7 @@ export const ProductionManagement = ({
           ...(searched.current ? { search: searched.current } : {}),
           trademark_id,
           category_id,
+          subcategory_id,
         })
         if (loadedSheets.current.trademarks !== trademarks) return
 
@@ -844,20 +870,19 @@ export const ProductionManagement = ({
     }
 
     getSheets()
-  }, [selectedCategory?.id, selectedTrademark?.id, trademarks])
+  }, [selectedCategory?.id, selectedTrademark?.id, currentSubcategory?.id, trademarks])
 
   const sheetsPending =
     !!selectedTrademark &&
     !!selectedCategory &&
+    !!currentSubcategory &&
     !!trademarks?.[selectedTrademark.id]?.categories[selectedCategory.id] &&
     (loadingSheets ||
       loadedSheets.current.trademarks !== trademarks ||
-      loadedSheets.current.key !== `${selectedTrademark.id}-${selectedCategory.id}`)
+      loadedSheets.current.key !==
+        `${selectedTrademark.id}-${selectedCategory.id}-${currentSubcategory.id}`)
 
-  const categorySubcategories = Object.values(selectedCategory?.subcategories ?? {})
-  const currentSubcategory =
-    categorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory?.id) ??
-    (loadedSearch ? categorySubcategories[0] : null)
+  const catalogsPending = !fabrics || !suppliers || !processes || !builders
 
   const resetWork = () => {
     setProductionChanges({})
@@ -1096,6 +1121,15 @@ export const ProductionManagement = ({
             if (hasProgramation) {
               processes = Object.values(changes.programation)
                 .filter((item) => item)
+                .filter((item) => {
+                  const saved = currentDetails.find(
+                    (detail) =>
+                      detail.model_type === 'App\\Models\\Process' &&
+                      detail.model_id === item.model_id,
+                  )
+
+                  return (item.date || null) !== (saved?.settings?.date || null)
+                })
                 .map((item) => ({
                   id: item.id ?? null,
                   destination: null,
@@ -1547,7 +1581,7 @@ export const ProductionManagement = ({
                         key={selectedCategory.id}
                         className="smooth-transition d-flex flex-column gap-5"
                       >
-                        {sheetsPending ? (
+                        {sheetsPending || (currentSubcategory && catalogsPending) ? (
                           <TableSkeleton />
                         ) : currentSubcategory ? (
                           <div className="d-flex flex-column gap-4">
@@ -1557,22 +1591,6 @@ export const ProductionManagement = ({
                                 className="bg-white border rounded-3 border-kanri subcategory-card-in"
                                 style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
                               >
-                                <div
-                                  className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2"
-                                  style={{
-                                    borderBottom: '1px solid var(--kanri-gray-200)',
-                                    backgroundColor: 'var(--kanri-gray-50)',
-                                  }}
-                                >
-                                  <div className="d-flex align-items-center text-center gap-2">
-                                    <span
-                                      className="fw-semibold font-montserrat justify-content-center gap-2 text-kanri-strong"
-                                      style={{ fontSize: '.88rem' }}
-                                    >
-                                      {subcategory.name}
-                                    </span>
-                                  </div>
-                                </div>
                                 <div className="table-responsive">
                                   <ManagementProductionOrders
                                     technical_sheets={subcategory.technical_sheets}
@@ -1588,6 +1606,7 @@ export const ProductionManagement = ({
                                     products={products}
                                     fetchProducts={fetchProducts}
                                     aux_trademarks={aux_trademarks}
+                                    fetchTrademarks={fetchTrademarks}
                                     errors_create={errors_create}
                                     createProduct={createProduct}
                                     getCurveActualized={getCurveActualized}

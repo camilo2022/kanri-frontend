@@ -20,6 +20,7 @@ const ManagementProductionTechnicalSheetRow = ({
   onOrderChange,
   onReassignmentsChange,
   aux_trademarks,
+  fetchTrademarks,
   production_changes,
   getProductionChanges,
   production_reassignments,
@@ -184,6 +185,7 @@ const ManagementProductionTechnicalSheetRow = ({
             suppliers={suppliers}
             products={products}
             trademarks={aux_trademarks}
+            fetchTrademarks={fetchTrademarks}
             onOrderChange={onOrderChange}
             onReassignmentsChange={onReassignmentsChange}
             onDeleteOrder={handleDeleteOrder}

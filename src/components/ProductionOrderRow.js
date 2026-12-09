@@ -67,6 +67,7 @@ const ProductionOrderRow = ({
   suppliers,
   products,
   trademarks,
+  fetchTrademarks,
   onOrderChange,
   onReassignmentsChange,
   onDeleteOrder,
@@ -130,12 +131,13 @@ const ProductionOrderRow = ({
   const initialFormDataStara = () => ({
     code: '',
     reference_relation: true,
-    trademark_id: trademarks?.find((trademark) => trademark.name === 'STARA DENIM')?.id ?? null,
     subcategory_id: technical_sheet.product.subcategory_id,
     category_id: technical_sheet.product.subcategory?.category?.[0]?.id,
     technical_sheet_id: technical_sheet.id,
   })
   const [formDataStara, setFormDataStara] = useState(initialFormDataStara)
+  const staraTrademark = trademarks?.find((trademark) => trademark.name === 'STARA DENIM') ?? null
+  const staraData = { ...formDataStara, trademark_id: staraTrademark?.id ?? null }
   const [changePlaceData, setChangePlaceData] = useState({
     production_place: formData?.production_place || '',
     supplier_id: formData?.supplier_id || null,
@@ -270,7 +272,11 @@ const ProductionOrderRow = ({
       return []
     }
 
-    const trademark = trademarks?.find((item) => item.id === formDataStara.trademark_id)
+    if (!trademarks) {
+      return []
+    }
+
+    const trademark = staraTrademark
 
     if (!trademark) {
       return ['No se encontró la marca STARA.']
@@ -643,7 +649,7 @@ const ProductionOrderRow = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await createProduct(formDataStara)
+          const response = await createProduct(staraData)
           onOrderChange?.(technical_sheet.id, null, null, null, {
             code: response.data.product.code,
             id: response.data.product.id,
@@ -1646,6 +1652,9 @@ const ProductionOrderRow = ({
                       setFormDataStara(initialFormDataStara())
                       setValidatedAdd(null)
                       setModalAddProductStara(true)
+                      fetchTrademarks().catch((error) =>
+                        console.error('Error obteniendo marcas:', error),
+                      )
                     }}
                   >
                     <Plus size={14} />
@@ -1886,12 +1895,15 @@ const ProductionOrderRow = ({
                               disabled={
                                 !formData.production_place ||
                                 is_reference_reasigned ||
+                                formData.status === 'Cancelado' ||
                                 dateLocked(process)
                               }
                               title={
-                                dateLocked(process)
-                                  ? 'Esta referencia ya se trabajó en este proceso: su fecha no se puede cambiar.'
-                                  : undefined
+                                formData.status === 'Cancelado'
+                                  ? 'Una orden cancelada no se puede programar.'
+                                  : dateLocked(process)
+                                    ? 'Esta referencia ya se trabajó en este proceso: su fecha no se puede cambiar.'
+                                    : undefined
                               }
                             />
                           )}
@@ -2324,16 +2336,13 @@ const ProductionOrderRow = ({
                   <CFormInput
                     type="text"
                     name="trademark_id"
-                    value={
-                      trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.name ?? ''
-                    }
+                    placeholder={trademarks ? '' : 'Cargando...'}
+                    value={staraTrademark?.name ?? ''}
                     disabled
                     className="font-montserrat custom-input"
                     invalid={!!createErrors?.['trademark_id']}
                     valid={
-                      !createErrors?.['trademark_id'] &&
-                      !!formDataStara.trademark_id &&
-                      validatedAdd
+                      !createErrors?.['trademark_id'] && !!staraData.trademark_id && validatedAdd
                     }
                   />
                   <CFormFeedback invalid className={isInvalidTrademarkStara ? 'd-block' : 'd-none'}>
@@ -2360,17 +2369,13 @@ const ProductionOrderRow = ({
                   <CFormInput
                     type="text"
                     name="group"
-                    value={
-                      trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.group?.[0]
-                        ?.name ?? ''
-                    }
+                    placeholder={trademarks ? '' : 'Cargando...'}
+                    value={staraTrademark?.group?.[0]?.name ?? ''}
                     disabled
                     className="font-montserrat custom-input"
                     invalid={!!createErrors?.['trademark_id']}
                     valid={
-                      !createErrors?.['trademark_id'] &&
-                      !!formDataStara.trademark_id &&
-                      validatedAdd
+                      !createErrors?.['trademark_id'] && !!staraData.trademark_id && validatedAdd
                     }
                   />
                   <CFormFeedback invalid>
