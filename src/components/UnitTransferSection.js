@@ -1056,10 +1056,6 @@ export const UnitTransferSection = ({
                         >
                           {remaining}
                         </span>
-
-                        <span className="text-muted fs-xs">
-                          de {received_by_size?.[size.id] ?? 0}
-                        </span>
                       </div>
                     </td>
                   )
