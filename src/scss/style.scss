@@ -523,6 +523,12 @@ body {
   overflow: hidden;
 }
 
+// Con el botón visible, el ancho que ocupa cuenta para la columna de acciones: sin esto la celda se angosta (la tabla no
+// reconoce el ancho de un botón dentro de un grid colapsable) y los botones se salen de la columna al achicar la pantalla
+.action-slot-open > .action-slot-inner {
+  min-width: max-content;
+}
+
 .action-btn:disabled {
   background-color: var(--kanri-gray-100) !important;
   color: var(--kanri-gray-400) !important;
@@ -4078,6 +4084,12 @@ input[type='number']::-webkit-inner-spin-button {
   border-bottom: 2px solid var(--kanri-gray-300) !important;
 }
 
+// Las celdas con rowSpan (la ficha, la tela, el color, los procesos, el estado) llegan hasta la fila TOTAL pero no son
+// celdas de esa fila: sin esto la línea gruesa que separa una referencia de la siguiente se corta debajo de ellas
+.table-programation > tbody > tr > td[rowspan] {
+  border-bottom: 2px solid var(--kanri-gray-300) !important;
+}
+
 .paddig-unique {
   padding: 5px 5px !important;
 }
@@ -4159,6 +4171,12 @@ input[type='number']::-webkit-inner-spin-button {
   height: 44px;
   border: none !important;
   background: var(--kanri-gray-50);
+  border-top: 1px solid var(--kanri-gray-200) !important;
+  border-bottom: 1px solid var(--kanri-gray-200) !important;
+}
+
+// Una ficha sin órdenes es una sola fila: todas sus celdas, también la que ocupa el resto de la tabla, cierran con línea
+.technical-sheet-without-order > td {
   border-bottom: 1px solid var(--kanri-gray-200) !important;
 }
 
@@ -9142,6 +9160,18 @@ input[type='number']::-webkit-inner-spin-button {
 }
 input[id^='react-select-'] {
   text-transform: uppercase;
+}
+
+// react-select mide el ancho de lo escrito con un texto oculto (data-value): si ese texto no va también en mayúsculas es
+// más angosto que el campo y el cursor casi no avanza y las letras se esconden
+div[data-value]:has(> input[id^='react-select-'])::after {
+  text-transform: uppercase;
+}
+
+// Al hacer clic en una celda para escribir el «Ingrese…» desaparece y queda solo el cursor
+.custom-input:focus::placeholder,
+.table-input:focus::placeholder {
+  color: transparent !important;
 }
 .check-select-values {
   flex: 0 1 auto;
