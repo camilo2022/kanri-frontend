@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import LoadingImage from '@/components/LoadingImage'
 import NoPhoto from '@/components/NoPhoto'
 
-const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
+const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes, processes }) => {
   const [showFullscreen, setShowFullscreen] = useState(false)
 
   const renderValue = (value) => {
@@ -16,7 +16,7 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
 
   return (
     <>
-      <tr>
+      <tr className="technical-sheet-without-order">
         <td className="table-cell cell-width-160">
           <div className="d-flex align-items-center justify-content-center h-100">
             <span className="font-inter text-center table-input">
@@ -111,7 +111,10 @@ const TechnicalSheetWithoutOrder = ({ technical_sheet, sizes }) => {
           </div>
         </td>
 
-        <td colSpan={sizes.length + 10} className="table-cell text-center align-middle">
+        <td
+          colSpan={sizes.length + processes.length + 11}
+          className="table-cell text-center align-middle"
+        >
           <span className="font-inter text-muted">No hay órdenes de producción</span>
         </td>
       </tr>

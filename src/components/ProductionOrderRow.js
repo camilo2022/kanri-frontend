@@ -2017,7 +2017,10 @@ const ProductionOrderRow = ({
                   </div>
                 </td>
 
-                <td rowSpan={4} className="table-cell text-center align-middle">
+                <td
+                  rowSpan={4}
+                  className={`table-cell text-center align-middle ${errors?.['priority'] ? 'table-cell-error' : ''}`}
+                >
                   <div className="d-flex flex-column align-items-center justify-content-center gap-1">
                     <div className="d-flex align-items-center justify-content-center px-2 py-2 gap-1">
                       {priority_levels.map((level) => {
@@ -2130,6 +2133,9 @@ const ProductionOrderRow = ({
                         ? `Nivel ${currentPriority} - ${priorityOptions.find((o) => o.value === currentPriority)?.label || ''}`
                         : 'Sin prioridad'}
                     </span>
+                    {errors?.['priority']?.length > 0 && (
+                      <CellError messages={errors['priority']} />
+                    )}
                   </div>
                 </td>
 
