@@ -40,6 +40,10 @@ const setupInterceptors = (onServerError, onSaving, onSaveError) => {
         SCREEN_STATUSES.includes(error.response?.status) &&
         !(error.response.status === 403 && SKIPPED.test(error.config?.url ?? ''))
       ) {
+        console.error(
+          `Pantalla de error ${error.response.status} por: ${error.config?.method?.toUpperCase()} ${error.config?.url}`,
+          error.response.data,
+        )
         muteToasts()
         onServerError(error.response.status)
       }

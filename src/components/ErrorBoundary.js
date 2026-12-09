@@ -9,8 +9,8 @@ class Boundary extends Component {
     return { failed: true }
   }
 
-  componentDidCatch(error) {
-    console.error('Error de pantalla:', error)
+  componentDidCatch(error, info) {
+    console.error('Error de pantalla:', error, info?.componentStack)
   }
 
   componentDidUpdate(previous) {
