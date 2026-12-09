@@ -153,9 +153,28 @@ const Chip = ({ kind, children }) => {
 
 const Muted = ({ children }) => <span style={{ color: '#8a949e', fontSize: 14 }}>{children}</span>
 
+const isTree = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+
+const treeText = (value) => JSON.stringify(value, null, 2).replace(/^(\s*)"([^"]+)":/gm, '$1$2:')
+
+const TREE = {
+  old: { background: '#fcebdd', color: '#7a3410' },
+  new: { background: '#e1ecfb', color: '#0f3a75' },
+}
+
 const ValueCell = ({ field, value, other, side, emptyText, resolved }) => {
   if (isEmpty(value) || (Array.isArray(value) && value.length === 0)) {
     return <Muted>{emptyText}</Muted>
+  }
+  if (isTree(value)) {
+    return (
+      <pre
+        className="m-0 p-2 rounded-2 text-break"
+        style={{ ...TREE[side], fontSize: 13, whiteSpace: 'pre-wrap', maxWidth: '100%' }}
+      >
+        {treeText(value)}
+      </pre>
+    )
   }
   if (isList(value)) {
     const otherList = isList(other) ? other : []
