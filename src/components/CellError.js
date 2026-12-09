@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CPopover } from '@coreui/react'
 import { BadgeAlert } from 'lucide-react'
 
@@ -9,12 +9,33 @@ const CellError = ({
   inline = false,
 }) => {
   const [open, setOpen] = useState(false)
+  const trigger = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const closeOutside = (event) => {
+      if (trigger.current?.contains(event.target) || event.target.closest?.('.popover')) return
+      setOpen(false)
+    }
+    const close = () => setOpen(false)
+
+    document.addEventListener('mousedown', closeOutside)
+    window.addEventListener('scroll', close, true)
+
+    return () => {
+      document.removeEventListener('mousedown', closeOutside)
+      window.removeEventListener('scroll', close, true)
+    }
+  }, [open])
+
   const list = [...new Set((messages ?? []).filter(Boolean))]
   if (!list.length) return null
 
   return (
     <CPopover
       trigger={[]}
+      onHide={() => setOpen(false)}
       visible={open}
       placement="top"
       title={
@@ -37,6 +58,7 @@ const CellError = ({
     >
       {inline ? (
         <span
+          ref={trigger}
           role="button"
           tabIndex={0}
           className={`d-inline-flex flex-shrink-0 ${tone === 'warning' ? 'text-plan-partial' : 'text-danger'}`}
@@ -51,6 +73,7 @@ const CellError = ({
         </span>
       ) : (
         <button
+          ref={trigger}
           type="button"
           className={`btn btn-sm p-0 border-0 d-inline-flex flex-shrink-0 ${tone === 'warning' ? 'text-plan-partial' : 'text-danger'}`}
           aria-label="Ver el error"

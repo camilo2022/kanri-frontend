@@ -853,6 +853,7 @@ const ProductionOrderRow = ({
   }
 
   const unworkedOf = (process) =>
+    formData.status !== 'Cancelado' &&
     unworked_dates?.find(
       (item) =>
         item.production_order_id === production_order.id &&
@@ -1860,7 +1861,7 @@ const ProductionOrderRow = ({
                           className={`gap-2 w-100 ${
                             !isProcessEnabled(process)
                               ? 'status-badge-aux-no-place badge-status-disabled-aux'
-                              : `${partialOf(process) ? 'status-badge-pending' : getStatusBadgeClass(getProcessStatus(process, detail))} status-badge-aux`
+                              : `${partialOf(process) ? 'status-badge-pending' : getStatusBadgeClass(getProcessStatus(process, detail))} ${formData.status === 'Cancelado' ? 'status-badge-aux-no-place' : 'status-badge-aux'}`
                           }`}
                         >
                           {!isProcessEnabled(process) ? (
@@ -1877,6 +1878,18 @@ const ProductionOrderRow = ({
                               title="El proceso aún no ha sido aprobado por Gerencia"
                             >
                               PENDIENTE
+                            </span>
+                          ) : formData.status === 'Cancelado' ? (
+                            <span
+                              className="font-inter text-center px-2 fs-xs text-kanri-muted"
+                              style={{ lineHeight: '1' }}
+                              title={
+                                formData.status === 'Cancelado'
+                                  ? 'Una orden cancelada no se puede programar.'
+                                  : undefined
+                              }
+                            >
+                              -
                             </span>
                           ) : (
                             <input
@@ -1895,15 +1908,12 @@ const ProductionOrderRow = ({
                               disabled={
                                 !formData.production_place ||
                                 is_reference_reasigned ||
-                                formData.status === 'Cancelado' ||
                                 dateLocked(process)
                               }
                               title={
-                                formData.status === 'Cancelado'
-                                  ? 'Una orden cancelada no se puede programar.'
-                                  : dateLocked(process)
-                                    ? 'Esta referencia ya se trabajó en este proceso: su fecha no se puede cambiar.'
-                                    : undefined
+                                dateLocked(process)
+                                  ? 'Esta referencia ya se trabajó en este proceso: su fecha no se puede cambiar.'
+                                  : undefined
                               }
                             />
                           )}
