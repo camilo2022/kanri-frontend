@@ -19,6 +19,10 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
 
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+const cleanNumber = (value) => value.replace(/^0+(?=\d)/, '')
+
 const EditableField = ({
   label,
   is_required = true,
@@ -819,11 +823,13 @@ const InformationTechnicalSheet = ({
                   <CFormInput
                     ref={(el) => (inputRefs.current.measure_of_waistband = el)}
                     type="number"
-                    min={1}
+                    min={0}
                     step="0.01"
                     name="measure_of_waistband"
-                    value={formData?.measure_of_waistband}
-                    onChange={(e) => handleChange('measure_of_waistband', e.target.value)}
+                    value={formData?.measure_of_waistband ?? ''}
+                    onChange={(e) =>
+                      handleChange('measure_of_waistband', cleanNumber(e.target.value))
+                    }
                     invalid={!!errors?.measure_of_waistband}
                     valid={
                       !errors?.measure_of_waistband &&
@@ -836,12 +842,12 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${!formData?.measure_of_waistband && 'placeholder'} ${validated ? (errors?.measure_of_waistband ? 'is-invalid' : 'is-valid') : ''}`}
+                    className={`editable-field input-custom ${!hasValue(formData?.measure_of_waistband) && 'placeholder'} ${validated ? (errors?.measure_of_waistband ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('measure_of_waistband')}
                   >
-                    {!!formData?.measure_of_waistband
+                    {hasValue(formData?.measure_of_waistband)
                       ? formData?.measure_of_waistband
-                      : technical_sheet?.measure_of_waistband || 'Ingrese la medida'}
+                      : (technical_sheet?.measure_of_waistband ?? 'Ingrese la medida')}
                   </span>
                 }
               />
@@ -857,10 +863,10 @@ const InformationTechnicalSheet = ({
                   <CFormInput
                     ref={(el) => (inputRefs.current.number_of_buttons = el)}
                     type="number"
-                    min={1}
+                    min={0}
                     name="number_of_buttons"
-                    value={formData?.number_of_buttons}
-                    onChange={(e) => handleChange('number_of_buttons', e.target.value)}
+                    value={formData?.number_of_buttons ?? ''}
+                    onChange={(e) => handleChange('number_of_buttons', cleanNumber(e.target.value))}
                     invalid={!!errors?.number_of_buttons}
                     valid={
                       !errors?.number_of_buttons && formData?.number_of_buttons !== '' && validated
@@ -872,13 +878,13 @@ const InformationTechnicalSheet = ({
                 display={
                   <span
                     className={`editable-field input-custom ${
-                      !formData?.number_of_buttons ? 'placeholder' : ''
+                      !hasValue(formData?.number_of_buttons) ? 'placeholder' : ''
                     } ${validated ? (errors?.number_of_buttons ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('number_of_buttons')}
                   >
-                    {!!formData?.number_of_buttons
+                    {hasValue(formData?.number_of_buttons)
                       ? formData?.number_of_buttons
-                      : technical_sheet?.number_of_buttons || 'Ingrese un número'}
+                      : (technical_sheet?.number_of_buttons ?? 'Ingrese un número')}
                   </span>
                 }
               />

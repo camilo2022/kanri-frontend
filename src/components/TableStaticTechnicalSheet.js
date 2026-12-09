@@ -213,7 +213,11 @@ const TableStaticTechnicalSheet = ({
                                         menuPortalTarget={document.body}
                                         menuPosition="fixed"
                                         styles={centeredSelectStyles}
-                                        isDisabled={!status}
+                                        isDisabled={
+                                          !status ||
+                                          (cell.type === 'selectdinamic' &&
+                                            catalogsData[cell.model] === undefined)
+                                        }
                                       />
                                     )}
                                   </div>

@@ -67,6 +67,7 @@ export const Create = ({
   const [catalogsReady, setCatalogsReady] = useState(false)
   const [dependentFields, setDependentFields] = useState({})
   const [dinamicValues, setDinamicValues] = useState({})
+  const loadedSheet = useRef(null)
   const [staticValues, setStaticValues] = useState({})
   const [openPopoverSupply, setOpenPopoverSupply] = useState({
     id: null,
@@ -184,35 +185,48 @@ export const Create = ({
   useEffect(() => {
     if (!details) return
 
-    setDinamicValues(
-      Array.isArray(Object.values(details))
-        ? Object.values(details).reduce((acc, detail) => {
-            const values = detail?.settings?.dinamic?.values ?? {}
-            let counter = 1
-            acc[detail.model_id] = Object.fromEntries(
-              Object.values(values).map((item) => {
-                const id = item.id ?? counter++
-                return [
-                  id,
-                  structuredClone({
-                    ...item,
+    const resetValues = loadedSheet.current !== technical_sheet
+    loadedSheet.current = technical_sheet
+    const keepValues = (prev, fresh) =>
+      Object.fromEntries(
+        Object.entries(fresh).map(([id, rows]) => [id, !resetValues && prev[id] ? prev[id] : rows]),
+      )
+
+    setDinamicValues((prev) =>
+      keepValues(
+        prev,
+        Array.isArray(Object.values(details))
+          ? Object.values(details).reduce((acc, detail) => {
+              const values = detail?.settings?.dinamic?.values ?? {}
+              let counter = 1
+              acc[detail.model_id] = Object.fromEntries(
+                Object.values(values).map((item) => {
+                  const id = item.id ?? counter++
+                  return [
                     id,
-                  }),
-                ]
-              }),
-            )
-            return acc
-          }, {})
-        : {},
+                    structuredClone({
+                      ...item,
+                      id,
+                    }),
+                  ]
+                }),
+              )
+              return acc
+            }, {})
+          : {},
+      ),
     )
 
-    setStaticValues(
-      Array.isArray(Object.values(details))
-        ? Object.values(details).reduce((acc, detail) => {
-            acc[detail.model_id] = detail?.settings?.static?.values ?? {}
-            return acc
-          }, {})
-        : {},
+    setStaticValues((prev) =>
+      keepValues(
+        prev,
+        Array.isArray(Object.values(details))
+          ? Object.values(details).reduce((acc, detail) => {
+              acc[detail.model_id] = detail?.settings?.static?.values ?? {}
+              return acc
+            }, {})
+          : {},
+      ),
     )
 
     const loadAllCatalogs = async () => {
