@@ -233,6 +233,7 @@ export const CollectionManagement = ({
   const [errors, setErrors] = useState({})
   const collectionRequest = useRef(0)
   const sheetsRequest = useRef(0)
+  const loadedSheets = useRef(new Set())
   const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
@@ -249,6 +250,7 @@ export const CollectionManagement = ({
         setLoadingCollection(true)
         const response = await CollectionManagementService.find(selected.value)
         if (request !== collectionRequest.current) return
+        loadedSheets.current = new Set()
         setCollection(response.data.collection)
         const map = {}
 
@@ -285,9 +287,18 @@ export const CollectionManagement = ({
 
   useEffect(() => {
     const request = ++sheetsRequest.current
-    if (!selectedCategory || !selectedBrand || !collection) return
+    if (!selectedSubcategory || !selectedCategory || !selectedBrand || !collection) {
+      setLoadingSheets(false)
+      return
+    }
     const brandId = selectedBrand.id
     const categoryId = selectedCategory.id
+    const subcategoryId = selectedSubcategory.id
+    const key = `${brandId}-${categoryId}-${subcategoryId}`
+    if (loadedSheets.current.has(key)) {
+      setLoadingSheets(false)
+      return
+    }
 
     const getSheets = async () => {
       try {
@@ -295,38 +306,33 @@ export const CollectionManagement = ({
         const response = await CollectionManagementService.find(collection.id, {
           trademark_id: brandId,
           category_id: categoryId,
+          subcategory_id: subcategoryId,
         })
         if (request !== sheetsRequest.current) return
+        loadedSheets.current.add(key)
 
         const fetched = response.data.collection.technical_sheets.reduce((acc, aux) => {
-          const subcategoryId = aux.product?.subcategory?.id
-
-          acc[subcategoryId] = {
-            ...acc[subcategoryId],
-            [aux.id]: {
-              ...aux,
-              supplies: aux.supplies.reduce((suppliesAcc, supply) => {
-                const supplyTypeId = supply.supply_type?.[0]?.id
-                if (supplyTypeId) suppliesAcc[supplyTypeId] = supply
-                return suppliesAcc
-              }, {}),
-              technical_sheet_details: aux.technical_sheet_details.reduce(
-                (processesAcc, process) => {
-                  processesAcc[process.model_id] = process
-                  return processesAcc
-                },
-                {},
-              ),
-              photo_d_original: aux.photo_d,
-              photo_t_original: aux.photo_t,
-            },
+          acc[aux.id] = {
+            ...aux,
+            supplies: aux.supplies.reduce((suppliesAcc, supply) => {
+              const supplyTypeId = supply.supply_type?.[0]?.id
+              if (supplyTypeId) suppliesAcc[supplyTypeId] = supply
+              return suppliesAcc
+            }, {}),
+            technical_sheet_details: aux.technical_sheet_details.reduce((processesAcc, process) => {
+              processesAcc[process.model_id] = process
+              return processesAcc
+            }, {}),
+            photo_d_original: aux.photo_d,
+            photo_t_original: aux.photo_t,
           }
           return acc
         }, {})
 
         setData((prev) => {
           const category = prev[brandId]?.categories[categoryId]
-          if (!category) return prev
+          const subcategory = category?.subcategories[subcategoryId]
+          if (!subcategory) return prev
 
           return {
             ...prev,
@@ -336,23 +342,21 @@ export const CollectionManagement = ({
                 ...prev[brandId].categories,
                 [categoryId]: {
                   ...category,
-                  subcategories: Object.fromEntries(
-                    Object.entries(category.subcategories).map(([subcategoryId, subcategory]) => [
-                      subcategoryId,
-                      {
-                        ...subcategory,
-                        technical_sheets: {
-                          ...fetched[subcategoryId],
-                          ...Object.fromEntries(
-                            Object.entries(subcategory.technical_sheets ?? {}).filter(
-                              ([sheetId]) =>
-                                String(sheetId).startsWith('temp') || technicalSheets[sheetId],
-                            ),
+                  subcategories: {
+                    ...category.subcategories,
+                    [subcategoryId]: {
+                      ...subcategory,
+                      technical_sheets: {
+                        ...fetched,
+                        ...Object.fromEntries(
+                          Object.entries(subcategory.technical_sheets ?? {}).filter(
+                            ([sheetId]) =>
+                              String(sheetId).startsWith('temp') || technicalSheets[sheetId],
                           ),
-                        },
+                        ),
                       },
-                    ]),
-                  ),
+                    },
+                  },
                 },
               },
             },
@@ -366,7 +370,7 @@ export const CollectionManagement = ({
     }
 
     getSheets()
-  }, [selectedCategory])
+  }, [selectedSubcategory?.id, selectedCategory?.id, selectedBrand?.id, collection?.id])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -937,7 +941,7 @@ export const CollectionManagement = ({
                         key={selectedCategory.id}
                         className="smooth-transition d-flex flex-column gap-5"
                       >
-                        {loadingSheets ? (
+                        {currentSubcategory && loadingSheets ? (
                           <TableSkeleton />
                         ) : currentSubcategory ? (
                           <div className="d-flex flex-column gap-4">
