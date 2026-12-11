@@ -18,9 +18,51 @@ const SPARKS = [
   { x: 720, y: -75, scale: 0.5, fill: '#f0c419', delay: '-1.9s' },
 ]
 
+const isChristmas = () => {
+  const today = new Date()
+  return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
+}
+
+const FLAKES = [
+  { x: 140, r: 7, dur: 9, delay: -1, drift: 26 },
+  { x: 260, r: 5, dur: 11, delay: -6, drift: -22 },
+  { x: 380, r: 8, dur: 8, delay: -3, drift: 30 },
+  { x: 500, r: 5, dur: 12, delay: -9, drift: -18 },
+  { x: 610, r: 7, dur: 9.5, delay: -4, drift: 24 },
+  { x: 720, r: 5, dur: 10.5, delay: -7, drift: -26 },
+  { x: 830, r: 8, dur: 8.5, delay: -2, drift: 20 },
+  { x: 940, r: 6, dur: 11.5, delay: -8, drift: -30 },
+  { x: 1050, r: 7, dur: 9, delay: -5, drift: 22 },
+  { x: 200, r: 4, dur: 13, delay: -10, drift: -16 },
+  { x: 440, r: 4, dur: 12.5, delay: -11, drift: 18 },
+  { x: 670, r: 4, dur: 13.5, delay: -12, drift: -20 },
+  { x: 890, r: 4, dur: 12, delay: -3.5, drift: 16 },
+  { x: 1000, r: 5, dur: 10, delay: -6.5, drift: -24 },
+]
+
+const Snow = () => (
+  <g className="bl-snow" aria-hidden="true">
+    {FLAKES.map((flake) => (
+      <circle
+        key={flake.x}
+        className="bl-flake"
+        cx={flake.x}
+        cy="-110"
+        r={flake.r * 2.4}
+        style={{
+          animationDuration: `${flake.dur}s`,
+          animationDelay: `${flake.delay}s`,
+          '--drift': `${flake.drift}px`,
+        }}
+      />
+    ))}
+  </g>
+)
+
 const Decorations = ({ sparks, sparkScale }) => (
   <>
     <ellipse className="bl-shadow" cx="590" cy="655" rx="330" ry="22" fill="#1b1b63" />
+    {sparks && isChristmas() && <Snow />}
     {sparks &&
       SPARKS.map((spark) => (
         <g
@@ -233,15 +275,15 @@ const Face = ({ id }) => (
   </g>
 )
 
-const Letter = ({ id }) => (
+const Letter = ({ id, withFace = true }) => (
   <>
-    <path d={BELLY_PATH} fill="#eeeefc" />
-    <path d={FACE_PATH} fill={`url(#${id}-face)`} />
-    <use href={`#${id}-b`} transform="translate(8 11)" fill="#12124a" />
-    <use href={`#${id}-b`} transform="translate(4 5.5)" fill="#1a1a5e" />
-    <use href={`#${id}-b`} fill={`url(#${id}-grad)`} />
+    <path className="bl-belly" d={BELLY_PATH} fill="#eeeefc" />
+    <path className="bl-face" d={FACE_PATH} fill={`url(#${id}-face)`} />
+    <use className="bl-b-deep" href={`#${id}-b`} transform="translate(8 11)" fill="#12124a" />
+    <use className="bl-b-edge" href={`#${id}-b`} transform="translate(4 5.5)" fill="#1a1a5e" />
+    <use className="bl-b-main" href={`#${id}-b`} fill={`url(#${id}-grad)`} />
     <use href={`#${id}-b`} fill={`url(#${id}-sheen)`} />
-    <Face id={id} />
+    {withFace && <Face id={id} />}
   </>
 )
 
@@ -297,10 +339,39 @@ const useIdleWave = (state, enabled) => {
 const ROUND = { x: 840, y: 170, r: 270 }
 const ROUND_VIEW = `${ROUND.x - ROUND.r} ${ROUND.y - ROUND.r} ${ROUND.r * 2} ${ROUND.r * 2}`
 
+const SantaHat = ({ compact = false }) => (
+  <g className="bl-hat" transform="translate(736 -8) scale(-1.1 1.1) rotate(9)">
+    <path
+      d="M-78 -8 C-76 -78 -26 -132 38 -126 C82 -122 112 -98 110 -66 C98 -80 74 -80 62 -62 C52 -46 54 -26 58 -8 Z"
+      fill="#a81c2e"
+      stroke="#6e0e1c"
+      strokeWidth="4"
+      strokeLinejoin="round"
+    />
+    {!compact && (
+      <path
+        d="M-52 -20 C-50 -64 -26 -98 8 -110 C-10 -80 -8 -48 2 -16 Z"
+        fill="#d13d52"
+        opacity=".5"
+      />
+    )}
+    <circle cx="110" cy="-60" r="26" fill="#ffffff" stroke="#d9dbf2" strokeWidth="4" />
+    <path
+      d="M-96 -6 C-96 -24 -78 -30 -50 -28 L52 -28 C82 -30 96 -24 96 -6 C96 12 82 20 52 18 L-50 18 C-78 20 -96 12 -96 -6 Z"
+      fill="#ffffff"
+      stroke="#d9dbf2"
+      strokeWidth="4"
+      strokeLinejoin="round"
+    />
+  </g>
+)
+
 const Character = ({ id }) => (
   <g className="bl-body">
     <g className="tilt">
-      <Letter id={id} />
+      <Letter id={id} withFace={false} />
+      {isChristmas() && <SantaHat />}
+      <Face id={id} />
       <Arms id={id} />
       <ThinkingArm id={id} />
       <Reactions />
@@ -308,7 +379,7 @@ const Character = ({ id }) => (
   </g>
 )
 
-const RoundCharacter = ({ id }) => (
+const RoundCharacter = ({ id, compact }) => (
   <>
     <defs>
       <clipPath id={`${id}-clip`}>
@@ -319,12 +390,14 @@ const RoundCharacter = ({ id }) => (
     <g clipPath={`url(#${id}-clip)`}>
       <g className="bl-body">
         <g className="tilt">
-          <Letter id={id} />
+          <Letter id={id} withFace={!isChristmas()} />
         </g>
       </g>
     </g>
     <g className="bl-body">
       <g className="tilt">
+        {isChristmas() && <SantaHat compact={compact} />}
+        {isChristmas() && <Face id={id} />}
         <Arms id={id} />
         <ThinkingArm id={id} />
         <Reactions />
@@ -365,7 +438,7 @@ const AssistantAvatar = ({
       >
         <Defs id={id} />
         {round ? (
-          <RoundCharacter id={id} />
+          <RoundCharacter id={id} compact={size < 28} />
         ) : (
           <>
             <Decorations sparks={showSparks} sparkScale={sparkScale} />

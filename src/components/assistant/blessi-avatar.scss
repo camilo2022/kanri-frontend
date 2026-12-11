@@ -381,3 +381,59 @@
 [data-coreui-theme='dark'] .bl.is-round {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
+
+.bl:not(.is-round) .bl-belly {
+  fill: transparent;
+}
+
+[data-coreui-theme='dark'] .bl:not(.is-round) {
+  .bl-face {
+    fill: transparent;
+  }
+
+  .bl-b-main {
+    fill: #f4f5ff;
+  }
+
+  .bl-b-edge {
+    fill: #b7bbe6;
+  }
+
+  .bl-b-deep {
+    fill: #8b90c8;
+  }
+}
+
+.bl-flake {
+  fill: #eef0ff;
+  stroke: #a9b1ee;
+  stroke-width: 3;
+  opacity: 0.95;
+  animation-name: bl-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+[data-coreui-theme='dark'] .bl-flake {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-opacity: 0.4;
+}
+
+@keyframes bl-snow-fall {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(var(--drift, 20px), 420px);
+  }
+
+  100% {
+    transform: translate(calc(var(--drift, 20px) * -0.6), 880px);
+  }
+}
