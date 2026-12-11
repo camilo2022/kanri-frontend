@@ -92,7 +92,13 @@ const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
           <span key={item.label} className="assistant-q-summary">
             <Check size={14} />
             <span>
-              {item.label}: <strong>{item.value}</strong>
+              {item.value ? (
+                <>
+                  {item.label}: <strong>{item.value}</strong>
+                </>
+              ) : (
+                item.label
+              )}
             </span>
           </span>
         ))}

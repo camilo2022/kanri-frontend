@@ -118,9 +118,16 @@ export const AssistantProvider = ({ children }) => {
       .catch(() => {})
   }, [saved.conversationId])
 
-  const deliver = async (id, text, files = [], context = null) => {
+  const deliver = async (id, text, files = [], context = null, clarificationReply = false) => {
     setStatus('thinking')
-    const { result } = AssistantChatService.sendMessage(id, text, model, files, context)
+    const { result } = AssistantChatService.sendMessage(
+      id,
+      text,
+      model,
+      files,
+      context,
+      clarificationReply,
+    )
     const response = await result
     if (response.message.type !== 'error') playReplySound()
     setMessages((current) => [...current, response.message])
@@ -176,7 +183,8 @@ export const AssistantProvider = ({ children }) => {
         createdAt: new Date().toISOString(),
       },
     ])
-    await deliver(conversationId, question, [], context)
+    const source = messages.find((message) => message.id === messageId)
+    await deliver(conversationId, question, [], context, !!source?.clarification)
   }
 
   const send = async (text, images = [], context = null) => {
@@ -202,10 +210,10 @@ export const AssistantProvider = ({ children }) => {
     )
   }
 
-  const retry = async (messageId, text, files = [], context = null) => {
+  const retry = async (messageId, text, files = [], context = null, clarificationReply = false) => {
     if (status === 'thinking') return
     setMessages((current) => current.filter((message) => message.id !== messageId))
-    await deliver(conversationId, text, files, context)
+    await deliver(conversationId, text, files, context, clarificationReply)
   }
 
   const selectConversation = async (id) => {
