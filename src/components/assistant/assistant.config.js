@@ -33,8 +33,7 @@ export const MODEL_OPTIONS = [
   },
   { id: 'claude-haiku-5-5', label: 'Haiku', description: 'Más rápido y económico' },
 ]
-export const DEFAULT_MODEL = MODEL_OPTIONS[0].id
-export const MODEL_KEY = 'kanri-assistant-model'
+export const DEFAULT_MODEL = 'claude-haiku-5-5'
 export const SILENCE_MS = 10000
 export const SPEECH_LANG = 'es-CO'
 export const SESSION_KEY = 'kanri-assistant'

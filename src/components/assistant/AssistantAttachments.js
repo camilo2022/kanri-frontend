@@ -10,6 +10,7 @@ import {
 import { Download, ExternalLink, FileSpreadsheet, FileText, Image as ImageIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import AssistantChatService from '../../services/assistant-chat.service'
+import AssistantAvatar from './AssistantAvatar'
 import { formatSize } from './assistantImages'
 
 const saveFile = (href, fileName) => {
@@ -89,8 +90,9 @@ export const PdfPreviewModal = ({ title, url, fileName, onClose }) => {
         {source ? (
           <iframe title={title} src={source} className="assistant-preview-frame" />
         ) : (
-          <div className="assistant-preview-loading">
-            <CSpinner size="sm" /> Generando el documento…
+          <div className="assistant-preview-loading is-working" role="status">
+            <AssistantAvatar size={150} state="think" idleWave={false} decorative />
+            <span className="assistant-working-text">Blessi está preparando tu documento…</span>
           </div>
         )}
       </CModalBody>

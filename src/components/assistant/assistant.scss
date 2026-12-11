@@ -2501,3 +2501,15 @@
 .assistant-clip-anchor {
   display: inline-flex;
 }
+
+.assistant-preview-loading.is-working {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assistant-working-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-weight: 500;
+}

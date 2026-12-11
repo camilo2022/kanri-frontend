@@ -5,8 +5,6 @@ import AssistantChatService from '@/services/assistant-chat.service'
 import {
   DEFAULT_MODEL,
   FREE_ROUTE_FALLBACK,
-  MODEL_KEY,
-  MODEL_OPTIONS,
   SESSION_KEY,
   SUGGESTION_CARDS,
 } from './assistant.config'
@@ -33,15 +31,6 @@ const writeSession = (value) => {
   }
 }
 
-const readModel = () => {
-  try {
-    const saved = localStorage.getItem(MODEL_KEY)
-    return MODEL_OPTIONS.some((option) => option.id === saved) ? saved : DEFAULT_MODEL
-  } catch {
-    return DEFAULT_MODEL
-  }
-}
-
 export const AssistantProvider = ({ children }) => {
   const navigate = useNavigate()
   const location = useLocation()
@@ -57,17 +46,8 @@ export const AssistantProvider = ({ children }) => {
   const [status, setStatus] = useState('idle')
   const [conversations, setConversations] = useState([])
   const [usage, setUsage] = useState({ used: 0, limit: 0 })
-  const [model, setModelState] = useState(readModel)
+  const [model, setModel] = useState(DEFAULT_MODEL)
   const [suggestions, setSuggestions] = useState(SUGGESTION_CARDS)
-
-  const setModel = useCallback((value) => {
-    setModelState(value)
-    try {
-      localStorage.setItem(MODEL_KEY, value)
-    } catch {
-      return
-    }
-  }, [])
 
   const mode = location.pathname === EXPANDED_PATH ? 'expanded' : 'panel'
 
@@ -237,6 +217,7 @@ export const AssistantProvider = ({ children }) => {
     if (status === 'thinking') return
     setConversationId(null)
     setMessages([])
+    setModel(DEFAULT_MODEL)
     setStatus('idle')
     refreshSuggestions()
   }
