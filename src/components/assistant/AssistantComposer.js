@@ -347,63 +347,65 @@ const AssistantComposer = ({ variant = 'default' }) => {
             event.target.value = ''
           }}
         />
-        <CTooltip
-          content={clipTip}
-          placement="top"
-          trigger={[]}
-          visible={tipOpen && !menuOpen}
-          className="assistant-tooltip"
+        <span
+          ref={menuRef}
+          className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}
+          onMouseEnter={() => setTipOpen(true)}
+          onMouseLeave={() => setTipOpen(false)}
+          onFocus={() => setTipOpen(true)}
+          onBlur={() => setTipOpen(false)}
         >
-          <span
-            ref={menuRef}
-            className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}
-            onMouseEnter={() => setTipOpen(true)}
-            onMouseLeave={() => setTipOpen(false)}
-            onFocus={() => setTipOpen(true)}
-            onBlur={() => setTipOpen(false)}
+          <CTooltip
+            content={clipTip}
+            placement="top"
+            trigger={[]}
+            visible={tipOpen && !menuOpen}
+            className="assistant-tooltip"
           >
-            <button
-              type="button"
-              className="assistant-icon-btn assistant-clip"
-              disabled={!canAttach}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => {
-                setTipOpen(false)
-                setMenuOpen((open) => !open)
-              }}
-              aria-label={canAttach ? 'Adjuntar imagen o archivo' : 'Adjuntar (elige Sonnet)'}
-            >
-              <Paperclip size={18} />
-            </button>
-            {menuOpen && (
-              <div className="assistant-attach-menu" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setTipOpen(false)
-                    pickerImages.current?.click()
-                  }}
-                >
-                  <ImageIcon size={16} /> Cargar imagen
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setTipOpen(false)
-                    pickerFiles.current?.click()
-                  }}
-                >
-                  <FileText size={16} /> Cargar archivo
-                </button>
-              </div>
-            )}
-          </span>
-        </CTooltip>
+            <span className="assistant-clip-anchor">
+              <button
+                type="button"
+                className="assistant-icon-btn assistant-clip"
+                disabled={!canAttach}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => {
+                  setTipOpen(false)
+                  setMenuOpen((open) => !open)
+                }}
+                aria-label={canAttach ? 'Adjuntar imagen o archivo' : 'Adjuntar (elige Sonnet)'}
+              >
+                <Paperclip size={18} />
+              </button>
+            </span>
+          </CTooltip>
+          {menuOpen && (
+            <div className="assistant-attach-menu" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setTipOpen(false)
+                  pickerImages.current?.click()
+                }}
+              >
+                <ImageIcon size={16} /> Cargar imagen
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setTipOpen(false)
+                  pickerFiles.current?.click()
+                }}
+              >
+                <FileText size={16} /> Cargar archivo
+              </button>
+            </div>
+          )}
+        </span>
         <textarea
           ref={field}
           className="form-control assistant-input"
