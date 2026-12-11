@@ -372,3 +372,12 @@
     animation: none !important;
   }
 }
+
+.bl.is-round {
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(36, 36, 127, 0.28);
+}
+
+[data-coreui-theme='dark'] .bl.is-round {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}

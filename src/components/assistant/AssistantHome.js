@@ -12,7 +12,7 @@ const ICONS = { calendar: CalendarDays, lot: Tag, help: CircleHelp, station: Use
 
 const AssistantHome = () => {
   const user = useSelector((state) => state.user)
-  const { send, status, suggestions } = useAssistant()
+  const { send, openFlow, status, suggestions } = useAssistant()
   const [state, setState] = useState('wave')
   const name = firstName(user)
 
@@ -40,10 +40,12 @@ const AssistantHome = () => {
               type="button"
               className="assistant-card-suggestion"
               disabled={status === 'thinking'}
-              onClick={() => send(card.question)}
+              onClick={() => (card.flow ? openFlow(card) : send(card.question))}
             >
-              <Icon size={20} />
-              <strong>{card.title}</strong>
+              <div className="assistant-card-head">
+                <Icon size={20} />
+                <strong>{card.title}</strong>
+              </div>
               <span>{card.description}</span>
             </button>
           )

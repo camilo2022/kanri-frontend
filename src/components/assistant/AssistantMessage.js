@@ -1,10 +1,11 @@
 import { CButton, CTooltip } from '@coreui/react'
 import DOMPurify from 'dompurify'
-import { RotateCcw, Square, User, Volume2 } from 'lucide-react'
+import { ChevronRight, RotateCcw, Square, User, Volume2 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import AssistantAvatar from './AssistantAvatar'
 import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
+import AssistantQuestionCard from './AssistantQuestionCard'
 import AssistantTable from './AssistantTable'
 import useTextToSpeech from './hooks/useTextToSpeech'
 
@@ -49,8 +50,6 @@ const Body = ({ message, onRetry }) => (
     {message.text && (
       <div className="assistant-text" dangerouslySetInnerHTML={{ __html: toHtml(message.text) }} />
     )}
-    {message.attachments?.length > 0 && <AssistantAttachments attachments={message.attachments} />}
-    {message.links?.length > 0 && <AssistantLinks links={message.links} />}
     {message.tables?.map((table) => (
       <AssistantTable key={table.index} messageId={message.messageId} table={table} />
     ))}
@@ -60,7 +59,9 @@ const Body = ({ message, onRetry }) => (
         size="sm"
         variant="outline"
         className="mt-2 d-inline-flex align-items-center gap-1"
-        onClick={() => onRetry(message.id, message.retryText, message.retryFiles)}
+        onClick={() =>
+          onRetry(message.id, message.retryText, message.retryFiles, message.retryContext)
+        }
       >
         <RotateCcw size={14} />
         Reintentar
@@ -74,13 +75,18 @@ const Body = ({ message, onRetry }) => (
   </>
 )
 
-const AssistantMessage = ({ message, onRetry }) => {
+const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, busy }) => {
   const user = useSelector((state) => state.user)
   const { supported, speakingId, toggle } = useTextToSpeech()
   const mine = message.role === 'user'
   const speaking = speakingId === message.id
   const canSpeak = supported && !mine && message.type === 'text'
 
+  const hasBubble =
+    !!message.text ||
+    message.tables?.length > 0 ||
+    message.type === 'error' ||
+    message.type === 'limit'
   const avatarState = speaking ? 'talk' : 'idle'
   const sentAt = formatTime(message.createdAt)
 
@@ -92,29 +98,52 @@ const AssistantMessage = ({ message, onRetry }) => {
         <AssistantAvatar size={40} state={avatarState} idleWave={false} round decorative />
       )}
       <div className="assistant-bubble-wrap">
-        <div className="assistant-bubble-line">
-          <div
-            className={`assistant-bubble${mine ? ' is-mine' : ''}${message.type === 'error' ? ' is-error' : ''}`}
-          >
-            <Body message={message} onRetry={onRetry} />
-          </div>
-          {canSpeak && (
-            <CTooltip
-              content={speaking ? 'Detener' : 'Escuchar'}
-              placement="right"
-              className="assistant-tooltip"
+        {hasBubble && (
+          <div className="assistant-bubble-line">
+            <div
+              className={`assistant-bubble${mine ? ' is-mine' : ''}${message.type === 'error' ? ' is-error' : ''}`}
             >
-              <button
-                type="button"
-                className={`assistant-listen${speaking ? ' is-speaking' : ''}`}
-                aria-label={speaking ? 'Detener' : 'Escuchar'}
-                onClick={() => toggle(message.id, toPlain(message))}
+              <Body message={message} onRetry={onRetry} />
+            </div>
+            {canSpeak && (
+              <CTooltip
+                content={speaking ? 'Detener' : 'Escuchar'}
+                placement="right"
+                className="assistant-tooltip"
               >
-                {speaking ? <Square size={12} /> : <Volume2 size={16} />}
-              </button>
-            </CTooltip>
-          )}
-        </div>
+                <button
+                  type="button"
+                  className={`assistant-listen${speaking ? ' is-speaking' : ''}`}
+                  aria-label={speaking ? 'Detener' : 'Escuchar'}
+                  onClick={() => toggle(message.id, toPlain(message))}
+                >
+                  {speaking ? <Square size={12} /> : <Volume2 size={16} />}
+                </button>
+              </CTooltip>
+            )}
+          </div>
+        )}
+        {message.type === 'questions' && (
+          <>
+            {message.state === 'active' && (
+              <span className="assistant-q-pill">
+                <i aria-hidden="true" />
+                Blessi te pregunta
+                <ChevronRight size={13} aria-hidden="true" />
+              </span>
+            )}
+            <AssistantQuestionCard
+              message={message}
+              disabled={busy}
+              onSubmit={(answer) => onAnswer(message.id, answer)}
+              onDiscard={() => onDiscard(message.id)}
+            />
+          </>
+        )}
+        {message.attachments?.length > 0 && (
+          <AssistantAttachments attachments={message.attachments} />
+        )}
+        {message.links?.length > 0 && <AssistantLinks links={message.links} />}
         {sentAt && <span className="assistant-time">{sentAt}</span>}
       </div>
     </div>

@@ -4,7 +4,7 @@ import AssistantMessage from './AssistantMessage'
 import { useAssistant } from './AssistantContext'
 
 const AssistantMessages = ({ large = false }) => {
-  const { messages, status, send, retry, suggestions } = useAssistant()
+  const { messages, status, send, retry, suggestions, answerFlow, discardFlow } = useAssistant()
   const end = useRef(null)
 
   useEffect(() => {
@@ -35,7 +35,14 @@ const AssistantMessages = ({ large = false }) => {
   return (
     <div className={`assistant-messages${large ? ' is-large' : ''}`}>
       {messages.map((message) => (
-        <AssistantMessage key={message.id} message={message} onRetry={retry} />
+        <AssistantMessage
+          key={message.id}
+          message={message}
+          onRetry={retry}
+          onAnswer={answerFlow}
+          onDiscard={discardFlow}
+          busy={status === 'thinking'}
+        />
       ))}
       {status === 'thinking' && (
         <div className="assistant-row">

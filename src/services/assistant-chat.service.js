@@ -3,7 +3,7 @@ import { getConfig } from '../axiosConfig'
 import { connectEcho } from '../utils/echo'
 
 const POLL_MS = 2000
-const GIVE_UP_MS = 120000
+const GIVE_UP_MS = 180000
 const REPLY_EVENT = '.assistant.reply'
 const EMPTY_REPLY =
   'Perdón, no puedo contestar esa pregunta o no tengo esa información. Intenta decirlo de otra forma.'
@@ -75,12 +75,13 @@ const waitForRun = (runId, channelName) =>
     )
   })
 
-const buildBody = (conversationId, text, model, files) => {
+const buildBody = (conversationId, text, model, files, context) => {
   if (!files.length) {
     return {
       conversation_id: conversationId == null ? null : String(conversationId),
       message: text,
       model: model ?? null,
+      ...(context ? { context } : {}),
     }
   }
 
@@ -88,11 +89,14 @@ const buildBody = (conversationId, text, model, files) => {
   if (conversationId != null) body.append('conversation_id', String(conversationId))
   if (text) body.append('message', text)
   if (model) body.append('model', model)
-  files.forEach((file) => body.append('images[]', file, file.name))
+  if (context) body.append('context', context)
+  files.forEach(({ file, kind }) =>
+    body.append(kind === 'image' ? 'images[]' : 'files[]', file, file.name),
+  )
   return body
 }
 
-const send = async (conversationId, text, model, files = []) => {
+const send = async (conversationId, text, model, files = [], context = null) => {
   const errorMessage = (message) => ({
     message: {
       id: `a-${Date.now()}`,
@@ -102,6 +106,7 @@ const send = async (conversationId, text, model, files = []) => {
       text: message,
       retryText: text,
       retryFiles: files,
+      retryContext: context,
     },
     usage: null,
   })
@@ -109,7 +114,7 @@ const send = async (conversationId, text, model, files = []) => {
   try {
     const queued = await api.post(
       '/assistant/chat/messages',
-      buildBody(conversationId, text, model, files),
+      buildBody(conversationId, text, model, files, context),
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
@@ -182,11 +187,28 @@ const getConversation = async (id) => {
       text: message.text,
       messageId: message.id,
       createdAt: message.created_at,
-      attachments: (message.attachments ?? []).map((attachment) => ({ name: attachment.name })),
+      attachments: (message.attachments ?? []).map(
+        ({ name, kind, available, available_until }, index) => ({
+          name,
+          kind,
+          messageId: message.id,
+          index,
+          available,
+          availableUntil: available_until,
+        }),
+      ),
       tables: message.tables ?? [],
       links: toLinks(message.links),
     })),
   }
+}
+
+const getAttachment = async (messageId, index) => {
+  const response = await api.get(`/assistant/chat/messages/${messageId}/attachments/${index}`, {
+    ...getConfig(),
+    responseType: 'blob',
+  })
+  return URL.createObjectURL(response.data)
 }
 
 const getTable = async (messageId, index) => {
@@ -199,6 +221,7 @@ const getTable = async (messageId, index) => {
     return {
       table: {
         columns: table.columns,
+        groups: table.groups ?? [],
         rows: table.rows,
         total: table.total,
         truncated: table.truncated,
@@ -231,14 +254,15 @@ const getUsage = async () => {
   }
 }
 
-const sendMessage = (conversationId, text, model, files = []) => ({
+const sendMessage = (conversationId, text, model, files = [], context = null) => ({
   status: 'thinking',
-  result: send(conversationId, text, model, files),
+  result: send(conversationId, text, model, files, context),
 })
 
 const AssistantChatService = {
   listConversations,
   getConversation,
+  getAttachment,
   getUsage,
   getSuggestions,
   getTable,
