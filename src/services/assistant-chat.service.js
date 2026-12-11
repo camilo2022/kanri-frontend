@@ -1,0 +1,228 @@
+import api from '../API/api'
+import { getConfig } from '../axiosConfig'
+import { connectEcho } from '../utils/echo'
+
+const POLL_MS = 2000
+const GIVE_UP_MS = 120000
+const REPLY_EVENT = '.assistant.reply'
+const EMPTY_REPLY =
+  'Perdón, no puedo contestar esa pregunta o no tengo esa información. Intenta decirlo de otra forma.'
+
+const failureMessage = (error) =>
+  error.response?.data?.errors?.message?.[0] ??
+  error.response?.data?.message ??
+  'No pude obtener la respuesta en este momento.'
+
+const toUsage = (usage) => (usage ? { used: usage.used, limit: usage.limit } : null)
+
+const toLinks = (links) =>
+  (links ?? []).map((link) => ({
+    type: link.type,
+    kind: link.kind,
+    label: link.label,
+    reference: link.reference,
+    fileName: link.file_name,
+    url: link.url,
+    error: link.error,
+  }))
+
+const resetLabel = (value) =>
+  new Date(value).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' })
+
+const waitForRun = (runId, channelName) =>
+  new Promise((resolve) => {
+    let done = false
+    const echo = connectEcho()
+    const channel = echo ? echo.private(channelName) : null
+    let poll = null
+    let giveUp = null
+
+    const finish = (run) => {
+      if (done) return
+      done = true
+      clearInterval(poll)
+      clearTimeout(giveUp)
+      channel?.stopListening(REPLY_EVENT, onEvent)
+      resolve(run)
+    }
+
+    const fetchRun = async () => {
+      try {
+        const response = await api.get(`/assistant/chat/runs/${runId}`, getConfig())
+        const run = response.data.data
+        if (run.status === 'done' || run.status === 'failed') finish(run)
+      } catch (error) {
+        if (error.response?.status === 404) {
+          finish({ status: 'failed', error: { message: failureMessage(error) } })
+        }
+      }
+    }
+
+    function onEvent(event) {
+      if (event.run_id === runId) fetchRun()
+    }
+
+    channel?.listen(REPLY_EVENT, onEvent)
+    poll = setInterval(fetchRun, POLL_MS)
+    giveUp = setTimeout(
+      () =>
+        finish({
+          status: 'failed',
+          error: { message: 'Blessi tardó demasiado en responder. Intenta de nuevo.' },
+        }),
+      GIVE_UP_MS,
+    )
+  })
+
+const send = async (conversationId, text, model) => {
+  const errorMessage = (message) => ({
+    message: {
+      id: `a-${Date.now()}`,
+      role: 'assistant',
+      type: 'error',
+      text: message,
+      retryText: text,
+    },
+    usage: null,
+  })
+
+  try {
+    const queued = await api.post(
+      '/assistant/chat/messages',
+      {
+        conversation_id: conversationId == null ? null : String(conversationId),
+        message: text,
+        model: model ?? null,
+      },
+      getConfig(),
+    )
+    const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
+    const run = await waitForRun(runId, channel)
+
+    if (run.status === 'failed') return errorMessage(run.error?.message)
+
+    return {
+      message: {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        type: run.reply.type,
+        text: run.reply.text?.trim() || EMPTY_REPLY,
+        messageId: run.reply.message_id,
+        tables: run.reply.tables ?? [],
+        links: toLinks(run.reply.links),
+      },
+      conversationId: newConversationId,
+      usage: toUsage(run.usage),
+    }
+  } catch (error) {
+    const limit = error.response?.status === 429 ? error.response.data?.data : null
+    if (limit?.reply?.type === 'limit') {
+      return {
+        message: {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          type: 'limit',
+          text: limit.reply.text,
+          resetAt: resetLabel(limit.reply.resets_at),
+        },
+        usage: toUsage(limit.usage),
+      }
+    }
+    return errorMessage(failureMessage(error))
+  }
+}
+
+const listConversations = async () => {
+  try {
+    const response = await api.get('/assistant/chat/conversations', {
+      ...getConfig(),
+      params: { per_page: 30 },
+    })
+    return response.data.data.conversations.map(({ id, title, updated_at: updatedAt }) => ({
+      id,
+      title,
+      updatedAt,
+    }))
+  } catch {
+    return []
+  }
+}
+
+const getConversation = async (id) => {
+  const response = await api.get(`/assistant/chat/conversations/${id}`, {
+    ...getConfig(),
+    params: { per_page: 200 },
+  })
+  const { title, messages } = response.data.data
+  return {
+    id,
+    title,
+    messages: messages.map((message) => ({
+      id: message.id,
+      role: message.role,
+      type: 'text',
+      text: message.text,
+      messageId: message.id,
+      tables: message.tables ?? [],
+      links: toLinks(message.links),
+    })),
+  }
+}
+
+const getTable = async (messageId, index) => {
+  try {
+    const response = await api.get(
+      `/assistant/chat/messages/${messageId}/tables/${index}`,
+      getConfig(),
+    )
+    const table = response.data.data
+    return {
+      table: {
+        columns: table.columns,
+        rows: table.rows,
+        total: table.total,
+        truncated: table.truncated,
+        originalTotal: table.original_total,
+        answeredAt: table.answered_at,
+        loadedAt: table.loaded_at,
+        refreshed: table.refreshed,
+      },
+    }
+  } catch (error) {
+    return { error: failureMessage(error) }
+  }
+}
+
+const getSuggestions = async () => {
+  try {
+    const response = await api.get('/assistant/chat/suggestions', getConfig())
+    return response.data.data.suggestions
+  } catch {
+    return null
+  }
+}
+
+const getUsage = async () => {
+  try {
+    const response = await api.get('/assistant/chat/usage/me', getConfig())
+    return toUsage(response.data.data)
+  } catch {
+    return { used: 0, limit: 0 }
+  }
+}
+
+const sendMessage = (conversationId, text, model) => ({
+  status: 'thinking',
+  result: send(conversationId, text, model),
+})
+
+const AssistantChatService = {
+  listConversations,
+  getConversation,
+  getUsage,
+  getSuggestions,
+  getTable,
+  sendMessage,
+}
+
+export default AssistantChatService

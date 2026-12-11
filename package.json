@@ -38,6 +38,7 @@
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.20",
     "dompurify": "^3.5.1",
+    "exceljs": "^4.4.0",
     "formik": "^2.4.9",
     "html5-qrcode": "2.3.8",
     "laravel-echo": "^2.6.3",
