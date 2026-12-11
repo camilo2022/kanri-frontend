@@ -29,6 +29,15 @@ const toPlain = (message) => {
   return message.text.replace(/\*\*/g, '').replace(/^\s*[-*]\s+/gm, '')
 }
 
+const formatTime = (value) => {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  const time = date.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })
+  if (date.toDateString() === new Date().toDateString()) return time
+  return `${date.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit' })} ${time}`
+}
+
 const initials = (user) => {
   const person = user?.employee?.person
   return `${person?.names?.[0] ?? ''}${person?.last_names?.[0] ?? ''}`.toUpperCase()
@@ -71,6 +80,7 @@ const AssistantMessage = ({ message, onRetry }) => {
   const canSpeak = supported && !mine && message.type === 'text'
 
   const avatarState = speaking ? 'talk' : 'idle'
+  const sentAt = formatTime(message.createdAt)
 
   return (
     <div className={`assistant-row${mine ? ' is-mine' : ''}`}>
@@ -103,6 +113,7 @@ const AssistantMessage = ({ message, onRetry }) => {
             </CTooltip>
           )}
         </div>
+        {sentAt && <span className="assistant-time">{sentAt}</span>}
       </div>
     </div>
   )

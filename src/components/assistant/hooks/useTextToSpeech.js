@@ -48,25 +48,73 @@ const stop = () => {
   setSpeaking(null)
 }
 
+const MAX_CHUNK = 180
+const MIN_CHUNK = 40
+const LETTER = 'A-Za-zÁÉÍÓÚÑáéíóúñ'
+
+const prepare = (text) =>
+  text
+    .replace(/[*_`#>]/g, '')
+    .replace(/\d{1,3}(\.\d{3})+(?!\d)/g, (match) => match.replace(/\./g, ''))
+    .replace(new RegExp(`([${LETTER}])(\\d)`, 'g'), '$1 $2')
+    .replace(new RegExp(`(\\d)([${LETTER}])`, 'g'), '$1 $2')
+    .replace(/^\s*[-•]\s+/gm, '')
+    .replace(/([.!?:;])\s*\n+\s*/g, '$1 ')
+    .replace(/\s*\n+\s*/g, '. ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+const toChunks = (text) => {
+  const sentences = text.match(/[^.!?;:]+[.!?;:]*/g) ?? []
+  const chunks = []
+
+  sentences.forEach((sentence) => {
+    const clean = sentence.trim()
+    if (!clean) return
+    const last = chunks[chunks.length - 1]
+
+    if (
+      last &&
+      (last.length < MIN_CHUNK || clean.length < MIN_CHUNK) &&
+      last.length + clean.length < MAX_CHUNK
+    ) {
+      chunks[chunks.length - 1] = `${last} ${clean}`
+      return
+    }
+
+    let rest = clean
+    while (rest.length > MAX_CHUNK) {
+      const comma = rest.lastIndexOf(',', MAX_CHUNK)
+      const at = comma > MIN_CHUNK ? comma + 1 : rest.lastIndexOf(' ', MAX_CHUNK)
+      chunks.push(rest.slice(0, at).trim())
+      rest = rest.slice(at).trim()
+    }
+    if (rest) chunks.push(rest)
+  })
+
+  return chunks
+}
+
 const speak = (id, text) => {
   if (!synth) return
   synth.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = SPEECH_LANG
-  utterance.rate = 1
-  utterance.pitch = 1
+  const chunks = toChunks(prepare(text))
+  if (!chunks.length) return
   const voice = pickVoice()
-  if (voice) {
-    utterance.voice = voice
-    utterance.lang = voice.lang
-  }
   const finish = () => {
     if (speakingId === id) setSpeaking(null)
   }
-  utterance.onend = finish
-  utterance.onerror = finish
   setSpeaking(id)
-  synth.speak(utterance)
+  chunks.forEach((chunk, index) => {
+    const utterance = new SpeechSynthesisUtterance(chunk)
+    utterance.lang = voice?.lang ?? SPEECH_LANG
+    utterance.rate = 1.03
+    utterance.pitch = 1
+    if (voice) utterance.voice = voice
+    utterance.onerror = finish
+    if (index === chunks.length - 1) utterance.onend = finish
+    synth.speak(utterance)
+  })
 }
 
 const useTextToSpeech = () => {

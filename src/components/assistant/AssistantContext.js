@@ -104,6 +104,13 @@ export const AssistantProvider = ({ children }) => {
     AssistantChatService.getUsage().then(setUsage)
   }, [refreshConversations, refreshSuggestions])
 
+  useEffect(() => {
+    if (!saved.conversationId) return
+    AssistantChatService.getConversation(saved.conversationId)
+      .then((conversation) => setMessages(conversation.messages))
+      .catch(() => {})
+  }, [saved.conversationId])
+
   const deliver = async (id, text) => {
     setStatus('thinking')
     const { result } = AssistantChatService.sendMessage(id, text, model)
@@ -120,7 +127,13 @@ export const AssistantProvider = ({ children }) => {
     if (!clean || status === 'thinking') return
     setMessages((current) => [
       ...current,
-      { id: `u-${Date.now()}`, role: 'user', type: 'text', text: clean },
+      {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        type: 'text',
+        text: clean,
+        createdAt: new Date().toISOString(),
+      },
     ])
     await deliver(conversationId, clean)
   }
