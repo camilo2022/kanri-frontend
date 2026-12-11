@@ -1,3 +1,5 @@
+import { disconnectEcho } from './echo'
+
 const NAME = 'token'
 const MAX_AGE = 60 * 60 * 24 * 7
 
@@ -8,7 +10,10 @@ const writeCookie = (value, maxAge) => {
 
 export const setToken = (token) => writeCookie(token, MAX_AGE)
 
-export const clearToken = () => writeCookie('', 0)
+export const clearToken = () => {
+  writeCookie('', 0)
+  disconnectEcho()
+}
 
 export const getToken = () => {
   const pair = document.cookie.split('; ').find((item) => item.startsWith(`${NAME}=`))

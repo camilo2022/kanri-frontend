@@ -64,6 +64,7 @@ const Typologies = React.lazy(() => import('./views/pages/Typologies'))
 const Movements = React.lazy(() => import('./views/pages/Movements'))
 const Productivity = React.lazy(() => import('./views/pages/Productivity'))
 const Dashboards = React.lazy(() => import('./views/pages/Dashboards'))
+const Assistant = React.lazy(() => import('./views/pages/assistant/Assistant'))
 const StopTypes = React.lazy(() => import('./views/pages/StopTypes'))
 const Rules = React.lazy(() => import('./views/pages/Rules'))
 /**
@@ -127,6 +128,7 @@ const routes = [
     element: Productivity,
     skeleton: ManagementSkeleton,
   },
+  { path: '/assistant', name: 'Asistente', element: Assistant },
   { path: '/dashboards', name: 'Tableros', element: Dashboards },
   { path: '/products', name: 'Productos', element: Products },
   { path: '/profile', name: 'Perfil', element: Profile },

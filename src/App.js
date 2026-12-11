@@ -34,6 +34,9 @@ const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 const Login = React.lazy(() => import('./views/pages/Login'))
 
 const ErrorPreview = () => <ErrorScreen code={useParams().code} />
+const AvatarPreview = import.meta.env.DEV
+  ? React.lazy(() => import('./views/pages/assistant/AvatarPreview'))
+  : null
 
 /**
  * Main Application Component
@@ -123,6 +126,9 @@ const App = () => {
     <ErrorBoundary>
       <Routes>
         {import.meta.env.DEV && <Route path="/errores/:code" element={<ErrorPreview />} />}
+        {import.meta.env.DEV && (
+          <Route path="/assistant/avatar-preview" element={<AvatarPreview />} />
+        )}
         <Route path="/" element={token && valid ? <Navigate to={homePath(user)} /> : <Login />} />
         <Route
           path="/*"

@@ -36,6 +36,8 @@ import {
   Info,
   CalendarClock,
   CalendarCheck,
+  CalendarRange,
+  Filter,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
@@ -219,6 +221,9 @@ export const Productivity = ({
   const refresh = () => all(listParams())
 
   const { sorting, startSort, endSort } = useSortLock(params)
+  const [fetching, setFetching] = useState(false)
+  const filtered = !!(params.date_from || params.date_to)
+  const formatFilterDate = (value) => value.split('-').reverse().join('/')
   const pagination = data?.meta?.pagination
   const busy =
     !!pagination &&
@@ -407,10 +412,14 @@ export const Productivity = ({
   useEffect(() => {
     if (!process) return
     setLoading(true)
+    setFetching(true)
     const handler = setTimeout(() => {
       Promise.resolve(all(listParams()))
         .catch(() => {})
-        .finally(() => endSort(params))
+        .finally(() => {
+          endSort(params)
+          setFetching(false)
+        })
     }, 500)
     return () => clearTimeout(handler)
   }, [process, params])
@@ -628,33 +637,27 @@ export const Productivity = ({
               </div>
               <div className="d-flex flex-wrap align-items-end gap-2 mb-3 font-inter">
                 <div>
-                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
-                    Desde
+                  <label className="form-label font-inter fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
+                    <CalendarRange size={13} /> Desde
                     <CellError messages={filterErrors.date_from} inline />
                   </label>
-                  <div className="position-relative">
+                  <div className="position-relative shift-filter-field">
                     <CFormInput
                       type="date"
                       size="sm"
-                      style={{ paddingRight: 52 }}
                       value={params.date_from}
                       max={params.date_to || undefined}
                       invalid={!!filterErrors.date_from}
                       onChange={(e) =>
                         setParams((prev) => ({ ...prev, page: 1, date_from: e.target.value }))
                       }
+                      className={`font-montserrat custom-input input-custom ${params.date_from ? 'shift-filter-active' : ''}`}
                     />
                     {params.date_from && (
                       <button
                         type="button"
                         aria-label="Quitar fecha"
-                        className="position-absolute border-0 bg-transparent p-0 d-flex align-items-center"
-                        style={{
-                          top: '50%',
-                          right: 34,
-                          transform: 'translateY(-50%)',
-                          color: '#94A3B8',
-                        }}
+                        className="shift-filter-clear"
                         onClick={() => setParams((prev) => ({ ...prev, page: 1, date_from: '' }))}
                       >
                         <X size={14} />
@@ -663,33 +666,27 @@ export const Productivity = ({
                   </div>
                 </div>
                 <div>
-                  <label className="form-label fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
-                    Hasta
+                  <label className="form-label font-inter fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
+                    <CalendarRange size={13} /> Hasta
                     <CellError messages={filterErrors.date_to} inline />
                   </label>
-                  <div className="position-relative">
+                  <div className="position-relative shift-filter-field">
                     <CFormInput
                       type="date"
                       size="sm"
-                      style={{ paddingRight: 52 }}
                       value={params.date_to}
                       min={params.date_from || undefined}
                       invalid={!!filterErrors.date_to}
                       onChange={(e) =>
                         setParams((prev) => ({ ...prev, page: 1, date_to: e.target.value }))
                       }
+                      className={`font-montserrat custom-input input-custom ${params.date_to ? 'shift-filter-active' : ''}`}
                     />
                     {params.date_to && (
                       <button
                         type="button"
                         aria-label="Quitar fecha"
-                        className="position-absolute border-0 bg-transparent p-0 d-flex align-items-center"
-                        style={{
-                          top: '50%',
-                          right: 34,
-                          transform: 'translateY(-50%)',
-                          color: '#94A3B8',
-                        }}
+                        className="shift-filter-clear"
                         onClick={() => setParams((prev) => ({ ...prev, page: 1, date_to: '' }))}
                       >
                         <X size={14} />
@@ -701,7 +698,16 @@ export const Productivity = ({
                   <span className="skeleton rounded-2 ms-auto" style={{ width: 200, height: 14 }} />
                 ) : (
                   <small className="text-muted font-inter ms-auto list-summary-legend">
-                    {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+                    {(sorting || fetching) && (
+                      <CSpinner size="sm" className="list-header-legend-spinner" />
+                    )}
+                    {filtered && (
+                      <span className="shift-filter-badge">
+                        <Filter size={12} /> Filtrado
+                        {params.date_from && ` desde ${formatFilterDate(params.date_from)}`}
+                        {params.date_to && ` hasta ${formatFilterDate(params.date_to)}`}
+                      </span>
+                    )}
                     {data?.meta?.pagination?.total
                       ? `Mostrando ${(params.page - 1) * Number(params.per_page) + 1}–${Math.min(
                           params.page * Number(params.per_page),

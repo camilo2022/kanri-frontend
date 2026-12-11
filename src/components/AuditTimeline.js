@@ -33,6 +33,7 @@ const ORIGINS = {
   web: { label: 'Web', color: 'info' },
   mobile: { label: 'Móvil', color: 'success' },
   mcp: { label: 'MCP', color: 'primary' },
+  ai: { label: 'Asistente', color: 'warning' },
   api: { label: 'API', color: 'secondary' },
   system: { label: 'Sistema', color: 'dark' },
 }

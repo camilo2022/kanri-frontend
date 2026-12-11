@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { connectEcho, disconnectEcho } from '@/utils/echo'
+import { connectEcho } from '@/utils/echo'
 
 const useNotificationSocket = (userId, onNotification, onRead) => {
   const handlers = useRef({ onNotification, onRead })
@@ -16,18 +16,16 @@ const useNotificationSocket = (userId, onNotification, onRead) => {
 
     if (!echo) return undefined
 
-    echo
-      .private(channelName)
-      .listen('.notification.sent', (event) => {
-        handlers.current.onNotification?.(event.notification)
-      })
-      .listen('.notification.read', (event) => {
-        handlers.current.onRead?.(event)
-      })
+    const channel = echo.private(channelName)
+    const onSent = (event) => handlers.current.onNotification?.(event.notification)
+    const onReadEvent = (event) => handlers.current.onRead?.(event)
+
+    channel.listen('.notification.sent', onSent).listen('.notification.read', onReadEvent)
 
     return () => {
-      echo.leave(channelName)
-      disconnectEcho()
+      channel
+        .stopListening('.notification.sent', onSent)
+        .stopListening('.notification.read', onReadEvent)
     }
   }, [userId])
 }

@@ -19,7 +19,7 @@
  * <Route path="*" element={<DefaultLayout />} />
  */
 
-import { useState, useEffect, useLayoutEffect } from 'react'
+import { Fragment, useState, useEffect, useLayoutEffect } from 'react'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import FloatingScrollbar from '../components/FloatingScrollbar'
 import ErrorScreen from '../components/ErrorScreen'
@@ -28,6 +28,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import setupInterceptors from '../API/interceptors'
 import { Toast } from '@/components/Toast'
 import routes from '../routes'
+import { hasPermission } from '@/utils/permissions'
+import { AssistantProvider } from '@/components/assistant/AssistantContext'
+import AssistantFab from '@/components/assistant/AssistantFab'
+import AssistantPanel from '@/components/assistant/AssistantPanel'
+
+const FREE_ROUTES = ['/dashboard', '/profile']
+const ASSISTANT_ROUTE = '/assistant'
 
 /**
  * DefaultLayout functional component
@@ -52,6 +59,10 @@ const DefaultLayout = () => {
   const [error, setError] = useState(false)
   const saving = useSelector((state) => state.saving)
   const dispatch = useDispatch()
+
+  const canChat = hasPermission(user, 'assistant.chat')
+  const isFreeRoute =
+    FREE_ROUTES.includes(currentPath) || (canChat && currentPath === ASSISTANT_ROUTE)
 
   const hasAccess = navegation?.some((n) =>
     n.submodules?.some((s) => currentPath.startsWith(s.url.startsWith('/') ? s.url : `/${s.url}`)),
@@ -81,9 +92,7 @@ const DefaultLayout = () => {
   const serverErrorCard = <ErrorScreen code={error} />
 
   const showsContent =
-    !!user &&
-    (hasAccess || currentPath === '/dashboard' || currentPath === '/profile') &&
-    !!routes.find((route) => route.path === currentPath)
+    !!user && (hasAccess || isFreeRoute) && !!routes.find((route) => route.path === currentPath)
 
   if (error && !showsContent) {
     return serverErrorCard
@@ -93,7 +102,7 @@ const DefaultLayout = () => {
     return <ErrorScreen code="401" />
   }
 
-  if (!hasAccess && currentPath !== '/dashboard' && currentPath !== '/profile') {
+  if (!hasAccess && !isFreeRoute) {
     return <ErrorScreen code="403" />
   }
 
@@ -101,8 +110,10 @@ const DefaultLayout = () => {
     return <ErrorScreen code="404" />
   }
 
+  const Assistant = canChat ? AssistantProvider : Fragment
+
   return (
-    <>
+    <Assistant>
       {error && serverErrorCard}
       <div className={error ? 'd-none' : undefined}>
         {!kiosk && <AppSidebar />}
@@ -114,9 +125,11 @@ const DefaultLayout = () => {
           {!kiosk && <AppFooter />}
         </div>
         <FloatingScrollbar />
+        {canChat && <AssistantFab />}
+        {canChat && <AssistantPanel />}
       </div>
       {saving && <div className="saving-overlay" />}
-    </>
+    </Assistant>
   )
 }
 

@@ -6,6 +6,7 @@
   $success: #16a34a
 );
 @use 'vendors/simplebar';
+@use '../components/assistant/assistant';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@400;600;700&family=Montserrat:wght@400;600&display=swap');
 
 @layer base {
@@ -13812,4 +13813,50 @@ button.notif-var-card-head {
 .notif-editor-body .ProseMirror p,
 .notif-pv-message p {
   line-height: 1.9;
+}
+
+// Filtro de fechas de los turnos de Productividad
+.shift-filter-field {
+  width: 180px;
+
+  .form-control {
+    padding-right: 3.2rem;
+  }
+
+  .form-control::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+.shift-filter-active {
+  border-color: var(--kanri-blue);
+  background-color: #eff6ff;
+}
+
+.shift-filter-clear {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2rem;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kanri-gray-500);
+
+  &:hover {
+    color: var(--kanri-blue);
+  }
+}
+
+.shift-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: var(--kanri-blue);
+  font-weight: 600;
 }
