@@ -9,6 +9,7 @@ import {
 } from '@coreui/react'
 import { Download, ExternalLink, FileText, ImageOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { ImagePreviewModal } from './AssistantAttachments'
 
 const title = (link) => `${link.label} · ${link.reference}`
 
@@ -146,32 +147,12 @@ const Photo = ({ link }) => {
           <img src={link.url} alt={title(link)} loading="lazy" onError={() => setFailed(true)} />
         }
       />
-      <CModal
+      <ImagePreviewModal
+        title={title(link)}
+        url={link.url}
         visible={open}
         onClose={() => setOpen(false)}
-        size="xl"
-        alignment="center"
-        className="font-montserrat"
-      >
-        <CModalHeader className="modal-header-soft">
-          <CModalTitle className="modal-title-soft">{title(link)}</CModalTitle>
-        </CModalHeader>
-        <CModalBody className="assistant-preview-image">
-          <img src={link.url} alt={title(link)} />
-        </CModalBody>
-        <CModalFooter className="modal-footer-soft">
-          <CButton color="secondary" size="sm" onClick={() => setOpen(false)}>
-            Cerrar
-          </CButton>
-          <CButton
-            size="sm"
-            className="text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-            onClick={() => window.open(link.url, '_blank', 'noopener')}
-          >
-            <ExternalLink size={14} /> Abrir en otra pestaña
-          </CButton>
-        </CModalFooter>
-      </CModal>
+      />
     </>
   )
 }

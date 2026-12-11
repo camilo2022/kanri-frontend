@@ -10,6 +10,7 @@ const EMPTY_REPLY =
 
 const failureMessage = (error) =>
   error.response?.data?.errors?.message?.[0] ??
+  Object.values(error.response?.data?.errors ?? {}).flat()[0] ??
   error.response?.data?.message ??
   'No pude obtener la respuesta en este momento.'
 
@@ -74,7 +75,24 @@ const waitForRun = (runId, channelName) =>
     )
   })
 
-const send = async (conversationId, text, model) => {
+const buildBody = (conversationId, text, model, files) => {
+  if (!files.length) {
+    return {
+      conversation_id: conversationId == null ? null : String(conversationId),
+      message: text,
+      model: model ?? null,
+    }
+  }
+
+  const body = new FormData()
+  if (conversationId != null) body.append('conversation_id', String(conversationId))
+  if (text) body.append('message', text)
+  if (model) body.append('model', model)
+  files.forEach((file) => body.append('images[]', file, file.name))
+  return body
+}
+
+const send = async (conversationId, text, model, files = []) => {
   const errorMessage = (message) => ({
     message: {
       id: `a-${Date.now()}`,
@@ -83,6 +101,7 @@ const send = async (conversationId, text, model) => {
       type: 'error',
       text: message,
       retryText: text,
+      retryFiles: files,
     },
     usage: null,
   })
@@ -90,11 +109,7 @@ const send = async (conversationId, text, model) => {
   try {
     const queued = await api.post(
       '/assistant/chat/messages',
-      {
-        conversation_id: conversationId == null ? null : String(conversationId),
-        message: text,
-        model: model ?? null,
-      },
+      buildBody(conversationId, text, model, files),
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
@@ -167,6 +182,7 @@ const getConversation = async (id) => {
       text: message.text,
       messageId: message.id,
       createdAt: message.created_at,
+      attachments: (message.attachments ?? []).map((attachment) => ({ name: attachment.name })),
       tables: message.tables ?? [],
       links: toLinks(message.links),
     })),
@@ -215,9 +231,9 @@ const getUsage = async () => {
   }
 }
 
-const sendMessage = (conversationId, text, model) => ({
+const sendMessage = (conversationId, text, model, files = []) => ({
   status: 'thinking',
-  result: send(conversationId, text, model),
+  result: send(conversationId, text, model, files),
 })
 
 const AssistantChatService = {

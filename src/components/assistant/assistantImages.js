@@ -1,0 +1,46 @@
+export const MAX_IMAGES = 3
+export const MAX_BYTES = 5 * 1024 * 1024
+export const MAX_SIDE = 1600
+export const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
+
+const TYPES = ACCEPT.split(',')
+
+export const formatSize = (bytes) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+
+export const checkImage = (file) => {
+  if (!TYPES.includes(file.type)) {
+    return `«${file.name}» no es una imagen permitida (JPG, PNG, WebP o GIF).`
+  }
+  if (file.size > MAX_BYTES) return `«${file.name}» pesa más de 5 MB.`
+  return null
+}
+
+export const reduceImage = async (file) => {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+
+    if (scale === 1) {
+      bitmap.close?.()
+      return file
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close?.()
+
+    const type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png'
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.9))
+    if (!blob) return file
+
+    const extension = type === 'image/jpeg' ? 'jpg' : 'png'
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.${extension}`, { type })
+  } catch {
+    return file
+  }
+}
