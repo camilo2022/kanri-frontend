@@ -1699,3 +1699,170 @@
   color: var(--cui-secondary-color);
   font-size: 0.7rem;
 }
+
+.assistant-clip {
+  flex-shrink: 0;
+  color: var(--cui-secondary-color);
+
+  &:hover {
+    color: var(--ax-primary, #24247f);
+  }
+}
+
+.assistant-composer.is-large .assistant-composer-row {
+  .assistant-input {
+    order: 0;
+  }
+
+  .assistant-clip {
+    order: 1;
+    margin-right: auto;
+  }
+
+  .assistant-mic {
+    order: 2;
+  }
+
+  .assistant-send {
+    order: 3;
+  }
+}
+
+.assistant-composer.is-dragging {
+  outline: 2px dashed var(--ax-primary, #24247f);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+
+.assistant-attach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.assistant-attach-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 6px 4px 4px;
+  border: 1px solid var(--cui-border-color);
+  border-radius: 10px;
+  background: var(--cui-body-bg);
+}
+
+.assistant-attach-thumb {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cui-tertiary-bg);
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.assistant-attach-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 140px;
+  line-height: 1.2;
+
+  strong,
+  small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    font-size: 0.78rem;
+  }
+
+  small {
+    color: var(--cui-secondary-color);
+    font-size: 0.7rem;
+  }
+}
+
+.assistant-attach-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cui-secondary-color);
+
+  &:hover {
+    background: var(--cui-tertiary-bg);
+    color: var(--cui-danger);
+  }
+}
+
+.assistant-sent-images {
+  margin: 8px 0 0;
+}
+
+.assistant-card.is-static {
+  cursor: default;
+
+  &:hover {
+    border-color: var(--cui-border-color);
+    box-shadow: none;
+  }
+}
+
+.assistant-card-preview.is-image {
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ax-primary, #24247f);
+  background: var(--ax-soft, rgba(36, 36, 127, 0.08));
+}
+
+.assistant-card-badge.is-image {
+  background: var(--ax-primary, #24247f);
+}
+
+.assistant-clip-wrap {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-end;
+
+  &.is-disabled {
+    cursor: not-allowed;
+
+    .assistant-clip {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+  }
+}
+
+.assistant-composer:not(.is-large) .assistant-composer-row {
+  padding-left: 6px;
+
+  .assistant-clip {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 1px;
+  }
+
+  .assistant-input {
+    padding-left: 4px;
+  }
+}

@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import { RotateCcw, Square, User, Volume2 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import AssistantAvatar from './AssistantAvatar'
+import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
 import AssistantTable from './AssistantTable'
 import useTextToSpeech from './hooks/useTextToSpeech'
@@ -48,6 +49,7 @@ const Body = ({ message, onRetry }) => (
     {message.text && (
       <div className="assistant-text" dangerouslySetInnerHTML={{ __html: toHtml(message.text) }} />
     )}
+    {message.attachments?.length > 0 && <AssistantAttachments attachments={message.attachments} />}
     {message.links?.length > 0 && <AssistantLinks links={message.links} />}
     {message.tables?.map((table) => (
       <AssistantTable key={table.index} messageId={message.messageId} table={table} />
@@ -58,7 +60,7 @@ const Body = ({ message, onRetry }) => (
         size="sm"
         variant="outline"
         className="mt-2 d-inline-flex align-items-center gap-1"
-        onClick={() => onRetry(message.id, message.retryText)}
+        onClick={() => onRetry(message.id, message.retryText, message.retryFiles)}
       >
         <RotateCcw size={14} />
         Reintentar

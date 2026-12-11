@@ -86,7 +86,13 @@ export const AssistantProvider = ({ children }) => {
   else if (opening) avatarState = 'wave'
 
   useEffect(() => {
-    writeSession({ conversationId, messages })
+    writeSession({
+      conversationId,
+      messages: messages.map(({ retryFiles, attachments, ...message }) => ({
+        ...message,
+        attachments: attachments?.map(({ name }) => ({ name })),
+      })),
+    })
   }, [conversationId, messages])
 
   const refreshConversations = useCallback(async () => {
@@ -111,9 +117,9 @@ export const AssistantProvider = ({ children }) => {
       .catch(() => {})
   }, [saved.conversationId])
 
-  const deliver = async (id, text) => {
+  const deliver = async (id, text, files = []) => {
     setStatus('thinking')
-    const { result } = AssistantChatService.sendMessage(id, text, model)
+    const { result } = AssistantChatService.sendMessage(id, text, model, files)
     const response = await result
     setMessages((current) => [...current, response.message])
     if (response.conversationId) setConversationId(response.conversationId)
@@ -122,9 +128,9 @@ export const AssistantProvider = ({ children }) => {
     refreshConversations()
   }
 
-  const send = async (text) => {
+  const send = async (text, images = []) => {
     const clean = text.trim()
-    if (!clean || status === 'thinking') return
+    if ((!clean && !images.length) || status === 'thinking') return
     setMessages((current) => [
       ...current,
       {
@@ -133,15 +139,20 @@ export const AssistantProvider = ({ children }) => {
         type: 'text',
         text: clean,
         createdAt: new Date().toISOString(),
+        attachments: images.map(({ name, size, url }) => ({ name, size, url })),
       },
     ])
-    await deliver(conversationId, clean)
+    await deliver(
+      conversationId,
+      clean,
+      images.map((image) => image.file),
+    )
   }
 
-  const retry = async (messageId, text) => {
+  const retry = async (messageId, text, files = []) => {
     if (status === 'thinking') return
     setMessages((current) => current.filter((message) => message.id !== messageId))
-    await deliver(conversationId, text)
+    await deliver(conversationId, text, files)
   }
 
   const selectConversation = async (id) => {
