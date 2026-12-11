@@ -230,6 +230,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
       return
     }
     send(text, images)
+    imagesRef.current = []
     setText('')
     setImages([])
     setImageError('')
