@@ -265,9 +265,10 @@ const TableCard = ({ messageId, table, onRetry }) => {
             onClose={() => setExpanded(false)}
             size="xl"
             alignment="center"
+            className="font-montserrat"
           >
-            <CModalHeader>
-              <CModalTitle>{table.title}</CModalTitle>
+            <CModalHeader className="modal-header-soft">
+              <CModalTitle className="modal-title-soft">{table.title}</CModalTitle>
             </CModalHeader>
             <CModalBody>
               <Notices data={data} />

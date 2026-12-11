@@ -79,6 +79,7 @@ const send = async (conversationId, text, model) => {
     message: {
       id: `a-${Date.now()}`,
       role: 'assistant',
+      createdAt: new Date().toISOString(),
       type: 'error',
       text: message,
       retryText: text,
@@ -105,6 +106,7 @@ const send = async (conversationId, text, model) => {
       message: {
         id: `a-${Date.now()}`,
         role: 'assistant',
+        createdAt: new Date().toISOString(),
         type: run.reply.type,
         text: run.reply.text?.trim() || EMPTY_REPLY,
         messageId: run.reply.message_id,
@@ -121,6 +123,7 @@ const send = async (conversationId, text, model) => {
         message: {
           id: `a-${Date.now()}`,
           role: 'assistant',
+          createdAt: new Date().toISOString(),
           type: 'limit',
           text: limit.reply.text,
           resetAt: resetLabel(limit.reply.resets_at),
@@ -163,6 +166,7 @@ const getConversation = async (id) => {
       type: 'text',
       text: message.text,
       messageId: message.id,
+      createdAt: message.created_at,
       tables: message.tables ?? [],
       links: toLinks(message.links),
     })),
