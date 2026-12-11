@@ -1,10 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CTooltip } from '@coreui/react'
-import { Check, Mic, Paperclip, SendHorizontal, X } from 'lucide-react'
+import {
+  Check,
+  FileSpreadsheet,
+  FileText,
+  Image as ImageIcon,
+  Mic,
+  Paperclip,
+  SendHorizontal,
+  X,
+} from 'lucide-react'
 import AssistantAvatar from './AssistantAvatar'
-import { ImagePreviewModal } from './AssistantAttachments'
+import { ExcelPreviewModal, ImagePreviewModal, PdfPreviewModal } from './AssistantAttachments'
 import { useAssistant } from './AssistantContext'
-import { ACCEPT, MAX_IMAGES, checkImage, formatSize, reduceImage } from './assistantImages'
+import {
+  ACCEPT,
+  FILE_ACCEPT,
+  MAX_ATTACHMENTS,
+  checkFile,
+  checkImage,
+  formatSize,
+  kindOf,
+  reduceImage,
+} from './assistantImages'
 import useSpeechToText from './hooks/useSpeechToText'
 
 const MAX_LINES = 5
@@ -32,7 +50,18 @@ const AttachmentStrip = ({ images, onRemove, onOpen }) => (
           aria-label={`Ver ${image.name}`}
           onClick={() => onOpen(image)}
         >
-          <img src={image.url} alt={image.name} />
+          {image.kind !== 'image' ? (
+            <span className={`assistant-attach-pdf${image.kind === 'excel' ? ' is-excel' : ''}`}>
+              {image.kind === 'excel' ? (
+                <FileSpreadsheet size={20} strokeWidth={1.6} />
+              ) : (
+                <FileText size={20} strokeWidth={1.6} />
+              )}
+              <b>{image.kind === 'excel' ? 'XLS' : 'PDF'}</b>
+            </span>
+          ) : (
+            <img src={image.url} alt={image.name} />
+          )}
         </button>
         <span className="assistant-attach-text">
           <strong>{image.name}</strong>
@@ -64,7 +93,11 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const [dragging, setDragging] = useState(false)
   const [previewing, setPreviewing] = useState(null)
   const field = useRef(null)
-  const picker = useRef(null)
+  const pickerImages = useRef(null)
+  const pickerFiles = useRef(null)
+  const menuRef = useRef(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false)
   const imagesRef = useRef(images)
   const [base, setBase] = useState('')
   const hintTimer = useRef(null)
@@ -76,7 +109,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const reason = busy ? 'Espera a que termine la respuesta' : 'Escribe una pregunta primero'
   const canAttach = model === 'claude-sonnet-5-5'
   const clipTip = canAttach
-    ? 'Adjuntar imagen'
+    ? 'Adjuntar imagen o archivo'
     : 'Con Haiku no puedes adjuntar imágenes ni archivos. Elige Sonnet para que Blessi pueda analizarlos.'
 
   useEffect(() => {
@@ -86,6 +119,21 @@ const AssistantComposer = ({ variant = 'default' }) => {
   useEffect(() => {
     field.current?.focus()
   }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const close = (event) => {
+      const escape = event.type === 'keydown' && event.key === 'Escape'
+      const outside = event.type === 'mousedown' && !menuRef.current?.contains(event.target)
+      if (escape || outside) setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [menuOpen])
 
   useEffect(() => () => clearTimeout(hintTimer.current), [])
 
@@ -119,12 +167,12 @@ const AssistantComposer = ({ variant = 'default' }) => {
 
     const errors = []
     const accepted = []
-    let room = MAX_IMAGES - images.length
+    let room = MAX_ATTACHMENTS - images.length
 
     files.forEach((file) => {
-      const problem = checkImage(file)
+      const problem = kindOf(file) === 'image' ? checkImage(file) : checkFile(file)
       if (problem) errors.push(problem)
-      else if (room <= 0) errors.push(`Máximo ${MAX_IMAGES} imágenes por mensaje.`)
+      else if (room <= 0) errors.push(`Máximo ${MAX_ATTACHMENTS} adjuntos por mensaje.`)
       else {
         accepted.push(file)
         room -= 1
@@ -133,7 +181,9 @@ const AssistantComposer = ({ variant = 'default' }) => {
 
     setImageError([...new Set(errors)].join(' '))
 
-    const prepared = await Promise.all(accepted.map(reduceImage))
+    const prepared = await Promise.all(
+      accepted.map((file) => (kindOf(file) === 'image' ? reduceImage(file) : file)),
+    )
     setImages((current) =>
       [
         ...current,
@@ -142,9 +192,10 @@ const AssistantComposer = ({ variant = 'default' }) => {
           file,
           name: file.name,
           size: file.size,
+          kind: kindOf(file),
           url: URL.createObjectURL(file),
         })),
-      ].slice(0, MAX_IMAGES),
+      ].slice(0, MAX_ATTACHMENTS),
     )
   }
 
@@ -261,7 +312,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
       {speech.error && <div className="assistant-composer-error">{speech.error}</div>}
       {blockedByModel && (
         <div className="assistant-composer-error">
-          Con Haiku no puedes enviar imágenes. Elige Sonnet o quítalas.
+          Con Haiku no puedes enviar adjuntos. Elige Sonnet o quítalos.
         </div>
       )}
       {imageError && <div className="assistant-composer-error">{imageError}</div>}
@@ -275,7 +326,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
         }}
       >
         <input
-          ref={picker}
+          ref={pickerImages}
           type="file"
           accept={ACCEPT}
           multiple
@@ -285,17 +336,72 @@ const AssistantComposer = ({ variant = 'default' }) => {
             event.target.value = ''
           }}
         />
-        <CTooltip content={clipTip} placement="top" className="assistant-tooltip">
-          <span className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}>
+        <input
+          ref={pickerFiles}
+          type="file"
+          accept={FILE_ACCEPT}
+          multiple
+          hidden
+          onChange={(event) => {
+            addFiles(event.target.files)
+            event.target.value = ''
+          }}
+        />
+        <CTooltip
+          content={clipTip}
+          placement="top"
+          trigger={[]}
+          visible={tipOpen && !menuOpen}
+          className="assistant-tooltip"
+        >
+          <span
+            ref={menuRef}
+            className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}
+            onMouseEnter={() => setTipOpen(true)}
+            onMouseLeave={() => setTipOpen(false)}
+            onFocus={() => setTipOpen(true)}
+            onBlur={() => setTipOpen(false)}
+          >
             <button
               type="button"
               className="assistant-icon-btn assistant-clip"
               disabled={!canAttach}
-              onClick={() => picker.current?.click()}
-              aria-label={canAttach ? 'Adjuntar imagen' : 'Adjuntar (elige Sonnet)'}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => {
+                setTipOpen(false)
+                setMenuOpen((open) => !open)
+              }}
+              aria-label={canAttach ? 'Adjuntar imagen o archivo' : 'Adjuntar (elige Sonnet)'}
             >
               <Paperclip size={18} />
             </button>
+            {menuOpen && (
+              <div className="assistant-attach-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setTipOpen(false)
+                    pickerImages.current?.click()
+                  }}
+                >
+                  <ImageIcon size={16} /> Cargar imagen
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setTipOpen(false)
+                    pickerFiles.current?.click()
+                  }}
+                >
+                  <FileText size={16} /> Cargar archivo
+                </button>
+              </div>
+            )}
           </span>
         </CTooltip>
         <textarea
@@ -305,7 +411,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
           value={text}
           placeholder={
             dragging
-              ? 'Suelta la imagen aquí…'
+              ? 'Suelta el archivo aquí…'
               : large
                 ? 'Pregúntale a Blessi…'
                 : 'Escribe tu pregunta…'
@@ -345,7 +451,23 @@ const AssistantComposer = ({ variant = 'default' }) => {
           </button>
         </CTooltip>
       </div>
-      {previewing && (
+      {previewing && previewing.kind === 'pdf' && (
+        <PdfPreviewModal
+          title={previewing.name}
+          url={previewing.url}
+          fileName={previewing.name}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
+      {previewing && previewing.kind === 'excel' && (
+        <ExcelPreviewModal
+          title={previewing.name}
+          url={previewing.url}
+          fileName={previewing.name}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
+      {previewing && previewing.kind === 'image' && (
         <ImagePreviewModal
           title={previewing.name}
           url={previewing.url}

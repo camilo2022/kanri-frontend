@@ -11,6 +11,7 @@ import {
   Search,
 } from 'lucide-react'
 import downloadExcel from '@/utils/downloadExcel'
+import tableLayout from '@/utils/tableLayout'
 import { useAssistant } from './AssistantContext'
 
 const ROW_HEIGHT = 34
@@ -43,9 +44,10 @@ const compare = (a, b) => {
   return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' })
 }
 
-const VirtualRows = ({ columns, rows, height, sort, onSort }) => {
+const VirtualRows = ({ columns, groups, rows, height, sort, onSort }) => {
   const box = useRef(null)
   const [scrollTop, setScrollTop] = useState(0)
+  const { order, cells, grouped } = useMemo(() => tableLayout(columns, groups), [columns, groups])
   const template = `repeat(${columns.length}, minmax(${COLUMN_MIN}px, 1fr))`
   const start = Math.max(Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN, 0)
   const end = Math.min(start + Math.ceil(height / ROW_HEIGHT) + OVERSCAN * 2, rows.length)
@@ -62,19 +64,45 @@ const VirtualRows = ({ columns, rows, height, sort, onSort }) => {
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="assistant-vt-inner" style={{ minWidth: columns.length * COLUMN_MIN }}>
-        <div className="assistant-vt-head" style={{ gridTemplateColumns: template }}>
-          {columns.map((column, index) => (
-            <button
-              type="button"
-              key={column}
-              className="assistant-vt-th"
-              onClick={() => onSort(index)}
-            >
-              <span>{label(column)}</span>
-              {sort.column === index &&
-                (sort.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
-            </button>
-          ))}
+        <div
+          className={`assistant-vt-head${grouped ? ' is-grouped' : ''}`}
+          style={{ gridTemplateColumns: template }}
+        >
+          {cells.flatMap((cell) => {
+            const header = (index, extra) => (
+              <button
+                type="button"
+                key={columns[index]}
+                className="assistant-vt-th"
+                style={extra}
+                onClick={() => onSort(index)}
+              >
+                <span>{label(columns[index])}</span>
+                {sort.column === index &&
+                  (sort.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
+              </button>
+            )
+
+            if (!cell.title) {
+              return header(
+                cell.indices[0],
+                grouped ? { gridColumn: cell.start, gridRow: '1 / span 2' } : undefined,
+              )
+            }
+
+            return [
+              <span
+                key={`group-${cell.title}`}
+                className="assistant-vt-group"
+                style={{ gridColumn: `${cell.start} / span ${cell.indices.length}`, gridRow: 1 }}
+              >
+                {cell.title}
+              </span>,
+              ...cell.indices.map((index, offset) =>
+                header(index, { gridColumn: cell.start + offset, gridRow: 2 }),
+              ),
+            ]
+          })}
         </div>
         <div className="assistant-vt-body" style={{ height: rows.length * ROW_HEIGHT }}>
           {rows.slice(start, end).map((row, offset) => (
@@ -87,9 +115,9 @@ const VirtualRows = ({ columns, rows, height, sort, onSort }) => {
                 gridTemplateColumns: template,
               }}
             >
-              {row.map((cell, index) => (
-                <span key={index} className="assistant-vt-td" title={cell ?? ''}>
-                  {cell ?? ''}
+              {order.map((index) => (
+                <span key={index} className="assistant-vt-td" title={row[index] ?? ''}>
+                  {row[index] ?? ''}
                 </span>
               ))}
             </div>
@@ -128,7 +156,7 @@ const TableView = ({ title, data, height }) => {
   const exportExcel = async () => {
     setExporting(true)
     try {
-      await downloadExcel(title, data.columns.map(label), rows)
+      await downloadExcel(title, data.columns, rows, data.groups, data.columns.map(label))
     } finally {
       setExporting(false)
     }
@@ -167,6 +195,7 @@ const TableView = ({ title, data, height }) => {
       {rows.length ? (
         <VirtualRows
           columns={data.columns}
+          groups={data.groups}
           rows={rows}
           height={height}
           sort={sort}

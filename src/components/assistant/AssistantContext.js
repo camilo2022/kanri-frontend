@@ -1,3 +1,4 @@
+import { playReplySound, playSendSound } from '@/utils/chatSound'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AssistantChatService from '@/services/assistant-chat.service'
@@ -90,7 +91,7 @@ export const AssistantProvider = ({ children }) => {
       conversationId,
       messages: messages.map(({ retryFiles, attachments, ...message }) => ({
         ...message,
-        attachments: attachments?.map(({ name }) => ({ name })),
+        attachments: attachments?.map(({ name, kind }) => ({ name, kind })),
       })),
     })
   }, [conversationId, messages])
@@ -117,10 +118,11 @@ export const AssistantProvider = ({ children }) => {
       .catch(() => {})
   }, [saved.conversationId])
 
-  const deliver = async (id, text, files = []) => {
+  const deliver = async (id, text, files = [], context = null) => {
     setStatus('thinking')
-    const { result } = AssistantChatService.sendMessage(id, text, model, files)
+    const { result } = AssistantChatService.sendMessage(id, text, model, files, context)
     const response = await result
+    if (response.message.type !== 'error') playReplySound()
     setMessages((current) => [...current, response.message])
     if (response.conversationId) setConversationId(response.conversationId)
     if (response.usage) setUsage(response.usage)
@@ -128,31 +130,82 @@ export const AssistantProvider = ({ children }) => {
     refreshConversations()
   }
 
-  const send = async (text, images = []) => {
+  const closeFlows = (list, state = 'discarded') =>
+    list.map((message) =>
+      message.type === 'questions' && message.state === 'active' ? { ...message, state } : message,
+    )
+
+  const openFlow = (card) => {
+    if (status === 'thinking') return
+    setMessages((current) => [
+      ...closeFlows(current),
+      {
+        id: `q-${Date.now()}`,
+        role: 'assistant',
+        type: 'questions',
+        text: card.flow.intro,
+        title: card.title,
+        flow: card.flow,
+        state: 'active',
+        createdAt: new Date().toISOString(),
+      },
+    ])
+  }
+
+  const discardFlow = (messageId) =>
+    setMessages((current) =>
+      current.map((message) =>
+        message.id === messageId && message.state === 'active'
+          ? { ...message, state: 'discarded' }
+          : message,
+      ),
+    )
+
+  const answerFlow = async (messageId, { question, context, summary }) => {
+    if (status === 'thinking') return
+    playSendSound()
+    setMessages((current) => [
+      ...current.map((message) =>
+        message.id === messageId ? { ...message, state: 'answered', summary } : message,
+      ),
+      {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        type: 'text',
+        text: question,
+        createdAt: new Date().toISOString(),
+      },
+    ])
+    await deliver(conversationId, question, [], context)
+  }
+
+  const send = async (text, images = [], context = null) => {
     const clean = text.trim()
     if ((!clean && !images.length) || status === 'thinking') return
+    playSendSound()
     setMessages((current) => [
-      ...current,
+      ...closeFlows(current),
       {
         id: `u-${Date.now()}`,
         role: 'user',
         type: 'text',
         text: clean,
         createdAt: new Date().toISOString(),
-        attachments: images.map(({ name, size, url }) => ({ name, size, url })),
+        attachments: images.map(({ name, size, url, kind }) => ({ name, size, url, kind })),
       },
     ])
     await deliver(
       conversationId,
       clean,
-      images.map((image) => image.file),
+      images.map(({ file, kind }) => ({ file, kind })),
+      context,
     )
   }
 
-  const retry = async (messageId, text, files = []) => {
+  const retry = async (messageId, text, files = [], context = null) => {
     if (status === 'thinking') return
     setMessages((current) => current.filter((message) => message.id !== messageId))
-    await deliver(conversationId, text, files)
+    await deliver(conversationId, text, files, context)
   }
 
   const selectConversation = async (id) => {
@@ -208,6 +261,9 @@ export const AssistantProvider = ({ children }) => {
       suggestions,
       send,
       retry,
+      openFlow,
+      answerFlow,
+      discardFlow,
       selectConversation,
       newConversation,
       loadTable,

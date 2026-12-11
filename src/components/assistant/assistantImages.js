@@ -1,4 +1,4 @@
-export const MAX_IMAGES = 3
+export const MAX_ATTACHMENTS = 3
 export const MAX_BYTES = 5 * 1024 * 1024
 export const MAX_SIDE = 1600
 export const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
@@ -12,7 +12,7 @@ export const formatSize = (bytes) =>
 
 export const checkImage = (file) => {
   if (!TYPES.includes(file.type)) {
-    return `«${file.name}» no es una imagen permitida (JPG, PNG, WebP o GIF).`
+    return `«${file.name}» no es un archivo permitido (imagen JPG, PNG, WebP o GIF, o PDF).`
   }
   if (file.size > MAX_BYTES) return `«${file.name}» pesa más de 5 MB.`
   return null
@@ -43,4 +43,25 @@ export const reduceImage = async (file) => {
   } catch {
     return file
   }
+}
+
+export const FILE_ACCEPT = '.pdf,.xlsx,.xls,.csv,application/pdf'
+export const MAX_PDF_BYTES = 10 * 1024 * 1024
+export const MAX_EXCEL_BYTES = 2 * 1024 * 1024
+
+const extensionOf = (file) => file.name.split('.').pop().toLowerCase()
+
+export const kindOf = (file) => {
+  const extension = extensionOf(file)
+  if (file.type === 'application/pdf' || extension === 'pdf') return 'pdf'
+  if (['xlsx', 'xls', 'csv'].includes(extension)) return 'excel'
+  return 'image'
+}
+
+export const checkFile = (file) => {
+  const kind = kindOf(file)
+  if (kind === 'image') return `«${file.name}» no es un archivo permitido (PDF, Excel o CSV).`
+  if (kind === 'pdf' && file.size > MAX_PDF_BYTES) return `«${file.name}» pesa más de 10 MB.`
+  if (kind === 'excel' && file.size > MAX_EXCEL_BYTES) return `«${file.name}» pesa más de 2 MB.`
+  return null
 }

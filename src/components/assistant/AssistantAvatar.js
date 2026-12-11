@@ -323,14 +323,6 @@ const RoundCharacter = ({ id }) => (
         </g>
       </g>
     </g>
-    <circle
-      cx={ROUND.x}
-      cy={ROUND.y}
-      r={ROUND.r - 3}
-      fill="none"
-      stroke="#24247f"
-      strokeWidth="6"
-    />
     <g className="bl-body">
       <g className="tilt">
         <Arms id={id} />
@@ -359,7 +351,10 @@ const AssistantAvatar = ({
   const height = round ? size : Math.round((size * VIEW_HEIGHT) / VIEW_WIDTH)
 
   return (
-    <span className={`bl m-${mode} ${className}`.trim()} style={{ width: size, height }}>
+    <span
+      className={`bl m-${mode}${round ? ' is-round' : ''} ${className}`.trim()}
+      style={{ width: size, height }}
+    >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox={round ? ROUND_VIEW : `90 -100 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
