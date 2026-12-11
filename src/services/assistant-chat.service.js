@@ -14,6 +14,39 @@ const failureMessage = (error) =>
   error.response?.data?.message ??
   'No pude obtener la respuesta en este momento.'
 
+const toFlow = (clarification) => ({
+  intro: clarification.intro,
+  template: `Respondo tus preguntas:\n${clarification.questions
+    .map((question, index) => `- ${question.question} {q${index}}`)
+    .join('\n')}`,
+  variants: [],
+  steps: clarification.questions.map((question, index) => ({
+    key: `q${index}`,
+    type: 'choice',
+    chip: question.chip,
+    label: question.chip,
+    question: question.question,
+    multiple: question.multiple,
+    default: question.multiple ? [String(question.default)] : String(question.default),
+    options: question.options.map((option, position) => ({
+      value: String(position),
+      label: option.label,
+      text: option.label,
+      description: option.description ?? undefined,
+      recommended: position === question.default,
+    })),
+  })),
+})
+
+const toQuestions = (clarification, base) => ({
+  ...base,
+  type: 'questions',
+  clarification: true,
+  title: 'Aclaración',
+  flow: toFlow(clarification),
+  state: 'active',
+})
+
 const toUsage = (usage) => (usage ? { used: usage.used, limit: usage.limit } : null)
 
 const toLinks = (links) =>
@@ -75,13 +108,14 @@ const waitForRun = (runId, channelName) =>
     )
   })
 
-const buildBody = (conversationId, text, model, files, context) => {
+const buildBody = (conversationId, text, model, files, context, clarificationReply) => {
   if (!files.length) {
     return {
       conversation_id: conversationId == null ? null : String(conversationId),
       message: text,
       model: model ?? null,
       ...(context ? { context } : {}),
+      ...(clarificationReply ? { clarification_reply: true } : {}),
     }
   }
 
@@ -90,13 +124,21 @@ const buildBody = (conversationId, text, model, files, context) => {
   if (text) body.append('message', text)
   if (model) body.append('model', model)
   if (context) body.append('context', context)
+  if (clarificationReply) body.append('clarification_reply', '1')
   files.forEach(({ file, kind }) =>
     body.append(kind === 'image' ? 'images[]' : 'files[]', file, file.name),
   )
   return body
 }
 
-const send = async (conversationId, text, model, files = [], context = null) => {
+const send = async (
+  conversationId,
+  text,
+  model,
+  files = [],
+  context = null,
+  clarificationReply = false,
+) => {
   const errorMessage = (message) => ({
     message: {
       id: `a-${Date.now()}`,
@@ -107,6 +149,7 @@ const send = async (conversationId, text, model, files = [], context = null) => 
       retryText: text,
       retryFiles: files,
       retryContext: context,
+      retryClarification: clarificationReply,
     },
     usage: null,
   })
@@ -114,7 +157,7 @@ const send = async (conversationId, text, model, files = [], context = null) => 
   try {
     const queued = await api.post(
       '/assistant/chat/messages',
-      buildBody(conversationId, text, model, files, context),
+      buildBody(conversationId, text, model, files, context, clarificationReply),
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
@@ -122,17 +165,19 @@ const send = async (conversationId, text, model, files = [], context = null) => 
 
     if (run.status === 'failed') return errorMessage(run.error?.message)
 
+    const reply = {
+      id: `a-${Date.now()}`,
+      role: 'assistant',
+      createdAt: new Date().toISOString(),
+      type: run.reply.type,
+      text: run.reply.text?.trim() || EMPTY_REPLY,
+      messageId: run.reply.message_id,
+      tables: run.reply.tables ?? [],
+      links: toLinks(run.reply.links),
+    }
+
     return {
-      message: {
-        id: `a-${Date.now()}`,
-        role: 'assistant',
-        createdAt: new Date().toISOString(),
-        type: run.reply.type,
-        text: run.reply.text?.trim() || EMPTY_REPLY,
-        messageId: run.reply.message_id,
-        tables: run.reply.tables ?? [],
-        links: toLinks(run.reply.links),
-      },
+      message: run.reply.clarification ? toQuestions(run.reply.clarification, reply) : reply,
       conversationId: newConversationId,
       usage: toUsage(run.usage),
     }
@@ -180,26 +225,39 @@ const getConversation = async (id) => {
   return {
     id,
     title,
-    messages: messages.map((message) => ({
-      id: message.id,
-      role: message.role,
-      type: 'text',
-      text: message.text,
-      messageId: message.id,
-      createdAt: message.created_at,
-      attachments: (message.attachments ?? []).map(
-        ({ name, kind, available, available_until }, index) => ({
-          name,
-          kind,
+    messages: messages
+      .map((message) => {
+        const base = {
+          id: message.id,
+          role: message.role,
+          type: 'text',
+          text: message.text,
           messageId: message.id,
-          index,
-          available,
-          availableUntil: available_until,
-        }),
+          createdAt: message.created_at,
+          attachments: (message.attachments ?? []).map(
+            ({ name, kind, available, available_until }, index) => ({
+              name,
+              kind,
+              messageId: message.id,
+              index,
+              available,
+              availableUntil: available_until,
+            }),
+          ),
+          tables: message.tables ?? [],
+          links: toLinks(message.links),
+        }
+        return message.clarification ? toQuestions(message.clarification, base) : base
+      })
+      .map((message, index, list) =>
+        message.type === 'questions' && index !== list.length - 1
+          ? {
+              ...message,
+              state: 'answered',
+              summary: message.flow.steps.map((step) => ({ label: step.question, value: '' })),
+            }
+          : message,
       ),
-      tables: message.tables ?? [],
-      links: toLinks(message.links),
-    })),
   }
 }
 
@@ -254,9 +312,16 @@ const getUsage = async () => {
   }
 }
 
-const sendMessage = (conversationId, text, model, files = [], context = null) => ({
+const sendMessage = (
+  conversationId,
+  text,
+  model,
+  files = [],
+  context = null,
+  clarificationReply = false,
+) => ({
   status: 'thinking',
-  result: send(conversationId, text, model, files, context),
+  result: send(conversationId, text, model, files, context, clarificationReply),
 })
 
 const AssistantChatService = {

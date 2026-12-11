@@ -60,7 +60,13 @@ const Body = ({ message, onRetry }) => (
         variant="outline"
         className="mt-2 d-inline-flex align-items-center gap-1"
         onClick={() =>
-          onRetry(message.id, message.retryText, message.retryFiles, message.retryContext)
+          onRetry(
+            message.id,
+            message.retryText,
+            message.retryFiles,
+            message.retryContext,
+            message.retryClarification,
+          )
         }
       >
         <RotateCcw size={14} />
