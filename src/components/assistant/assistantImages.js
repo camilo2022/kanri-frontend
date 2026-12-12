@@ -10,15 +10,25 @@ export const formatSize = (bytes) =>
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 
+export const ACCEPTED_TEXT =
+  'Se aceptan imágenes (JPG, PNG, WebP, GIF), PDF, Excel (.xlsx, .xls) y CSV.'
+
+const isHeic = (file) => /^image\/hei[cf]$/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
+
 export const checkImage = (file) => {
+  if (isHeic(file)) {
+    return `«${file.name}»: las fotos HEIC no se pueden enviar; compártela como JPG o toma un pantallazo.`
+  }
   if (!TYPES.includes(file.type)) {
-    return `«${file.name}» no es un archivo permitido (imagen JPG, PNG, WebP o GIF, o PDF).`
+    return `«${file.name}» no es un archivo permitido. ${ACCEPTED_TEXT}`
   }
   if (file.size > MAX_BYTES) return `«${file.name}» pesa más de 5 MB.`
   return null
 }
 
 export const reduceImage = async (file) => {
+  if (file.type === 'image/gif') return file
+
   try {
     const bitmap = await createImageBitmap(file)
     const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
@@ -61,7 +71,7 @@ export const kindOf = (file) => {
 
 export const checkFile = (file) => {
   const kind = kindOf(file)
-  if (kind === 'image') return `«${file.name}» no es un archivo permitido (PDF, Excel o CSV).`
+  if (kind === 'image') return `«${file.name}» no es un archivo permitido. ${ACCEPTED_TEXT}`
   if (kind === 'pdf' && file.size > MAX_PDF_BYTES) return `«${file.name}» pesa más de 10 MB.`
   if (kind === 'excel' && file.size > MAX_EXCEL_BYTES) return `«${file.name}» pesa más de 2 MB.`
   return null

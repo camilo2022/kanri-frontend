@@ -2546,8 +2546,22 @@
   white-space: nowrap;
 }
 
-.assistant-clip-anchor {
-  display: inline-flex;
+.assistant-older {
+  align-self: center;
+  padding: 6px 14px;
+  border: 1px solid var(--ax-line);
+  border-radius: 999px;
+  background: var(--cui-body-bg);
+  color: var(--ax-primary);
+  font-size: 0.8rem;
+
+  &:hover:not(:disabled) {
+    background: var(--ax-soft);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
 }
 
 .assistant-preview-loading.is-working {

@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CTooltip } from '@coreui/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import {
   Check,
   FileSpreadsheet,
@@ -10,6 +9,7 @@ import {
   SendHorizontal,
   X,
 } from 'lucide-react'
+import AppTooltip from '@/components/AppTooltip'
 import AssistantAvatar from './AssistantAvatar'
 import { ExcelPreviewModal, ImagePreviewModal, PdfPreviewModal } from './AssistantAttachments'
 import { useAssistant } from './AssistantContext'
@@ -87,7 +87,6 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const [text, setText] = useState('')
   const [recording, setRecording] = useState(false)
   const [seconds, setSeconds] = useState(0)
-  const [hint, setHint] = useState(false)
   const [micShown, setMicShown] = useState(false)
   const [images, setImages] = useState([])
   const [imageError, setImageError] = useState('')
@@ -98,10 +97,9 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const pickerFiles = useRef(null)
   const menuRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [tipOpen, setTipOpen] = useState(false)
+  const clipReasonId = useId()
   const imagesRef = useRef(images)
   const [base, setBase] = useState('')
-  const hintTimer = useRef(null)
 
   const large = variant === 'large'
   const busy = status === 'thinking'
@@ -135,8 +133,6 @@ const AssistantComposer = ({ variant = 'default' }) => {
       document.removeEventListener('keydown', close)
     }
   }, [menuOpen])
-
-  useEffect(() => () => clearTimeout(hintTimer.current), [])
 
   useEffect(() => () => setMicActive(false), [setMicActive])
 
@@ -230,12 +226,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
   }
 
   const submit = () => {
-    if (!ready) {
-      setHint(true)
-      clearTimeout(hintTimer.current)
-      hintTimer.current = setTimeout(() => setHint(false), 2200)
-      return
-    }
+    if (!ready) return
     send(text, images)
     imagesRef.current = []
     setText('')
@@ -355,38 +346,28 @@ const AssistantComposer = ({ variant = 'default' }) => {
             event.target.value = ''
           }}
         />
-        <span
-          ref={menuRef}
-          className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}
-          onMouseEnter={() => setTipOpen(true)}
-          onMouseLeave={() => setTipOpen(false)}
-          onFocus={() => setTipOpen(true)}
-          onBlur={() => setTipOpen(false)}
-        >
-          <CTooltip
-            content={clipTip}
-            placement="top"
-            trigger={[]}
-            visible={tipOpen && !menuOpen}
-            className="assistant-tooltip"
-          >
-            <span className="assistant-clip-anchor">
-              <button
-                type="button"
-                className="assistant-icon-btn assistant-clip"
-                disabled={!canAttach}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                onClick={() => {
-                  setTipOpen(false)
-                  setMenuOpen((open) => !open)
-                }}
-                aria-label={canAttach ? 'Adjuntar imagen o archivo' : 'Adjuntar (elige Sonnet)'}
-              >
-                <Paperclip size={18} />
-              </button>
+        <span ref={menuRef} className={`assistant-clip-wrap${canAttach ? '' : ' is-disabled'}`}>
+          <AppTooltip content={menuOpen ? null : clipTip} placement="top">
+            <button
+              type="button"
+              className="assistant-icon-btn assistant-clip"
+              aria-disabled={!canAttach}
+              aria-describedby={canAttach ? undefined : clipReasonId}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => {
+                if (canAttach) setMenuOpen((open) => !open)
+              }}
+              aria-label={canAttach ? 'Adjuntar imagen o archivo' : 'Adjuntar (elige Sonnet)'}
+            >
+              <Paperclip size={18} />
+            </button>
+          </AppTooltip>
+          {!canAttach && (
+            <span id={clipReasonId} className="visually-hidden">
+              {clipTip}
             </span>
-          </CTooltip>
+          )}
           {menuOpen && (
             <div className="assistant-attach-menu" role="menu">
               <button
@@ -394,7 +375,6 @@ const AssistantComposer = ({ variant = 'default' }) => {
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false)
-                  setTipOpen(false)
                   pickerImages.current?.click()
                 }}
               >
@@ -405,7 +385,6 @@ const AssistantComposer = ({ variant = 'default' }) => {
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false)
-                  setTipOpen(false)
                   pickerFiles.current?.click()
                 }}
               >
@@ -444,22 +423,17 @@ const AssistantComposer = ({ variant = 'default' }) => {
             <Mic size={18} />
           </button>
         )}
-        <CTooltip
-          content={reason}
-          placement="top"
-          trigger={[]}
-          visible={hint}
-          className="assistant-tooltip"
-        >
+        <AppTooltip content={ready ? null : reason} placement="top">
           <button
             type="button"
             className={`assistant-send${ready ? ' is-ready' : ''}`}
+            aria-disabled={!ready}
             onClick={submit}
             aria-label="Enviar"
           >
             <SendHorizontal size={18} />
           </button>
-        </CTooltip>
+        </AppTooltip>
       </div>
       {previewing && previewing.kind === 'pdf' && (
         <PdfPreviewModal

@@ -1,5 +1,5 @@
-import { CTooltip } from '@coreui/react'
 import { useSelector } from 'react-redux'
+import AppTooltip from '@/components/AppTooltip'
 import { ASSISTANT_NAME } from './assistant.config'
 import AssistantAvatar from './AssistantAvatar'
 import { useAssistant } from './AssistantContext'
@@ -11,11 +11,7 @@ const AssistantFab = () => {
   if (kiosk || mode === 'expanded' || open) return null
 
   return (
-    <CTooltip
-      content={`Pregúntale a ${ASSISTANT_NAME}`}
-      placement="left"
-      className="assistant-tooltip"
-    >
+    <AppTooltip content={`Pregúntale a ${ASSISTANT_NAME}`} placement="left">
       <button
         type="button"
         className="assistant-fab"
@@ -27,7 +23,7 @@ const AssistantFab = () => {
         </span>
         <AssistantAvatar size={76} state={avatarState} decorations sparkScale={3.2} decorative />
       </button>
-    </CTooltip>
+    </AppTooltip>
   )
 }
 

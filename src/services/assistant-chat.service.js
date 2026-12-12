@@ -141,6 +141,53 @@ const buildBody = (conversationId, text, model, files, context, clarificationRep
   return body
 }
 
+const toRunResult = (run, conversationId, errorMessage) => {
+  if (run.status === 'failed') {
+    return {
+      ...errorMessage(run.error?.message),
+      conversationId: run.conversation_id ?? conversationId,
+    }
+  }
+
+  const reply = {
+    id: `a-${Date.now()}`,
+    role: 'assistant',
+    createdAt: new Date().toISOString(),
+    type: run.reply.type,
+    text: run.reply.text?.trim() || EMPTY_REPLY,
+    messageId: run.reply.message_id,
+    tables: run.reply.tables ?? [],
+    links: toLinks(run.reply.links),
+  }
+
+  return {
+    message: run.reply.clarification ? toQuestions(run.reply.clarification, reply) : reply,
+    conversationId,
+    usage: toUsage(run.usage),
+  }
+}
+
+const resumeRun = async ({ runId, channel, conversationId, text }, onProgress = null) => {
+  const errorMessage = (message) => ({
+    message: {
+      id: `a-${Date.now()}`,
+      role: 'assistant',
+      createdAt: new Date().toISOString(),
+      type: 'error',
+      text: message,
+      retryText: text,
+      retryFiles: [],
+      retryContext: null,
+      retryClarification: false,
+    },
+    usage: null,
+  })
+
+  const run = await waitForRun(runId, channel, onProgress)
+
+  return toRunResult(run, conversationId, errorMessage)
+}
+
 const send = async (
   conversationId,
   text,
@@ -149,6 +196,7 @@ const send = async (
   context = null,
   clarificationReply = false,
   onProgress = null,
+  onQueued = null,
 ) => {
   const errorMessage = (message) => ({
     message: {
@@ -172,26 +220,10 @@ const send = async (
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
+    onQueued?.({ conversationId: newConversationId, runId, channel })
     const run = await waitForRun(runId, channel, onProgress)
 
-    if (run.status === 'failed') return errorMessage(run.error?.message)
-
-    const reply = {
-      id: `a-${Date.now()}`,
-      role: 'assistant',
-      createdAt: new Date().toISOString(),
-      type: run.reply.type,
-      text: run.reply.text?.trim() || EMPTY_REPLY,
-      messageId: run.reply.message_id,
-      tables: run.reply.tables ?? [],
-      links: toLinks(run.reply.links),
-    }
-
-    return {
-      message: run.reply.clarification ? toQuestions(run.reply.clarification, reply) : reply,
-      conversationId: newConversationId,
-      usage: toUsage(run.usage),
-    }
+    return toRunResult(run, newConversationId, errorMessage)
   } catch (error) {
     const limit = error.response?.status === 429 ? error.response.data?.data : null
     if (limit?.reply?.type === 'limit') {
@@ -227,15 +259,28 @@ const listConversations = async () => {
   }
 }
 
-const getConversation = async (id) => {
-  const response = await api.get(`/assistant/chat/conversations/${id}`, {
-    ...getConfig(),
-    params: { per_page: 200 },
-  })
-  const { title, messages } = response.data.data
+const CONVERSATION_PAGE_SIZE = 100
+
+const getConversation = async (id, page = null) => {
+  const request = (number) =>
+    api.get(`/assistant/chat/conversations/${id}`, {
+      ...getConfig(),
+      params: { per_page: CONVERSATION_PAGE_SIZE, page: number },
+    })
+
+  let response = await request(page ?? 1)
+
+  if (page === null && response.data.data.pagination.total_pages > 1) {
+    response = await request(response.data.data.pagination.total_pages)
+  }
+
+  const { title, messages, pagination } = response.data.data
+  const older = page !== null
   return {
     id,
     title,
+    page: pagination.current_page,
+    totalPages: pagination.total_pages,
     messages: messages
       .map((message) => {
         const base = {
@@ -261,7 +306,7 @@ const getConversation = async (id) => {
         return message.clarification ? toQuestions(message.clarification, base) : base
       })
       .map((message, index, list) =>
-        message.type === 'questions' && index !== list.length - 1
+        message.type === 'questions' && (older || index !== list.length - 1)
           ? {
               ...message,
               state: 'answered',
@@ -331,9 +376,19 @@ const sendMessage = (
   context = null,
   clarificationReply = false,
   onProgress = null,
+  onQueued = null,
 ) => ({
   status: 'thinking',
-  result: send(conversationId, text, model, files, context, clarificationReply, onProgress),
+  result: send(
+    conversationId,
+    text,
+    model,
+    files,
+    context,
+    clarificationReply,
+    onProgress,
+    onQueued,
+  ),
 })
 
 const AssistantChatService = {
@@ -344,6 +399,7 @@ const AssistantChatService = {
   getSuggestions,
   getTable,
   sendMessage,
+  resumeRun,
 }
 
 export default AssistantChatService

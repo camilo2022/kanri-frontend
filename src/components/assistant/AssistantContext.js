@@ -12,6 +12,8 @@ import useTextToSpeech from './hooks/useTextToSpeech'
 
 const EXPANDED_PATH = '/assistant'
 const WAVE_ON_OPEN = 2600
+const RUN_KEY = `${SESSION_KEY}.run`
+const RUN_MAX_AGE_MS = 300000
 
 const AssistantContext = createContext(null)
 
@@ -31,6 +33,31 @@ const writeSession = (value) => {
   }
 }
 
+const readRun = () => {
+  try {
+    const run = JSON.parse(sessionStorage.getItem(RUN_KEY))
+    return run && Date.now() - run.startedAt < RUN_MAX_AGE_MS ? run : null
+  } catch {
+    return null
+  }
+}
+
+const writeRun = (run) => {
+  try {
+    sessionStorage.setItem(RUN_KEY, JSON.stringify({ ...run, startedAt: Date.now() }))
+  } catch {
+    return
+  }
+}
+
+const clearRun = () => {
+  try {
+    sessionStorage.removeItem(RUN_KEY)
+  } catch {
+    return
+  }
+}
+
 export const AssistantProvider = ({ children }) => {
   const navigate = useNavigate()
   const location = useLocation()
@@ -40,7 +67,11 @@ export const AssistantProvider = ({ children }) => {
   const [open, setOpenState] = useState(false)
   const [opening, setOpening] = useState(false)
   const [micActive, setMicActive] = useState(false)
-  const { speakingId } = useTextToSpeech()
+  const { speakingId, stop: stopSpeaking } = useTextToSpeech()
+  const pendingRun = useRef(readRun())
+  const resumed = useRef(false)
+  const [olderPage, setOlderPage] = useState(null)
+  const [loadingOlder, setLoadingOlder] = useState(false)
   const [conversationId, setConversationId] = useState(saved.conversationId ?? null)
   const [messages, setMessages] = useState(saved.messages ?? [])
   const [status, setStatus] = useState('idle')
@@ -93,11 +124,49 @@ export const AssistantProvider = ({ children }) => {
   }, [refreshConversations, refreshSuggestions])
 
   useEffect(() => {
-    if (!saved.conversationId) return
+    if (!saved.conversationId || pendingRun.current) return
     AssistantChatService.getConversation(saved.conversationId)
-      .then((conversation) => setMessages(conversation.messages))
+      .then((conversation) => {
+        setMessages(conversation.messages)
+        setOlderPage(conversation.page > 1 ? conversation.page - 1 : null)
+      })
       .catch(() => {})
   }, [saved.conversationId])
+
+  const receive = useCallback(
+    (response) => {
+      clearRun()
+      setQueued(false)
+      if (response.message.type !== 'error') playReplySound()
+      setMessages((current) => [...current, response.message])
+      if (response.conversationId) setConversationId(response.conversationId)
+      if (response.usage) setUsage(response.usage)
+      setStatus(response.message.type === 'error' ? 'error' : 'idle')
+      refreshConversations()
+    },
+    [refreshConversations],
+  )
+
+  useEffect(() => {
+    if (resumed.current || !pendingRun.current) return
+    resumed.current = true
+    setStatus('thinking')
+    AssistantChatService.resumeRun(pendingRun.current, (runStatus) =>
+      setQueued(runStatus === 'queued'),
+    ).then(receive)
+  }, [receive])
+
+  useEffect(() => {
+    if (!open && mode !== 'expanded') stopSpeaking()
+  }, [open, mode, stopSpeaking])
+
+  useEffect(() => {
+    window.addEventListener('pagehide', stopSpeaking)
+    return () => {
+      window.removeEventListener('pagehide', stopSpeaking)
+      stopSpeaking()
+    }
+  }, [stopSpeaking])
 
   const deliver = async (id, text, files = [], context = null, clarificationReply = false) => {
     setStatus('thinking')
@@ -109,15 +178,26 @@ export const AssistantProvider = ({ children }) => {
       context,
       clarificationReply,
       (runStatus) => setQueued(runStatus === 'queued'),
+      ({ conversationId: queuedConversation, runId, channel }) => {
+        setConversationId(queuedConversation)
+        writeRun({ runId, channel, conversationId: queuedConversation, text })
+      },
     )
-    const response = await result
-    setQueued(false)
-    if (response.message.type !== 'error') playReplySound()
-    setMessages((current) => [...current, response.message])
-    if (response.conversationId) setConversationId(response.conversationId)
-    if (response.usage) setUsage(response.usage)
-    setStatus(response.message.type === 'error' ? 'error' : 'idle')
-    refreshConversations()
+    receive(await result)
+  }
+
+  const loadOlder = async () => {
+    if (!olderPage || loadingOlder || !conversationId) return
+    setLoadingOlder(true)
+    try {
+      const older = await AssistantChatService.getConversation(conversationId, olderPage)
+      setMessages((current) => [...older.messages, ...current])
+      setOlderPage(older.page > 1 ? older.page - 1 : null)
+    } catch {
+      setOlderPage(olderPage)
+    } finally {
+      setLoadingOlder(false)
+    }
   }
 
   const closeFlows = (list, state = 'discarded') =>
@@ -203,8 +283,10 @@ export const AssistantProvider = ({ children }) => {
     if (status === 'thinking') return
     try {
       const conversation = await AssistantChatService.getConversation(id)
+      stopSpeaking()
       setConversationId(conversation.id)
       setMessages(conversation.messages)
+      setOlderPage(conversation.page > 1 ? conversation.page - 1 : null)
       setStatus('idle')
     } catch {
       refreshConversations()
@@ -218,8 +300,10 @@ export const AssistantProvider = ({ children }) => {
 
   const newConversation = async () => {
     if (status === 'thinking') return
+    stopSpeaking()
     setConversationId(null)
     setMessages([])
+    setOlderPage(null)
     setModel(DEFAULT_MODEL)
     setStatus('idle')
     refreshSuggestions()
@@ -245,6 +329,9 @@ export const AssistantProvider = ({ children }) => {
       messages,
       status,
       queued,
+      hasOlder: olderPage !== null,
+      loadingOlder,
+      loadOlder,
       avatarState,
       setMicActive,
       conversations,
@@ -271,6 +358,8 @@ export const AssistantProvider = ({ children }) => {
       messages,
       status,
       queued,
+      olderPage,
+      loadingOlder,
       avatarState,
       conversations,
       usage,
