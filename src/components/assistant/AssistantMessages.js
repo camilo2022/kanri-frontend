@@ -6,12 +6,29 @@ import AssistantMessage from './AssistantMessage'
 import { useAssistant } from './AssistantContext'
 
 const AssistantMessages = ({ large = false }) => {
-  const { messages, status, queued, send, openFlow, retry, suggestions, answerFlow, discardFlow } =
-    useAssistant()
+  const {
+    messages,
+    status,
+    queued,
+    send,
+    openFlow,
+    retry,
+    suggestions,
+    answerFlow,
+    discardFlow,
+    hasOlder,
+    loadingOlder,
+    loadOlder,
+  } = useAssistant()
   const end = useRef(null)
+  const lastSeen = useRef({ id: null, status })
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' })
+    const id = messages[messages.length - 1]?.id
+    if (id !== lastSeen.current.id || status !== lastSeen.current.status) {
+      end.current?.scrollIntoView({ block: 'end' })
+    }
+    lastSeen.current = { id, status }
   }, [messages, status])
 
   if (messages.length === 0) {
@@ -45,6 +62,16 @@ const AssistantMessages = ({ large = false }) => {
 
   return (
     <div className={`assistant-messages${large ? ' is-large' : ''}`}>
+      {hasOlder && (
+        <button
+          type="button"
+          className="assistant-older"
+          disabled={loadingOlder}
+          onClick={loadOlder}
+        >
+          {loadingOlder ? 'Cargando…' : 'Cargar mensajes anteriores'}
+        </button>
+      )}
       {messages.map((message) => (
         <AssistantMessage
           key={message.id}

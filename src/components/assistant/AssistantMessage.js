@@ -1,4 +1,5 @@
-import { CButton, CTooltip } from '@coreui/react'
+import { CButton } from '@coreui/react'
+import AppTooltip from '@/components/AppTooltip'
 import DOMPurify from 'dompurify'
 import { ChevronRight, RotateCcw, Square, User, Volume2 } from 'lucide-react'
 import { useSelector } from 'react-redux'
@@ -112,11 +113,7 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, busy }) => {
               <Body message={message} onRetry={onRetry} />
             </div>
             {canSpeak && (
-              <CTooltip
-                content={speaking ? 'Detener' : 'Escuchar'}
-                placement="right"
-                className="assistant-tooltip"
-              >
+              <AppTooltip content={speaking ? 'Detener' : 'Escuchar'} placement="right">
                 <button
                   type="button"
                   className={`assistant-listen${speaking ? ' is-speaking' : ''}`}
@@ -125,7 +122,7 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, busy }) => {
                 >
                   {speaking ? <Square size={12} /> : <Volume2 size={16} />}
                 </button>
-              </CTooltip>
+              </AppTooltip>
             )}
           </div>
         )}

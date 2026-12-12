@@ -23,3 +23,6 @@ yarn.lock
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Variables de entorno de producción: cada servidor pone las suyas (ver .env.production.example)
+.env.production

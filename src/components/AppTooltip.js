@@ -64,7 +64,8 @@ const hasText = (node) =>
  * tooltip se dibuja aparte, en el `<body>`) y escucha al navegador directamente, sin el sistema de eventos de React.
  * Se cierra al salir el mouse, al hacer clic, si el mouse está en cualquier otro lugar de la página (se revisa al
  * moverlo, por si un aviso de salida se pierde cuando la lista se vuelve a dibujar), al hacer scroll, al cambiar de
- * pestaña o al perder la ventana el foco. Funciona con botones deshabilitados (ver `.app-tooltip` en style.scss).
+ * pestaña o al perder la ventana el foco. También se muestra al enfocar con el teclado (`:focus-visible`). Funciona con
+ * botones deshabilitados (ver `.app-tooltip` en style.scss).
  *
  * @param {Object} props
  * @param {React.ReactNode} props.content - Texto del tooltip
@@ -85,13 +86,20 @@ const AppTooltip = ({ children, content, placement = 'top', className = '' }) =>
   useEffect(() => {
     const anchor = anchorRef.current
     const show = () => setOpen(true)
+    const showOnKeyboardFocus = (event) => {
+      if (event.target.matches?.(':focus-visible')) show()
+    }
     anchor.addEventListener('pointerenter', show)
     anchor.addEventListener('pointerleave', close)
     anchor.addEventListener('pointerdown', close)
+    anchor.addEventListener('focusin', showOnKeyboardFocus)
+    anchor.addEventListener('focusout', close)
     return () => {
       anchor.removeEventListener('pointerenter', show)
       anchor.removeEventListener('pointerleave', close)
       anchor.removeEventListener('pointerdown', close)
+      anchor.removeEventListener('focusin', showOnKeyboardFocus)
+      anchor.removeEventListener('focusout', close)
     }
   }, [])
 
