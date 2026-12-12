@@ -4,6 +4,7 @@ import { connectEcho } from '../utils/echo'
 
 const POLL_MS = 2000
 const GIVE_UP_MS = 180000
+const MAX_WAIT_MS = 300000
 const REPLY_EVENT = '.assistant.reply'
 const EMPTY_REPLY =
   'Perdón, no puedo contestar esa pregunta o no tengo esa información. Intenta decirlo de otra forma.'
@@ -63,28 +64,45 @@ const toLinks = (links) =>
 const resetLabel = (value) =>
   new Date(value).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' })
 
-const waitForRun = (runId, channelName) =>
+const waitForRun = (runId, channelName, onProgress) =>
   new Promise((resolve) => {
     let done = false
+    const startedAt = Date.now()
+    let runningSince = null
+    let lastStatus = null
     const echo = connectEcho()
     const channel = echo ? echo.private(channelName) : null
     let poll = null
-    let giveUp = null
 
     const finish = (run) => {
       if (done) return
       done = true
       clearInterval(poll)
-      clearTimeout(giveUp)
       channel?.stopListening(REPLY_EVENT, onEvent)
       resolve(run)
     }
 
+    const giveUp = () =>
+      finish({
+        status: 'failed',
+        error: { message: 'Blessi tardó demasiado en responder. Intenta de nuevo.' },
+      })
+
     const fetchRun = async () => {
+      const now = Date.now()
+      if (now - startedAt > MAX_WAIT_MS || (runningSince && now - runningSince > GIVE_UP_MS)) {
+        return giveUp()
+      }
+
       try {
         const response = await api.get(`/assistant/chat/runs/${runId}`, getConfig())
         const run = response.data.data
-        if (run.status === 'done' || run.status === 'failed') finish(run)
+        if (run.status === 'done' || run.status === 'failed') return finish(run)
+        if (run.status === 'running' && !runningSince) runningSince = Date.now()
+        if (run.status !== lastStatus) {
+          lastStatus = run.status
+          onProgress?.(run.status)
+        }
       } catch (error) {
         if (error.response?.status === 404) {
           finish({ status: 'failed', error: { message: failureMessage(error) } })
@@ -98,14 +116,6 @@ const waitForRun = (runId, channelName) =>
 
     channel?.listen(REPLY_EVENT, onEvent)
     poll = setInterval(fetchRun, POLL_MS)
-    giveUp = setTimeout(
-      () =>
-        finish({
-          status: 'failed',
-          error: { message: 'Blessi tardó demasiado en responder. Intenta de nuevo.' },
-        }),
-      GIVE_UP_MS,
-    )
   })
 
 const buildBody = (conversationId, text, model, files, context, clarificationReply) => {
@@ -138,6 +148,7 @@ const send = async (
   files = [],
   context = null,
   clarificationReply = false,
+  onProgress = null,
 ) => {
   const errorMessage = (message) => ({
     message: {
@@ -161,7 +172,7 @@ const send = async (
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
-    const run = await waitForRun(runId, channel)
+    const run = await waitForRun(runId, channel, onProgress)
 
     if (run.status === 'failed') return errorMessage(run.error?.message)
 
@@ -319,9 +330,10 @@ const sendMessage = (
   files = [],
   context = null,
   clarificationReply = false,
+  onProgress = null,
 ) => ({
   status: 'thinking',
-  result: send(conversationId, text, model, files, context, clarificationReply),
+  result: send(conversationId, text, model, files, context, clarificationReply, onProgress),
 })
 
 const AssistantChatService = {

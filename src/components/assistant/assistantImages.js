@@ -48,6 +48,7 @@ export const reduceImage = async (file) => {
 export const FILE_ACCEPT = '.pdf,.xlsx,.xls,.csv,application/pdf'
 export const MAX_PDF_BYTES = 10 * 1024 * 1024
 export const MAX_EXCEL_BYTES = 2 * 1024 * 1024
+export const MAX_TOTAL_BYTES = 15 * 1024 * 1024
 
 const extensionOf = (file) => file.name.split('.').pop().toLowerCase()
 

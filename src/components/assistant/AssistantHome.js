@@ -8,7 +8,7 @@ import { firstName } from './assistantUser'
 
 const WAVE_MS = 2600
 
-const ICONS = { calendar: CalendarDays, lot: Tag, help: CircleHelp, station: UserRound }
+export const ICONS = { calendar: CalendarDays, lot: Tag, help: CircleHelp, station: UserRound }
 
 const AssistantHome = () => {
   const user = useSelector((state) => state.user)
