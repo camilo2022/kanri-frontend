@@ -44,6 +44,7 @@ export const AssistantProvider = ({ children }) => {
   const [conversationId, setConversationId] = useState(saved.conversationId ?? null)
   const [messages, setMessages] = useState(saved.messages ?? [])
   const [status, setStatus] = useState('idle')
+  const [queued, setQueued] = useState(false)
   const [conversations, setConversations] = useState([])
   const [usage, setUsage] = useState({ used: 0, limit: 0 })
   const [model, setModel] = useState(DEFAULT_MODEL)
@@ -107,8 +108,10 @@ export const AssistantProvider = ({ children }) => {
       files,
       context,
       clarificationReply,
+      (runStatus) => setQueued(runStatus === 'queued'),
     )
     const response = await result
+    setQueued(false)
     if (response.message.type !== 'error') playReplySound()
     setMessages((current) => [...current, response.message])
     if (response.conversationId) setConversationId(response.conversationId)
@@ -241,6 +244,7 @@ export const AssistantProvider = ({ children }) => {
       conversationId,
       messages,
       status,
+      queued,
       avatarState,
       setMicActive,
       conversations,
@@ -266,6 +270,7 @@ export const AssistantProvider = ({ children }) => {
       conversationId,
       messages,
       status,
+      queued,
       avatarState,
       conversations,
       usage,

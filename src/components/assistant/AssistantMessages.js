@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { Tag } from 'lucide-react'
 import AssistantAvatar from './AssistantAvatar'
+import { ICONS } from './AssistantHome'
 import AssistantMessage from './AssistantMessage'
 import { useAssistant } from './AssistantContext'
 
 const AssistantMessages = ({ large = false }) => {
-  const { messages, status, send, retry, suggestions, answerFlow, discardFlow } = useAssistant()
+  const { messages, status, queued, send, openFlow, retry, suggestions, answerFlow, discardFlow } =
+    useAssistant()
   const end = useRef(null)
 
   useEffect(() => {
@@ -16,17 +19,25 @@ const AssistantMessages = ({ large = false }) => {
       <div className="assistant-empty">
         <AssistantAvatar size={large ? 190 : 150} state="wave" decorative />
         <h5 className="assistant-empty-title mt-3 mb-3">¿En qué te puedo ayudar hoy?</h5>
-        <div className="assistant-chips">
-          {suggestions.map(({ question }) => (
-            <button
-              key={question}
-              type="button"
-              className="assistant-chip"
-              onClick={() => send(question)}
-            >
-              {question}
-            </button>
-          ))}
+        <div className="assistant-cards is-compact">
+          {suggestions.map((card) => {
+            const Icon = ICONS[card.icon] ?? Tag
+            return (
+              <button
+                key={card.title}
+                type="button"
+                className="assistant-card-suggestion"
+                disabled={status === 'thinking'}
+                onClick={() => (card.flow ? openFlow(card) : send(card.question))}
+              >
+                <div className="assistant-card-head">
+                  <Icon size={20} />
+                  <strong>{card.title}</strong>
+                </div>
+                <span>{card.description}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
     )
@@ -47,7 +58,9 @@ const AssistantMessages = ({ large = false }) => {
       {status === 'thinking' && (
         <div className="assistant-row">
           <AssistantAvatar size={40} state="think" idleWave={false} round decorative />
-          <div className="assistant-bubble text-body-secondary">Pensando…</div>
+          <div className="assistant-bubble text-body-secondary">
+            {queued ? 'En cola, ya casi…' : 'Pensando…'}
+          </div>
         </div>
       )}
       <div ref={end} />

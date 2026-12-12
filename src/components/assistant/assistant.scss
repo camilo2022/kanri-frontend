@@ -1909,6 +1909,54 @@
   @media (max-width: 767.98px) {
     grid-template-columns: 1fr;
   }
+
+  &.is-compact {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 0;
+
+    .assistant-card-suggestion {
+      position: relative;
+      gap: 2px;
+      padding: 10px 12px 10px 52px;
+      border: 1.5px solid var(--ax-line);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(36, 36, 127, 0.08);
+
+      .assistant-card-head {
+        display: block;
+        width: 100%;
+
+        svg {
+          position: absolute;
+          top: 50%;
+          left: 12px;
+          box-sizing: content-box;
+          padding: 7px;
+          border-radius: 10px;
+          background: var(--ax-soft);
+          transform: translateY(-50%);
+        }
+
+        strong {
+          display: block;
+          font-size: 0.85rem;
+        }
+      }
+
+      > span {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 0.74rem;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+      }
+
+      &:hover:not(:disabled) {
+        box-shadow: 0 3px 10px rgba(36, 36, 127, 0.14);
+      }
+    }
+  }
 }
 
 .assistant-card-suggestion {

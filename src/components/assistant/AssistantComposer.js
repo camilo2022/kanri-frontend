@@ -17,6 +17,7 @@ import {
   ACCEPT,
   FILE_ACCEPT,
   MAX_ATTACHMENTS,
+  MAX_TOTAL_BYTES,
   checkFile,
   checkImage,
   formatSize,
@@ -168,14 +169,20 @@ const AssistantComposer = ({ variant = 'default' }) => {
     const errors = []
     const accepted = []
     let room = MAX_ATTACHMENTS - images.length
+    let total = images.reduce((sum, image) => sum + image.size, 0)
 
     files.forEach((file) => {
       const problem = kindOf(file) === 'image' ? checkImage(file) : checkFile(file)
       if (problem) errors.push(problem)
       else if (room <= 0) errors.push(`Máximo ${MAX_ATTACHMENTS} adjuntos por mensaje.`)
+      else if (total + file.size > MAX_TOTAL_BYTES)
+        errors.push(
+          `Los adjuntos no pueden sumar más de ${MAX_TOTAL_BYTES / 1024 / 1024} MB por mensaje.`,
+        )
       else {
         accepted.push(file)
         room -= 1
+        total += file.size
       }
     })
 
