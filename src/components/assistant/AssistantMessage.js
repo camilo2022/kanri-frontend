@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify'
 import { ChevronRight, RotateCcw, Square, User, Volume2 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import AssistantAvatar from './AssistantAvatar'
+import AssistantActionCard from './AssistantActionCard'
 import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
 import AssistantQuestionCard from './AssistantQuestionCard'
@@ -82,7 +83,7 @@ const Body = ({ message, onRetry }) => (
   </>
 )
 
-const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, busy }) => {
+const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, busy }) => {
   const user = useSelector((state) => state.user)
   const { supported, speakingId, toggle } = useTextToSpeech()
   const mine = message.role === 'user'
@@ -142,6 +143,13 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, busy }) => {
               onDiscard={() => onDiscard(message.id)}
             />
           </>
+        )}
+        {message.action && (
+          <AssistantActionCard
+            key={message.action.ticket}
+            action={message.action}
+            onResolve={(mode, body) => onAction(message.messageId, mode, body)}
+          />
         )}
         {message.attachments?.length > 0 && (
           <AssistantAttachments attachments={message.attachments} />

@@ -16,6 +16,7 @@ const AssistantMessages = ({ large = false }) => {
     suggestions,
     answerFlow,
     discardFlow,
+    resolveAction,
     hasOlder,
     loadingOlder,
     loadOlder,
@@ -79,6 +80,7 @@ const AssistantMessages = ({ large = false }) => {
           onRetry={retry}
           onAnswer={answerFlow}
           onDiscard={discardFlow}
+          onAction={resolveAction}
           busy={status === 'thinking'}
         />
       ))}

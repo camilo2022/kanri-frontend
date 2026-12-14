@@ -293,6 +293,18 @@ export const AssistantProvider = ({ children }) => {
     }
   }
 
+  const resolveAction = async (messageId, mode, body) => {
+    const result = await AssistantChatService.resolveAction(messageId, mode, body)
+    if (result.action) {
+      setMessages((current) =>
+        current.map((message) =>
+          message.messageId === messageId ? { ...message, action: result.action } : message,
+        ),
+      )
+    }
+    return result
+  }
+
   const loadTable = useCallback(
     (messageId, index) => AssistantChatService.getTable(messageId, index),
     [],
@@ -344,6 +356,7 @@ export const AssistantProvider = ({ children }) => {
       openFlow,
       answerFlow,
       discardFlow,
+      resolveAction,
       selectConversation,
       newConversation,
       loadTable,

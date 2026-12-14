@@ -158,6 +158,7 @@ const toRunResult = (run, conversationId, errorMessage) => {
     messageId: run.reply.message_id,
     tables: run.reply.tables ?? [],
     links: toLinks(run.reply.links),
+    action: run.reply.action ?? null,
   }
 
   return {
@@ -302,6 +303,7 @@ const getConversation = async (id, page = null) => {
           ),
           tables: message.tables ?? [],
           links: toLinks(message.links),
+          action: message.action ?? null,
         }
         return message.clarification ? toQuestions(message.clarification, base) : base
       })
@@ -347,6 +349,19 @@ const getTable = async (messageId, index) => {
     }
   } catch (error) {
     return { error: failureMessage(error) }
+  }
+}
+
+const resolveAction = async (messageId, mode, body) => {
+  try {
+    const response = await api.post(
+      `/assistant/chat/messages/${messageId}/action/${mode}`,
+      body,
+      getConfig(),
+    )
+    return { action: response.data.data }
+  } catch (error) {
+    return { errors: error.response?.data?.errors ?? { message: [failureMessage(error)] } }
   }
 }
 
@@ -398,6 +413,7 @@ const AssistantChatService = {
   getUsage,
   getSuggestions,
   getTable,
+  resolveAction,
   sendMessage,
   resumeRun,
 }

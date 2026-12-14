@@ -2575,3 +2575,128 @@
   gap: 4px;
   font-weight: 500;
 }
+
+.assistant-act {
+  --act-accent: var(--cui-success);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 520px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--act-accent);
+  border-left-width: 5px;
+  border-radius: 16px;
+  background: var(--cui-body-bg);
+  color: var(--cui-body-color);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  &.is-decline {
+    --act-accent: var(--cui-danger);
+  }
+
+  &.is-done {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &.is-ok {
+      --act-accent: var(--cui-success);
+    }
+
+    &.is-off {
+      --act-accent: var(--cui-secondary-color);
+    }
+
+    &.is-warn {
+      --act-accent: var(--cui-warning);
+    }
+
+    &.is-error {
+      --act-accent: var(--cui-danger);
+    }
+
+    svg {
+      color: var(--act-accent);
+    }
+  }
+}
+
+.assistant-act-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  svg {
+    margin-top: 2px;
+    color: var(--act-accent);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    font-size: 0.95rem;
+  }
+
+  small {
+    color: var(--cui-secondary-color);
+    font-size: 0.8rem;
+  }
+}
+
+.assistant-act-sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assistant-act-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 110px;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 0.85rem;
+
+  &.is-head {
+    color: var(--cui-secondary-color);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+.assistant-act-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.assistant-act-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cui-danger);
+}
+
+.assistant-act-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
