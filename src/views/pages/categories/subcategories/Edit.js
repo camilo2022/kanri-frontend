@@ -30,6 +30,13 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'description']
+        .filter((key) => formData[key] !== (subcategory[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (subcategory) {
       setFormData({
@@ -57,7 +64,7 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(subcategory.id, formData)
+          const response = await onSubmit(subcategory.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -69,6 +76,13 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Subcategorías' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

@@ -33,6 +33,11 @@ const Edit = ({ gender, onChangeView, onSubmit, errors }) => {
     description: '',
   })
 
+  const changedData = () =>
+    Object.fromEntries(
+      Object.entries(formData).filter(([key, value]) => value !== (gender[key] || '')),
+    )
+
   useEffect(() => {
     if (gender) {
       setFormData({
@@ -59,7 +64,7 @@ const Edit = ({ gender, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(gender.id, formData)
+          const response = await onSubmit(gender.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -71,6 +76,13 @@ const Edit = ({ gender, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Géneros' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

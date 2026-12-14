@@ -52,6 +52,13 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
     icon: '',
   })
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'icon']
+        .filter((key) => formData[key] !== (module[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (module) {
       setFormData({
@@ -78,7 +85,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(module.id, formData)
+          const response = await onSubmit(module.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -90,6 +97,13 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Módulos' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

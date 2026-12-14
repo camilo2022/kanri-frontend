@@ -33,6 +33,13 @@ const Edit = ({ pensionFund, onChangeView, onSubmit, errors }) => {
     description: '',
   })
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'description']
+        .filter((key) => formData[key] !== (pensionFund[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (pensionFund) {
       setFormData({
@@ -59,7 +66,7 @@ const Edit = ({ pensionFund, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(pensionFund.id, formData)
+          const response = await onSubmit(pensionFund.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -71,6 +78,13 @@ const Edit = ({ pensionFund, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Fondos de Pensión ' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

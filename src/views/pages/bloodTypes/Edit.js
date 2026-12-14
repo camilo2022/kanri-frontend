@@ -33,6 +33,13 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
     description: '',
   })
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'description']
+        .filter((key) => formData[key] !== (bloodType[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (bloodType) {
       setFormData({
@@ -59,7 +66,7 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(bloodType.id, formData)
+          const response = await onSubmit(bloodType.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -71,6 +78,13 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Sangre' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

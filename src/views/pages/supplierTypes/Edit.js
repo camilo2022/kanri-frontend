@@ -23,6 +23,7 @@ import {
   FileCheckCorner,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
@@ -86,7 +87,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
               paragraph: formData.paragraph,
             },
           }
-          const response = await onSubmit(supplier_type.id, inf)
+          const response = await onSubmit(supplier_type.id, changedFields(inf, supplier_type))
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -95,6 +96,13 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

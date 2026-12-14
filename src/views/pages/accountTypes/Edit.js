@@ -30,6 +30,13 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'description']
+        .filter((key) => formData[key] !== (account_type[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (account_type) {
       setFormData({
@@ -56,7 +63,7 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(account_type.id, { ...formData })
+          const response = await onSubmit(account_type.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -65,6 +72,13 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Cuenta' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

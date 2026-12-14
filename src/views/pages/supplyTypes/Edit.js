@@ -25,6 +25,7 @@ import {
   FileCheckCorner,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -93,7 +94,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
               paragraph: formData.settings.paragraph,
             },
           }
-          const response = await onSubmit(supply_type.id, inf)
+          const response = await onSubmit(supply_type.id, changedFields(inf, supply_type))
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -101,6 +102,13 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
           Toast.fire({

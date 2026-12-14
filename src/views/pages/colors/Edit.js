@@ -20,6 +20,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -73,7 +74,7 @@ const Edit = ({ color, onChangeView, onSubmit, errors }) => {
               finished_product: formData.finished_product,
             },
           }
-          const response = await onSubmit(color?.id, inf)
+          const response = await onSubmit(color?.id, changedFields(inf, color))
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -86,6 +87,13 @@ const Edit = ({ color, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Colores' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

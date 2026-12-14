@@ -33,6 +33,13 @@ const Edit = ({ healthEntity, onChangeView, onSubmit, errors }) => {
     description: '',
   })
 
+  const changedData = () =>
+    Object.fromEntries(
+      ['name', 'description']
+        .filter((key) => formData[key] !== (healthEntity[key] || ''))
+        .map((key) => [key, formData[key]]),
+    )
+
   useEffect(() => {
     if (healthEntity) {
       setFormData({
@@ -59,7 +66,7 @@ const Edit = ({ healthEntity, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(healthEntity.id, formData)
+          const response = await onSubmit(healthEntity.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -71,6 +78,13 @@ const Edit = ({ healthEntity, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Entidades de Salud' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

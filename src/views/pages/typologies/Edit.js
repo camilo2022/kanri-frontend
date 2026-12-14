@@ -13,6 +13,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial, ListTree } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import Select from 'react-select'
@@ -67,14 +68,18 @@ const Edit = ({ typology, onChangeView, onSubmit, errors, processes }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(typology.id, {
-            name: formData.name,
-            description: formData.description,
-            processes: formData.processes.map((p) => p.value),
-            settings: {
-              code: formData.code,
-            },
-          })
+          const response = await onSubmit(
+            typology.id,
+            changedFields(
+              {
+                name: formData.name,
+                description: formData.description,
+                processes: formData.processes.map((p) => p.value),
+                settings: { code: formData.code },
+              },
+              { ...typology, processes: typology.processes.map((p) => p.id) },
+            ),
+          )
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -82,6 +87,13 @@ const Edit = ({ typology, onChangeView, onSubmit, errors, processes }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipologías' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

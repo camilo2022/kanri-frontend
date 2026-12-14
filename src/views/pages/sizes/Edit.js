@@ -21,6 +21,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import { confirmAction } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -66,7 +67,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
           finished_product: formData.finished_product,
         },
       }
-      const response = await onSubmit(size.id, inf)
+      const response = await onSubmit(size.id, changedFields(inf, size))
       setValidated(true)
       Toast.fire({
         icon: 'success',
@@ -79,6 +80,13 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
       })
       onChangeView({ name: 'list', title: 'Listar Tallas' })
     } catch (error) {
+      if (error.errors?.fields) {
+        Toast.fire({
+          icon: 'info',
+          title: error.errors.fields[0],
+        })
+        return
+      }
       setSentData(formData)
       setValidated(true)
     }

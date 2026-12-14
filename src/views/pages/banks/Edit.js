@@ -30,6 +30,11 @@ const Edit = ({ bank, onChangeView, onSubmit, errors }) => {
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
 
+  const changedData = () =>
+    Object.fromEntries(
+      Object.entries(formData).filter(([key, value]) => value !== (bank[key] || '')),
+    )
+
   useEffect(() => {
     if (bank) {
       setFormData({
@@ -56,7 +61,7 @@ const Edit = ({ bank, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(bank.id, { ...formData })
+          const response = await onSubmit(bank.id, changedData())
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -65,6 +70,13 @@ const Edit = ({ bank, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Bancos' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

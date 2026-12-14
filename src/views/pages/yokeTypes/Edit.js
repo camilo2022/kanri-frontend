@@ -12,6 +12,7 @@ import {
 import { IoMdArrowDropright } from 'react-icons/io'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -63,7 +64,7 @@ const Edit = ({ yoke_type, onChangeView, onSubmit, errors }) => {
               code: formData.code,
             },
           }
-          const response = await onSubmit(yoke_type?.id, inf)
+          const response = await onSubmit(yoke_type?.id, changedFields(inf, yoke_type))
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -76,6 +77,13 @@ const Edit = ({ yoke_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Cotilla' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
