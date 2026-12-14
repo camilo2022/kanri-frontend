@@ -29,6 +29,7 @@ import {
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -120,10 +121,10 @@ const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const idsOf = (list) => (list ?? []).map((item) => item.id)
           const inf = {
             name: formData.name,
             description: formData.description,
-            subprocess_id: subprocess.id,
             [chainField]: (formData[chainField] ?? []).map((o) => o.value),
             after_subprocesses: processInSequence
               ? (formData.after_subprocesses ?? []).map((o) => o.value)
@@ -142,7 +143,15 @@ const Edit = ({
               }),
             },
           }
-          const response = await onSubmit(operation?.id, inf)
+          const response = await onSubmit(
+            operation?.id,
+            changedFields(inf, {
+              ...operation,
+              after_operations: idsOf(operation.after_operations),
+              before_operations: idsOf(operation.before_operations),
+              after_subprocesses: idsOf(operation.after_subprocesses),
+            }),
+          )
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -151,6 +160,13 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Operaciones' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
