@@ -9,6 +9,7 @@ import { Toast } from '@/components/Toast'
 import { confirmAction } from '@/components/ConfirmDialog'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { changedFields } from '@/utils/changedFields'
 import { hasPermission } from '@/utils/permissions'
 import { getNotificationIcon, notificationColorStyle } from '@/utils/notificationAppearance'
 import MessageEditor from './MessageEditor'
@@ -161,6 +162,7 @@ const Settings = ({
   const messageRef = useRef(null)
   const [errors, setErrors] = useState({})
   const editorRef = useRef(null)
+  const initialRecipients = useRef(null)
 
   useEffect(() => {
     if (!varsOpen) return undefined
@@ -176,6 +178,17 @@ const Settings = ({
     Object.keys(modelTypes).find((parent) =>
       Object.keys(modelTypes[parent].children ?? {}).includes(key),
     ) ?? key
+
+  const recipientsKey = (recipients) =>
+    JSON.stringify(
+      recipients
+        .map((recipient) => ({
+          model_type: recipient.model_type,
+          by_process: !!recipient.by_process,
+          model_ids: [...recipient.model_ids].map(Number).sort((a, b) => a - b),
+        }))
+        .sort((a, b) => a.model_type.localeCompare(b.model_type)),
+    )
 
   const byProcessOf = Object.fromEntries(
     (settings.recipients ?? []).map((recipient) => [recipient.model_type, recipient.by_process]),
@@ -256,6 +269,21 @@ const Settings = ({
 
         setCatalogs(Object.fromEntries(entries))
         setSelected(chosen)
+        initialRecipients.current = recipientsKey(
+          Object.entries(chosen)
+            .filter(([, ids]) => ids.length)
+            .map(([key, ids]) => ({
+              model_type: modelTypes[key].model,
+              model_ids: [
+                ...new Set(
+                  ids.map((value) =>
+                    key === 'process' ? Number(String(value).split(':')[1]) : value,
+                  ),
+                ),
+              ],
+              by_process: byProcessOf[modelTypes[key].model] ?? false,
+            })),
+        )
         setReady(true)
         onReady()
       },
@@ -361,36 +389,45 @@ const Settings = ({
     if (!confirmed) return
 
     try {
-      await onSubmit(notificationType.id, {
-        ...(isCreate
-          ? {
-              name,
-              event: event.settings.key,
-              trigger: triggerKey,
-              conditions: Object.entries(conditionValues)
-                .filter(([, value]) => value)
-                .map(([field, value]) => ({ field, operator: '=', value })),
-            }
-          : {}),
-        icon,
-        color,
-        title,
-        message,
-        ...(triggerParameters.length
-          ? {
-              parameters: Object.fromEntries(
-                triggerParameters.map((parameter) => [
-                  parameter.key,
-                  Number(parameterValues[parameter.key] || 0),
-                ]),
-              ),
-            }
-          : {}),
-        recipients: payload,
-      })
+      const parameters = triggerParameters.length
+        ? Object.fromEntries(
+            triggerParameters.map((parameter) => [
+              parameter.key,
+              Number(parameterValues[parameter.key] || 0),
+            ]),
+          )
+        : null
+
+      if (isCreate) {
+        await onSubmit(notificationType.id, {
+          name,
+          event: event.settings.key,
+          trigger: triggerKey,
+          conditions: Object.entries(conditionValues)
+            .filter(([, value]) => value)
+            .map(([field, value]) => ({ field, operator: '=', value })),
+          icon,
+          color,
+          title,
+          message,
+          ...(parameters ? { parameters } : {}),
+          recipients: payload,
+        })
+      } else {
+        const changes = changedFields(
+          { icon, color, title, message, ...(parameters ? { parameters } : {}) },
+          settings,
+        )
+        if (recipientsKey(payload) !== initialRecipients.current) changes.recipients = payload
+        await onSubmit(notificationType.id, changes)
+      }
       Toast.fire({ icon: 'success', title: isCreate ? 'Alerta creada' : 'Configuración guardada' })
       onChangeView({ name: 'list', title: 'Eventos' })
     } catch (error) {
+      if (error?.errors?.fields) {
+        Toast.fire({ icon: 'info', title: error.errors.fields[0] })
+        return
+      }
       setErrors(error?.errors ?? {})
     }
   }

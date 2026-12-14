@@ -34,6 +34,7 @@ import { tableSelectStyles, thStyle } from '@/components/StyleManagementCollecti
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import noOptions from '@/utils/noOptions'
+import { changedFields } from '@/utils/changedFields'
 
 const CustomValueContainer = ({ children, getValue, ...props }) => {
   const selected = getValue()
@@ -412,7 +413,35 @@ const ModalBuilderCurveProgramationManagement = ({
     setIsSubmitting(true)
     try {
       if (editingBuilderId && update_builder) {
-        await update_builder(payload, editingBuilderId)
+        const current = builders?.find((builder) => builder.id === editingBuilderId)
+        const percentageEntries = (percentages) =>
+          JSON.stringify(
+            Object.entries(percentages)
+              .map(([size, percentage]) => [String(size), Number(percentage)])
+              .sort(([a], [b]) => a.localeCompare(b)),
+          )
+        const storedPercentages = Object.fromEntries(
+          (current?.percentages ?? []).map((item) => [
+            item.size?.id || item.size_id,
+            item.percentage,
+          ]),
+        )
+        const changes = changedFields(
+          {
+            trademark_id: payload.trademark_id,
+            category_id: payload.category_id,
+            subcategory_id: payload.subcategory_id,
+          },
+          {
+            trademark_id: current?.trademarks?.map((trademark) => trademark.id),
+            category_id: current?.categories?.map((category) => category.id),
+            subcategory_id: current?.subcategories?.map((sub) => sub.id),
+          },
+        )
+        if (percentageEntries(payload.percentages) !== percentageEntries(storedPercentages)) {
+          changes.percentages = payload.percentages
+        }
+        await update_builder(changes, editingBuilderId)
         fetchBuilders()
         Toast.fire({
           icon: 'success',
@@ -428,6 +457,10 @@ const ModalBuilderCurveProgramationManagement = ({
       }
       resetForm()
     } catch (error) {
+      if (error?.errors?.fields) {
+        Toast.fire({ icon: 'info', title: error.errors.fields[0] })
+        return
+      }
       console.error('Error al guardar el constructor:', error)
       setValidated(true)
     } finally {
