@@ -30,6 +30,7 @@ import {
   Camera,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagementCollection'
@@ -159,11 +160,41 @@ const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          if (person.photo === formData.photo) formData.photo = ''
-          const response = await onSubmit(person.id, {
-            ...formData,
-            ...location,
-          })
+          const data = changedFields(
+            {
+              document_type_id: formData.document_type_id,
+              document: formData.document,
+              names: formData.names,
+              last_names: formData.last_names,
+              gender_id: formData.gender_id,
+              birth_date: formData.birth_date,
+              blood_type_id: formData.blood_type_id,
+              email: formData.email,
+              address: formData.address,
+              neighborhood: formData.neighborhood,
+              phone_country_id: formData.phone_country_id,
+              phone: formData.phone,
+              ...location,
+            },
+            {
+              ...person,
+              document_type_id: person.document_type?.id,
+              gender_id: person.gender?.id,
+              blood_type_id: person.blood_type?.id,
+              phone_country_id: person.phone_country?.id,
+              location_id: person.location?.id,
+            },
+          )
+          if ('location_type' in data || 'location_id' in data) Object.assign(data, location)
+          if ('phone_country_id' in data) data.phone = formData.phone
+          if (formData.photo instanceof File) {
+            Object.assign(data, {
+              photo: formData.photo,
+              photo_type_id: formData.photo_type_id,
+              photo_subtype_id: formData.photo_subtype_id,
+            })
+          }
+          const response = await onSubmit(person.id, data)
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -190,6 +221,13 @@ const Edit = ({
           })
           onChangeView({ name: 'list', title: 'Listar Personas' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

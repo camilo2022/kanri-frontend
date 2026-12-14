@@ -36,6 +36,7 @@ import {
   Banknote,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagementCollection'
@@ -190,15 +191,62 @@ const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(supplier.id, {
-            ...formData,
-            ...(formData.person && {
-              person: {
-                ...formData.person,
-                ...personLocation(),
+          const payload = changedFields(
+            {
+              name: formData.name,
+              description: formData.description,
+              settings: { code: formData.settings?.code },
+            },
+            supplier,
+          )
+
+          if (formData.person) {
+            const location = personLocation()
+            const stored = supplier.person?.[0]
+            const person = changedFields(
+              {
+                document_type_id: formData.person.document_type_id,
+                document: formData.person.document,
+                names: formData.person.names,
+                last_names: formData.person.last_names,
+                gender_id: formData.person.gender_id,
+                birth_date: formData.person.birth_date,
+                blood_type_id: formData.person.blood_type_id,
+                email: formData.person.email,
+                address: formData.person.address,
+                neighborhood: formData.person.neighborhood,
+                phone_country_id: formData.person.phone_country_id,
+                phone: formData.person.phone,
+                ...location,
               },
-            }),
-          })
+              {
+                ...stored,
+                phone_country_id: stored?.phone_country?.id,
+                location_id: stored?.location?.id,
+              },
+            )
+            if ('location_type' in person || 'location_id' in person)
+              Object.assign(person, location)
+            if ('phone_country_id' in person) person.phone = formData.person.phone
+            if (Object.keys(person).length) payload.person = person
+          }
+
+          if (formData.account_bank) {
+            const account = changedFields(
+              {
+                bank_id: formData.account_bank.bank_id,
+                account_type_id: formData.account_bank.account_type_id,
+                account_number: formData.account_bank.account_number,
+              },
+              supplier.bank_account?.[0],
+            )
+            if (formData.account_bank.new_bank_certificate?.file instanceof File) {
+              account.new_bank_certificate = formData.account_bank.new_bank_certificate
+            }
+            if (Object.keys(account).length) payload.account_bank = account
+          }
+
+          const response = await onSubmit(supplier.id, payload)
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -207,6 +255,13 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Proveedores' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
