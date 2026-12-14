@@ -26,6 +26,7 @@ import {
   Info,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -77,7 +78,18 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(user.id, formData)
+          const response = await onSubmit(user.id, {
+            ...changedFields(
+              { employee_id: formData.employee_id },
+              { employee_id: user.employee.id },
+            ),
+            ...(formData.password
+              ? {
+                  password: formData.password,
+                  password_confirmation: formData.password_confirmation,
+                }
+              : {}),
+          })
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -90,6 +102,13 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
