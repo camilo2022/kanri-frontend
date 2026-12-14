@@ -30,6 +30,7 @@ import {
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
@@ -126,7 +127,6 @@ const Edit = ({
       if (result.isConfirmed) {
         try {
           const inf = {
-            process_id: formData.process_id,
             name: formData.name,
             description: formData.description,
             after_subprocesses: inSequence
@@ -171,7 +171,13 @@ const Edit = ({
               }),
             },
           }
-          const response = await onSubmit(subprocess?.id, inf)
+          const response = await onSubmit(
+            subprocess?.id,
+            changedFields(inf, {
+              ...subprocess,
+              after_subprocesses: (subprocess.after_subprocesses ?? []).map((item) => item.id),
+            }),
+          )
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -180,6 +186,13 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Subprocesos' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

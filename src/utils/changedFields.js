@@ -1,4 +1,20 @@
+const canonical = (value) => {
+  if (Array.isArray(value)) return value.map(canonical)
+
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, canonical(value[key])]),
+    )
+  }
+
+  return value
+}
+
 const normalize = (value) => {
+  if (value && typeof value === 'object') return JSON.stringify(canonical(value))
+
   const text = String(value ?? '').trim()
 
   if (/^\d{4}-\d{2}-\d{2}[ T]00:00:00/.test(text)) return text.slice(0, 10)
