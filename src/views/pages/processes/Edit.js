@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
@@ -105,7 +106,13 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               holding: !!formData.settings.holding,
             },
           }
-          const response = await onSubmit(process?.id, inf)
+          const response = await onSubmit(
+            process?.id,
+            changedFields(inf, {
+              ...process,
+              after_processes: (process.after_processes ?? []).map((item) => item.id),
+            }),
+          )
           setValidated(true)
           onChangeView({ name: 'list', title: 'Listar Procesos' })
           Toast.fire({
@@ -113,6 +120,13 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             title: response.message,
           })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
