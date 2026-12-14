@@ -1,4 +1,13 @@
-const same = (a, b) => String(a ?? '') === String(b ?? '')
+const normalize = (value) => {
+  const text = String(value ?? '').trim()
+
+  if (/^\d{4}-\d{2}-\d{2}[ T]00:00:00/.test(text)) return text.slice(0, 10)
+  if (/^\d{2}:\d{2}:00$/.test(text)) return text.slice(0, 5)
+
+  return text
+}
+
+const same = (a, b) => normalize(a) === normalize(b)
 
 export const changedFields = (data, record) =>
   Object.fromEntries(

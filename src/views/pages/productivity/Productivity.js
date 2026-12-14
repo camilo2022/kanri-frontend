@@ -48,6 +48,7 @@ import ManagementSkeleton from '@/components/ManagementSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import { selectStyles } from '@/components/StyleManagementCollection'
 import { useSelector, useDispatch } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
@@ -338,21 +339,25 @@ export const Productivity = ({
         return
       }
       try {
-        const payload = {
+        const shift = {
           date: shiftForm.date,
           start_time: shiftForm.start_time,
           end_time: shiftForm.end_time,
           settings: {
             goal_hour: shiftForm.goal_hour || null,
           },
-          model_type: 'App\\Models\\Process',
-          model_id: process.id,
         }
-        const response = editing ? await update(editing.id, payload) : await store(payload)
+        const response = editing
+          ? await update(editing.id, changedFields(shift, editing))
+          : await store({ ...shift, model_type: 'App\\Models\\Process', model_id: process.id })
         Toast.fire({ icon: 'success', title: response.message })
         closeModal()
         refresh()
       } catch (error) {
+        if (error?.errors?.fields) {
+          Toast.fire({ icon: 'info', title: error.errors.fields[0] })
+          return
+        }
         console.error(error)
         setValidated(true)
         Toast.fire({ icon: 'error', title: error?.message || 'No se pudo guardar el turno' })

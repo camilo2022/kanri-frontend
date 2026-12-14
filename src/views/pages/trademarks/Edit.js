@@ -13,6 +13,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import { revokePreview } from '@/utils/revokePreview'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -87,13 +88,18 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(trademark.id, {
-            ...formData,
-            settings: {
-              ...formData.settings,
-              code: formData.code,
+          const payload = changedFields(
+            {
+              group_id: formData.group_id,
+              name: formData.name,
+              description: formData.description,
+              settings: { code: formData.code },
             },
-          })
+            { ...trademark, group_id: trademark.group[0]?.id },
+          )
+          if (formData.logo?.file instanceof File) payload.logo = formData.logo
+          if (formData.cover?.file instanceof File) payload.cover = formData.cover
+          const response = await onSubmit(trademark.id, payload)
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -102,6 +108,13 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Marcas' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setChanged({})
           setValidated(true)
         }
