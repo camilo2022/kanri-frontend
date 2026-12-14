@@ -76,7 +76,48 @@ const editableRow = (row) => {
     errors: {},
     row,
   }
-  return { ...item, defaultStart: item.start, original: signature(item) }
+  return {
+    ...item,
+    defaultStart: item.start,
+    original: signature(item),
+    saved: {
+      model_type: item.model_type,
+      model_id: item.model_id,
+      production_order_id: item.production_order_id,
+      start: item.start,
+      employees: [...item.employees].sort((a, b) => a - b),
+      multiplier: item.multiplier,
+      units: item.units,
+      end: item.end,
+    },
+  }
+}
+
+const sameValue = (a, b) => String(a ?? '') === String(b ?? '')
+
+const changedPayload = (item, typed, byLot) => {
+  const saved = item.saved
+  const workstationChanged =
+    item.model_type !== saved.model_type || Number(item.model_id) !== Number(saved.model_id)
+  const employees = [...item.employees].sort((a, b) => a - b)
+  const multiplier = item.multiplier === '' ? null : item.multiplier
+
+  // El puesto manda en pareja y la cantidad por prenda, las unidades y el fin son suyos: si cambia, se mandan de nuevo
+  return {
+    ...(workstationChanged ? { model_type: item.model_type, model_id: item.model_id } : {}),
+    ...(item.production_order_id !== saved.production_order_id
+      ? { production_order_id: item.production_order_id }
+      : {}),
+    ...(!sameValue(item.start, saved.start) ? { start: item.start } : {}),
+    ...(JSON.stringify(employees) !== JSON.stringify(saved.employees) ? { employees } : {}),
+    ...(workstationChanged || !sameValue(item.multiplier, saved.multiplier) ? { multiplier } : {}),
+    ...(workstationChanged || !sameValue(item.units, saved.units)
+      ? { units: typed && item.units !== '' ? Number(item.units) : null }
+      : {}),
+    ...(byLot && (workstationChanged || !sameValue(item.end, saved.end))
+      ? { end: item.end || null }
+      : {}),
+  }
 }
 
 const sameGroup = (item, other) =>
@@ -689,7 +730,15 @@ const ProductivityDetailSchedule = ({
     const failed = {}
     setBusy(true)
     for (const item of pending) {
-      const payload = {
+      const changes =
+        item.id && !item.removed
+          ? {
+              pending_employees: pendingEmployees,
+              ...changedPayload(item, typedOf(item.model_id), byLot),
+            }
+          : null
+      if (changes && Object.keys(changes).length === 1) continue
+      const payload = changes ?? {
         pending_employees: pendingEmployees,
         productivity_id: shift.id,
         model_type: item.model_type,
