@@ -13,6 +13,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
@@ -88,7 +89,17 @@ const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(product.id, formData)
+          const response = await onSubmit(
+            product.id,
+            changedFields(
+              {
+                code: formData.code,
+                trademark_id: formData.trademark_id,
+                subcategory_id: formData.subcategory_id,
+              },
+              product,
+            ),
+          )
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -97,6 +108,13 @@ const Edit = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Productos' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }

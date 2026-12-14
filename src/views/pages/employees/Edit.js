@@ -25,6 +25,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
@@ -165,10 +166,27 @@ const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(employee.id, {
-            ...formData,
-            workstation_id: formData.workstation_id || null,
-          })
+          const response = await onSubmit(
+            employee.id,
+            changedFields(
+              {
+                person_id: formData.person_id,
+                position_id: formData.position_id,
+                risk_manager_id: formData.risk_manager_id,
+                health_entity_id: formData.health_entity_id,
+                pension_fund_id: formData.pension_fund_id,
+                compensation_fund_id: formData.compensation_fund_id,
+                start_date: formData.start_date,
+                end_date: formData.end_date || null,
+                workstation_id: formData.workstation_id || null,
+              },
+              {
+                ...employee,
+                start_date: employee.start_date?.split(' ')[0],
+                end_date: employee.end_date?.split(' ')[0],
+              },
+            ),
+          )
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -187,6 +205,13 @@ const Edit = ({
           })
           onChangeView({ name: 'list', title: 'Listar Empleados' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
