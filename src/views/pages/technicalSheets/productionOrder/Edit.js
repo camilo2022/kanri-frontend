@@ -1,3 +1,4 @@
+import { productionOrderChanges } from '@/utils/productionOrderChanges'
 import { useState, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import {
@@ -583,84 +584,50 @@ export const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const orderChanges = productionOrderChanges({
+            formData,
+            production_order,
+            settings: aux,
+            state: { rows, data, piecesAux, rollsAux },
+            hasReassignment,
+            hasStrokesFile: !!formData.trazos_file,
+          })
+
           const productionOrderData = {
-            ...formData,
-
-            strokes_file: formData.trazos_file
+            ...orderChanges.changes,
+            ...(formData.trazos_file
               ? {
-                  file: formData.trazos_file,
-                  photo_type_id: 3,
-                  photo_subtype_id: 15,
+                  strokes_file: {
+                    file: formData.trazos_file,
+                    photo_type_id: 3,
+                    photo_subtype_id: 15,
+                  },
                 }
-              : null,
-            settings: aux.map((item) => ({
-              large: item.large,
-              quantity: item.quantity,
-            })),
-
-            reasigned_curve: hasReassignment,
-
-            production_order_details: [
-              {
-                model_id: formData.fabric_id,
-                model_type: 'App\\Models\\Supply',
-                destination: null,
-                rows: rows
-                  .filter((row) => Object.values(row.sizes).some((size) => size.quantity > 0))
-                  .map((item) => ({
-                    id: item.id,
-                    sizes: Object.values(item.sizes)
-                      .filter((size) => size.quantity > 0)
-                      .map((size) => ({
-                        id: size.id,
-                        size_id: size.size_id,
-                        quantity: size.quantity,
-                      })),
+              : {}),
+            ...(orderChanges.settingsChanged
+              ? {
+                  settings: aux.map((item) => ({
+                    large: item.large,
+                    quantity: item.quantity,
                   })),
-              },
-              ...data
-                .filter((item) => item.product_id !== null)
-                .map((item) => ({
-                  destination: item.location,
-                  model_id: item.product_id,
-                  model_type: 'App\\Models\\Product',
-                  sizes: Object.values(item.sizes)
-                    .filter((size) => size.quantity !== 0)
-                    .map((size) => ({
-                      id: size.id,
-                      size_id: size.size_id,
-                      quantity: size.quantity,
-                    })),
-                })),
-              ...(piecesAux &&
-                Object.values(piecesAux).map((item) => ({
-                  model_id: item.piece,
-                  model_type: 'App\\Models\\Piece',
-                  destination: null,
-                  settings: {
-                    quantity: Number(item.quantity),
-                  },
-                }))),
-              ...(rollsAux &&
-                Object.values(rollsAux).map((item) => ({
-                  model_id: item.id,
-                  model_type: 'App\\Models\\Supply',
-                  destination: null,
-                  settings: {
-                    quantity: Number(item.utilized),
-                  },
-                }))),
-            ],
-
-            reassigned_origins: hasReassignment
-              ? dataNew?.map((item) => ({
-                  production_order_id: item.production_order_id,
-                  reassigned_details: item.reassigned_details,
-                  selected_rows: item.selected_rows,
-                })) || []
-              : [],
+                }
+              : {}),
+            ...(orderChanges.details.length
+              ? { production_order_details: orderChanges.details }
+              : {}),
+            ...(orderChanges.removed.length ? { removed_details: orderChanges.removed } : {}),
+            ...(hasReassignment
+              ? {
+                  reasigned_curve: true,
+                  reassigned_origins:
+                    dataNew?.map((item) => ({
+                      production_order_id: item.production_order_id,
+                      reassigned_details: item.reassigned_details,
+                      selected_rows: item.selected_rows,
+                    })) || [],
+                }
+              : {}),
           }
-
           const response = await edit(production_order.id, productionOrderData)
 
           setValidated(true)
@@ -674,6 +641,13 @@ export const Edit = ({
           })
         } catch (error) {
           setValidated(true)
+          if (error?.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           Toast.fire({
             icon: 'error',
             title:
