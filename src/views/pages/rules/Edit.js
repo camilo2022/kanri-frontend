@@ -409,11 +409,14 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const current = {
+            ...Object.fromEntries(scope_fields.map((f) => [f.key, formData[f.key]])),
+            ...productData,
+          }
           const relations = Object.fromEntries(
-            Object.entries({
-              ...Object.fromEntries(scope_fields.map((f) => [f.key, formData[f.key]])),
-              ...productData,
-            }).filter(([, value]) => value !== '' && value != null),
+            Object.entries(current)
+              .filter(([key, value]) => String(value ?? '') !== String(rule?.[key]?.id ?? ''))
+              .map(([key, value]) => [key, value === '' || value == null ? null : value]),
           )
 
           const settings = {
@@ -424,10 +427,24 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
             })),
           }
 
-          const inf = {
-            name: formData.name,
-            relations,
-            settings,
+          const capacitiesKey = (capacities) =>
+            JSON.stringify(
+              capacities
+                .map((capacity) => ({
+                  people: Number(capacity.people),
+                  time: Number(capacity.time),
+                  time_unit: capacity.time_unit,
+                }))
+                .sort((a, b) => a.people - b.people),
+            )
+          const inf = {}
+          if (formData.name !== rule.name) inf.name = formData.name
+          if (Object.keys(relations).length) inf.relations = relations
+          if (
+            capacitiesKey(settings.capacities) !==
+            capacitiesKey(capacitiesFromSettings(rule.settings))
+          ) {
+            inf.settings = settings
           }
 
           const response = await onSubmit(rule.id, inf)
@@ -444,6 +461,13 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
 
