@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux'
 import CellError from '@/components/CellError'
 import PhotoViewer from '@/components/PhotoViewer'
 import noOptions from '@/utils/noOptions'
+import { changedFields } from '@/utils/changedFields'
 
 const Thumb = ({ src, onOpen, onRemove }) => (
   <div className="position-relative border rounded-2 overflow-hidden bg-kanri-gray-50 size-72">
@@ -311,24 +312,63 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const associatedFields = form.filter(
+            (input) => input.type === 'associated' && input.model,
+          )
+          const sortedRows = (rows) =>
+            [...rows]
+              .map((row) => ({ origin_id: row.origin_id, ids: [...row.ids].sort() }))
+              .sort((a, b) => String(a.origin_id).localeCompare(String(b.origin_id)))
+          const sentValues = {
+            ...formData.values,
+            ...Object.fromEntries(
+              associatedFields.map((input) => [
+                input.field,
+                sortedRows(
+                  originValuesOf(form.find((other) => other.field === input.associated_to)).map(
+                    (originId) => ({
+                      origin_id: originId,
+                      ids: formData.values[input.field]?.[originId] ?? [],
+                    }),
+                  ),
+                ),
+              ]),
+            ),
+          }
+          const storedValues = {
+            ...(supply.settings?.values || {}),
+            ...Object.fromEntries(
+              associatedFields.map((input) => [
+                input.field,
+                sortedRows(supply.settings?.values?.[input.field] ?? []),
+              ]),
+            ),
+          }
+          const storedClass = Object.fromEntries(
+            form
+              .filter((input) => input.type === 'selectdinamic')
+              .map((input) => [
+                input.field,
+                input.cardinality === 'multiple'
+                  ? (supply[input.field] ?? [])
+                  : (supply[input.field] ?? null),
+              ]),
+          )
+          const changedValues = changedFields(sentValues, storedValues)
+          const changedClass = changedFields(formData.class ?? {}, storedClass)
+          const countFiles = (item) =>
+            item instanceof File
+              ? 1
+              : item && typeof item === 'object'
+                ? Object.values(item).reduce((total, other) => total + countFiles(other), 0)
+                : 0
+          const hasPhotos = countFiles(formData.photos) > 0
           const response = await onSubmit(supply.id, {
-            ...formData,
-            values: {
-              ...formData.values,
-              ...Object.fromEntries(
-                form
-                  .filter((input) => input.type === 'associated' && input.model)
-                  .map((input) => [
-                    input.field,
-                    originValuesOf(form.find((other) => other.field === input.associated_to)).map(
-                      (originId) => ({
-                        origin_id: originId,
-                        ids: formData.values[input.field]?.[originId] ?? [],
-                      }),
-                    ),
-                  ]),
-              ),
-            },
+            ...changedFields({ name: formData.name, description: formData.description }, supply),
+            ...(Object.keys(changedValues).length ? { values: changedValues } : {}),
+            ...(Object.keys(changedClass).length ? { class: changedClass } : {}),
+            ...(hasPhotos ? { photos: formData.photos } : {}),
+            ...(formData.deleted_files?.length ? { deleted_files: formData.deleted_files } : {}),
           })
           setValidated(true)
           Toast.fire({
@@ -342,6 +382,13 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
           })
           onChangeView({ name: 'list', title: 'Listar Insumos' })
         } catch (error) {
+          if (error.errors?.fields) {
+            Toast.fire({
+              icon: 'info',
+              title: error.errors.fields[0],
+            })
+            return
+          }
           setSentData(formData)
           setValidated(true)
         }
