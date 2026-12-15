@@ -65,6 +65,10 @@
   }
 }
 
+.app-tooltip:has(> .assistant-fab) {
+  display: contents;
+}
+
 .assistant-panel {
   position: fixed;
   right: 20px;
