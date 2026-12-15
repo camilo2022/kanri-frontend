@@ -4,7 +4,7 @@ import { muteToasts } from '../components/Toast'
 
 const WRITES = ['post', 'put', 'patch', 'delete']
 const SCREEN_STATUSES = [401, 403, 408, 429, 500]
-const SKIPPED = /\/reports\/\d+\/(generate|export)/
+const SKIPPED = /\/reports\/\d+\/(generate|export)|\/assistant\/chat\//
 
 const isSaving = (config) => WRITES.includes(config?.method) && !SKIPPED.test(config?.url ?? '')
 

@@ -7,6 +7,7 @@ import {
   Mic,
   Paperclip,
   SendHorizontal,
+  Square,
   X,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
@@ -82,7 +83,7 @@ const AttachmentStrip = ({ images, onRemove, onOpen }) => (
 )
 
 const AssistantComposer = ({ variant = 'default' }) => {
-  const { send, status, setMicActive, model } = useAssistant()
+  const { send, stop, draft, status, setMicActive, model } = useAssistant()
   const speech = useSpeechToText()
   const [text, setText] = useState('')
   const [recording, setRecording] = useState(false)
@@ -100,8 +101,8 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const clipReasonId = useId()
   const imagesRef = useRef(images)
   const [base, setBase] = useState('')
-
   const [grown, setGrown] = useState(false)
+
   const large = variant === 'large'
   const busy = status === 'thinking'
   const blockedByModel = images.length > 0 && model !== 'claude-sonnet-5-5'
@@ -119,6 +120,23 @@ const AssistantComposer = ({ variant = 'default' }) => {
   useEffect(() => {
     field.current?.focus()
   }, [])
+
+  useEffect(() => {
+    if (!busy) return undefined
+    const onEscape = (event) => {
+      if (event.key === 'Escape') stop()
+    }
+    document.addEventListener('keydown', onEscape)
+    return () => document.removeEventListener('keydown', onEscape)
+  }, [busy, stop])
+
+  useEffect(() => {
+    if (!draft) return
+    setText(draft.text)
+    if (draft.files?.length) addFiles(draft.files.map(({ file }) => file))
+    setTimeout(() => field.current?.focus(), 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft?.nonce])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -412,9 +430,11 @@ const AssistantComposer = ({ variant = 'default' }) => {
           placeholder={
             dragging
               ? 'Suelta el archivo aquí…'
-              : large
-                ? 'Pregúntale a Blessi…'
-                : 'Escribe tu pregunta…'
+              : busy
+                ? 'Esc para detener la respuesta'
+                : large
+                  ? 'Pregúntale a Blessi…'
+                  : 'Escribe tu pregunta…'
           }
           onPointerDown={() => setMicShown(true)}
           onChange={(event) => {
@@ -434,17 +454,30 @@ const AssistantComposer = ({ variant = 'default' }) => {
             <Mic size={18} />
           </button>
         )}
-        <AppTooltip content={ready ? null : reason} placement="top">
-          <button
-            type="button"
-            className={`assistant-send${ready ? ' is-ready' : ''}`}
-            aria-disabled={!ready}
-            onClick={submit}
-            aria-label="Enviar"
-          >
-            <SendHorizontal size={18} />
-          </button>
-        </AppTooltip>
+        {busy ? (
+          <AppTooltip content="Detener la respuesta (Esc)" placement="top">
+            <button
+              type="button"
+              className="assistant-send is-ready is-stop"
+              onClick={stop}
+              aria-label="Detener la respuesta"
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          </AppTooltip>
+        ) : (
+          <AppTooltip content={ready ? null : reason} placement="top">
+            <button
+              type="button"
+              className={`assistant-send${ready ? ' is-ready' : ''}`}
+              aria-disabled={!ready}
+              onClick={submit}
+              aria-label="Enviar"
+            >
+              <SendHorizontal size={18} />
+            </button>
+          </AppTooltip>
+        )}
       </div>
       {previewing && previewing.kind === 'pdf' && (
         <PdfPreviewModal

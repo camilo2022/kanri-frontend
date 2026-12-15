@@ -64,6 +64,8 @@ const toLinks = (links) =>
 const resetLabel = (value) =>
   new Date(value).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' })
 
+const waiters = new Map()
+
 const waitForRun = (runId, channelName, onProgress) =>
   new Promise((resolve) => {
     let done = false
@@ -77,10 +79,13 @@ const waitForRun = (runId, channelName, onProgress) =>
     const finish = (run) => {
       if (done) return
       done = true
+      waiters.delete(runId)
       clearInterval(poll)
       channel?.stopListening(REPLY_EVENT, onEvent)
       resolve(run)
     }
+
+    waiters.set(runId, finish)
 
     const giveUp = () =>
       finish({
@@ -97,7 +102,7 @@ const waitForRun = (runId, channelName, onProgress) =>
       try {
         const response = await api.get(`/assistant/chat/runs/${runId}`, getConfig())
         const run = response.data.data
-        if (run.status === 'done' || run.status === 'failed') return finish(run)
+        if (['done', 'failed', 'cancelled'].includes(run.status)) return finish(run)
         if (run.status === 'running' && !runningSince) runningSince = Date.now()
         if (run.status !== lastStatus) {
           lastStatus = run.status
@@ -154,6 +159,10 @@ const toRunResult = (run, conversationId, errorMessage) => {
     role: 'assistant',
     createdAt: new Date().toISOString(),
     type: run.reply.type,
+  if (run.status === 'cancelled') {
+    return { cancelled: true, conversationId: run.conversation_id ?? conversationId }
+  }
+
     text: run.reply.text?.trim() || EMPTY_REPLY,
     messageId: run.reply.message_id,
     tables: run.reply.tables ?? [],
@@ -366,6 +375,17 @@ const resolveAction = async (messageId, mode, body) => {
 }
 
 const getSuggestions = async () => {
+const cancelRun = async (runId) => {
+  try {
+    const response = await api.post(`/assistant/chat/runs/${runId}/cancel`, {}, getConfig())
+    const status = response.data.data.status
+    if (status === 'cancelled') waiters.get(runId)?.({ status: 'cancelled' })
+    return status
+  } catch {
+    return null
+  }
+}
+
   try {
     const response = await api.get('/assistant/chat/suggestions', getConfig())
     return response.data.data.suggestions
@@ -419,3 +439,4 @@ const AssistantChatService = {
 }
 
 export default AssistantChatService
+  cancelRun,

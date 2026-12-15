@@ -70,6 +70,9 @@ export const AssistantProvider = ({ children }) => {
   const { speakingId, stop: stopSpeaking } = useTextToSpeech()
   const pendingRun = useRef(readRun())
   const resumed = useRef(false)
+  const activeRun = useRef(null)
+  const stopRequested = useRef(false)
+  const [draft, setDraft] = useState(null)
   const [olderPage, setOlderPage] = useState(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [conversationId, setConversationId] = useState(saved.conversationId ?? null)
@@ -137,6 +140,11 @@ export const AssistantProvider = ({ children }) => {
     (response) => {
       clearRun()
       setQueued(false)
+      if (response.cancelled) {
+        setStatus('idle')
+        refreshConversations()
+        return
+      }
       if (response.message.type !== 'error') playReplySound()
       setMessages((current) => [...current, response.message])
       if (response.conversationId) setConversationId(response.conversationId)
@@ -150,6 +158,7 @@ export const AssistantProvider = ({ children }) => {
   useEffect(() => {
     if (resumed.current || !pendingRun.current) return
     resumed.current = true
+    activeRun.current = { runId: pendingRun.current.runId, userMessageId: null, text: '' }
     setStatus('thinking')
     AssistantChatService.resumeRun(pendingRun.current, (runStatus) =>
       setQueued(runStatus === 'queued'),
@@ -168,7 +177,17 @@ export const AssistantProvider = ({ children }) => {
     }
   }, [stopSpeaking])
 
-  const deliver = async (id, text, files = [], context = null, clarificationReply = false) => {
+  const deliver = async (
+    id,
+    text,
+    files = [],
+    context = null,
+    clarificationReply = false,
+    userMessageId = null,
+  ) => {
+    const attempt = { runId: null, userMessageId, text, files, clarificationReply }
+    activeRun.current = attempt
+    stopRequested.current = false
     setStatus('thinking')
     const { result } = AssistantChatService.sendMessage(
       id,
@@ -181,9 +200,29 @@ export const AssistantProvider = ({ children }) => {
       ({ conversationId: queuedConversation, runId, channel }) => {
         setConversationId(queuedConversation)
         writeRun({ runId, channel, conversationId: queuedConversation, text })
+        attempt.runId = runId
+        if (stopRequested.current) AssistantChatService.cancelRun(runId)
       },
     )
-    receive(await result)
+    const response = await result
+    activeRun.current = null
+    if (response.cancelled) restore(attempt)
+    receive(response)
+  }
+
+  const restore = ({ userMessageId, text, files, clarificationReply }) => {
+    if (userMessageId) {
+      setMessages((current) => current.filter((message) => message.id !== userMessageId))
+    }
+    if (!clarificationReply) setDraft({ text, files, nonce: Date.now() })
+  }
+
+  const stop = async () => {
+    if (status !== 'thinking') return
+    stopRequested.current = true
+    const run = activeRun.current
+    if (!run?.runId) return
+    if ((await AssistantChatService.cancelRun(run.runId)) === null) stopRequested.current = false
   }
 
   const loadOlder = async () => {
@@ -234,12 +273,13 @@ export const AssistantProvider = ({ children }) => {
   const answerFlow = async (messageId, { question, context, summary }) => {
     if (status === 'thinking') return
     playSendSound()
+    const userMessageId = `u-${Date.now()}`
     setMessages((current) => [
       ...current.map((message) =>
         message.id === messageId ? { ...message, state: 'answered', summary } : message,
       ),
       {
-        id: `u-${Date.now()}`,
+        id: userMessageId,
         role: 'user',
         type: 'text',
         text: question,
@@ -247,17 +287,18 @@ export const AssistantProvider = ({ children }) => {
       },
     ])
     const source = messages.find((message) => message.id === messageId)
-    await deliver(conversationId, question, [], context, !!source?.clarification)
+    await deliver(conversationId, question, [], context, !!source?.clarification, userMessageId)
   }
 
   const send = async (text, images = [], context = null) => {
     const clean = text.trim()
     if ((!clean && !images.length) || status === 'thinking') return
     playSendSound()
+    const userMessageId = `u-${Date.now()}`
     setMessages((current) => [
       ...closeFlows(current),
       {
-        id: `u-${Date.now()}`,
+        id: userMessageId,
         role: 'user',
         type: 'text',
         text: clean,
@@ -270,13 +311,18 @@ export const AssistantProvider = ({ children }) => {
       clean,
       images.map(({ file, kind }) => ({ file, kind })),
       context,
+      false,
+      userMessageId,
     )
   }
 
   const retry = async (messageId, text, files = [], context = null, clarificationReply = false) => {
     if (status === 'thinking') return
+    const userMessageId = [...messages]
+      .reverse()
+      .find((message) => message.role === 'user' && message.text === text)?.id
     setMessages((current) => current.filter((message) => message.id !== messageId))
-    await deliver(conversationId, text, files, context, clarificationReply)
+    await deliver(conversationId, text, files, context, clarificationReply, userMessageId ?? null)
   }
 
   const selectConversation = async (id) => {
@@ -351,7 +397,9 @@ export const AssistantProvider = ({ children }) => {
       model,
       setModel,
       suggestions,
+      draft,
       send,
+      stop,
       retry,
       openFlow,
       answerFlow,
@@ -378,6 +426,7 @@ export const AssistantProvider = ({ children }) => {
       usage,
       model,
       suggestions,
+      draft,
       location.pathname,
     ],
   )

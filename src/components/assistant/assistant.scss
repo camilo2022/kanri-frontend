@@ -2760,6 +2760,17 @@
   justify-content: flex-end;
   gap: 8px;
 }
+.assistant-composer .assistant-composer-row .assistant-send.is-stop {
+  background: #7b8190;
+  color: #fff;
+  box-shadow: none;
+  opacity: 1;
+
+  &:hover {
+    background: #5f6573;
+  }
+}
+
 .assistant-composer.is-grown:not(.is-large) .assistant-composer-row {
   flex-wrap: wrap;
   align-items: center;
