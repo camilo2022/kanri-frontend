@@ -5,9 +5,12 @@ import CellError from '@/components/CellError'
 import {
   acceptedOf,
   canConfirm,
+  canEditQuantities,
   confirmBody,
   fieldErrors,
+  showsCurve,
   sizeInvalid,
+  summaryOf,
 } from '@/utils/assistantAction'
 
 const STATES = {
@@ -54,6 +57,9 @@ const AssistantActionCard = ({ action, onResolve }) => {
   }
 
   const confirmable = canConfirm(action, accepted, observation) && !busy
+  const curve = showsCurve(action)
+  const summary = canEditQuantities(action) ? summaryOf(action, accepted) : (action.summary ?? [])
+  const general = curve ? errors.general : [...errors.general, ...errors.quantities]
 
   return (
     <div className={`assistant-act is-${action.kind}`}>
@@ -67,36 +73,46 @@ const AssistantActionCard = ({ action, onResolve }) => {
         </div>
       </div>
 
-      <div className="assistant-act-sizes" role="table" aria-label="Cantidades por talla">
-        <div className="assistant-act-row is-head" role="row">
-          <span role="columnheader">Talla</span>
-          <span role="columnheader">Enviado</span>
-          {approves && <span role="columnheader">Aceptado</span>}
-        </div>
-        {action.sizes.map((size) => (
-          <div className="assistant-act-row" role="row" key={size.size_id}>
-            <span>{size.name}</span>
-            <span>{size.sent}</span>
-            {approves && (
-              <span>
-                <CFormInput
-                  type="number"
-                  size="sm"
-                  min={0}
-                  max={size.sent}
-                  value={accepted[size.size_id]}
-                  invalid={sizeInvalid(size, accepted)}
-                  disabled={!!busy || !action.editable.includes('quantities')}
-                  onChange={(event) =>
-                    setAccepted((current) => ({ ...current, [size.size_id]: event.target.value }))
-                  }
-                />
-              </span>
-            )}
+      {summary.length > 0 && (
+        <ul className="assistant-act-summary" aria-label="Resumen">
+          {summary.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+
+      {curve && (
+        <div className="assistant-act-sizes" role="table" aria-label="Cantidades por talla">
+          <div className="assistant-act-row is-head" role="row">
+            <span role="columnheader">Talla</span>
+            <span role="columnheader">Enviado</span>
+            {approves && <span role="columnheader">Aceptado</span>}
           </div>
-        ))}
-        {errors.quantities.length > 0 && <CellError messages={errors.quantities} inline />}
-      </div>
+          {action.sizes.map((size) => (
+            <div className="assistant-act-row" role="row" key={size.size_id}>
+              <span>{size.name}</span>
+              <span>{size.sent}</span>
+              {approves && (
+                <span>
+                  <CFormInput
+                    type="number"
+                    size="sm"
+                    min={0}
+                    max={size.sent}
+                    value={accepted[size.size_id]}
+                    invalid={sizeInvalid(size, accepted)}
+                    disabled={!!busy || !action.editable.includes('quantities')}
+                    onChange={(event) =>
+                      setAccepted((current) => ({ ...current, [size.size_id]: event.target.value }))
+                    }
+                  />
+                </span>
+              )}
+            </div>
+          ))}
+          {errors.quantities.length > 0 && <CellError messages={errors.quantities} inline />}
+        </div>
+      )}
 
       {action.editable.includes('observation') && (
         <label className="assistant-act-note">
@@ -115,10 +131,10 @@ const AssistantActionCard = ({ action, onResolve }) => {
         </label>
       )}
 
-      {errors.general.length > 0 && (
+      {general.length > 0 && (
         <div className="assistant-act-error">
           <TriangleAlert size={14} aria-hidden="true" />
-          <CellError messages={errors.general} inline />
+          <CellError messages={general} inline />
         </div>
       )}
 

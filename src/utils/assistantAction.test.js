@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { acceptedOf, canConfirm, confirmBody, fieldErrors, sizeInvalid } from './assistantAction.js'
+import {
+  acceptedOf,
+  canConfirm,
+  confirmBody,
+  fieldErrors,
+  showsCurve,
+  sizeInvalid,
+  summaryOf,
+} from './assistantAction.js'
 
 const approve = () => ({
   status: 'pending',
@@ -67,5 +75,31 @@ test('los errores del servidor se separan por campo', () => {
   })
   assert.deepEqual(fieldErrors({ ticket: ['La tarjeta no existe o no es tuya.'] }).general, [
     'La tarjeta no existe o no es tuya.',
+  ])
+})
+
+test('sin la curva editable se puede confirmar y el cuerpo no manda cantidades', () => {
+  const compact = { ...approve(), show_curve: false, editable: ['observation'] }
+  assert.equal(showsCurve(compact), false)
+  assert.equal(canConfirm(compact, { 1: 999, 2: 999 }, ''), true)
+  assert.deepEqual(confirmBody(compact, { 1: 1, 2: 1 }, 'LLEGO TODO'), {
+    observation: 'LLEGO TODO',
+  })
+})
+
+test('una tarjeta vieja sin show_curve se muestra con la curva como antes', () => {
+  assert.equal(showsCurve(approve()), true)
+})
+
+test('el resumen dice el total aceptado, cada talla que cambia o que todas van completas', () => {
+  assert.deepEqual(summaryOf(approve(), { 1: 10, 2: 20 }), ['Todas las tallas completas (30)'])
+  assert.deepEqual(summaryOf(approve(), { 1: 10, 2: 15 }), [
+    'Aceptas 25 de 30',
+    'Talla 32: 15 de 20',
+  ])
+  assert.deepEqual(summaryOf(approve(), { 1: '4', 2: 15 }), [
+    'Aceptas 19 de 30',
+    'Talla 30: 4 de 10',
+    'Talla 32: 15 de 20',
   ])
 })

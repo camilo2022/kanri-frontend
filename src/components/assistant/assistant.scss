@@ -2661,6 +2661,19 @@
   }
 }
 
+.assistant-act-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cui-tertiary-bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  list-style: none;
+}
+
 .assistant-act-sizes {
   display: flex;
   flex-direction: column;
