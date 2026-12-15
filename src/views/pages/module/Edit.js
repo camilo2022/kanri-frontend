@@ -185,7 +185,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
         <span className="fw-bold fs-5 font-montserrat">Editar Módulo</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol md={6}>
+        <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
           </CFormLabel>
@@ -213,7 +213,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CirclePile size={15} />
             Icono
@@ -329,7 +329,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
             </div>
           )}
         </CCol>
-        <CCol md={12}>
+        <CCol md={4}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <ListTree size={15} /> ¿Tiene submódulos?
           </CFormLabel>
@@ -338,8 +338,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
               name="has_submodules"
               label={
                 <span className="font-montserrat">
-                  Selecciona si el módulo agrupa submódulos; si no, será una página directa con su
-                  propia dirección y permiso
+                  Selecciona si el módulo agrupa submódulos
                 </span>
               }
               checked={formData.has_submodules}
