@@ -1,7 +1,8 @@
 import { CButton } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import DOMPurify from 'dompurify'
-import { ChevronRight, RotateCcw, Square, User, Volume2 } from 'lucide-react'
+import { Check, ChevronRight, Copy, RotateCcw, Square, User, Volume2 } from 'lucide-react'
+import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import AssistantAvatar from './AssistantAvatar'
 import AssistantActionCard from './AssistantActionCard'
@@ -86,6 +87,7 @@ const Body = ({ message, onRetry }) => (
 const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, busy }) => {
   const user = useSelector((state) => state.user)
   const { supported, speakingId, toggle } = useTextToSpeech()
+  const [copied, setCopied] = useState(false)
   const mine = message.role === 'user'
   const speaking = speakingId === message.id
   const canSpeak = supported && !mine && message.type === 'text'
@@ -98,6 +100,25 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
   const avatarState = speaking ? 'talk' : 'idle'
   const sentAt = formatTime(message.createdAt)
 
+  const canCopy = !!message.text && message.type === 'text'
+
+  const copy = async () => {
+    const text = mine ? message.text : toPlain(message)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      const field = document.createElement('textarea')
+      field.value = text
+      field.style.position = 'fixed'
+      field.style.opacity = '0'
+      document.body.appendChild(field)
+      field.select()
+      document.execCommand('copy')
+      field.remove()
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
   return (
     <div className={`assistant-row${mine ? ' is-mine' : ''}`}>
       {mine ? (
@@ -155,7 +176,23 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
           <AssistantAttachments attachments={message.attachments} />
         )}
         {message.links?.length > 0 && <AssistantLinks links={message.links} />}
-        {sentAt && <span className="assistant-time">{sentAt}</span>}
+        {(sentAt || canCopy) && (
+          <div className="assistant-meta">
+            {canCopy && (
+              <AppTooltip content={copied ? 'Copiado' : 'Copiar'} placement="bottom">
+                <button
+                  type="button"
+                  className={`assistant-copy${copied ? ' is-copied' : ''}`}
+                  aria-label="Copiar"
+                  onClick={copy}
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              </AppTooltip>
+            )}
+            {sentAt && <span className="assistant-time">{sentAt}</span>}
+          </div>
+        )}
       </div>
     </div>
   )

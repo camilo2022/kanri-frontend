@@ -101,6 +101,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
   const imagesRef = useRef(images)
   const [base, setBase] = useState('')
 
+  const [grown, setGrown] = useState(false)
   const large = variant === 'large'
   const busy = status === 'thinking'
   const blockedByModel = images.length > 0 && model !== 'claude-sonnet-5-5'
@@ -145,7 +146,17 @@ const AssistantComposer = ({ variant = 'default' }) => {
     const line = parseFloat(getComputedStyle(element).lineHeight) || 24
     const padding = element.offsetHeight - element.clientHeight
     element.style.height = `${Math.min(element.scrollHeight + padding, line * MAX_LINES + 20)}px`
-  }, [text, recording])
+
+    if (!text) {
+      setGrown(false)
+      return
+    }
+    if (large || grown) return
+    const style = getComputedStyle(element)
+    const inner =
+      element.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+    if (inner > line * 1.5) setGrown(true)
+  }, [text, recording, grown, large])
 
   useEffect(() => {
     if (!recording) return undefined
@@ -298,7 +309,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
 
   return (
     <div
-      className={`assistant-composer font-inter${large ? ' is-large' : ''}${dragging ? ' is-dragging' : ''}`}
+      className={`assistant-composer font-inter${large ? ' is-large' : ''}${grown ? ' is-grown' : ''}${dragging ? ' is-dragging' : ''}`}
       onDragOver={(event) => {
         event.preventDefault()
         setDragging(true)
@@ -416,7 +427,7 @@ const AssistantComposer = ({ variant = 'default' }) => {
         {speech.supported && (
           <button
             type="button"
-            className={`assistant-icon-btn assistant-mic${micShown || large ? ' is-shown' : ''}`}
+            className={`assistant-icon-btn assistant-mic${micShown || large || grown ? ' is-shown' : ''}`}
             onClick={startRecording}
             aria-label="Dictar"
           >
