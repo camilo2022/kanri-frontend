@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import ModuleService from '../../services/modules.service'
+import RoleService from '../../services/roles.service'
 import List from './module/List'
 import Edit from './module/Edit'
 import Create from './module/Create'
@@ -16,10 +17,14 @@ const Modules = () => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
+  const [roles, setRoles] = useState(null)
 
   useEffect(() => {
     if (view.name === 'show' && view.module?.id) {
       findModule(view.module.id)
+    }
+    if (view.name === 'create' || view.name === 'edit') {
+      allRoles()
     }
     setLoading(true)
     setModule('')
@@ -104,6 +109,15 @@ const Modules = () => {
     }
   }
 
+  const allRoles = async () => {
+    try {
+      const response = await RoleService.all()
+      setRoles(response.data.roles)
+    } catch (error) {
+      setErrors(error.error)
+    }
+  }
+
   const fetchTimeline = async (page) => {
     try {
       setLoading(true)
@@ -136,7 +150,9 @@ const Modules = () => {
           />
         )
       case 'create':
-        return <Create onChangeView={changeView} onSubmit={createModule} errors={errors} />
+        return (
+          <Create onChangeView={changeView} onSubmit={createModule} errors={errors} roles={roles} />
+        )
 
       case 'edit':
         return (
@@ -145,6 +161,7 @@ const Modules = () => {
             onChangeView={changeView}
             onSubmit={editModule}
             errors={errors}
+            roles={roles}
           />
         )
 

@@ -5,6 +5,7 @@ import {
   CCol,
   CButton,
   CForm,
+  CFormCheck,
   CFormFeedback,
   CFormLabel,
   CInputGroup,
@@ -26,14 +27,19 @@ import {
   Search,
   ChevronsLeft,
   ChevronsRight,
+  Link,
+  ListTree,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import * as FaIcons from 'react-icons/fa'
 import LoadingForm from '@/components/LoadingForm'
+import Select from 'react-select'
+import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
+import noOptions from '@/utils/noOptions'
 
-const Edit = ({ module, onChangeView, onSubmit, errors }) => {
+const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
   const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
   const [sentData, setSentData] = useState(null)
@@ -50,21 +56,34 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
   const [formData, setFormData] = useState({
     name: '',
     icon: '',
+    has_submodules: true,
+    url: '',
+    permission_id: '',
   })
 
-  const changedData = () =>
-    Object.fromEntries(
-      ['name', 'icon']
-        .filter((key) => formData[key] !== (module[key] || ''))
-        .map((key) => [key, formData[key]]),
+  const storedData = () => ({
+    name: module.name || '',
+    icon: module.icon || '',
+    has_submodules: module.has_submodules ?? true,
+    url: module.url || '',
+    permission_id: module.permission_id || '',
+  })
+
+  const changedData = () => {
+    const stored = storedData()
+    return Object.fromEntries(
+      Object.keys(stored)
+        .filter((key) => formData[key] !== stored[key])
+        .map((key) => [
+          key,
+          ['url', 'permission_id'].includes(key) && formData[key] === '' ? null : formData[key],
+        ]),
     )
+  }
 
   useEffect(() => {
     if (module) {
-      setFormData({
-        name: module.name || '',
-        icon: module.icon || '',
-      })
+      setFormData(storedData())
     }
   }, [module])
 
@@ -94,6 +113,9 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
           setFormData({
             name: '',
             icon: '',
+            has_submodules: true,
+            url: '',
+            permission_id: '',
           })
           onChangeView({ name: 'list', title: 'Listar Módulos' })
         } catch (error) {
@@ -140,7 +162,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
     setCurrentPage(1)
   }
 
-  if (!module) {
+  if (!module || !Array.isArray(roles)) {
     return (
       <LoadingForm
         title="Cargando formulario"
@@ -148,6 +170,12 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
         height="400px"
       />
     )
+  }
+
+  const customFilterOption = (option, rawInput) => {
+    const words = rawInput.toLowerCase().split(' ')
+    const label = option.label.toLowerCase()
+    return words.every((word) => label.includes(word))
   }
 
   return (
@@ -301,6 +329,152 @@ const Edit = ({ module, onChangeView, onSubmit, errors }) => {
             </div>
           )}
         </CCol>
+        <CCol md={12}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <ListTree size={15} /> ¿Tiene submódulos?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              name="has_submodules"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el módulo agrupa submódulos; si no, será una página directa con su
+                  propia dirección y permiso
+                </span>
+              }
+              checked={formData.has_submodules}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  has_submodules: e.target.checked,
+                  ...(e.target.checked ? { url: '', permission_id: '' } : {}),
+                }))
+              }
+            />
+          </div>
+          {errorsOf('has_submodules') && (
+            <div className="invalid-feedback d-block">
+              {errorsOf('has_submodules').map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </CCol>
+        {!formData.has_submodules && (
+          <>
+            <CCol md={4}>
+              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <Link size={15} />
+                URL
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <CFormInput
+                type="text"
+                name="url"
+                value={formData.url}
+                onChange={(e) => {
+                  let value = e.target.value
+                  value = value.replace(/^\/+/, '')
+                  value = '/' + value
+                  handleChange({
+                    target: {
+                      name: 'url',
+                      value,
+                    },
+                  })
+                }}
+                invalid={!!errorsOf('url')}
+                valid={!errorsOf('url') && formData.url !== '' && showValid('url')}
+                className="font-montserrat input-custom"
+              />
+              <CFormFeedback invalid>
+                {errorsOf('url')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato Válido</small>
+                </div>
+              </CFormFeedback>
+            </CCol>
+            <CCol md={8}>
+              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CirclePile size={15} />
+                Permiso Asociado
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <Select
+                noOptionsMessage={noOptions('permisos')}
+                name="permission_id"
+                placeholder="Seleccione un permiso"
+                options={roles.map((role) => ({
+                  label: role.name,
+                  options: role.permissions?.map((perm) => ({
+                    value: perm.id,
+                    label: `${perm.title} (${perm.name})`,
+                  })),
+                }))}
+                value={roles
+                  .flatMap((role) => role.permissions || [])
+                  .map((perm) => ({
+                    value: perm.id,
+                    label: `${perm.title} (${perm.name})`,
+                  }))
+                  .find((opt) => opt.value == formData.permission_id)}
+                onChange={(selected) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    permission_id: selected?.value || '',
+                  }))
+                }
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                classNamePrefix="react-select"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: !!errorsOf('permission_id'),
+                  isValid:
+                    !errorsOf('permission_id') &&
+                    formData.permission_id !== '' &&
+                    showValid('permission_id'),
+                })}
+              />
+              <CFormFeedback invalid className={!!errorsOf('permission_id') ? 'd-block' : 'd-none'}>
+                {errorsOf('permission_id')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={
+                  !errorsOf('permission_id') &&
+                  formData.permission_id !== '' &&
+                  showValid('permission_id')
+                    ? 'd-block'
+                    : 'd-none'
+                }
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato Válido</small>
+                </div>
+              </CFormFeedback>
+            </CCol>
+          </>
+        )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"

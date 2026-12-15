@@ -65,7 +65,10 @@ const DefaultLayout = () => {
     FREE_ROUTES.includes(currentPath) || (canChat && currentPath === ASSISTANT_ROUTE)
 
   const hasAccess = navegation?.some((n) =>
-    n.submodules?.some((s) => currentPath.startsWith(s.url.startsWith('/') ? s.url : `/${s.url}`)),
+    [n, ...(n.submodules ?? [])].some(
+      (page) =>
+        page.url && currentPath.startsWith(page.url.startsWith('/') ? page.url : `/${page.url}`),
+    ),
   )
 
   useLayoutEffect(

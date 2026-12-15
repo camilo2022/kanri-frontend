@@ -58,11 +58,7 @@ export const AppSidebarNav = ({ items }) => {
   return (
     <CSidebarNav as={SimpleBar}>
       {finalItems.map((item, index) =>
-        item.submodules?.length === 1
-          ? navItem(item.submodules[0], index)
-          : item.submodules
-            ? navGroup(item, index)
-            : navItem(item, index),
+        item.submodules ? navGroup(item, index) : navItem(item, index),
       )}
     </CSidebarNav>
   )
