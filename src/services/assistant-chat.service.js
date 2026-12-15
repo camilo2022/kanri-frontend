@@ -146,7 +146,23 @@ const buildBody = (conversationId, text, model, files, context, clarificationRep
   return body
 }
 
+const toTransfers = (transfers) =>
+  transfers
+    ? {
+        scope: transfers.scope,
+        reference: transfers.reference,
+        count: transfers.count,
+        references: transfers.references,
+        units: transfers.units,
+        answeredAt: transfers.answered_at,
+      }
+    : null
+
 const toRunResult = (run, conversationId, errorMessage) => {
+  if (run.status === 'cancelled') {
+    return { cancelled: true, conversationId: run.conversation_id ?? conversationId }
+  }
+
   if (run.status === 'failed') {
     return {
       ...errorMessage(run.error?.message),
@@ -159,15 +175,12 @@ const toRunResult = (run, conversationId, errorMessage) => {
     role: 'assistant',
     createdAt: new Date().toISOString(),
     type: run.reply.type,
-  if (run.status === 'cancelled') {
-    return { cancelled: true, conversationId: run.conversation_id ?? conversationId }
-  }
-
     text: run.reply.text?.trim() || EMPTY_REPLY,
     messageId: run.reply.message_id,
     tables: run.reply.tables ?? [],
     links: toLinks(run.reply.links),
     action: run.reply.action ?? null,
+    transfers: toTransfers(run.reply.transfers),
   }
 
   return {
@@ -313,6 +326,7 @@ const getConversation = async (id, page = null) => {
           tables: message.tables ?? [],
           links: toLinks(message.links),
           action: message.action ?? null,
+          transfers: toTransfers(message.transfers),
         }
         return message.clarification ? toQuestions(message.clarification, base) : base
       })
@@ -361,6 +375,33 @@ const getTable = async (messageId, index) => {
   }
 }
 
+const getTransfers = async (messageId) => {
+  try {
+    const response = await api.get(`/assistant/chat/messages/${messageId}/transfers`, getConfig())
+    const data = response.data.data
+    return {
+      transfers: data.transfers,
+      count: data.count,
+      units: data.units,
+      originalCount: data.original_count,
+      answeredAt: data.answered_at,
+    }
+  } catch (error) {
+    return { error: failureMessage(error) }
+  }
+}
+
+const cancelRun = async (runId) => {
+  try {
+    const response = await api.post(`/assistant/chat/runs/${runId}/cancel`, {}, getConfig())
+    const status = response.data.data.status
+    if (status === 'cancelled') waiters.get(runId)?.({ status: 'cancelled' })
+    return status
+  } catch {
+    return null
+  }
+}
+
 const resolveAction = async (messageId, mode, body) => {
   try {
     const response = await api.post(
@@ -375,17 +416,6 @@ const resolveAction = async (messageId, mode, body) => {
 }
 
 const getSuggestions = async () => {
-const cancelRun = async (runId) => {
-  try {
-    const response = await api.post(`/assistant/chat/runs/${runId}/cancel`, {}, getConfig())
-    const status = response.data.data.status
-    if (status === 'cancelled') waiters.get(runId)?.({ status: 'cancelled' })
-    return status
-  } catch {
-    return null
-  }
-}
-
   try {
     const response = await api.get('/assistant/chat/suggestions', getConfig())
     return response.data.data.suggestions
@@ -433,10 +463,11 @@ const AssistantChatService = {
   getUsage,
   getSuggestions,
   getTable,
+  getTransfers,
+  cancelRun,
   resolveAction,
   sendMessage,
   resumeRun,
 }
 
 export default AssistantChatService
-  cancelRun,

@@ -10,6 +10,7 @@ import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
 import AssistantQuestionCard from './AssistantQuestionCard'
 import AssistantTable from './AssistantTable'
+import AssistantTransfers from './AssistantTransfers'
 import useTextToSpeech from './hooks/useTextToSpeech'
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -86,8 +87,8 @@ const Body = ({ message, onRetry }) => (
 
 const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, busy }) => {
   const user = useSelector((state) => state.user)
-  const { supported, speakingId, toggle } = useTextToSpeech()
   const [copied, setCopied] = useState(false)
+  const { supported, speakingId, toggle } = useTextToSpeech()
   const mine = message.role === 'user'
   const speaking = speakingId === message.id
   const canSpeak = supported && !mine && message.type === 'text'
@@ -99,7 +100,6 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
     message.type === 'limit'
   const avatarState = speaking ? 'talk' : 'idle'
   const sentAt = formatTime(message.createdAt)
-
   const canCopy = !!message.text && message.type === 'text'
 
   const copy = async () => {
@@ -119,6 +119,7 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }
+
   return (
     <div className={`assistant-row${mine ? ' is-mine' : ''}`}>
       {mine ? (
@@ -164,6 +165,9 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
               onDiscard={() => onDiscard(message.id)}
             />
           </>
+        )}
+        {message.transfers && message.messageId && (
+          <AssistantTransfers messageId={message.messageId} info={message.transfers} />
         )}
         {message.action && (
           <AssistantActionCard
