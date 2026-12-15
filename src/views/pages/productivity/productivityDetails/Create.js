@@ -283,7 +283,7 @@ const SiblingsPanel = ({ siblings }) =>
           </span>
           <span className="fw-semibold">
             {formatNumber(
-              Object.values(sibling.settings?.produced ?? {}).reduce(
+              Object.values(sibling.produced ?? {}).reduce(
                 (total, units) => total + Number(units),
                 0,
               ),

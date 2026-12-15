@@ -11,47 +11,31 @@ const stamp = (date) =>
 
 const round = (value) => Math.round(value * 100) / 100
 
-export const ruleCapacities = (rule) => {
-  const settings = rule?.settings ?? {}
-  const list = settings.capacities ?? (settings.time ? [settings] : [])
-  return list
+const standardCapacities = (detail) =>
+  (detail.settings?.standard?.capacities ?? [])
     .map((capacity) => ({
       people: Number(capacity.people ?? 0),
       time: Number(capacity.time ?? 0),
       time_unit: capacity.time_unit === 'seg' ? 'seg' : 'min',
     }))
     .sort((a, b) => a.people - b.people)
+
+export const standardCapacity = (detail, people) => {
+  const capacities = standardCapacities(detail)
+  return capacities.find((item) => item.people === people) ?? capacities[0]
 }
 
 const capacityMinutes = (capacity) => {
-  const time = Number(capacity?.base_time ?? capacity?.time ?? 0)
+  const time = Number(capacity?.time ?? 0)
   return capacity?.time_unit === 'seg' ? time / 60 : time
 }
 
-export const ruleMinutes = (rule) => {
-  const first = ruleCapacities(rule)[0]
+export const unitMinutes = (detail) => {
+  const first = standardCapacities(detail)[0]
   return first?.time ? capacityMinutes(first) : null
 }
 
-const multiplierMode = (detail, process) => {
-  const own = detail.model?.settings?.time_multiplier
-  if (['buttons', 'manual', 'none'].includes(own)) return own
-  if (!String(detail.model_type).endsWith('Operation')) return null
-  const loaded = detail.model?.subprocess?.[0]
-  if (loaded) return loaded.settings?.time_multiplier ?? null
-  const subprocess = Object.values(process?.subprocesses ?? {}).find((item) =>
-    Object.values(item.operations ?? {}).some((operation) => operation.id === detail.model_id),
-  )
-  return subprocess?.settings?.time_multiplier ?? null
-}
-
-export const factorOf = (detail, process) => {
-  if (Number(detail.settings?.multiplier) > 0) return Number(detail.settings.multiplier)
-  if (multiplierMode(detail, process) === 'buttons') {
-    return Math.max(1, Number(detail.production_order?.technical_sheet?.number_of_buttons) || 1)
-  }
-  return 1
-}
+export const factorOf = (detail) => Number(detail.settings?.standard?.factor?.value) || 1
 
 export const lotUnits = (productionOrder) =>
   (productionOrder?.production_order_details_product ?? []).reduce(
@@ -77,12 +61,9 @@ export const ingressUnits = (detail) =>
     )
 
 export const producedUnits = (detail) =>
-  Object.values(detail.settings?.produced ?? {}).reduce(
-    (total, units) => total + Number(units || 0),
-    0,
-  )
+  Object.values(detail.produced ?? {}).reduce((total, units) => total + Number(units || 0), 0)
 
-export const byLots = (detail) => !!detail.settings?.capacity
+export const byLots = (detail) => detail.settings?.standard?.measurement === 'lot'
 
 export const unitsOf = (detail) => {
   if ((detail.movement_details ?? []).length) {
@@ -96,7 +77,7 @@ export const unitsOf = (detail) => {
       0,
     )
   }
-  return detail.settings?.produced ? producedUnits(detail) : null
+  return detail.produced ? producedUnits(detail) : null
 }
 
 const DESTINATIONS = ['NACIONAL', 'MEDELLIN', 'STARA']
@@ -208,7 +189,7 @@ const deadMinutes = (stops) => {
   return dead
 }
 
-export const detailMetrics = (detail, { process = null, now = new Date(), shift = null } = {}) => {
+export const detailMetrics = (detail, { now = new Date(), shift = null } = {}) => {
   const start = toDate(detail.start)
   let stops = stopsOf(detail, now)
   if (!start) {
@@ -230,15 +211,14 @@ export const detailMetrics = (detail, { process = null, now = new Date(), shift 
   const duration = Math.max(0, (end - start) / 60000)
   const dead = deadMinutes(stops)
   const worked = (duration - dead) * people
-  const factor = factorOf(detail, process)
+  const factor = factorOf(detail)
   const units = unitsOf(detail)
-  const capacity =
-    detail.settings?.capacity ??
-    ruleCapacities(detail.rule).find((item) => item.people === people) ??
-    ruleCapacities(detail.rule)[0]
-  const standard = byLots(detail)
-    ? capacityMinutes(capacity) * factor * people
-    : capacityMinutes(capacity) * factor * (units ?? 0)
+  const capacity = standardCapacity(detail, people)
+  const standard = !capacity
+    ? null
+    : byLots(detail)
+      ? capacityMinutes(capacity) * factor * people
+      : capacityMinutes(capacity) * factor * (units ?? 0)
   return {
     people,
     stops,
@@ -246,8 +226,8 @@ export const detailMetrics = (detail, { process = null, now = new Date(), shift 
     duration_minutes: round(duration),
     stop_minutes: round(dead),
     worked_minutes: round(worked),
-    standard_minutes: round(standard),
-    efficiency: worked > 0 && capacity ? round((standard / worked) * 100) : null,
+    standard_minutes: standard === null ? null : round(standard),
+    efficiency: worked > 0 && standard !== null ? round((standard / worked) * 100) : null,
   }
 }
 

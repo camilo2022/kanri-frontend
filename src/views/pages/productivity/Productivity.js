@@ -462,7 +462,7 @@ export const Productivity = ({
               ),
             0,
           ) +
-        Object.values(detail.settings?.produced ?? {}).reduce(
+        Object.values(detail.produced ?? {}).reduce(
           (units, quantity) => units + Number(quantity),
           0,
         ),

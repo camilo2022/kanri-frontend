@@ -60,7 +60,7 @@ const linesOf = (details) =>
       start: toDate(detail.start),
       end: detail.end ? toDate(detail.end) : null,
       finished: !!detail.end,
-      metrics: detailMetrics(detail, { process: detail.productivity?.model }),
+      metrics: detailMetrics(detail),
     })),
     (record) => record.detail.production_order_id,
   ).map((lot) => ({

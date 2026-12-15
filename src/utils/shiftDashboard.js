@@ -14,13 +14,15 @@
  */
 
 import {
+  byLots as isByLots,
   factorOf,
   ingressUnits,
   lotUnits,
   producedUnits,
-  ruleMinutes,
   shiftBreakOf,
+  standardCapacity,
   toDate,
+  unitMinutes,
 } from '@/utils/productivityMetrics'
 import { programsChain } from '@/utils/processWorkstations'
 
@@ -100,7 +102,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
         ),
     )
 
-  const byLots = !!detail.settings?.capacity
+  const byLots = isByLots(detail)
   const lot = lotUnits(productionOrder)
   const sequence = programsChain(process)
   const produced = sequence
@@ -110,8 +112,8 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
         ? 0
         : ingressUnits(detail) || lot
       : producedUnits(detail) || ingressUnits(detail)
-  const unitStandard = (ruleMinutes(detail.rule) ?? 0) * factorOf(detail, process)
-  const capacity = detail.settings?.capacity
+  const unitStandard = (unitMinutes(detail) ?? 0) * factorOf(detail)
+  const capacity = standardCapacity(detail, people)
   const standard = byLots
     ? inProgress
       ? 0
@@ -231,10 +233,7 @@ export const programmedGoal = (shift, now = new Date()) => {
     produced: details.reduce(
       (sum, detail) =>
         sum +
-        Object.values(detail.settings?.produced ?? {}).reduce(
-          (total, value) => total + Number(value),
-          0,
-        ),
+        Object.values(detail.produced ?? {}).reduce((total, value) => total + Number(value), 0),
       0,
     ),
     finished: now.getTime() >= toDate(`${shift.date} ${shift.end_time}`).getTime(),
