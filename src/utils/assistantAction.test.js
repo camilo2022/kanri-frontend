@@ -9,6 +9,8 @@ import {
   sizeInvalid,
   summaryOf,
   doneTone,
+  needsReason,
+  reasonLabel,
   sizeTotals,
   doneDetail,
   doneTitle,
@@ -125,6 +127,7 @@ test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja 
   assert.equal(doneTone({ status: 'confirmed', kind: 'approve' }), 'ok')
   assert.equal(doneTone({ status: 'confirmed', kind: 'decline' }), 'rejected')
   assert.equal(doneTone({ status: 'cancelled', kind: 'approve' }), 'cancelled')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'cancel' }), 'cancelled')
   assert.equal(doneTone({ status: 'expired', kind: 'approve' }), 'off')
   assert.equal(doneTone({ status: 'error', kind: 'decline' }), 'error')
 })
@@ -143,4 +146,17 @@ test('debajo del título va la referencia, de proceso a proceso y las unidades',
   assert.equal(doneDetail({ ...action, units: 1 }), 'BL764141-A · CORTE → ALISTAMIENTO · 1 unidad')
   assert.equal(doneDetail({ reference: 'BL1-A', units: 8 }), 'BL1-A · 8 unidades')
   assert.equal(doneDetail({ reference: 'BL1-A' }), 'BL1-A')
+})
+
+test('cancelar un traslado exige el motivo, igual que rechazarlo', () => {
+  const card = { status: 'pending', kind: 'cancel', editable: ['observation'], sizes: [] }
+
+  assert.equal(needsReason(card), true)
+  assert.equal(needsReason({ kind: 'approve' }), false)
+  assert.equal(canConfirm(card, {}, '  '), false)
+  assert.equal(canConfirm(card, {}, 'ME EQUIVOQUE DE LOTE'), true)
+  assert.equal(reasonLabel(card), 'Motivo de la cancelación (obligatorio)')
+  assert.equal(reasonLabel({ kind: 'decline' }), 'Motivo del rechazo (obligatorio)')
+  assert.equal(reasonLabel({ kind: 'approve' }), 'Observación (opcional)')
+  assert.equal(doneTitle({ kind: 'cancel', title: 'Cancelar traslado' }), 'Traslado cancelado')
 })

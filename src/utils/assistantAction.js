@@ -30,9 +30,20 @@ export const summaryOf = (action, accepted) => {
   ]
 }
 
+/**
+ * Rechazar y cancelar un traslado exigen el motivo.
+ */
+export const needsReason = (action) => ['decline', 'cancel'].includes(action.kind)
+
+export const reasonLabel = (action) => {
+  if (action.kind === 'cancel') return 'Motivo de la cancelación (obligatorio)'
+  if (action.kind === 'decline') return 'Motivo del rechazo (obligatorio)'
+  return 'Observación (opcional)'
+}
+
 export const canConfirm = (action, accepted, observation) => {
   if (action.status !== 'pending') return false
-  if (action.kind === 'decline') return String(observation ?? '').trim() !== ''
+  if (needsReason(action)) return String(observation ?? '').trim() !== ''
   if (!canEditQuantities(action)) return true
   return !action.sizes.some((size) => sizeInvalid(size, accepted))
 }
@@ -71,7 +82,10 @@ export const sizeTotals = (action, accepted) => ({
  * Color de una tarjeta ya resuelta: aprobado en verde, rechazado en rojo, cancelado en naranja.
  */
 export const doneTone = (action) => {
-  if (action.status === 'confirmed') return action.kind === 'approve' ? 'ok' : 'rejected'
+  if (action.status === 'confirmed') {
+    if (action.kind === 'approve') return 'ok'
+    return action.kind === 'cancel' ? 'cancelled' : 'rejected'
+  }
   if (action.status === 'cancelled') return 'cancelled'
   if (action.status === 'expired') return 'off'
   return 'error'
@@ -80,6 +94,7 @@ export const doneTone = (action) => {
 const DONE_TITLES = {
   approve: 'Traslado aprobado',
   decline: 'Traslado rechazado',
+  cancel: 'Traslado cancelado',
   send: 'Traslado enviado',
   schedule: 'Lotes programados',
 }

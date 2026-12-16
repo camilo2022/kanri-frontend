@@ -12,6 +12,7 @@ import {
   doneTitle,
   doneTone,
   fieldErrors,
+  reasonLabel,
   showsCurve,
   sizeInvalid,
   sizeTotals,
@@ -169,7 +170,7 @@ const AssistantActionCard = ({ action, onResolve }) => {
       {action.editable.includes('observation') && (
         <label className="assistant-act-note">
           <span>
-            {approves ? 'Observación (opcional)' : 'Motivo del rechazo (obligatorio)'}
+            {reasonLabel(action)}
             {errors.observation.length > 0 && <CellError messages={errors.observation} inline />}
           </span>
           <CFormTextarea
@@ -198,7 +199,7 @@ const AssistantActionCard = ({ action, onResolve }) => {
           disabled={!!busy}
           onClick={() => run('cancel')}
         >
-          Cancelar
+          Descartar
         </CButton>
         <CButton color="primary" size="sm" disabled={!confirmable} onClick={() => run('confirm')}>
           {busy === 'confirm' ? 'Guardando…' : action.confirm_label}
