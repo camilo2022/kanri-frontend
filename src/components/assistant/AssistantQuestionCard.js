@@ -50,72 +50,104 @@ const initialChoices = (steps) => {
   return choices
 }
 
-const AnsweredCard = ({ message }) => (
-  <div className="assistant-q is-answered" role="group" aria-label="Aclaración respondida">
-    <div className="assistant-q-answered-head">
-      <span className="assistant-q-context">{message.title}</span>
-      <span className="assistant-q-tag">
-        <Check size={12} strokeWidth={3} />
-        Respondida
-      </span>
-    </div>
-    {message.flow.steps.map((step, position) => {
-      const picked = pickedAnswers(message.answers, position)
-      const free = freeTextOf(message.answers, position)
-      return (
-        <div key={step.key} className="assistant-q-answered-block">
-          <strong className="assistant-q-question">{step.question}</strong>
-          <div className="assistant-q-list">
-            {step.options.map((option, order) => {
-              const selected = picked.includes(Number(option.value))
-              return (
-                <div
-                  key={option.value}
-                  className={`assistant-q-row is-static ${selected ? 'is-selected' : 'is-dim'}`}
-                  aria-current={selected ? 'true' : undefined}
-                >
-                  {step.multiple ? (
-                    <span className="assistant-q-check" aria-hidden="true">
-                      {selected && <Check size={13} strokeWidth={3} />}
-                    </span>
-                  ) : (
-                    <span className="assistant-q-letter" aria-hidden="true">
-                      {LETTERS[order] ?? order + 1}
-                    </span>
-                  )}
-                  <span className="assistant-q-text">
-                    <span className="assistant-q-label">{option.label}</span>
-                    {option.description && (
-                      <span className="assistant-q-desc">{option.description}</span>
+const AnsweredCard = ({ message }) => {
+  const [shown, setShown] = useState(0)
+  const steps = message.flow.steps
+  const current = Math.min(shown, steps.length - 1)
+
+  return (
+    <div className="assistant-q is-answered" role="group" aria-label="Aclaración respondida">
+      <div className="assistant-q-answered-head">
+        <span className="assistant-q-context">{message.title}</span>
+        <span className="assistant-q-tag">
+          <Check size={12} strokeWidth={3} />
+          Respondida
+        </span>
+      </div>
+      {steps.map((step, position) => {
+        if (position !== current) return null
+        const picked = pickedAnswers(message.answers, position)
+        const free = freeTextOf(message.answers, position)
+        return (
+          <div key={step.key} className="assistant-q-answered-block">
+            <strong className="assistant-q-question">{step.question}</strong>
+            <div className="assistant-q-list">
+              {step.options.map((option, order) => {
+                const selected = picked.includes(Number(option.value))
+                return (
+                  <div
+                    key={option.value}
+                    className={`assistant-q-row is-static ${selected ? 'is-selected' : 'is-dim'}`}
+                    aria-current={selected ? 'true' : undefined}
+                  >
+                    {step.multiple ? (
+                      <span className="assistant-q-check" aria-hidden="true">
+                        {selected && <Check size={13} strokeWidth={3} />}
+                      </span>
+                    ) : (
+                      <span className="assistant-q-letter" aria-hidden="true">
+                        {LETTERS[order] ?? order + 1}
+                      </span>
                     )}
-                  </span>
-                  {selected && (
-                    <span className="assistant-q-go" aria-hidden="true">
-                      <Check size={16} />
+                    <span className="assistant-q-text">
+                      <span className="assistant-q-label">{option.label}</span>
+                      {option.description && (
+                        <span className="assistant-q-desc">{option.description}</span>
+                      )}
                     </span>
-                  )}
+                    {selected && (
+                      <span className="assistant-q-go" aria-hidden="true">
+                        <Check size={16} />
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+              {free && (
+                <div className="assistant-q-row is-static is-selected is-free" aria-current="true">
+                  <span className="assistant-q-letter is-pen" aria-hidden="true">
+                    <Pencil size={14} />
+                  </span>
+                  <span className="assistant-q-text">
+                    <span className="assistant-q-label">{free}</span>
+                  </span>
+                  <span className="assistant-q-go" aria-hidden="true">
+                    <Check size={16} />
+                  </span>
                 </div>
-              )
-            })}
-            {free && (
-              <div className="assistant-q-row is-static is-selected is-free" aria-current="true">
-                <span className="assistant-q-letter is-pen" aria-hidden="true">
-                  <Pencil size={14} />
-                </span>
-                <span className="assistant-q-text">
-                  <span className="assistant-q-label">{free}</span>
-                </span>
-                <span className="assistant-q-go" aria-hidden="true">
-                  <Check size={16} />
-                </span>
-              </div>
-            )}
+              )}
+            </div>
+          </div>
+        )
+      })}
+      {steps.length > 1 && (
+        <div className="assistant-q-foot">
+          <div className="assistant-q-nav">
+            <button
+              type="button"
+              aria-label="Pregunta anterior"
+              disabled={current === 0}
+              onClick={() => setShown(current - 1)}
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <span>
+              {current + 1} de {steps.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Pregunta siguiente"
+              disabled={current === steps.length - 1}
+              onClick={() => setShown(current + 1)}
+            >
+              <ChevronRight size={15} />
+            </button>
           </div>
         </div>
-      )
-    })}
-  </div>
-)
+      )}
+    </div>
+  )
+}
 
 const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
   const { flow, state, summary } = message

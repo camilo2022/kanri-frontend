@@ -7,28 +7,43 @@ import {
   CModalBody,
   CModalHeader,
   CModalTitle,
+  CPagination,
+  CPaginationItem,
   CSpinner,
 } from '@coreui/react'
-import { BadgeAlert, Download, Info, RotateCcw, Search, TableProperties } from 'lucide-react'
+import {
+  BadgeAlert,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Download,
+  Info,
+  RotateCcw,
+  Search,
+  SearchX,
+  TableProperties,
+} from 'lucide-react'
 import SortArrows from '@/components/SortArrows'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import downloadExcel from '@/utils/downloadExcel'
 import {
-  ROWS_STEP,
-  applyColumnFilters,
+  DEFAULT_PER_PAGE,
+  PER_PAGE_OPTIONS,
+  clampPage,
+  curveCell,
+  curveColumns,
   displayOf,
-  filterColumns,
-  filterOptions,
-  hasMore,
   mergeIndices,
   mergeSpans,
-  nearBottom,
-  nextShown,
+  pageRows,
+  pageWindow,
+  rangeLabel,
   shouldLoad,
-  shownLabel,
-  shownRows,
+  totalPages,
 } from '@/utils/assistantTables'
 import tableLayout from '@/utils/tableLayout'
+import AssistantAvatar from './AssistantAvatar'
 import { useAssistant } from './AssistantContext'
 
 const label = (column) => {
@@ -57,6 +72,8 @@ const compare = (a, b) => {
   return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' })
 }
 
+const CURVE_CELL = { background: 'var(--kanri-blue-wash)' }
+
 const SortHeader = ({ column, index, sort, onSort, ...props }) => (
   <th className="text-center align-middle text-uppercase" {...props} onClick={() => onSort(index)}>
     <div className="sortable-header sortable-header-arrows">
@@ -66,16 +83,14 @@ const SortHeader = ({ column, index, sort, onSort, ...props }) => (
   </th>
 )
 
-const GridTable = ({ columns, groups, rows, merge, sort, onSort, scrollable, onBottom }) => {
+const GridTable = ({ columns, groups, rows, merge, sort, onSort, scrollable }) => {
   const { order, cells, grouped } = useMemo(() => tableLayout(columns, groups), [columns, groups])
+  const curve = useMemo(() => curveColumns(columns, groups), [columns, groups])
   const spans = useMemo(() => mergeSpans(rows, merge), [rows, merge])
 
   return (
     <div className="bg-white border rounded-3 overflow-hidden border-kanri assistant-grid">
-      <div
-        className={`table-responsive${scrollable ? ' assistant-tt-scroll' : ''}`}
-        onScroll={(event) => nearBottom(event.currentTarget) && onBottom()}
-      >
+      <div className={`table-responsive${scrollable ? ' assistant-tt-scroll' : ''}`}>
         <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
           <thead className="table-sticky-head">
             <tr className="font-poppins">
@@ -122,24 +137,33 @@ const GridTable = ({ columns, groups, rows, merge, sort, onSort, scrollable, onB
             )}
           </thead>
           <tbody>
-            {rows.map((row, position) => (
-              <tr key={position}>
-                {order.map((index) => {
-                  const span = spans[index]?.[position]
-                  if (span === 0) return null
+            {rows.map((row, position) => {
+              let first = true
 
-                  return (
-                    <td
-                      key={index}
-                      rowSpan={span > 1 ? span : undefined}
-                      className="table-cell py-2 px-2 text-center align-middle fs-sm"
-                    >
-                      {row[index] ?? ''}
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
+              return (
+                <tr key={position}>
+                  {order.map((index) => {
+                    const span = spans[index]?.[position]
+                    if (span === 0) return null
+
+                    // La primera celda que se dibuja en una fila cuyas columnas iniciales están combinadas conserva la línea que la separa
+                    const continued = first && index !== order[0]
+                    first = false
+
+                    return (
+                      <td
+                        key={index}
+                        rowSpan={span > 1 ? span : undefined}
+                        style={curve.has(index) ? CURVE_CELL : undefined}
+                        className={`table-cell py-2 px-2 text-center align-middle fs-sm${continued ? ' assistant-tt-continued' : ''}`}
+                      >
+                        {curve.has(index) ? curveCell(row[index]) : (row[index] ?? '')}
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
@@ -150,27 +174,87 @@ const GridTable = ({ columns, groups, rows, merge, sort, onSort, scrollable, onB
 const ExcelButton = ({ exporting, disabled, onClick }) => (
   <CButton
     variant="outline"
-    className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
+    className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action ms-auto"
     disabled={disabled}
     onClick={onClick}
   >
     {exporting ? <CSpinner size="sm" /> : <Download size={16} />}
-    Excel
+    Descargar Excel
   </CButton>
+)
+
+const Pager = ({ page, pages, perPage, total, onPage, onPerPage }) => {
+  const { pages: numbers, start, end } = pageWindow(page, pages)
+
+  return (
+    <div className="list-footer font-poppins assistant-table-footer">
+      <div className="d-flex align-items-center gap-2 text-muted small">
+        Ver
+        <CFormSelect
+          className="per-page-select"
+          size="sm"
+          value={perPage}
+          onChange={(event) => onPerPage(Number(event.target.value))}
+        >
+          {PER_PAGE_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </CFormSelect>
+        registros por página
+      </div>
+      <div className="d-flex align-items-center flex-wrap gap-3 ms-auto">
+        <small className="text-muted font-inter">{rangeLabel(page, perPage, total)}</small>
+        <CPagination size="sm" aria-label="Navegación de páginas">
+          <CPaginationItem disabled={page === 1} onClick={() => onPage(1)}>
+            <ChevronsLeft size={14} />
+          </CPaginationItem>
+          <CPaginationItem disabled={page === 1} onClick={() => onPage(page - 1)}>
+            <ChevronLeft size={14} />
+          </CPaginationItem>
+          {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+          {numbers.map((number) => (
+            <CPaginationItem
+              className="cursor-pointer"
+              key={number}
+              active={number === page}
+              onClick={() => onPage(number)}
+            >
+              {number}
+            </CPaginationItem>
+          ))}
+          {end < pages && <CPaginationItem disabled>...</CPaginationItem>}
+          <CPaginationItem disabled={page === pages} onClick={() => onPage(page + 1)}>
+            <ChevronRight size={14} />
+          </CPaginationItem>
+          <CPaginationItem disabled={page === pages} onClick={() => onPage(pages)}>
+            <ChevronsRight size={14} />
+          </CPaginationItem>
+        </CPagination>
+      </div>
+    </div>
+  )
+}
+
+const NoMatches = () => (
+  <div className="assistant-table-empty">
+    <span className="assistant-table-sad">
+      <AssistantAvatar size={64} round state="idle" idleWave={false} decorative />
+      <SearchX size={18} aria-hidden="true" />
+    </span>
+    <span>No hay filas que coincidan con la búsqueda.</span>
+  </div>
 )
 
 const TableView = ({ title, data, compact = false }) => {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState({ column: null, direction: 'asc' })
-  const [selected, setSelected] = useState({})
-  const [shown, setShown] = useState(ROWS_STEP)
+  const [page, setPage] = useState(1)
+  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE)
   const [exporting, setExporting] = useState(false)
 
   const merge = useMemo(() => mergeIndices(data.columns, data.merge), [data.columns, data.merge])
-  const filters = useMemo(
-    () => (compact ? [] : filterColumns(data.columns, data.rows, data.filters)),
-    [compact, data.columns, data.rows, data.filters],
-  )
   const searchable = useMemo(() => data.rows.map((row) => row.join(' ').toLowerCase()), [data.rows])
 
   const rows = useMemo(() => {
@@ -178,32 +262,28 @@ const TableView = ({ title, data, compact = false }) => {
     let result = text
       ? data.rows.filter((row, index) => searchable[index].includes(text))
       : data.rows
-    result = applyColumnFilters(result, selected)
     if (sort.column !== null) {
       const factor = sort.direction === 'asc' ? 1 : -1
       result = [...result].sort((a, b) => factor * compare(a[sort.column], b[sort.column]))
     }
     return result
-  }, [data.rows, searchable, search, selected, sort])
+  }, [data.rows, searchable, search, sort])
 
-  const visible = useMemo(() => rows.slice(0, shownRows(shown, rows.length)), [rows, shown])
+  const pages = totalPages(rows.length, perPage)
+  const current = clampPage(page, rows.length, perPage)
+  const visible = compact ? rows : pageRows(rows, current, perPage)
 
   const onSearch = (value) => {
     setSearch(value)
-    setShown(ROWS_STEP)
-  }
-
-  const onFilter = (column, value) => {
-    setSelected((current) => ({ ...current, [column]: value }))
-    setShown(ROWS_STEP)
+    setPage(1)
   }
 
   const onSort = (column) => {
-    setSort((current) => ({
+    setSort((state) => ({
       column,
-      direction: current.column === column && current.direction === 'asc' ? 'desc' : 'asc',
+      direction: state.column === column && state.direction === 'asc' ? 'desc' : 'asc',
     }))
-    setShown(ROWS_STEP)
+    setPage(1)
   }
 
   const exportExcel = async () => {
@@ -216,7 +296,7 @@ const TableView = ({ title, data, compact = false }) => {
   }
 
   return (
-    <>
+    <div className={compact ? undefined : 'assistant-table-view'}>
       {compact ? (
         <div className="assistant-table-tools is-compact">
           <ExcelButton
@@ -226,64 +306,53 @@ const TableView = ({ title, data, compact = false }) => {
           />
         </div>
       ) : (
-        <>
-          <div className="assistant-table-tools">
-            <div className="list-header-search assistant-table-search">
-              <Search size={15} className="list-header-search-icon" />
-              <CFormInput
-                className="font-inter"
-                placeholder="Buscar en la tabla"
-                aria-label="Buscar en la tabla"
-                value={search}
-                onChange={(event) => onSearch(event.target.value)}
-              />
-            </div>
-            <ExcelButton
-              exporting={exporting}
-              disabled={exporting || !rows.length}
-              onClick={exportExcel}
+        <div className="assistant-table-tools">
+          <div className="list-header-search assistant-table-search">
+            <Search size={15} className="list-header-search-icon" />
+            <CFormInput
+              className="font-inter"
+              placeholder="Buscar en la tabla"
+              aria-label="Buscar en la tabla"
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
             />
           </div>
-          {filters.length > 0 && (
-            <div className="assistant-table-filters">
-              {filters.map((column) => (
-                <CFormSelect
-                  key={column}
-                  className="font-inter"
-                  aria-label={label(data.columns[column])}
-                  value={selected[column] ?? ''}
-                  onChange={(event) => onFilter(column, event.target.value)}
-                >
-                  <option value="">{label(data.columns[column])}: todos</option>
-                  {filterOptions(data.rows, column).map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </CFormSelect>
-              ))}
-            </div>
-          )}
-          <div className="assistant-table-shown">{shownLabel(visible.length, rows.length)}</div>
-        </>
+          <ExcelButton
+            exporting={exporting}
+            disabled={exporting || !rows.length}
+            onClick={exportExcel}
+          />
+        </div>
       )}
       {rows.length ? (
-        <GridTable
-          columns={data.columns}
-          groups={data.groups}
-          rows={visible}
-          merge={merge}
-          sort={sort}
-          onSort={onSort}
-          scrollable={!compact}
-          onBottom={() =>
-            hasMore(visible.length, rows.length) && setShown(nextShown(visible.length, rows.length))
-          }
-        />
+        <>
+          <GridTable
+            columns={data.columns}
+            groups={data.groups}
+            rows={visible}
+            merge={merge}
+            sort={sort}
+            onSort={onSort}
+            scrollable={!compact}
+          />
+          {!compact && (
+            <Pager
+              page={current}
+              pages={pages}
+              perPage={perPage}
+              total={rows.length}
+              onPage={setPage}
+              onPerPage={(value) => {
+                setPerPage(value)
+                setPage(1)
+              }}
+            />
+          )}
+        </>
       ) : (
-        <div className="assistant-table-empty">No hay filas que coincidan con la búsqueda.</div>
+        <NoMatches />
       )}
-    </>
+    </div>
   )
 }
 
@@ -348,9 +417,10 @@ const LoadError = ({ error, onRetry }) => (
   </div>
 )
 
-const Loading = () => (
-  <div className="assistant-table-loading">
-    <CSpinner size="sm" /> Cargando la tabla
+const Loading = ({ size = 150 }) => (
+  <div className="assistant-preview-loading assistant-tt-loading is-working" role="status">
+    <AssistantAvatar size={size} state="think" idleWave={false} decorative />
+    <span className="assistant-working-text">Blessi está armando la tabla…</span>
   </div>
 )
 
@@ -362,7 +432,7 @@ const InlineTable = ({ messageId, table, onRetry }) => {
       <div className="assistant-table-head">
         <strong>{table.title}</strong>
       </div>
-      {!data && !error && <Loading />}
+      {!data && !error && <Loading size={90} />}
       {error && <LoadError error={error} onRetry={onRetry} />}
       {data && (
         <>

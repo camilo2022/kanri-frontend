@@ -1,7 +1,5 @@
-export const ROWS_STEP = 100
-export const AUTO_FILTER_MIN = 2
-export const AUTO_FILTER_MAX_VALUES = 10
-export const AUTO_FILTER_MAX = 4
+export const PER_PAGE_OPTIONS = [10, 50, 100]
+export const DEFAULT_PER_PAGE = 50
 
 export const displayOf = (table) => (table?.display === 'inline' ? 'inline' : 'window')
 
@@ -9,14 +7,24 @@ export const showsExpand = (display) => display !== 'inline'
 
 export const shouldLoad = ({ display, opened }) => display === 'inline' || opened === true
 
-export const shownRows = (shown, total) => Math.min(Math.max(shown, ROWS_STEP), total)
+export const totalPages = (total, perPage) => Math.max(Math.ceil(total / perPage), 1)
 
-export const nextShown = (shown, total) => Math.min(shown + ROWS_STEP, total)
+export const clampPage = (page, total, perPage) =>
+  Math.min(Math.max(page, 1), totalPages(total, perPage))
 
-export const hasMore = (shown, total) => shown < total
+export const pageRows = (rows, page, perPage) => rows.slice((page - 1) * perPage, page * perPage)
 
-export const nearBottom = ({ scrollTop, clientHeight, scrollHeight }, margin = 80) =>
-  scrollTop + clientHeight >= scrollHeight - margin
+export const pageWindow = (current, total, size = 5) => {
+  let start = Math.max(1, current - Math.floor(size / 2))
+  let end = start + size - 1
+
+  if (end > total) {
+    end = total
+    start = Math.max(1, end - size + 1)
+  }
+
+  return { pages: Array.from({ length: end - start + 1 }, (_, index) => start + index), start, end }
+}
 
 const cellText = (value) => (value === null || value === undefined ? '' : String(value))
 
@@ -58,40 +66,32 @@ export const mergeSpans = (rows, merge) => {
 export const mergeIndices = (columns, merge = []) =>
   merge.map((name) => columns.indexOf(name)).filter((index) => index >= 0)
 
-export const filterOptions = (rows, column) =>
-  [...new Set(rows.map((row) => cellText(row[column])).filter((value) => value !== ''))].sort(
-    (a, b) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' }),
+/**
+ * Índices de las columnas de la curva por tallas: las de un grupo cuyo título es «Curva». Siempre se dibujan en azul.
+ */
+export const curveColumns = (columns, groups = []) =>
+  new Set(
+    groups
+      .filter((group) => /curva/i.test(group.title ?? ''))
+      .flatMap((group) => group.columns.map((name) => columns.indexOf(name)))
+      .filter((index) => index >= 0),
   )
 
-const isTextColumn = (rows, column) => {
-  const values = rows.map((row) => row[column]).filter((value) => value !== null && value !== '')
-  return values.length > 0 && values.every((value) => Number.isNaN(Number(value)))
+/**
+ * Una talla sin unidades se dibuja como una línea, no como un cero.
+ */
+export const curveCell = (value) => {
+  if (value === null || value === undefined || value === '') return '–'
+  return Number(value) === 0 ? '–' : value
 }
 
 /**
- * Columnas por las que filtrar: las que pidió Blessi (`filters`) o, si no pidió ninguna, de respaldo las de texto con pocos
- * valores distintos (de 2 a 10, máximo 4).
+ * «Mostrando 51–100 de 383 registros»: el rango de la página y el total (con la búsqueda aplicada).
  */
-export const filterColumns = (columns, rows, requested = []) => {
-  const asked = requested.map((name) => columns.indexOf(name)).filter((index) => index >= 0)
-  if (asked.length) return asked
-
-  return columns
-    .map((name, index) => index)
-    .filter((index) => {
-      const count = filterOptions(rows, index).length
-      return (
-        count >= AUTO_FILTER_MIN && count <= AUTO_FILTER_MAX_VALUES && isTextColumn(rows, index)
-      )
-    })
-    .slice(0, AUTO_FILTER_MAX)
+export const rangeLabel = (page, perPage, total) => {
+  if (!total) return 'Sin registros'
+  const number = (value) => Number(value).toLocaleString('es-CO')
+  const from = (page - 1) * perPage + 1
+  const to = Math.min(page * perPage, total)
+  return `Mostrando ${number(from)}–${number(to)} de ${number(total)} registros`
 }
-
-export const applyColumnFilters = (rows, selected) => {
-  const active = Object.entries(selected).filter(([, value]) => value !== '')
-  if (!active.length) return rows
-  return rows.filter((row) => active.every(([column, value]) => cellText(row[column]) === value))
-}
-
-export const shownLabel = (shown, total) =>
-  `Mostrando ${Number(shown).toLocaleString('es-CO')} de ${Number(total).toLocaleString('es-CO')}`

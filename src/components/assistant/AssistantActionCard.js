@@ -2,22 +2,27 @@ import { CButton, CFormInput, CFormTextarea } from '@coreui/react'
 import { Ban, CheckCircle2, Clock, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import CellError from '@/components/CellError'
+import { thStyleGroup } from '@/components/StyleManagementCollection'
 import {
   acceptedOf,
   canConfirm,
   canEditQuantities,
   confirmBody,
+  doneDetail,
+  doneTitle,
+  doneTone,
   fieldErrors,
   showsCurve,
   sizeInvalid,
+  sizeTotals,
   summaryOf,
 } from '@/utils/assistantAction'
 
 const STATES = {
-  confirmed: { icon: CheckCircle2, tone: 'ok', label: 'Hecho' },
-  cancelled: { icon: Ban, tone: 'off', label: 'Cancelado' },
-  expired: { icon: Clock, tone: 'warn', label: 'Venció' },
-  error: { icon: XCircle, tone: 'error', label: 'No se pudo' },
+  confirmed: { icon: CheckCircle2, label: 'Hecho' },
+  cancelled: { icon: Ban, label: 'Cancelado' },
+  expired: { icon: Clock, label: 'Venció' },
+  error: { icon: XCircle, label: 'No se pudo' },
 }
 
 const AssistantActionCard = ({ action, onResolve }) => {
@@ -32,8 +37,20 @@ const AssistantActionCard = ({ action, onResolve }) => {
     const state = STATES[action.status] ?? STATES.error
     const Icon = state.icon
 
+    if (action.status === 'confirmed') {
+      return (
+        <div className={`assistant-act is-done is-${doneTone(action)}`}>
+          <Icon size={18} aria-hidden="true" />
+          <span className="assistant-act-done-text">
+            <strong>{doneTitle(action)}</strong>
+            <small>{doneDetail(action)}</small>
+          </span>
+        </div>
+      )
+    }
+
     return (
-      <div className={`assistant-act is-done is-${state.tone}`}>
+      <div className={`assistant-act is-done is-${doneTone(action)}`}>
         <Icon size={16} aria-hidden="true" />
         <span>
           <strong>{action.title}</strong>
@@ -60,9 +77,10 @@ const AssistantActionCard = ({ action, onResolve }) => {
   const curve = showsCurve(action)
   const summary = canEditQuantities(action) ? summaryOf(action, accepted) : (action.summary ?? [])
   const general = curve ? errors.general : [...errors.general, ...errors.quantities]
+  const totals = curve ? sizeTotals(action, accepted) : null
 
   return (
-    <div className={`assistant-act is-${action.kind}`}>
+    <div className="assistant-act is-pending">
       <div className="assistant-act-head">
         <ShieldCheck size={18} aria-hidden="true" />
         <div>
@@ -73,7 +91,7 @@ const AssistantActionCard = ({ action, onResolve }) => {
         </div>
       </div>
 
-      {summary.length > 0 && (
+      {!curve && summary.length > 0 && (
         <ul className="assistant-act-summary" aria-label="Resumen">
           {summary.map((line) => (
             <li key={line}>{line}</li>
@@ -82,34 +100,68 @@ const AssistantActionCard = ({ action, onResolve }) => {
       )}
 
       {curve && (
-        <div className="assistant-act-sizes" role="table" aria-label="Cantidades por talla">
-          <div className="assistant-act-row is-head" role="row">
-            <span role="columnheader">Talla</span>
-            <span role="columnheader">Enviado</span>
-            {approves && <span role="columnheader">Aceptado</span>}
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri assistant-act-table">
+          <div className="table-responsive">
+            <table
+              className="table align-middle mb-0 text-center font-inter"
+              aria-label="Unidades por talla"
+            >
+              <thead>
+                <tr className="font-poppins">
+                  <th style={thStyleGroup} aria-label="Fila" />
+                  {action.sizes.map((size) => (
+                    <th key={size.size_id} className="text-center" style={thStyleGroup}>
+                      {size.name}
+                    </th>
+                  ))}
+                  <th className="text-center" style={thStyleGroup}>
+                    Total
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" className="table-cell fs-sm text-start">
+                    Enviado
+                  </th>
+                  {action.sizes.map((size) => (
+                    <td key={size.size_id} className="table-cell py-2 px-2 fs-sm">
+                      {size.sent}
+                    </td>
+                  ))}
+                  <td className="table-cell py-2 px-2 fs-sm fw-bold">{totals.sent}</td>
+                </tr>
+                {approves && (
+                  <tr>
+                    <th scope="row" className="table-cell fs-sm text-start">
+                      Aceptado
+                    </th>
+                    {action.sizes.map((size) => (
+                      <td key={size.size_id} className="table-cell py-1 px-1">
+                        <CFormInput
+                          type="number"
+                          size="sm"
+                          min={0}
+                          max={size.sent}
+                          value={accepted[size.size_id]}
+                          invalid={sizeInvalid(size, accepted)}
+                          disabled={!!busy || !action.editable.includes('quantities')}
+                          aria-label={`Aceptado talla ${size.name}`}
+                          onChange={(event) =>
+                            setAccepted((current) => ({
+                              ...current,
+                              [size.size_id]: event.target.value,
+                            }))
+                          }
+                        />
+                      </td>
+                    ))}
+                    <td className="table-cell py-2 px-2 fs-sm fw-bold">{totals.accepted}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-          {action.sizes.map((size) => (
-            <div className="assistant-act-row" role="row" key={size.size_id}>
-              <span>{size.name}</span>
-              <span>{size.sent}</span>
-              {approves && (
-                <span>
-                  <CFormInput
-                    type="number"
-                    size="sm"
-                    min={0}
-                    max={size.sent}
-                    value={accepted[size.size_id]}
-                    invalid={sizeInvalid(size, accepted)}
-                    disabled={!!busy || !action.editable.includes('quantities')}
-                    onChange={(event) =>
-                      setAccepted((current) => ({ ...current, [size.size_id]: event.target.value }))
-                    }
-                  />
-                </span>
-              )}
-            </div>
-          ))}
           {errors.quantities.length > 0 && <CellError messages={errors.quantities} inline />}
         </div>
       )}
@@ -148,12 +200,7 @@ const AssistantActionCard = ({ action, onResolve }) => {
         >
           Cancelar
         </CButton>
-        <CButton
-          color={approves ? 'success' : 'danger'}
-          size="sm"
-          disabled={!confirmable}
-          onClick={() => run('confirm')}
-        >
+        <CButton color="primary" size="sm" disabled={!confirmable} onClick={() => run('confirm')}>
           {busy === 'confirm' ? 'Guardando…' : action.confirm_label}
         </CButton>
       </div>

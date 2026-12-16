@@ -58,3 +58,49 @@ export const fieldErrors = (errors) => ({
   quantities: errors?.quantities ?? [],
   general: errors?.ticket ?? errors?.message ?? [],
 })
+
+/**
+ * Totales de la tablita de tallas: lo enviado y lo que se acepta.
+ */
+export const sizeTotals = (action, accepted) => ({
+  sent: action.sizes.reduce((sum, size) => sum + Number(size.sent), 0),
+  accepted: action.sizes.reduce((sum, size) => sum + (Number(accepted[size.size_id]) || 0), 0),
+})
+
+/**
+ * Color de una tarjeta ya resuelta: aprobado en verde, rechazado en rojo, cancelado en naranja.
+ */
+export const doneTone = (action) => {
+  if (action.status === 'confirmed') return action.kind === 'approve' ? 'ok' : 'rejected'
+  if (action.status === 'cancelled') return 'cancelled'
+  if (action.status === 'expired') return 'off'
+  return 'error'
+}
+
+const DONE_TITLES = {
+  approve: 'Traslado aprobado',
+  decline: 'Traslado rechazado',
+  send: 'Traslado enviado',
+  schedule: 'Lotes programados',
+}
+
+/**
+ * La tarjeta de una acción hecha dice qué pasó: «Traslado aprobado», no el nombre del botón («Aprobar traslado»).
+ */
+export const doneTitle = (action) => DONE_TITLES[action.kind] ?? action.title
+
+/**
+ * Debajo del título: la referencia, de qué proceso a qué proceso y cuántas unidades.
+ */
+export const doneDetail = (action) => {
+  const units = Number(action.units)
+  return [
+    action.reference,
+    action.from && action.to ? `${action.from} → ${action.to}` : null,
+    Number.isFinite(units) && action.units !== undefined && action.units !== null
+      ? `${units.toLocaleString('es-CO')} ${units === 1 ? 'unidad' : 'unidades'}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}

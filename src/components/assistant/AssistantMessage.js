@@ -10,7 +10,6 @@ import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
 import AssistantQuestionCard from './AssistantQuestionCard'
 import AssistantTable from './AssistantTable'
-import AssistantTransfers from './AssistantTransfers'
 import useTextToSpeech from './hooks/useTextToSpeech'
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -94,7 +93,6 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
   const hasExtras =
     message.tables?.length > 0 ||
     message.type === 'questions' ||
-    !!(message.transfers && message.messageId) ||
     !!message.action ||
     message.attachments?.length > 0 ||
     message.links?.length > 0
@@ -170,9 +168,6 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
                   onDiscard={() => onDiscard(message.id)}
                 />
               </div>
-            )}
-            {message.transfers && message.messageId && (
-              <AssistantTransfers messageId={message.messageId} info={message.transfers} />
             )}
             {message.action && (
               <AssistantActionCard

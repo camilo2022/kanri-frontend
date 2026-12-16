@@ -8,6 +8,10 @@ import {
   showsCurve,
   sizeInvalid,
   summaryOf,
+  doneTone,
+  sizeTotals,
+  doneDetail,
+  doneTitle,
 } from './assistantAction.js'
 
 const approve = () => ({
@@ -102,4 +106,41 @@ test('el resumen dice el total aceptado, cada talla que cambia o que todas van c
     'Talla 30: 4 de 10',
     'Talla 32: 15 de 20',
   ])
+})
+
+test('los totales de la tablita suman lo enviado y lo aceptado', () => {
+  const action = {
+    sizes: [
+      { size_id: 1, sent: 10 },
+      { size_id: 2, sent: 20 },
+      { size_id: 3, sent: 5 },
+    ],
+  }
+
+  assert.deepEqual(sizeTotals(action, { 1: '10', 2: '20', 3: '5' }), { sent: 35, accepted: 35 })
+  assert.deepEqual(sizeTotals(action, { 1: '7', 2: '', 3: '5' }), { sent: 35, accepted: 12 })
+})
+
+test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja si se canceló', () => {
+  assert.equal(doneTone({ status: 'confirmed', kind: 'approve' }), 'ok')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'decline' }), 'rejected')
+  assert.equal(doneTone({ status: 'cancelled', kind: 'approve' }), 'cancelled')
+  assert.equal(doneTone({ status: 'expired', kind: 'approve' }), 'off')
+  assert.equal(doneTone({ status: 'error', kind: 'decline' }), 'error')
+})
+
+test('la tarjeta hecha dice «Traslado aprobado», no «Aprobar traslado»', () => {
+  assert.equal(doneTitle({ kind: 'approve', title: 'Aprobar traslado' }), 'Traslado aprobado')
+  assert.equal(doneTitle({ kind: 'decline', title: 'Rechazar traslado' }), 'Traslado rechazado')
+  assert.equal(doneTitle({ kind: 'send', title: 'Enviar traslado' }), 'Traslado enviado')
+  assert.equal(doneTitle({ kind: 'otra', title: 'Otra' }), 'Otra')
+})
+
+test('debajo del título va la referencia, de proceso a proceso y las unidades', () => {
+  const action = { reference: 'BL764141-A', from: 'CORTE', to: 'ALISTAMIENTO', units: 35 }
+
+  assert.equal(doneDetail(action), 'BL764141-A · CORTE → ALISTAMIENTO · 35 unidades')
+  assert.equal(doneDetail({ ...action, units: 1 }), 'BL764141-A · CORTE → ALISTAMIENTO · 1 unidad')
+  assert.equal(doneDetail({ reference: 'BL1-A', units: 8 }), 'BL1-A · 8 unidades')
+  assert.equal(doneDetail({ reference: 'BL1-A' }), 'BL1-A')
 })

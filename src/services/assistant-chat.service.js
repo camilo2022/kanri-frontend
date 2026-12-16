@@ -158,18 +158,6 @@ const buildBody = (
   return body
 }
 
-const toTransfers = (transfers) =>
-  transfers
-    ? {
-        scope: transfers.scope,
-        reference: transfers.reference,
-        count: transfers.count,
-        references: transfers.references,
-        units: transfers.units,
-        answeredAt: transfers.answered_at,
-      }
-    : null
-
 const toRunResult = (run, conversationId, errorMessage) => {
   if (run.status === 'cancelled') {
     return { cancelled: true, conversationId: run.conversation_id ?? conversationId }
@@ -192,7 +180,6 @@ const toRunResult = (run, conversationId, errorMessage) => {
     tables: run.reply.tables ?? [],
     links: toLinks(run.reply.links),
     action: run.reply.action ?? null,
-    transfers: toTransfers(run.reply.transfers),
   }
 
   return {
@@ -347,7 +334,6 @@ const getConversation = async (id, page = null) => {
           tables: message.tables ?? [],
           links: toLinks(message.links),
           action: message.action ?? null,
-          transfers: toTransfers(message.transfers),
           clarificationAnswers: message.clarification_answers ?? null,
         }
         return message.clarification ? toQuestions(message.clarification, base) : base
@@ -384,7 +370,6 @@ const getTable = async (messageId, index) => {
         columns: table.columns,
         groups: table.groups ?? [],
         merge: table.merge ?? [],
-        filters: table.filters ?? [],
         rows: table.rows,
         total: table.total,
         truncated: table.truncated,
@@ -393,22 +378,6 @@ const getTable = async (messageId, index) => {
         loadedAt: table.loaded_at,
         refreshed: table.refreshed,
       },
-    }
-  } catch (error) {
-    return { error: failureMessage(error) }
-  }
-}
-
-const getTransfers = async (messageId) => {
-  try {
-    const response = await api.get(`/assistant/chat/messages/${messageId}/transfers`, getConfig())
-    const data = response.data.data
-    return {
-      transfers: data.transfers,
-      count: data.count,
-      units: data.units,
-      originalCount: data.original_count,
-      answeredAt: data.answered_at,
     }
   } catch (error) {
     return { error: failureMessage(error) }
@@ -489,7 +458,6 @@ const AssistantChatService = {
   getUsage,
   getSuggestions,
   getTable,
-  getTransfers,
   cancelRun,
   resolveAction,
   sendMessage,

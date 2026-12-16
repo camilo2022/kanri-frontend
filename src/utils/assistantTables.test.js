@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ROWS_STEP,
-  applyColumnFilters,
+  DEFAULT_PER_PAGE,
+  PER_PAGE_OPTIONS,
+  clampPage,
+  curveCell,
+  curveColumns,
   displayOf,
-  filterColumns,
-  filterOptions,
-  hasMore,
   mergeIndices,
   mergeSpans,
-  nearBottom,
-  nextShown,
+  pageRows,
+  pageWindow,
+  rangeLabel,
   shouldLoad,
-  shownLabel,
-  shownRows,
   showsExpand,
+  totalPages,
 } from './assistantTables.js'
 
 test('una tabla inline va directo: sin botón de ampliar y con los datos pedidos desde el principio', () => {
@@ -40,26 +40,28 @@ test('sin display se trata como ventana, para no cargar de más', () => {
   assert.equal(shouldLoad({ display: displayOf({ total: 5 }), opened: false }), false)
 })
 
-test('la tabla carga más filas al bajar el scroll y para en el total', () => {
-  assert.equal(shownRows(0, 1000), ROWS_STEP)
-  assert.equal(shownRows(0, 40), 40)
-  assert.equal(nextShown(ROWS_STEP, 1000), ROWS_STEP * 2)
-  assert.equal(nextShown(950, 1000), 1000)
-  assert.equal(hasMore(ROWS_STEP, 1000), true)
-  assert.equal(hasMore(1000, 1000), false)
+test('la tabla se pagina como las listas de Kanri: 10, 50 o 100 por página', () => {
+  assert.deepEqual(PER_PAGE_OPTIONS, [10, 50, 100])
+  assert.ok(PER_PAGE_OPTIONS.includes(DEFAULT_PER_PAGE))
+  assert.equal(totalPages(383, 50), 8)
+  assert.equal(totalPages(0, 50), 1)
+  assert.equal(clampPage(20, 383, 50), 8)
+  assert.equal(clampPage(0, 383, 50), 1)
 })
 
-test('se pide más filas cuando el scroll llega cerca del final', () => {
-  assert.equal(nearBottom({ scrollTop: 0, clientHeight: 400, scrollHeight: 3000 }), false)
-  assert.equal(nearBottom({ scrollTop: 2530, clientHeight: 400, scrollHeight: 3000 }), true)
+test('cada página trae solo sus filas', () => {
+  const rows = Array.from({ length: 23 }, (_, index) => [index])
+
+  assert.equal(pageRows(rows, 1, 10).length, 10)
+  assert.equal(pageRows(rows, 3, 10).length, 3)
+  assert.deepEqual(pageRows(rows, 2, 10)[0], [10])
 })
 
-test('el texto de arriba dice cuántas filas se ven del total', () => {
-  assert.equal(shownLabel(100, 383), 'Mostrando 100 de 383')
-  assert.equal(
-    shownLabel(1200, 5000),
-    `Mostrando ${(1200).toLocaleString('es-CO')} de ${(5000).toLocaleString('es-CO')}`,
-  )
+test('la ventana de páginas muestra hasta 5 números alrededor de la actual', () => {
+  assert.deepEqual(pageWindow(1, 8).pages, [1, 2, 3, 4, 5])
+  assert.deepEqual(pageWindow(5, 8).pages, [3, 4, 5, 6, 7])
+  assert.deepEqual(pageWindow(8, 8).pages, [4, 5, 6, 7, 8])
+  assert.deepEqual(pageWindow(1, 2).pages, [1, 2])
 })
 
 test('una columna combinada junta las filas seguidas con el mismo valor', () => {
@@ -103,38 +105,31 @@ test('sin filas o sin columnas combinadas no hay nada que combinar', () => {
   assert.deepEqual(mergeIndices(['Referencia', 'Destino'], ['Destino', 'Nada']), [1])
 })
 
-test('los filtros pedidos por Blessi mandan sobre los automáticos', () => {
-  const columns = ['Referencia', 'Destino', 'Marca']
-  const rows = [
-    ['BL1-A', 'NACIONAL', 'BLESS'],
-    ['BL2-A', 'STARA', 'ZARETH'],
-  ]
+test('las columnas de un grupo «Curva» se reconocen para pintarlas en azul', () => {
+  const columns = ['Referencia', 'T06', 'T08', 'Total']
+  const groups = [{ title: 'Curva', columns: ['T06', 'T08'] }]
 
-  assert.deepEqual(filterColumns(columns, rows, ['Marca']), [2])
+  assert.deepEqual([...curveColumns(columns, groups)], [1, 2])
+  assert.deepEqual([...curveColumns(columns, [{ title: 'Proceso', columns: ['T06', 'T08'] }])], [])
+  assert.deepEqual([...curveColumns(columns, [])], [])
 })
 
-test('de respaldo se filtra por las columnas de texto con 2 a 10 valores distintos, máximo 4', () => {
-  const columns = ['Referencia', 'Destino', 'Unidades', 'Marca']
-  const rows = Array.from({ length: 30 }, (_, index) => [
-    `BL${index}-A`,
-    ['NACIONAL', 'STARA', 'MEDELLIN'][index % 3],
-    index,
-    index % 2 ? 'BLESS' : 'ZARETH',
-  ])
-
-  assert.deepEqual(filterColumns(columns, rows), [1, 3])
-  assert.deepEqual(filterColumns(['a', 'b'], [['x', 'y']]), [])
+test('en la curva una talla sin unidades es una línea y no un cero', () => {
+  assert.equal(curveCell(0), '–')
+  assert.equal(curveCell('0'), '–')
+  assert.equal(curveCell(null), '–')
+  assert.equal(curveCell(''), '–')
+  assert.equal(curveCell(12), 12)
+  assert.equal(curveCell('48'), '48')
 })
 
-test('se filtra por el valor elegido y se pueden combinar varios filtros', () => {
-  const rows = [
-    ['BL1-A', 'NACIONAL', 'BLESS'],
-    ['BL2-A', 'STARA', 'BLESS'],
-    ['BL3-A', 'STARA', 'ZARETH'],
-  ]
-
-  assert.deepEqual(filterOptions(rows, 1), ['NACIONAL', 'STARA'])
-  assert.equal(applyColumnFilters(rows, { 1: 'STARA' }).length, 2)
-  assert.equal(applyColumnFilters(rows, { 1: 'STARA', 2: 'ZARETH' }).length, 1)
-  assert.equal(applyColumnFilters(rows, { 1: '' }).length, 3)
+test('el texto dice qué registros se ven y el total, como las listas de Kanri', () => {
+  assert.equal(rangeLabel(1, 50, 383), 'Mostrando 1–50 de 383 registros')
+  assert.equal(rangeLabel(8, 50, 383), 'Mostrando 351–383 de 383 registros')
+  assert.equal(rangeLabel(1, 10, 3), 'Mostrando 1–3 de 3 registros')
+  assert.equal(rangeLabel(1, 50, 0), 'Sin registros')
+  assert.equal(
+    rangeLabel(1, 50, 5000),
+    'Mostrando 1–50 de ' + (5000).toLocaleString('es-CO') + ' registros',
+  )
 })
