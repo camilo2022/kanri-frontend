@@ -184,6 +184,7 @@ export const AssistantProvider = ({ children }) => {
     context = null,
     clarificationReply = false,
     userMessageId = null,
+    clarificationAnswers = null,
   ) => {
     const attempt = { runId: null, userMessageId, text, files, clarificationReply }
     activeRun.current = attempt
@@ -203,6 +204,7 @@ export const AssistantProvider = ({ children }) => {
         attempt.runId = runId
         if (stopRequested.current) AssistantChatService.cancelRun(runId)
       },
+      clarificationAnswers,
     )
     const response = await result
     activeRun.current = null
@@ -270,7 +272,7 @@ export const AssistantProvider = ({ children }) => {
       ),
     )
 
-  const answerFlow = async (messageId, { question, context, summary }) => {
+  const answerFlow = async (messageId, { question, context, summary, answers }) => {
     if (status === 'thinking') return
     playSendSound()
     const userMessageId = `u-${Date.now()}`
@@ -287,7 +289,15 @@ export const AssistantProvider = ({ children }) => {
       },
     ])
     const source = messages.find((message) => message.id === messageId)
-    await deliver(conversationId, question, [], context, !!source?.clarification, userMessageId)
+    await deliver(
+      conversationId,
+      question,
+      [],
+      context,
+      !!source?.clarification,
+      userMessageId,
+      source?.clarification ? answers : null,
+    )
   }
 
   const send = async (text, images = [], context = null) => {

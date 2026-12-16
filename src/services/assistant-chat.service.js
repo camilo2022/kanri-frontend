@@ -123,7 +123,15 @@ const waitForRun = (runId, channelName, onProgress) =>
     poll = setInterval(fetchRun, POLL_MS)
   })
 
-const buildBody = (conversationId, text, model, files, context, clarificationReply) => {
+const buildBody = (
+  conversationId,
+  text,
+  model,
+  files,
+  context,
+  clarificationReply,
+  clarificationAnswers,
+) => {
   if (!files.length) {
     return {
       conversation_id: conversationId == null ? null : String(conversationId),
@@ -131,6 +139,7 @@ const buildBody = (conversationId, text, model, files, context, clarificationRep
       model: model ?? null,
       ...(context ? { context } : {}),
       ...(clarificationReply ? { clarification_reply: true } : {}),
+      ...(clarificationAnswers ? { clarification_answers: clarificationAnswers } : {}),
     }
   }
 
@@ -140,6 +149,8 @@ const buildBody = (conversationId, text, model, files, context, clarificationRep
   if (model) body.append('model', model)
   if (context) body.append('context', context)
   if (clarificationReply) body.append('clarification_reply', '1')
+  if (clarificationAnswers)
+    body.append('clarification_answers', JSON.stringify(clarificationAnswers))
   files.forEach(({ file, kind }) =>
     body.append(kind === 'image' ? 'images[]' : 'files[]', file, file.name),
   )
@@ -220,6 +231,7 @@ const send = async (
   clarificationReply = false,
   onProgress = null,
   onQueued = null,
+  clarificationAnswers = null,
 ) => {
   const errorMessage = (message) => ({
     message: {
@@ -239,7 +251,15 @@ const send = async (
   try {
     const queued = await api.post(
       '/assistant/chat/messages',
-      buildBody(conversationId, text, model, files, context, clarificationReply),
+      buildBody(
+        conversationId,
+        text,
+        model,
+        files,
+        context,
+        clarificationReply,
+        clarificationAnswers,
+      ),
       getConfig(),
     )
     const { run_id: runId, channel, conversation_id: newConversationId } = queued.data.data
@@ -442,6 +462,7 @@ const sendMessage = (
   clarificationReply = false,
   onProgress = null,
   onQueued = null,
+  clarificationAnswers = null,
 ) => ({
   status: 'thinking',
   result: send(
@@ -453,6 +474,7 @@ const sendMessage = (
     clarificationReply,
     onProgress,
     onQueued,
+    clarificationAnswers,
   ),
 })
 

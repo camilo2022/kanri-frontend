@@ -175,7 +175,17 @@ const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
         value = `${picked[0].label} (${shortDate(picked[0].from)})`
       return { label: item.chip, value }
     })
-    onSubmit({ question, context: context || null, summary: rows })
+    const answers = message.clarification
+      ? visible.map((item) => {
+          const free = (others[item.key] ?? '').trim()
+          return {
+            question: Number(item.key.slice(1)),
+            options: free ? [] : chosen(item).map((option) => Number(option.value)),
+            ...(free ? { text: free.slice(0, 120) } : {}),
+          }
+        })
+      : null
+    onSubmit({ question, context: context || null, summary: rows, answers })
   }
 
   const goTo = (target) => {
