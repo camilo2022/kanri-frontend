@@ -278,7 +278,9 @@ export const AssistantProvider = ({ children }) => {
     const userMessageId = `u-${Date.now()}`
     setMessages((current) => [
       ...current.map((message) =>
-        message.id === messageId ? { ...message, state: 'answered', summary } : message,
+        message.id === messageId
+          ? { ...message, state: 'answered', summary, ...(answers ? { answers } : {}) }
+          : message,
       ),
       {
         id: userMessageId,
@@ -286,6 +288,7 @@ export const AssistantProvider = ({ children }) => {
         type: 'text',
         text: question,
         createdAt: new Date().toISOString(),
+        ...(answers ? { clarificationAnswers: answers, hidden: true } : {}),
       },
     ])
     const source = messages.find((message) => message.id === messageId)
@@ -328,11 +331,19 @@ export const AssistantProvider = ({ children }) => {
 
   const retry = async (messageId, text, files = [], context = null, clarificationReply = false) => {
     if (status === 'thinking') return
-    const userMessageId = [...messages]
+    const original = [...messages]
       .reverse()
-      .find((message) => message.role === 'user' && message.text === text)?.id
+      .find((message) => message.role === 'user' && message.text === text)
     setMessages((current) => current.filter((message) => message.id !== messageId))
-    await deliver(conversationId, text, files, context, clarificationReply, userMessageId ?? null)
+    await deliver(
+      conversationId,
+      text,
+      files,
+      context,
+      clarificationReply,
+      original?.id ?? null,
+      clarificationReply ? (original?.clarificationAnswers ?? null) : null,
+    )
   }
 
   const selectConversation = async (id) => {

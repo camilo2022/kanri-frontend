@@ -1,6 +1,7 @@
 import { CButton } from '@coreui/react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { freeTextOf, pickedOf as pickedAnswers } from '../../utils/assistantAnswers'
 
 const PAGE_SIZE = 9
 const SEARCH_FROM = 18
@@ -49,6 +50,73 @@ const initialChoices = (steps) => {
   return choices
 }
 
+const AnsweredCard = ({ message }) => (
+  <div className="assistant-q is-answered" role="group" aria-label="Aclaración respondida">
+    <div className="assistant-q-answered-head">
+      <span className="assistant-q-context">{message.title}</span>
+      <span className="assistant-q-tag">
+        <Check size={12} strokeWidth={3} />
+        Respondida
+      </span>
+    </div>
+    {message.flow.steps.map((step, position) => {
+      const picked = pickedAnswers(message.answers, position)
+      const free = freeTextOf(message.answers, position)
+      return (
+        <div key={step.key} className="assistant-q-answered-block">
+          <strong className="assistant-q-question">{step.question}</strong>
+          <div className="assistant-q-list">
+            {step.options.map((option, order) => {
+              const selected = picked.includes(Number(option.value))
+              return (
+                <div
+                  key={option.value}
+                  className={`assistant-q-row is-static ${selected ? 'is-selected' : 'is-dim'}`}
+                  aria-current={selected ? 'true' : undefined}
+                >
+                  {step.multiple ? (
+                    <span className="assistant-q-check" aria-hidden="true">
+                      {selected && <Check size={13} strokeWidth={3} />}
+                    </span>
+                  ) : (
+                    <span className="assistant-q-letter" aria-hidden="true">
+                      {LETTERS[order] ?? order + 1}
+                    </span>
+                  )}
+                  <span className="assistant-q-text">
+                    <span className="assistant-q-label">{option.label}</span>
+                    {option.description && (
+                      <span className="assistant-q-desc">{option.description}</span>
+                    )}
+                  </span>
+                  {selected && (
+                    <span className="assistant-q-go" aria-hidden="true">
+                      <Check size={16} />
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+            {free && (
+              <div className="assistant-q-row is-static is-selected is-free" aria-current="true">
+                <span className="assistant-q-letter is-pen" aria-hidden="true">
+                  <Pencil size={14} />
+                </span>
+                <span className="assistant-q-text">
+                  <span className="assistant-q-label">{free}</span>
+                </span>
+                <span className="assistant-q-go" aria-hidden="true">
+                  <Check size={16} />
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    })}
+  </div>
+)
+
 const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
   const { flow, state, summary } = message
   const steps = flow.steps
@@ -84,6 +152,10 @@ const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
   useEffect(() => {
     if (editing) otherField.current?.focus({ preventScroll: true })
   }, [editing])
+
+  if (state === 'answered' && message.clarification && message.answers) {
+    return <AnsweredCard message={message} />
+  }
 
   if (state === 'answered') {
     return (

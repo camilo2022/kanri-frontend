@@ -1,5 +1,6 @@
 import api from '../API/api'
 import { getConfig } from '../axiosConfig'
+import { pairAnswers } from '../utils/assistantAnswers'
 import { connectEcho } from '../utils/echo'
 
 const POLL_MS = 2000
@@ -324,8 +325,8 @@ const getConversation = async (id, page = null) => {
     title,
     page: pagination.current_page,
     totalPages: pagination.total_pages,
-    messages: messages
-      .map((message) => {
+    messages: pairAnswers(
+      messages.map((message) => {
         const base = {
           id: message.id,
           role: message.role,
@@ -347,18 +348,19 @@ const getConversation = async (id, page = null) => {
           links: toLinks(message.links),
           action: message.action ?? null,
           transfers: toTransfers(message.transfers),
+          clarificationAnswers: message.clarification_answers ?? null,
         }
         return message.clarification ? toQuestions(message.clarification, base) : base
-      })
-      .map((message, index, list) =>
-        message.type === 'questions' && (older || index !== list.length - 1)
-          ? {
-              ...message,
-              state: 'answered',
-              summary: message.flow.steps.map((step) => ({ label: step.question, value: '' })),
-            }
-          : message,
-      ),
+      }),
+    ).map((message, index, list) =>
+      message.type === 'questions' && (older || index !== list.length - 1)
+        ? {
+            ...message,
+            state: 'answered',
+            summary: message.flow.steps.map((step) => ({ label: step.question, value: '' })),
+          }
+        : message,
+    ),
   }
 }
 

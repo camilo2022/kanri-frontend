@@ -2293,6 +2293,58 @@
   }
 }
 
+.assistant-q.is-answered {
+  gap: 12px;
+}
+
+.assistant-q-answered-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.assistant-q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--aq-soft);
+  color: var(--aq-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.assistant-q-answered-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.assistant-q-row.is-static {
+  cursor: default;
+  pointer-events: none;
+
+  &:hover {
+    background: transparent;
+  }
+
+  &.is-dim {
+    opacity: 0.5;
+  }
+
+  &.is-selected {
+    background: var(--aq-soft);
+    box-shadow: inset 0 0 0 1.5px var(--aq-primary);
+  }
+
+  &.is-free .assistant-q-label {
+    overflow-wrap: anywhere;
+  }
+}
+
 .assistant-q-letter,
 .assistant-q-check {
   display: inline-flex;

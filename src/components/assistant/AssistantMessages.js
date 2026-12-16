@@ -3,6 +3,7 @@ import { Tag } from 'lucide-react'
 import AssistantAvatar from './AssistantAvatar'
 import { ICONS } from './AssistantHome'
 import AssistantMessage from './AssistantMessage'
+import { isHidden } from '../../utils/assistantAnswers'
 import { useAssistant } from './AssistantContext'
 
 const AssistantMessages = ({ large = false }) => {
@@ -73,17 +74,19 @@ const AssistantMessages = ({ large = false }) => {
           {loadingOlder ? 'Cargando…' : 'Cargar mensajes anteriores'}
         </button>
       )}
-      {messages.map((message) => (
-        <AssistantMessage
-          key={message.id}
-          message={message}
-          onRetry={retry}
-          onAnswer={answerFlow}
-          onDiscard={discardFlow}
-          onAction={resolveAction}
-          busy={status === 'thinking'}
-        />
-      ))}
+      {messages
+        .filter((message) => !isHidden(message))
+        .map((message) => (
+          <AssistantMessage
+            key={message.id}
+            message={message}
+            onRetry={retry}
+            onAnswer={answerFlow}
+            onDiscard={discardFlow}
+            onAction={resolveAction}
+            busy={status === 'thinking'}
+          />
+        ))}
       {status === 'thinking' && (
         <div className="assistant-row">
           <AssistantAvatar size={40} state="think" idleWave={false} round decorative />
