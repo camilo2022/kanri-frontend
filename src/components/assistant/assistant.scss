@@ -323,33 +323,35 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
+
+  &.is-compact {
+    justify-content: flex-end;
+    padding: 4px 8px;
+  }
 }
 
-.assistant-table-search {
+.assistant-table-tools .assistant-table-search {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+.assistant-table-filters {
   display: flex;
-  flex: 1 1 140px;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 8px;
-  border: 1px solid var(--cui-border-color);
-  border-radius: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px 8px;
 
-  &:focus-within {
-    border-color: var(--kanri-blue);
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  .form-select {
+    flex: 1 1 160px;
+    width: auto;
+    max-width: 240px;
   }
+}
 
-  input {
-    width: 100%;
-    min-width: 0;
-    padding: 5px 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    font-size: 0.85rem;
-    box-shadow: none;
-  }
+.assistant-table-shown {
+  padding: 0 10px 6px;
+  color: var(--cui-secondary-color);
+  font-size: 0.78rem;
 }
 
 .assistant-table-count {
@@ -363,72 +365,6 @@
   color: var(--cui-secondary-color);
   font-size: 0.85rem;
   text-align: center;
-}
-
-.assistant-vt {
-  overflow: auto;
-  border-top: 1px solid var(--cui-border-color);
-  font-size: 0.8rem;
-}
-
-.assistant-vt-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: grid;
-  background: var(--cui-tertiary-bg);
-  border-bottom: 1px solid var(--cui-border-color);
-}
-
-.assistant-vt-th {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-right: 1px solid var(--cui-border-color);
-  background: transparent;
-  color: inherit;
-  font-weight: 600;
-  text-align: left;
-
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &:hover {
-    color: #24247f;
-  }
-}
-
-.assistant-vt-body {
-  position: relative;
-}
-
-.assistant-vt-row {
-  position: absolute;
-  right: 0;
-  left: 0;
-  display: grid;
-  border-bottom: 1px solid var(--cui-border-color);
-
-  &:hover {
-    background: var(--cui-tertiary-bg);
-  }
-}
-
-.assistant-vt-td {
-  min-width: 0;
-  padding: 0 10px;
-  border-right: 1px solid var(--cui-border-color);
-  overflow: hidden;
-  line-height: 33px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .assistant-limit {
@@ -2622,29 +2558,6 @@
   width: 560px;
 }
 
-.assistant-vt-head.is-grouped {
-  grid-template-rows: 34px 34px;
-
-  .assistant-vt-th {
-    height: auto;
-    min-height: 34px;
-  }
-}
-
-.assistant-vt-group {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 0 10px;
-  border-right: 1px solid var(--cui-border-color);
-  border-bottom: 1px solid var(--cui-border-color);
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .assistant-older {
   align-self: center;
   padding: 6px 14px;
@@ -3167,4 +3080,43 @@
 
 .assistant-tt-scroll td.table-cell.assistant-tt-continued:first-child {
   border-left: 1px solid var(--kanri-gray-200);
+}
+
+// Todo lo que cuelga de una respuesta (tablas, tarjetas de aclaración, traslados, acciones, fotos y enlaces) va fuera de la
+// burbuja, debajo de ella y con el mismo espacio que hay entre mensajes.
+.assistant-extras {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+
+  &.has-bubble {
+    margin-top: 14px;
+  }
+
+  .is-mine > .assistant-bubble-wrap > & {
+    align-items: flex-end;
+  }
+
+  > * {
+    margin-top: 0;
+  }
+}
+
+.assistant-q-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+
+  > .assistant-q-pill {
+    margin: 0 0 0 2px;
+  }
+
+  > .assistant-q.is-done {
+    margin-top: 0;
+  }
 }

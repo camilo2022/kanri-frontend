@@ -383,6 +383,8 @@ const getTable = async (messageId, index) => {
       table: {
         columns: table.columns,
         groups: table.groups ?? [],
+        merge: table.merge ?? [],
+        filters: table.filters ?? [],
         rows: table.rows,
         total: table.total,
         truncated: table.truncated,

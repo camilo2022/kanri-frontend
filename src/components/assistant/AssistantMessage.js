@@ -54,9 +54,6 @@ const Body = ({ message, onRetry }) => (
     {message.text && (
       <div className="assistant-text" dangerouslySetInnerHTML={{ __html: toHtml(message.text) }} />
     )}
-    {message.tables?.map((table) => (
-      <AssistantTable key={table.index} messageId={message.messageId} table={table} />
-    ))}
     {message.type === 'error' && (
       <CButton
         color="danger"
@@ -93,11 +90,14 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
   const speaking = speakingId === message.id
   const canSpeak = supported && !mine && message.type === 'text'
 
-  const hasBubble =
-    !!message.text ||
+  const hasBubble = !!message.text || message.type === 'error' || message.type === 'limit'
+  const hasExtras =
     message.tables?.length > 0 ||
-    message.type === 'error' ||
-    message.type === 'limit'
+    message.type === 'questions' ||
+    !!(message.transfers && message.messageId) ||
+    !!message.action ||
+    message.attachments?.length > 0 ||
+    message.links?.length > 0
   const avatarState = speaking ? 'talk' : 'idle'
   const sentAt = formatTime(message.createdAt)
   const canCopy = !!message.text && message.type === 'text'
@@ -149,37 +149,44 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
             )}
           </div>
         )}
-        {message.type === 'questions' && (
-          <>
-            {message.state === 'active' && (
-              <span className="assistant-q-pill">
-                <i aria-hidden="true" />
-                Blessi te pregunta
-                <ChevronRight size={13} aria-hidden="true" />
-              </span>
+        {hasExtras && (
+          <div className={`assistant-extras${hasBubble ? ' has-bubble' : ''}`}>
+            {message.tables?.map((table) => (
+              <AssistantTable key={table.index} messageId={message.messageId} table={table} />
+            ))}
+            {message.type === 'questions' && (
+              <div className="assistant-q-group">
+                {message.state === 'active' && (
+                  <span className="assistant-q-pill">
+                    <i aria-hidden="true" />
+                    Blessi te pregunta
+                    <ChevronRight size={13} aria-hidden="true" />
+                  </span>
+                )}
+                <AssistantQuestionCard
+                  message={message}
+                  disabled={busy}
+                  onSubmit={(answer) => onAnswer(message.id, answer)}
+                  onDiscard={() => onDiscard(message.id)}
+                />
+              </div>
             )}
-            <AssistantQuestionCard
-              message={message}
-              disabled={busy}
-              onSubmit={(answer) => onAnswer(message.id, answer)}
-              onDiscard={() => onDiscard(message.id)}
-            />
-          </>
+            {message.transfers && message.messageId && (
+              <AssistantTransfers messageId={message.messageId} info={message.transfers} />
+            )}
+            {message.action && (
+              <AssistantActionCard
+                key={message.action.ticket}
+                action={message.action}
+                onResolve={(mode, body) => onAction(message.messageId, mode, body)}
+              />
+            )}
+            {message.attachments?.length > 0 && (
+              <AssistantAttachments attachments={message.attachments} />
+            )}
+            {message.links?.length > 0 && <AssistantLinks links={message.links} />}
+          </div>
         )}
-        {message.transfers && message.messageId && (
-          <AssistantTransfers messageId={message.messageId} info={message.transfers} />
-        )}
-        {message.action && (
-          <AssistantActionCard
-            key={message.action.ticket}
-            action={message.action}
-            onResolve={(mode, body) => onAction(message.messageId, mode, body)}
-          />
-        )}
-        {message.attachments?.length > 0 && (
-          <AssistantAttachments attachments={message.attachments} />
-        )}
-        {message.links?.length > 0 && <AssistantLinks links={message.links} />}
         {(sentAt || canCopy) && (
           <div className="assistant-meta">
             {canCopy && (
