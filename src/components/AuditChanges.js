@@ -151,7 +151,9 @@ const Chip = ({ kind, children }) => {
   )
 }
 
-const Muted = ({ children }) => <span style={{ color: '#8a949e', fontSize: 14 }}>{children}</span>
+const Muted = ({ children }) => (
+  <span style={{ color: 'var(--kanri-gray-400)', fontSize: 14 }}>{children}</span>
+)
 
 const ValueCell = ({ field, value, other, side, emptyText, resolved }) => {
   if (isEmpty(value) || (Array.isArray(value) && value.length === 0)) {
@@ -192,13 +194,13 @@ export function ChangeTable({ audit }) {
             gridTemplateColumns: GRID,
             gap: 12,
             padding: '10px 20px',
-            background: '#f8f9fa',
-            color: '#59636e',
+            background: 'var(--kanri-gray-50)',
+            color: 'var(--kanri-gray-600)',
             fontSize: 11,
             fontWeight: 600,
             letterSpacing: '0.05em',
-            borderTop: '1px solid #e3e6ea',
-            borderBottom: '1px solid #e3e6ea',
+            borderTop: '1px solid var(--kanri-gray-200)',
+            borderBottom: '1px solid var(--kanri-gray-200)',
           }}
         >
           <span>Campo</span>
@@ -216,10 +218,10 @@ export function ChangeTable({ audit }) {
                 gridTemplateColumns: GRID,
                 gap: 12,
                 padding: '12px 20px',
-                borderTop: i ? '1px solid #eef0f2' : 'none',
+                borderTop: i ? '1px solid var(--kanri-gray-200)' : 'none',
               }}
             >
-              <span style={{ fontSize: 14, fontWeight: 500, color: '#3d454e' }}>
+              <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--kanri-gray-800)' }}>
                 {fieldLabel(key)}
               </span>
               <ValueCell
@@ -230,7 +232,7 @@ export function ChangeTable({ audit }) {
                 emptyText={emptyOld}
                 resolved={resolved}
               />
-              <ArrowRight size={16} style={{ color: '#8a949e' }} />
+              <ArrowRight size={16} style={{ color: 'var(--kanri-gray-400)' }} />
               <span className="d-flex align-items-center flex-wrap gap-2">
                 <ValueCell
                   field={key}
@@ -240,7 +242,7 @@ export function ChangeTable({ audit }) {
                   emptyText={emptyNew}
                   resolved={resolved}
                 />
-                {diff && <small style={{ color: '#59636e' }}>{diff}</small>}
+                {diff && <small style={{ color: 'var(--kanri-gray-600)' }}>{diff}</small>}
               </span>
             </div>
           )
@@ -272,7 +274,7 @@ export default function AuditChanges({ audit }) {
   return (
     <div className="border rounded-3 overflow-hidden shadow-sm bg-white">
       <div className="px-3 py-2 d-flex align-items-center justify-content-between">
-        <span style={{ fontSize: 13, color: '#59636e' }}>
+        <span style={{ fontSize: 13, color: 'var(--kanri-gray-600)' }}>
           {count} {count === 1 ? 'campo cambió' : 'campos cambiaron'}
         </span>
         <button

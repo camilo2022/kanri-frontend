@@ -10,6 +10,8 @@ import {
   Link2,
   Pencil,
   Plus,
+  Power,
+  PowerOff,
   RefreshCw,
   RotateCcw,
   Trash2,
@@ -26,6 +28,18 @@ const EVENTS = {
   restored: {
     label: 'Restauró',
     icon: RotateCcw,
+    className: 'audit-timeline-restored',
+    ofRecord: true,
+  },
+  deactivated: {
+    label: 'Desactivó',
+    icon: PowerOff,
+    className: 'audit-timeline-deleted',
+    ofRecord: true,
+  },
+  activated: {
+    label: 'Activó',
+    icon: Power,
     className: 'audit-timeline-restored',
     ofRecord: true,
   },

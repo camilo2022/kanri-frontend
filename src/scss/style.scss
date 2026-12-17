@@ -9374,6 +9374,18 @@ div[data-value]:has(> input[id^='react-select-'])::after {
   }
 }
 
+// Mensajes de validación: la columna reserva el alto de un mensaje de una línea y el mensaje lo compensa con margen
+// negativo, así al aparecer no empuja los botones Volver y Guardar (un mensaje de 2 o más líneas sí crece).
+[class*='col-']:has(> .invalid-feedback, > .valid-feedback) {
+  --feedback-room: 1.5625rem;
+  padding-bottom: var(--feedback-room);
+
+  > .invalid-feedback,
+  > .valid-feedback {
+    margin-bottom: calc(var(--feedback-room) * -1);
+  }
+}
+
 // Tooltip de Kanri (components/AppTooltip.js): el contenedor recibe el mouse incluso si el botón está deshabilitado
 .app-tooltip {
   display: inline-flex;
