@@ -55,7 +55,8 @@ const Productivity = () => {
   const [myWorkstations, setMyWorkstations] = useState(null)
 
   useEffect(() => {
-    if (!workstationToken && !myStation) fetchProcesses({ in_production_order: true })
+    if (!workstationToken && !myStation)
+      fetchProcesses({ in_production_order: true, assigned: true })
   }, [])
 
   useEffect(() => {
