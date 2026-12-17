@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   acceptedOf,
   canConfirm,
+  canEditQuantities,
   confirmBody,
   fieldErrors,
   showsCurve,
@@ -128,6 +129,7 @@ test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja 
   assert.equal(doneTone({ status: 'confirmed', kind: 'decline' }), 'rejected')
   assert.equal(doneTone({ status: 'cancelled', kind: 'approve' }), 'cancelled')
   assert.equal(doneTone({ status: 'confirmed', kind: 'cancel' }), 'cancelled')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'send' }), 'sent')
   assert.equal(doneTone({ status: 'expired', kind: 'approve' }), 'off')
   assert.equal(doneTone({ status: 'error', kind: 'decline' }), 'error')
 })
@@ -135,7 +137,7 @@ test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja 
 test('la tarjeta hecha dice «Traslado aprobado», no «Aprobar traslado»', () => {
   assert.equal(doneTitle({ kind: 'approve', title: 'Aprobar traslado' }), 'Traslado aprobado')
   assert.equal(doneTitle({ kind: 'decline', title: 'Rechazar traslado' }), 'Traslado rechazado')
-  assert.equal(doneTitle({ kind: 'send', title: 'Enviar traslado' }), 'Traslado enviado')
+  assert.equal(doneTitle({ kind: 'send', title: 'Enviar traslado' }), 'Traslado realizado')
   assert.equal(doneTitle({ kind: 'otra', title: 'Otra' }), 'Otra')
 })
 
@@ -146,6 +148,10 @@ test('debajo del título va la referencia, de proceso a proceso y las unidades',
   assert.equal(doneDetail({ ...action, units: 1 }), 'BL764141-A · CORTE → ALISTAMIENTO · 1 unidad')
   assert.equal(doneDetail({ reference: 'BL1-A', units: 8 }), 'BL1-A · 8 unidades')
   assert.equal(doneDetail({ reference: 'BL1-A' }), 'BL1-A')
+  assert.equal(
+    doneDetail({ ...action, target: 'ZA462047-A · NACIONAL' }),
+    'BL764141-A → ZA462047-A · NACIONAL · CORTE → ALISTAMIENTO · 35 unidades',
+  )
 })
 
 test('cancelar un traslado exige el motivo, igual que rechazarlo', () => {

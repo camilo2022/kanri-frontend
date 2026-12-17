@@ -84,6 +84,7 @@ export const sizeTotals = (action, accepted) => ({
 export const doneTone = (action) => {
   if (action.status === 'confirmed') {
     if (action.kind === 'approve') return 'ok'
+    if (action.kind === 'send') return 'sent'
     return action.kind === 'cancel' ? 'cancelled' : 'rejected'
   }
   if (action.status === 'cancelled') return 'cancelled'
@@ -95,7 +96,7 @@ const DONE_TITLES = {
   approve: 'Traslado aprobado',
   decline: 'Traslado rechazado',
   cancel: 'Traslado cancelado',
-  send: 'Traslado enviado',
+  send: 'Traslado realizado',
   schedule: 'Lotes programados',
 }
 
@@ -110,7 +111,7 @@ export const doneTitle = (action) => DONE_TITLES[action.kind] ?? action.title
 export const doneDetail = (action) => {
   const units = Number(action.units)
   return [
-    action.reference,
+    action.target ? action.reference + ' → ' + action.target : action.reference,
     action.from && action.to ? `${action.from} → ${action.to}` : null,
     Number.isFinite(units) && action.units !== undefined && action.units !== null
       ? `${units.toLocaleString('es-CO')} ${units === 1 ? 'unidad' : 'unidades'}`

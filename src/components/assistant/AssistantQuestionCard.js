@@ -1,7 +1,7 @@
 import { CButton } from '@coreui/react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { freeTextOf, pickedOf as pickedAnswers } from '../../utils/assistantAnswers'
+import { answerOf, freeTextOf, pickedOf as pickedAnswers } from '../../utils/assistantAnswers'
 
 const PAGE_SIZE = 9
 const SEARCH_FROM = 18
@@ -40,10 +40,19 @@ const pickedOf = (step, choices) =>
 const defaultOf = (step) =>
   step.multiple && step.default && !Array.isArray(step.default) ? [step.default] : step.default
 
+// La opción que Blessi recomienda sale elegida desde el principio: la persona solo cambia si quiere otra
+const recommendedOf = (step) => {
+  const option = step.options?.find((item) => item.recommended)
+  if (!option) return undefined
+  return step.multiple ? [option.value] : option.value
+}
+
+const preselected = (step) => (step.default ? defaultOf(step) : recommendedOf(step))
+
 const initialChoices = (steps) => {
   const choices = {}
   steps.forEach((step) => {
-    if (step.default) choices[step.key] = defaultOf(step)
+    if (preselected(step)) choices[step.key] = preselected(step)
     else if (step.required && step.options?.length === 1)
       choices[step.key] = step.multiple ? [step.options[0].value] : step.options[0].value
   })
@@ -53,7 +62,12 @@ const initialChoices = (steps) => {
 const AnsweredCard = ({ message }) => {
   const [shown, setShown] = useState(0)
   const steps = message.flow.steps
-  const current = Math.min(shown, steps.length - 1)
+  // Una pregunta que no salió (dependía de otra opción) no tiene respuesta y no se muestra
+  const answered = steps
+    .map((_, position) => position)
+    .filter((position) => answerOf(message.answers, position))
+  const positions = answered.length ? answered : steps.map((_, position) => position)
+  const current = Math.min(shown, positions.length - 1)
 
   return (
     <div className="assistant-q is-answered" role="group" aria-label="Aclaración respondida">
@@ -65,7 +79,7 @@ const AnsweredCard = ({ message }) => {
         </span>
       </div>
       {steps.map((step, position) => {
-        if (position !== current) return null
+        if (position !== positions[current]) return null
         const picked = pickedAnswers(message.answers, position)
         const free = freeTextOf(message.answers, position)
         return (
@@ -120,7 +134,7 @@ const AnsweredCard = ({ message }) => {
           </div>
         )
       })}
-      {steps.length > 1 && (
+      {positions.length > 1 && (
         <div className="assistant-q-foot">
           <div className="assistant-q-nav">
             <button
@@ -132,12 +146,12 @@ const AnsweredCard = ({ message }) => {
               <ChevronLeft size={15} />
             </button>
             <span>
-              {current + 1} de {steps.length}
+              {current + 1} de {positions.length}
             </span>
             <button
               type="button"
               aria-label="Pregunta siguiente"
-              disabled={current === steps.length - 1}
+              disabled={current === positions.length - 1}
               onClick={() => setShown(current + 1)}
             >
               <ChevronRight size={15} />
@@ -314,7 +328,7 @@ const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
       steps
         .filter((item) => item.depends_on === step.key)
         .forEach((item) => {
-          if (item.default) next[item.key] = defaultOf(item)
+          if (preselected(item)) next[item.key] = preselected(item)
           else delete next[item.key]
         })
       return next

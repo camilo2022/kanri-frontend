@@ -148,7 +148,9 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
           </div>
         )}
         {hasExtras && (
-          <div className={`assistant-extras${hasBubble ? ' has-bubble' : ''}`}>
+          <div
+            className={`assistant-extras${hasBubble ? ' has-bubble' : ''}${canSpeak ? ' has-listen' : ''}`}
+          >
             {message.tables?.map((table) => (
               <AssistantTable key={table.index} messageId={message.messageId} table={table} />
             ))}

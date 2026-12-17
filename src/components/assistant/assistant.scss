@@ -2214,9 +2214,12 @@
   }
 
   &.is-selected {
+    background: var(--aq-soft);
+    box-shadow: inset 0 0 0 1.5px var(--aq-primary);
+
     .assistant-q-letter {
       border-color: transparent;
-      background: var(--aq-soft);
+      background: var(--cui-body-bg);
       color: var(--aq-primary);
     }
 
@@ -2652,30 +2655,60 @@
       --act-accent: #f97316;
     }
 
+    // Un traslado enviado queda Pendiente hasta que lo acepten: el mismo amarillo de la etiqueta Pendiente de la pantalla de movimientos
+    &.is-sent {
+      --act-accent: #eab308;
+      border-color: var(--kanri-amber-line);
+      background: var(--kanri-amber-wash);
+    }
+
     &.is-off {
       --act-accent: var(--cui-secondary-color);
     }
   }
 }
 
-.assistant-act-done-text {
-  display: flex;
+// Resumen de una acción hecha: el ícono va solo junto al título y el detalle (referencia, de proceso a proceso y unidades) debajo
+.assistant-act.is-done.is-summary {
   flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.assistant-act-done-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 
   strong {
     font-size: 0.95rem;
   }
+}
 
-  small {
-    color: var(--cui-secondary-color);
-    font-size: 0.8rem;
-  }
+.assistant-act-done-detail {
+  min-width: 0;
+  color: var(--cui-body-color);
+  font-size: 0.82rem;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
 }
 
 // Con el chat contraído la tarjeta pendiente toma el ancho de la burbuja de la respuesta, no los 520 px fijos
-.assistant-panel .assistant-act:not(.is-done) {
+.assistant-panel .assistant-act:not(.is-done),
+.assistant-panel .assistant-act-wrap {
   width: 100%;
+}
+
+// Con el chat contraído lo que cuelga de una respuesta con una tarjeta de acción nunca es más ancho que la burbuja: el bloque no
+// aporta ancho propio (lo da la burbuja) y deja libre el espacio del botón de escuchar (28 px + 4 px de separación)
+.assistant-panel .assistant-extras.has-bubble:has(> .assistant-act, > .assistant-act-wrap) {
+  align-self: stretch;
+  contain: inline-size;
+
+  &.has-listen {
+    margin-right: 32px;
+  }
 }
 
 .assistant-act-head {
@@ -2727,7 +2760,7 @@
   }
 
   th[scope='row'] {
-    min-width: 84px;
+    text-align: center;
     background: var(--kanri-gray-50);
     color: var(--kanri-gray-700);
     font-weight: 600;
@@ -2754,23 +2787,127 @@
   color: var(--cui-danger);
 }
 
-.assistant-act-buttons {
+// La tarjeta y, debajo y fuera de ella, sus botones
+.assistant-act-wrap {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
   gap: 8px;
+  width: 520px;
+  max-width: 100%;
+
+  > .assistant-act {
+    width: 100%;
+  }
 }
 
+// Los botones de una acción. Con el chat contraído van debajo de la tarjeta, del ancho de la burbuja: «Descartar» discreto y la
+// acción (el doble de ancho) con un fondo suave del color de lo que hace, su ícono y la palabra sin negrita. Con la pantalla
+// extendida van como íconos redondos al lado de la tarjeta.
+.assistant-act-buttons {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
 
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
 
+  .assistant-act-ico {
+    display: none;
+  }
+}
 
+.assistant-act-discard.btn {
+  border-color: var(--cui-border-color);
+  background: transparent;
+  color: var(--cui-secondary-color);
 
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: var(--cui-tertiary-bg);
+    color: var(--cui-body-color);
+  }
+}
 
+.assistant-act-do.btn {
+  --act-btn: var(--kanri-blue);
+  border: 1px solid color-mix(in srgb, var(--act-btn) 38%, var(--cui-body-bg));
+  background: color-mix(in srgb, var(--act-btn) 15%, var(--cui-body-bg));
+  color: color-mix(in srgb, var(--act-btn) 62%, var(--cui-body-color));
 
+  &:hover:not(:disabled),
+  &:focus-visible,
+  &:active {
+    border-color: color-mix(in srgb, var(--act-btn) 38%, var(--cui-body-bg));
+    background: color-mix(in srgb, var(--act-btn) 25%, var(--cui-body-bg));
+    color: color-mix(in srgb, var(--act-btn) 62%, var(--cui-body-color));
+  }
 
+  &:disabled {
+    border-color: color-mix(in srgb, var(--act-btn) 38%, var(--cui-body-bg));
+    background: color-mix(in srgb, var(--act-btn) 15%, var(--cui-body-bg));
+    color: color-mix(in srgb, var(--act-btn) 62%, var(--cui-body-color));
+    opacity: 0.5;
+  }
 
+  &.is-approve {
+    --act-btn: var(--cui-success);
+  }
 
+  &.is-decline {
+    --act-btn: var(--cui-danger);
+  }
 
+  &.is-cancel {
+    --act-btn: #f97316;
+  }
 
+  &.is-send {
+    --act-btn: #eab308;
+  }
+}
+
+// Pantalla extendida: los botones son íconos redondos a la derecha de la tarjeta (la palabra queda en el tooltip)
+.assistant-xp .assistant-act-wrap {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  width: auto;
+
+  > .assistant-act {
+    width: 520px;
+    max-width: calc(100% - 52px);
+  }
+
+  .assistant-act-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .btn {
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .assistant-act-text {
+      display: none;
+    }
+
+    .assistant-act-ico {
+      display: block;
+    }
+  }
+}
 
 .assistant-tr-open {
   --tr-accent: #24247f;
@@ -2837,10 +2974,6 @@
   font-weight: 600;
 }
 
-
-
-
-
 .assistant-composer .assistant-composer-row .assistant-send.is-stop {
   background: #7b8190;
   color: #fff;
@@ -2875,14 +3008,10 @@
   }
 }
 
-
-
 .assistant-tt-scroll {
   max-height: min(62vh, 560px);
   overflow: auto;
 }
-
-
 
 .assistant-preview-loading.assistant-tt-loading {
   height: 50vh;

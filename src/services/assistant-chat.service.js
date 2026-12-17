@@ -16,29 +16,54 @@ const failureMessage = (error) =>
   error.response?.data?.message ??
   'No pude obtener la respuesta en este momento.'
 
-const toFlow = (clarification) => ({
-  intro: clarification.intro,
-  template: `Respondo tus preguntas:\n${clarification.questions
-    .map((question, index) => `- ${question.question} {q${index}}`)
-    .join('\n')}`,
-  variants: [],
-  steps: clarification.questions.map((question, index) => ({
-    key: `q${index}`,
-    type: 'choice',
-    chip: question.chip,
-    label: question.chip,
-    question: question.question,
-    multiple: question.multiple,
-    default: question.multiple ? [String(question.default)] : String(question.default),
-    options: question.options.map((option, position) => ({
-      value: String(position),
-      label: option.label,
-      text: option.label,
-      description: option.description ?? undefined,
-      recommended: position === question.default,
+const lines = (items) =>
+  `Respondo tus preguntas:\n${items.map(({ question, index }) => `- ${question.question} {q${index}}`).join('\n')}`
+
+const toFlow = (clarification) => {
+  const items = clarification.questions.map((question, index) => ({ question, index }))
+  const conditional = items.find(({ question }) => question.only_if)
+
+  return {
+    intro: clarification.intro,
+    template: lines(items),
+    // Una pregunta que solo sale si se eligió cierta opción: sin esa opción, su línea no va en lo que se responde
+    variants: conditional
+      ? [
+          {
+            if: {
+              key: `q${conditional.question.only_if.question}`,
+              not: String(conditional.question.only_if.option),
+            },
+            template: lines(items.filter((item) => !item.question.only_if)),
+          },
+        ]
+      : [],
+    steps: clarification.questions.map((question, index) => ({
+      key: `q${index}`,
+      ...(question.only_if
+        ? {
+            visible_if: {
+              key: `q${question.only_if.question}`,
+              value: String(question.only_if.option),
+            },
+          }
+        : {}),
+      type: 'choice',
+      chip: question.chip,
+      label: question.chip,
+      question: question.question,
+      multiple: question.multiple,
+      default: question.multiple ? [String(question.default)] : String(question.default),
+      options: question.options.map((option, position) => ({
+        value: String(position),
+        label: option.label,
+        text: option.label,
+        description: option.description ?? undefined,
+        recommended: position === question.default,
+      })),
     })),
-  })),
-})
+  }
+}
 
 const toQuestions = (clarification, base) => ({
   ...base,
