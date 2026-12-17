@@ -49,6 +49,7 @@ const Users = () => {
 
   const changeView = (newView) => {
     setErrors({})
+    setLoading(true)
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
   }

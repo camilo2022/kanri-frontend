@@ -604,11 +604,15 @@ const TableCurveSpecifications = ({
         <CModalBody className="px-4 py-1">
           <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-code"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Referencia
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-code"
                 type="text"
                 name="code"
                 value={formData.code}
@@ -667,11 +671,15 @@ const TableCurveSpecifications = ({
               </CFormFeedback>
             </CCol>
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-group"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Grupo
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-group"
                 type="text"
                 name="group"
                 value={

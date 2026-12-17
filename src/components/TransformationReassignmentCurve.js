@@ -527,11 +527,15 @@ const TransformationReassignmentCurve = ({
         <CModalBody className="px-3 px-md-4 py-1">
           <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-code"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Referencia
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-code"
                 type="text"
                 name="code"
                 value={formDataStara.code}
@@ -594,11 +598,15 @@ const TransformationReassignmentCurve = ({
               </CFormFeedback>
             </CCol>
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-group"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Grupo
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-group"
                 type="text"
                 name="group"
                 value={
@@ -630,11 +638,15 @@ const TransformationReassignmentCurve = ({
               </CFormFeedback>
             </CCol>
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-category_id"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Categoria
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-category_id"
                 type="text"
                 name="category_id"
                 value={formData.category ? formData.category : ''}

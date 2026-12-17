@@ -37,11 +37,12 @@ const VARIANTS = {
   success: (title, html) => listOptions('btn-success', title, html),
 }
 
-export const confirmAction = async ({ variant = 'save', title, html, confirmText }) => {
+export const confirmAction = async ({ variant = 'save', title, html, confirmText, cancelText }) => {
   const result = await Swal.fire({
     ...VARIANTS[variant](title, html),
     showCancelButton: true,
     confirmButtonText: confirmText,
+    ...(cancelText && { cancelButtonText: cancelText }),
   })
 
   if (!result.isConfirmed) {
@@ -49,4 +50,21 @@ export const confirmAction = async ({ variant = 'save', title, html, confirmText
   }
 
   return result.isConfirmed
+}
+
+export const confirmLeave = async (hasChanges, onLeave) => {
+  if (!hasChanges) {
+    onLeave()
+    return
+  }
+
+  const confirmed = await confirmAction({
+    variant: 'danger',
+    title: 'Cambios sin guardar',
+    html: 'Si sales ahora, perderás lo que has escrito.',
+    confirmText: 'Sí, salir',
+    cancelText: 'No, seguir aquí',
+  })
+
+  if (confirmed) onLeave()
 }

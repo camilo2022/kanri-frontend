@@ -7,7 +7,10 @@ const AuditTimelineButton = ({ permission, disabled, onClick }) => {
   const user = useSelector((state) => state.user)
 
   return (
-    <AppTooltip content="Ver historial de cambios" placement="top">
+    <AppTooltip
+      content={disabled ? 'Sin cambios registrados' : 'Ver historial de cambios'}
+      placement="top"
+    >
       <button
         type="button"
         className="action-btn timeline-btn"

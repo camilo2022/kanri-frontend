@@ -161,11 +161,12 @@ const Create = ({ onChangeView, onSubmit, errors, roles }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -314,9 +315,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles }) => {
             <CFormCheck
               name="has_submodules"
               label={
-                <span className="font-montserrat">
-                  Selecciona si el módulo agrupa submódulos
-                </span>
+                <span className="font-montserrat">Selecciona si el módulo agrupa submódulos</span>
               }
               checked={formData.has_submodules}
               onChange={(e) =>
@@ -342,12 +341,16 @@ const Create = ({ onChangeView, onSubmit, errors, roles }) => {
         {!formData.has_submodules && (
           <>
             <CCol md={4}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-url"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <Link size={15} />
                 URL
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-url"
                 type="text"
                 name="url"
                 value={formData.url}
@@ -382,12 +385,16 @@ const Create = ({ onChangeView, onSubmit, errors, roles }) => {
               </CFormFeedback>
             </CCol>
             <CCol md={8}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-permission_id"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <CirclePile size={15} />
                 Permiso Asociado
                 <span className="required-mark">*</span>
               </CFormLabel>
               <Select
+                inputId="field-permission_id"
                 noOptionsMessage={noOptions('permisos')}
                 name="permission_id"
                 placeholder="Seleccione un permiso"

@@ -37,6 +37,7 @@ import { cilContrast, cilMenu, cilMoon, cilSun } from '@coreui/icons'
 import { AppBreadcrumb } from './index'
 import { AppHeaderDropdown } from './header/index'
 import NotificationBell from './NotificationBell'
+import AssistantHeaderButton from './assistant/AssistantHeaderButton'
 
 /**
  * AppHeader functional component
@@ -77,6 +78,7 @@ const AppHeader = () => {
         >
           <CIcon icon={cilMenu} size="lg" />
         </CHeaderToggler>
+        <AssistantHeaderButton />
         <CHeaderNav className="ms-auto">
           <NotificationBell />
         </CHeaderNav>

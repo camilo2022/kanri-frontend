@@ -46,6 +46,7 @@ const Rules = () => {
     setTimeline({ audits: [], pagination: null })
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
+    setLoading(true)
     setView(newView)
   }
 

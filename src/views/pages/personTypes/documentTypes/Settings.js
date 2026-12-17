@@ -410,10 +410,14 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                 />
               </CCol>
               <CCol md={8}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-email"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Descripción
                 </CFormLabel>
                 <CFormInput
+                  id="field-email"
                   type="text"
                   name="email"
                   value={document_type?.description || ''}
@@ -644,10 +648,15 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                   registros por página
                 </div>
                 <CPagination size="sm" aria-label="Navegación de páginas">
-                  <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
+                  <CPaginationItem
+                    aria-label="Primera página"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage(1)}
+                  >
                     <ChevronsLeft size={14} />
                   </CPaginationItem>
                   <CPaginationItem
+                    aria-label="Página anterior"
                     disabled={currentPage === 1}
                     onClick={() => {
                       setPage(currentPage - 1)
@@ -661,6 +670,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                     <CPaginationItem
                       className="cursor-pointer"
                       key={p}
+                      aria-label={`Página ${p}`}
                       active={p === currentPage}
                       onClick={() => {
                         setPage(p)
@@ -672,6 +682,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                   ))}
                   {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
                   <CPaginationItem
+                    aria-label="Página siguiente"
                     disabled={currentPage === totalPages}
                     onClick={() => {
                       setPage(currentPage + 1)
@@ -681,6 +692,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                     <ChevronRight size={14} />
                   </CPaginationItem>
                   <CPaginationItem
+                    aria-label="Última página"
                     disabled={currentPage === totalPages}
                     onClick={() => setPage(totalPages)}
                   >

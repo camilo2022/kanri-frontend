@@ -839,8 +839,11 @@ const InformationProductionOrder = ({
             </CCol>
             <CCol md={8}>
               <div className="d-flex flex-column gap-2">
-                <CFormLabel className="font-inter mb-0">Observación</CFormLabel>
+                <CFormLabel htmlFor="field-observation" className="font-inter mb-0">
+                  Observación
+                </CFormLabel>
                 <CFormTextarea
+                  id="field-observation"
                   ref={(el) => (inputRefs.current.observation = el)}
                   name="observation"
                   value={

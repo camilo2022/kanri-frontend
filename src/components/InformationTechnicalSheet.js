@@ -1336,8 +1336,11 @@ const InformationTechnicalSheet = ({
             </CCol>
             <CCol md={6}>
               <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
-                <CFormLabel className="font-inter mb-0">Observación</CFormLabel>
+                <CFormLabel htmlFor="field-observation" className="font-inter mb-0">
+                  Observación
+                </CFormLabel>
                 <CFormTextarea
+                  id="field-observation"
                   ref={(el) => (inputRefs.current.observation = el)}
                   name="observation"
                   value={
@@ -1373,8 +1376,11 @@ const InformationTechnicalSheet = ({
             </CCol>
             <CCol md={6}>
               <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
-                <CFormLabel className="font-inter mb-0">Descripción</CFormLabel>
+                <CFormLabel htmlFor="field-description" className="font-inter mb-0">
+                  Descripción
+                </CFormLabel>
                 <CFormTextarea
+                  id="field-description"
                   ref={(el) => (inputRefs.current.description = el)}
                   name="description"
                   value={

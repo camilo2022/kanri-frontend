@@ -17,13 +17,14 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Download,
+  FileSpreadsheet,
   Info,
   RotateCcw,
   Search,
   SearchX,
   TableProperties,
 } from 'lucide-react'
+import AppTooltip from '@/components/AppTooltip'
 import SortArrows from '@/components/SortArrows'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import downloadExcel from '@/utils/downloadExcel'
@@ -171,16 +172,18 @@ const GridTable = ({ columns, groups, rows, merge, sort, onSort, scrollable }) =
   )
 }
 
-const ExcelButton = ({ exporting, disabled, onClick }) => (
-  <CButton
-    variant="outline"
-    className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action ms-auto"
-    disabled={disabled}
-    onClick={onClick}
-  >
-    {exporting ? <CSpinner size="sm" /> : <Download size={16} />}
-    Descargar Excel
-  </CButton>
+const ExcelButton = ({ exporting, disabled, onClick, large = false }) => (
+  <AppTooltip content="Descargar Excel" placement="bottom">
+    <button
+      type="button"
+      className={`assistant-excel${large ? ' is-large' : ''}`}
+      aria-label="Descargar Excel"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {exporting ? <CSpinner size="sm" /> : <FileSpreadsheet size={large ? 20 : 14} />}
+    </button>
+  </AppTooltip>
 )
 
 const Pager = ({ page, pages, perPage, total, onPage, onPerPage }) => {
@@ -207,10 +210,18 @@ const Pager = ({ page, pages, perPage, total, onPage, onPerPage }) => {
       <div className="d-flex align-items-center flex-wrap gap-3 ms-auto">
         <small className="text-muted font-inter">{rangeLabel(page, perPage, total)}</small>
         <CPagination size="sm" aria-label="Navegación de páginas">
-          <CPaginationItem disabled={page === 1} onClick={() => onPage(1)}>
+          <CPaginationItem
+            aria-label="Primera página"
+            disabled={page === 1}
+            onClick={() => onPage(1)}
+          >
             <ChevronsLeft size={14} />
           </CPaginationItem>
-          <CPaginationItem disabled={page === 1} onClick={() => onPage(page - 1)}>
+          <CPaginationItem
+            aria-label="Página anterior"
+            disabled={page === 1}
+            onClick={() => onPage(page - 1)}
+          >
             <ChevronLeft size={14} />
           </CPaginationItem>
           {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
@@ -218,6 +229,7 @@ const Pager = ({ page, pages, perPage, total, onPage, onPerPage }) => {
             <CPaginationItem
               className="cursor-pointer"
               key={number}
+              aria-label={`Página ${number}`}
               active={number === page}
               onClick={() => onPage(number)}
             >
@@ -225,10 +237,18 @@ const Pager = ({ page, pages, perPage, total, onPage, onPerPage }) => {
             </CPaginationItem>
           ))}
           {end < pages && <CPaginationItem disabled>...</CPaginationItem>}
-          <CPaginationItem disabled={page === pages} onClick={() => onPage(page + 1)}>
+          <CPaginationItem
+            aria-label="Página siguiente"
+            disabled={page === pages}
+            onClick={() => onPage(page + 1)}
+          >
             <ChevronRight size={14} />
           </CPaginationItem>
-          <CPaginationItem disabled={page === pages} onClick={() => onPage(pages)}>
+          <CPaginationItem
+            aria-label="Última página"
+            disabled={page === pages}
+            onClick={() => onPage(pages)}
+          >
             <ChevronsRight size={14} />
           </CPaginationItem>
         </CPagination>
@@ -295,35 +315,56 @@ const TableView = ({ title, data, compact = false }) => {
     }
   }
 
-  return (
-    <div className={compact ? undefined : 'assistant-table-view'}>
-      {compact ? (
-        <div className="assistant-table-tools is-compact">
-          <ExcelButton
-            exporting={exporting}
-            disabled={exporting || !rows.length}
-            onClick={exportExcel}
-          />
-        </div>
-      ) : (
-        <div className="assistant-table-tools">
-          <div className="list-header-search assistant-table-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar en la tabla"
-              aria-label="Buscar en la tabla"
-              value={search}
-              onChange={(event) => onSearch(event.target.value)}
-            />
+  if (compact) {
+    return (
+      <div className="assistant-table-line">
+        <div className="assistant-table-card is-inline">
+          <div className="assistant-table-head">
+            <strong>{title}</strong>
           </div>
-          <ExcelButton
-            exporting={exporting}
-            disabled={exporting || !rows.length}
-            onClick={exportExcel}
+          <Notices data={data} />
+          {rows.length ? (
+            <GridTable
+              columns={data.columns}
+              groups={data.groups}
+              rows={visible}
+              merge={merge}
+              sort={sort}
+              onSort={onSort}
+            />
+          ) : (
+            <NoMatches />
+          )}
+        </div>
+        <ExcelButton
+          exporting={exporting}
+          disabled={exporting || !rows.length}
+          onClick={exportExcel}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="assistant-table-view">
+      <div className="assistant-table-tools">
+        <div className="list-header-search assistant-table-search">
+          <Search size={15} className="list-header-search-icon" />
+          <CFormInput
+            className="font-inter"
+            placeholder="Buscar en la tabla"
+            aria-label="Buscar en la tabla"
+            value={search}
+            onChange={(event) => onSearch(event.target.value)}
           />
         </div>
-      )}
+        <ExcelButton
+          large
+          exporting={exporting}
+          disabled={exporting || !rows.length}
+          onClick={exportExcel}
+        />
+      </div>
       {rows.length ? (
         <>
           <GridTable
@@ -333,21 +374,19 @@ const TableView = ({ title, data, compact = false }) => {
             merge={merge}
             sort={sort}
             onSort={onSort}
-            scrollable={!compact}
+            scrollable
           />
-          {!compact && (
-            <Pager
-              page={current}
-              pages={pages}
-              perPage={perPage}
-              total={rows.length}
-              onPage={setPage}
-              onPerPage={(value) => {
-                setPerPage(value)
-                setPage(1)
-              }}
-            />
-          )}
+          <Pager
+            page={current}
+            pages={pages}
+            perPage={perPage}
+            total={rows.length}
+            onPage={setPage}
+            onPerPage={(value) => {
+              setPerPage(value)
+              setPage(1)
+            }}
+          />
         </>
       ) : (
         <NoMatches />
@@ -427,19 +466,15 @@ const Loading = ({ size = 150 }) => (
 const InlineTable = ({ messageId, table, onRetry }) => {
   const { data, error } = useTableData(messageId, table.index, true)
 
+  if (data) return <TableView title={table.title} data={data} compact />
+
   return (
     <div className={`assistant-table-card is-inline${error ? ' is-error' : ''}`}>
       <div className="assistant-table-head">
         <strong>{table.title}</strong>
       </div>
-      {!data && !error && <Loading size={90} />}
+      {!error && <Loading size={90} />}
       {error && <LoadError error={error} onRetry={onRetry} />}
-      {data && (
-        <>
-          <Notices data={data} />
-          <TableView title={table.title} data={data} compact />
-        </>
-      )}
     </div>
   )
 }

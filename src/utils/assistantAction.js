@@ -85,6 +85,9 @@ export const doneTone = (action) => {
   if (action.status === 'confirmed') {
     if (action.kind === 'approve') return 'ok'
     if (action.kind === 'send') return 'sent'
+    if (action.kind === 'create') return 'created'
+    if (action.kind === 'update') return 'updated'
+    if (action.kind === 'deactivate') return 'deactivated'
     return action.kind === 'cancel' ? 'cancelled' : 'rejected'
   }
   if (action.status === 'cancelled') return 'cancelled'
@@ -97,6 +100,9 @@ const DONE_TITLES = {
   decline: 'Traslado rechazado',
   cancel: 'Traslado cancelado',
   send: 'Traslado realizado',
+  create: 'Turno creado',
+  update: 'Turno ajustado',
+  deactivate: 'Turno desactivado',
   schedule: 'Lotes programados',
 }
 
@@ -112,6 +118,7 @@ export const doneDetail = (action) => {
   const units = Number(action.units)
   return [
     action.target ? action.reference + ' → ' + action.target : action.reference,
+    action.detail ?? null,
     action.from && action.to ? `${action.from} → ${action.to}` : null,
     Number.isFinite(units) && action.units !== undefined && action.units !== null
       ? `${units.toLocaleString('es-CO')} ${units === 1 ? 'unidad' : 'unidades'}`

@@ -173,11 +173,15 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
           <CCol md={12}>
             <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={6}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-name"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} />
                   Nombre
                 </CFormLabel>
                 <CFormInput
+                  id="field-name"
                   type="text"
                   name="name"
                   value={role?.name || ''}
@@ -186,11 +190,15 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                 />
               </CCol>
               <CCol md={6}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-title"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} />
                   Título
                 </CFormLabel>
                 <CFormInput
+                  id="field-title"
                   type="text"
                   name="title"
                   value={role?.title || ''}
@@ -199,11 +207,15 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                 />
               </CCol>
               <CCol md={12}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-description"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} />
                   Descripción
                 </CFormLabel>
                 <CFormInput
+                  id="field-description"
                   type="text"
                   name="description"
                   value={role?.description || ''}
@@ -335,12 +347,14 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                         )}
                       <CPagination size="sm" aria-label="Navegación de páginas">
                         <CPaginationItem
+                          aria-label="Primera página"
                           disabled={currentPage === 1}
                           onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
                         >
                           <ChevronsLeft size={14} />
                         </CPaginationItem>
                         <CPaginationItem
+                          aria-label="Página anterior"
                           disabled={currentPage === 1}
                           onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
                         >
@@ -351,6 +365,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                           <CPaginationItem
                             className="cursor-pointer"
                             key={p}
+                            aria-label={`Página ${p}`}
                             active={p === currentPage}
                             onClick={() => setParams((prev) => ({ ...prev, page: p }))}
                           >
@@ -359,12 +374,14 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                         ))}
                         {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
                         <CPaginationItem
+                          aria-label="Página siguiente"
                           disabled={currentPage === totalPages}
                           onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
                         >
                           <ChevronRight size={14} />
                         </CPaginationItem>
                         <CPaginationItem
+                          aria-label="Última página"
                           disabled={currentPage === totalPages}
                           onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
                         >

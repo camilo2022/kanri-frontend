@@ -5,7 +5,10 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Pencil,
+  Plus,
   ShieldCheck,
+  Trash2,
   TriangleAlert,
   Undo2,
   X,
@@ -37,8 +40,16 @@ const STATES = {
   error: { icon: XCircle, label: 'No se pudo' },
 }
 
-// El ícono de cada acción: aprobar, rechazar, cancelar y el movimiento de trasladar
-const ACTION_ICONS = { approve: Check, decline: X, cancel: Ban, send: ArrowRightLeft }
+// El ícono de cada acción: aprobar, rechazar, cancelar, el movimiento de trasladar y, en turnos, crear, ajustar y desactivar (los de la pantalla)
+const ACTION_ICONS = {
+  approve: Check,
+  decline: X,
+  cancel: Ban,
+  send: ArrowRightLeft,
+  create: Plus,
+  update: Pencil,
+  deactivate: Trash2,
+}
 
 // La palabra del botón es solo la acción (sin «traslado»), también en tarjetas guardadas con el texto anterior
 const ACTION_LABELS = {
@@ -46,6 +57,9 @@ const ACTION_LABELS = {
   decline: 'Rechazar',
   cancel: 'Cancelar',
   send: 'Trasladar',
+  create: 'Crear',
+  update: 'Ajustar',
+  deactivate: 'Desactivar',
 }
 
 const AssistantActionCard = ({ action, onResolve }) => {
@@ -113,8 +127,10 @@ const AssistantActionCard = ({ action, onResolve }) => {
           <div>
             <strong>{action.title}</strong>
             <small>
-              {action.reference} · {action.from} → {action.to}
+              {action.reference}
+              {action.from && action.to ? ` · ${action.from} → ${action.to}` : ''}
             </small>
+            {action.detail && <small>{action.detail}</small>}
             {action.target && <small>Pasa a la referencia {action.target}</small>}
           </div>
         </div>

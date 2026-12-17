@@ -147,11 +147,12 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -176,11 +177,15 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-description"
             type="text"
             name="description"
             value={formData.description}

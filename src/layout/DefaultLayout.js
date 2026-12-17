@@ -30,7 +30,6 @@ import { Toast } from '@/components/Toast'
 import routes from '../routes'
 import { hasPermission } from '@/utils/permissions'
 import { AssistantProvider } from '@/components/assistant/AssistantContext'
-import AssistantFab from '@/components/assistant/AssistantFab'
 import AssistantPanel from '@/components/assistant/AssistantPanel'
 
 const FREE_ROUTES = ['/dashboard', '/profile']
@@ -128,7 +127,6 @@ const DefaultLayout = () => {
           {!kiosk && <AppFooter />}
         </div>
         <FloatingScrollbar />
-        {canChat && <AssistantFab />}
         {canChat && <AssistantPanel />}
       </div>
       {saving && <div className="saving-overlay" />}

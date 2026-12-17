@@ -55,6 +55,7 @@ const Products = () => {
   const changeView = (newView) => {
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
+    setLoading(true)
     setView(newView)
   }
 

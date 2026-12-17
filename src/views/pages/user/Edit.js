@@ -28,6 +28,7 @@ import {
 import { Toast } from '@/components/Toast'
 import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 
@@ -60,6 +61,13 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfir, setShowPasswordConfir] = useState(false)
+
+  const hasChanges =
+    Object.keys(
+      changedFields({ employee_id: formData.employee_id }, { employee_id: user?.employee?.id }),
+    ).length > 0 ||
+    formData.password !== '' ||
+    formData.password_confirmation !== ''
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -148,11 +156,15 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={12}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-employee_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <UserRound size={15} /> Empleado
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-employee_id"
             type="text"
             name="employee_id"
             placeholder={
@@ -296,7 +308,11 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mb-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Usuarios', id: null }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -14,6 +14,8 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import { useSelector } from 'react-redux'
 
 const Create = ({ onChangeView, onSubmit, errors }) => {
@@ -32,6 +34,8 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     title: '',
     description: '',
   })
+
+  const hasChanges = useFormChanges(formData)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -92,11 +96,12 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -121,11 +126,12 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-title" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Título
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-title"
             type="text"
             name="title"
             value={formData.title}
@@ -185,9 +191,9 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mb-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Roles' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () => onChangeView({ name: 'list', title: 'Listar Roles' }))
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

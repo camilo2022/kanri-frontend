@@ -249,6 +249,15 @@
   .border-light {
     border-color: var(--cui-border-color) !important;
   }
+  // Bordes de botones "Agregar" y campos: el mismo lavanda de la letra del botón, para que se vean sobre el fondo oscuro.
+  .btn-primary-dark {
+    border-color: var(--kanri-navy-text);
+  }
+  .form-control:not(.is-invalid):not(.is-valid):not(:hover):not(:focus),
+  .form-select:not(.is-invalid):not(.is-valid):not(:hover):not(:focus),
+  .list-header-search .form-control:not(:focus) {
+    border-color: var(--kanri-navy-text);
+  }
 }
 
 // Utilidades de texto y color basadas en los tokens
@@ -964,7 +973,9 @@ body {
   color: #fff;
   font-size: 13px;
   font-weight: 600;
-  text-transform: capitalize;
+}
+.audit-timeline-day span::first-letter {
+  text-transform: uppercase;
 }
 .audit-timeline-item {
   position: relative;
@@ -9407,6 +9418,11 @@ div[data-value]:has(> input[id^='react-select-'])::after {
 
 .header-toggler {
   margin-inline-start: -14px;
+}
+
+// El tooltip envuelve la campana en un span en línea: dejaba un hueco bajo el ícono y lo subía respecto a las rayitas
+.header .nav-item > .app-tooltip {
+  display: flex;
 }
 
 // Nombre y correo dentro del menú del usuario (solo se muestra en celular)

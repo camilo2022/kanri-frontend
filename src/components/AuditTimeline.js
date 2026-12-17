@@ -5,6 +5,7 @@ import utc from 'dayjs/plugin/utc'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
   ArrowLeftCircle,
+  FolderOpen,
   Hash,
   Link2,
   Pencil,
@@ -19,10 +20,15 @@ import { ChangeTable, hasChanges, parseDevice } from './AuditChanges'
 dayjs.extend(utc)
 
 const EVENTS = {
-  created: { label: 'Creó', icon: Plus, className: 'audit-timeline-created' },
-  updated: { label: 'Editó', icon: Pencil, className: 'audit-timeline-updated' },
-  deleted: { label: 'Eliminó', icon: Trash2, className: 'audit-timeline-deleted' },
-  restored: { label: 'Restauró', icon: RotateCcw, className: 'audit-timeline-restored' },
+  created: { label: 'Creó', icon: Plus, className: 'audit-timeline-created', ofRecord: true },
+  updated: { label: 'Editó', icon: Pencil, className: 'audit-timeline-updated', ofRecord: true },
+  deleted: { label: 'Eliminó', icon: Trash2, className: 'audit-timeline-deleted', ofRecord: true },
+  restored: {
+    label: 'Restauró',
+    icon: RotateCcw,
+    className: 'audit-timeline-restored',
+    ofRecord: true,
+  },
   attach: { label: 'Asignó', icon: Link2, className: 'audit-timeline-attach' },
   detach: { label: 'Quitó', icon: Unlink, className: 'audit-timeline-detach' },
   sync: { label: 'Sincronizó', icon: RefreshCw, className: 'audit-timeline-sync' },
@@ -55,7 +61,7 @@ const timeLabel = (date) => {
 
 const routeOf = (url) => (url ? url.replace(/^https?:\/\/[^/]+/, '') : null)
 
-const Item = ({ audit }) => {
+const Item = ({ audit, showRecord }) => {
   const event = EVENTS[audit.event] || EVENTS.updated
   const origin = ORIGINS[audit.origin]
   const Icon = event.icon
@@ -69,7 +75,8 @@ const Item = ({ audit }) => {
         <div className="audit-timeline-header">
           <span>
             <strong>{audit.user}</strong> {event.label.toLowerCase()}
-            {audit.record && (
+            {event.ofRecord && !showRecord && ' el registro'}
+            {showRecord && audit.record && (
               <>
                 {' · '}
                 <strong>{audit.record}</strong>
@@ -110,7 +117,7 @@ const Item = ({ audit }) => {
   )
 }
 
-const Days = ({ audits }) => {
+const Days = ({ audits, showRecord }) => {
   const days = []
   audits.forEach((audit) => {
     const key = dayjs.utc(audit.created_at).format('YYYY-MM-DD')
@@ -127,7 +134,7 @@ const Days = ({ audits }) => {
             <span>{day.label}</span>
           </div>
           {day.items.map((audit) => (
-            <Item key={audit.id} audit={audit} />
+            <Item key={audit.id} audit={audit} showRecord={showRecord} />
           ))}
         </section>
       ))}
@@ -139,6 +146,7 @@ const Days = ({ audits }) => {
 const AuditTimeline = ({ timeline, loading, errors, fetchTimeline, onBack }) => {
   const { audits, pagination } = timeline
   const hasMore = pagination && pagination.current_page < pagination.total_pages
+  const records = [...new Set(audits.map((audit) => audit.record).filter(Boolean))]
 
   useEffect(() => {
     fetchTimeline(1)
@@ -149,7 +157,15 @@ const AuditTimeline = ({ timeline, loading, errors, fetchTimeline, onBack }) => 
       <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Historial de cambios</span>
+          <div className="font-montserrat d-flex flex-column lh-1">
+            <span className="fw-bold fs-5 font-montserrat">Historial de cambios</span>
+            {records.length === 1 && (
+              <span className="list-parent-label">
+                <FolderOpen size={13} />
+                Registro: <strong>{records[0]}</strong>
+              </span>
+            )}
+          </div>
         </div>
         <CButton
           className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve"
@@ -164,7 +180,7 @@ const AuditTimeline = ({ timeline, loading, errors, fetchTimeline, onBack }) => 
           Este registro no tiene cambios guardados.
         </p>
       )}
-      {audits.length > 0 && <Days audits={audits} />}
+      {audits.length > 0 && <Days audits={audits} showRecord={records.length > 1} />}
       {loading && (
         <div className="text-center py-3">
           <CSpinner color="primary" />

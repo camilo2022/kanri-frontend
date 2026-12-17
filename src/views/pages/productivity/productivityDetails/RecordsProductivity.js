@@ -139,10 +139,15 @@ const RecordsProductivity = ({
               registros por página
             </div>
             <CPagination size="sm" aria-label="Navegación de páginas" className="mb-0">
-              <CPaginationItem disabled={currentPage === 1} onClick={() => setPage(1)}>
+              <CPaginationItem
+                aria-label="Primera página"
+                disabled={currentPage === 1}
+                onClick={() => setPage(1)}
+              >
                 <ChevronsLeft size={14} />
               </CPaginationItem>
               <CPaginationItem
+                aria-label="Página anterior"
                 disabled={currentPage === 1}
                 onClick={() => setPage(currentPage - 1)}
               >
@@ -153,6 +158,7 @@ const RecordsProductivity = ({
                 <CPaginationItem
                   className="cursor-pointer"
                   key={item}
+                  aria-label={`Página ${item}`}
                   active={item === currentPage}
                   onClick={() => setPage(item)}
                 >
@@ -161,12 +167,14 @@ const RecordsProductivity = ({
               ))}
               {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
               <CPaginationItem
+                aria-label="Página siguiente"
                 disabled={currentPage === totalPages}
                 onClick={() => setPage(currentPage + 1)}
               >
                 <ChevronRight size={14} />
               </CPaginationItem>
               <CPaginationItem
+                aria-label="Última página"
                 disabled={currentPage === totalPages}
                 onClick={() => setPage(totalPages)}
               >

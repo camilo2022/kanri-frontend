@@ -101,10 +101,14 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
           <CCol md={12}>
             <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={8}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-name"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <UserRound size={15} /> Información
                 </CFormLabel>
                 <CFormInput
+                  id="field-name"
                   type="text"
                   name="name"
                   value={`${user?.employee?.person?.names || ''} ${user?.employee?.person?.last_names || ''} | ${user?.employee?.person?.document || 'N/A'} | ${user?.employee?.position?.name || 'N/A'}`}
@@ -113,10 +117,14 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                 />
               </CCol>
               <CCol md={4}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-username"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <AtSign size={15} /> Usuario
                 </CFormLabel>
                 <CFormInput
+                  id="field-username"
                   type="text"
                   name="username"
                   value={user?.username ? `@${user.username}` : ''}

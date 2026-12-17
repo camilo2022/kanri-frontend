@@ -456,11 +456,12 @@ const Edit = ({
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -485,11 +486,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-description"
             type="text"
             name="description"
             value={formData.description}
@@ -516,11 +521,12 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-code" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Código
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-code"
             type="text"
             name="code"
             value={formData.settings?.code}
@@ -553,11 +559,15 @@ const Edit = ({
               </div>
               <div className="row g-3">
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-names"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <UserRound size={15} /> Nombres
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-names"
                     type="text"
                     name="names"
                     value={formData.person?.names}
@@ -586,11 +596,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-last_names"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <UserRound size={15} /> Apellidos
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-last_names"
                     type="text"
                     name="last_names"
                     value={formData.person?.last_names}
@@ -619,10 +633,14 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-email"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Mail size={15} /> Correo
                   </CFormLabel>
                   <CFormInput
+                    id="field-email"
                     type="text"
                     name="email"
                     value={formData.person?.email ?? ''}
@@ -651,11 +669,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-person_type_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <UserRound size={15} /> Tipo de Persona
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-person_type_id"
                     noOptionsMessage={noOptions('tipos de persona')}
                     name="person_type_id"
                     value={
@@ -720,11 +742,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-document_type_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <IdCard size={15} /> T. de Documento
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-document_type_id"
                     noOptionsMessage={noOptions('tipos de documento')}
                     name="document_type_id"
                     value={
@@ -791,11 +817,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-document"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <IdCard size={15} /> N° de Documento
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-document"
                     type="text"
                     name="document"
                     value={formData.person?.document}
@@ -824,11 +854,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={3} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-country_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Globe size={15} /> País
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-country_id"
                     noOptionsMessage={noOptions('países')}
                     name="country_id"
                     value={
@@ -885,10 +919,14 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={3} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-department_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Map size={15} /> Departamento
                   </CFormLabel>
                   <Select
+                    inputId="field-department_id"
                     noOptionsMessage={noOptions('departamentos')}
                     name="department_id"
                     value={
@@ -953,10 +991,14 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={3} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-city_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Building2 size={15} /> Ciudad
                   </CFormLabel>
                   <Select
+                    inputId="field-city_id"
                     noOptionsMessage={noOptions('ciudades')}
                     name="city_id"
                     value={
@@ -1017,10 +1059,14 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={3} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-neighborhood"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <MapPin size={15} /> Barrio
                   </CFormLabel>
                   <CFormInput
+                    id="field-neighborhood"
                     type="text"
                     name="neighborhood"
                     value={formData.person?.neighborhood ?? ''}
@@ -1052,11 +1098,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol sm={6} lg>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-address"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <MapPinHouse size={15} /> Dirección
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-address"
                     type="text"
                     name="address"
                     value={formData.person?.address}
@@ -1168,11 +1218,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol sm={6} lg>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-birth_date"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <UserRound size={15} /> F. de Nacimiento
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-birth_date"
                     type="date"
                     name="birth_date"
                     min={limits.min}
@@ -1203,11 +1257,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol sm={6} lg>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-blood_type_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Droplets size={15} /> Tipo de Sangre
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-blood_type_id"
                     noOptionsMessage={noOptions('tipos de sangre')}
                     name="blood_type_id"
                     value={
@@ -1269,11 +1327,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol sm={6} lg>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-gender_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <VenusAndMars size={15} /> Género
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-gender_id"
                     noOptionsMessage={noOptions('géneros')}
                     name="gender_id"
                     value={
@@ -1345,11 +1407,15 @@ const Edit = ({
               </div>
               <div className="row g-3">
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-bank_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <WalletCards size={15} /> Banco
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-bank_id"
                     noOptionsMessage={noOptions('bancos')}
                     name="bank_id"
                     value={
@@ -1417,11 +1483,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-account_type_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Banknote size={15} /> Tipo de Cuenta
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-account_type_id"
                     name="account_type_id"
                     value={
                       accountTypeOptions.find(
@@ -1492,11 +1562,15 @@ const Edit = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={4} sm={6}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-account_number"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <Banknote size={15} /> N° de Cuenta
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-account_number"
                     type="text"
                     name="account_number"
                     value={formData.account_bank?.account_number}

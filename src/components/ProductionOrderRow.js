@@ -2334,11 +2334,15 @@ const ProductionOrderRow = ({
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-code"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} /> Referencia
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-code"
                     type="text"
                     name="code"
                     value={formDataStara.code}
@@ -2373,11 +2377,15 @@ const ProductionOrderRow = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-trademark_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} /> Marca
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-trademark_id"
                     type="text"
                     name="trademark_id"
                     placeholder={trademarks ? '' : 'Cargando...'}
@@ -2405,12 +2413,16 @@ const ProductionOrderRow = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-group"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} />
                     Grupo
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-group"
                     type="text"
                     name="group"
                     placeholder={trademarks ? '' : 'Cargando...'}
@@ -2438,12 +2450,16 @@ const ProductionOrderRow = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-category_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} />
                     Categoria
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-category_id"
                     type="text"
                     name="category_id"
                     value={
@@ -2476,11 +2492,15 @@ const ProductionOrderRow = ({
                   </CFormFeedback>
                 </CCol>
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-subcategory_id"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} /> Subcategoría
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CFormInput
+                    id="field-subcategory_id"
                     type="text"
                     name="subcategory_id"
                     value={

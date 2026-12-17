@@ -278,11 +278,15 @@ const Edit = ({
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6} sm={12}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-person_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <UserRound size={15} /> Persona
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-person_id"
             noOptionsMessage={noOptions('personas')}
             name="person_id"
             value={
@@ -341,11 +345,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={3} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-start_date"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <CalendarRange size={15} /> Fecha Inicio de Contrato
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-start_date"
             type="date"
             name="start_date"
             value={formData.start_date}
@@ -370,10 +378,14 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={3} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-end_date"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <CalendarRange size={15} /> Fecha Fin de Contrato
           </CFormLabel>
           <CFormInput
+            id="field-end_date"
             type="date"
             name="end_date"
             disabled={!formData.start_date}
@@ -400,11 +412,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-area_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <MapPinHouse size={15} /> Área
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-area_id"
             noOptionsMessage={noOptions('áreas')}
             classNamePrefix="react-select"
             name="area_id"
@@ -466,11 +482,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-position_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Briefcase size={15} /> Cargo
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-position_id"
             noOptionsMessage={noOptions('cargos')}
             classNamePrefix="react-select"
             name="position_id"
@@ -537,10 +557,14 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-workstation_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Workflow size={15} /> Puesto de Trabajo
           </CFormLabel>
           <Select
+            inputId="field-workstation_id"
             noOptionsMessage={noOptions('puestos de trabajo')}
             classNamePrefix="react-select"
             name="workstation_id"
@@ -597,11 +621,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-risk_manager_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Hospital size={15} /> Administradora de Riesgos
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-risk_manager_id"
             noOptionsMessage={noOptions('administradoras de riesgos')}
             classNamePrefix="react-select"
             name="risk_manager_id"
@@ -677,11 +705,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4} sm={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-health_entity_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Hospital size={15} /> Entidad de Salud
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-health_entity_id"
             noOptionsMessage={noOptions('entidades de salud')}
             classNamePrefix="react-select"
             name="health_entity_id"
@@ -757,11 +789,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={6} sm={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-pension_fund_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <BanknoteArrowDown size={15} /> Fondo de Pensión
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-pension_fund_id"
             noOptionsMessage={noOptions('fondos de pensión')}
             classNamePrefix="react-select"
             name="pension_fund_id"
@@ -837,11 +873,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={6} sm={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-compensation_fund_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <BanknoteArrowDown size={15} /> Caja de Compensación
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-compensation_fund_id"
             noOptionsMessage={noOptions('cajas de compensación')}
             classNamePrefix="react-select"
             name="compensation_fund_id"

@@ -117,10 +117,18 @@ const ShiftPagination = ({ params, setParams, totalPages, loadedPage, busy }) =>
           aria-label="Navegación de páginas"
           className={`mb-0 font-poppins ${busy ? 'pagination-locked' : ''}`}
         >
-          <CPaginationItem disabled={currentPage === 1} onClick={() => go(1)}>
+          <CPaginationItem
+            aria-label="Primera página"
+            disabled={currentPage === 1}
+            onClick={() => go(1)}
+          >
             <ChevronsLeft size={14} />
           </CPaginationItem>
-          <CPaginationItem disabled={currentPage === 1} onClick={() => go(currentPage - 1)}>
+          <CPaginationItem
+            aria-label="Página anterior"
+            disabled={currentPage === 1}
+            onClick={() => go(currentPage - 1)}
+          >
             <ChevronLeft size={14} />
           </CPaginationItem>
           {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
@@ -128,6 +136,7 @@ const ShiftPagination = ({ params, setParams, totalPages, loadedPage, busy }) =>
             <CPaginationItem
               className="cursor-pointer"
               key={page}
+              aria-label={`Página ${page}`}
               active={page === currentPage}
               onClick={() => go(page)}
             >
@@ -136,12 +145,17 @@ const ShiftPagination = ({ params, setParams, totalPages, loadedPage, busy }) =>
           ))}
           {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
           <CPaginationItem
+            aria-label="Página siguiente"
             disabled={currentPage === totalPages}
             onClick={() => go(currentPage + 1)}
           >
             <ChevronRight size={14} />
           </CPaginationItem>
-          <CPaginationItem disabled={currentPage === totalPages} onClick={() => go(totalPages)}>
+          <CPaginationItem
+            aria-label="Última página"
+            disabled={currentPage === totalPages}
+            onClick={() => go(totalPages)}
+          >
             <ChevronsRight size={14} />
           </CPaginationItem>
         </CPagination>

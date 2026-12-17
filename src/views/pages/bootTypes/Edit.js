@@ -15,6 +15,7 @@ import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'luci
 import { Toast } from '@/components/Toast'
 import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 
@@ -43,6 +44,18 @@ const Edit = ({ boot_type, onChangeView, onSubmit, errors }) => {
       })
     }
   }, [boot_type])
+
+  const hasChanges =
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          settings: { code: formData.code },
+        },
+        boot_type,
+      ),
+    ).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -127,11 +140,12 @@ const Edit = ({ boot_type, onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -156,11 +170,15 @@ const Edit = ({ boot_type, onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-description"
             type="text"
             name="description"
             value={formData.description}
@@ -187,11 +205,12 @@ const Edit = ({ boot_type, onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-code" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Código
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-code"
             type="text"
             name="code"
             value={formData.code}
@@ -218,7 +237,11 @@ const Edit = ({ boot_type, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Tipos de Bota' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Tipos de Bota' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -22,6 +22,7 @@ import {
 import { Toast } from '@/components/Toast'
 import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 
@@ -48,6 +49,20 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
       })
     }
   }, [stop, stop_type])
+
+  const hasChanges =
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          settings: stop_type.settings.has_defined_time_range
+            ? { range_time: formData.range_time || false }
+            : {},
+        },
+        stop,
+      ),
+    ).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -133,11 +148,12 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={stop_type.settings.has_defined_time_range ? 4 : 6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -162,11 +178,15 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={stop_type.settings.has_defined_time_range ? 4 : 6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-description"
             type="text"
             name="description"
             value={formData.description}
@@ -194,11 +214,15 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
         </CCol>
         {stop_type.settings.has_defined_time_range && (
           <CCol md={4}>
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <CFormLabel
+              htmlFor="field-range_time"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
               <FileCheckCorner size={15} /> Rango de Tiempo (Minutos)
               <span className="required-mark">*</span>
             </CFormLabel>
             <CFormInput
+              id="field-range_time"
               type="number"
               name="range_time"
               value={formData.range_time}
@@ -220,7 +244,11 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Paradas' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Paradas' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

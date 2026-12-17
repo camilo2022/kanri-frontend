@@ -130,6 +130,10 @@ test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja 
   assert.equal(doneTone({ status: 'cancelled', kind: 'approve' }), 'cancelled')
   assert.equal(doneTone({ status: 'confirmed', kind: 'cancel' }), 'cancelled')
   assert.equal(doneTone({ status: 'confirmed', kind: 'send' }), 'sent')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'create' }), 'created')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'update' }), 'updated')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'deactivate' }), 'deactivated')
+  assert.equal(doneTone({ status: 'cancelled', kind: 'deactivate' }), 'cancelled')
   assert.equal(doneTone({ status: 'expired', kind: 'approve' }), 'off')
   assert.equal(doneTone({ status: 'error', kind: 'decline' }), 'error')
 })
@@ -165,4 +169,18 @@ test('cancelar un traslado exige el motivo, igual que rechazarlo', () => {
   assert.equal(reasonLabel({ kind: 'decline' }), 'Motivo del rechazo (obligatorio)')
   assert.equal(reasonLabel({ kind: 'approve' }), 'Observación (opcional)')
   assert.equal(doneTitle({ kind: 'cancel', title: 'Cancelar traslado' }), 'Traslado cancelado')
+})
+
+test('un turno hecho dice qué pasó, con el proceso, el día y el horario', () => {
+  const shift = {
+    kind: 'deactivate',
+    reference: 'CORTE · jueves 18 de diciembre',
+    detail: '08:00 a 17:00',
+  }
+
+  assert.equal(doneTitle({ ...shift, kind: 'create' }), 'Turno creado')
+  assert.equal(doneTitle({ ...shift, kind: 'update' }), 'Turno ajustado')
+  assert.equal(doneTitle(shift), 'Turno desactivado')
+  assert.equal(doneDetail(shift), 'CORTE · jueves 18 de diciembre · 08:00 a 17:00')
+  assert.equal(canConfirm({ ...shift, status: 'pending', editable: [] }, {}, ''), true)
 })

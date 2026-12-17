@@ -427,12 +427,14 @@ export const List = ({
             )}
           <CPagination size="sm" aria-label="Navegación de páginas">
             <CPaginationItem
+              aria-label="Primera página"
               disabled={currentPage === 1}
               onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
             >
               <ChevronsLeft size={14} />
             </CPaginationItem>
             <CPaginationItem
+              aria-label="Página anterior"
               disabled={currentPage === 1}
               onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
             >
@@ -443,6 +445,7 @@ export const List = ({
               <CPaginationItem
                 className="cursor-pointer"
                 key={p}
+                aria-label={`Página ${p}`}
                 active={p === currentPage}
                 onClick={() => setParams((prev) => ({ ...prev, page: p }))}
               >
@@ -451,12 +454,14 @@ export const List = ({
             ))}
             {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
             <CPaginationItem
+              aria-label="Página siguiente"
               disabled={currentPage === totalPages}
               onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
             >
               <ChevronRight size={14} />
             </CPaginationItem>
             <CPaginationItem
+              aria-label="Última página"
               disabled={currentPage === totalPages}
               onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
             >

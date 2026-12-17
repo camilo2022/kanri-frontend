@@ -165,11 +165,12 @@ const Edit = ({
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-code" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Referencia
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-code"
             type="text"
             name="code"
             disabled={true}
@@ -257,11 +258,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-category"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Categoria
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-category"
             noOptionsMessage={noOptions('categorías')}
             name="category"
             value={
@@ -304,11 +309,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-subcategory_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Subcategoría
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-subcategory_id"
             noOptionsMessage={noOptions('subcategorías')}
             name="subcategory_id"
             value={

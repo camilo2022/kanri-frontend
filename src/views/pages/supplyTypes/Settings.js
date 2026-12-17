@@ -478,10 +478,14 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
           <CCol md={12}>
             <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
               <CCol md={4}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-name"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Nombre
                 </CFormLabel>
                 <CFormInput
+                  id="field-name"
                   type="text"
                   name="name"
                   value={supply_type?.name}
@@ -490,10 +494,14 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                 />
               </CCol>
               <CCol md={8}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-description"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Descripción
                 </CFormLabel>
                 <CFormInput
+                  id="field-description"
                   type="text"
                   name="description"
                   value={supply_type?.description}

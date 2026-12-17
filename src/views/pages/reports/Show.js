@@ -127,10 +127,18 @@ export const ReportPagination = ({ pagination, onChange, unit, loading = false }
       <div className="d-flex align-items-center gap-2">
         {loading && <CSpinner size="sm" className="list-footer-spinner" />}
         <CPagination size="sm" aria-label="Navegación de páginas">
-          <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(1)}>
+          <CPaginationItem
+            aria-label="Primera página"
+            disabled={currentPage === 1}
+            onClick={() => onChange(1)}
+          >
             <ChevronsLeft size={14} />
           </CPaginationItem>
-          <CPaginationItem disabled={currentPage === 1} onClick={() => onChange(currentPage - 1)}>
+          <CPaginationItem
+            aria-label="Página anterior"
+            disabled={currentPage === 1}
+            onClick={() => onChange(currentPage - 1)}
+          >
             <ChevronLeft size={14} />
           </CPaginationItem>
           {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
@@ -138,6 +146,7 @@ export const ReportPagination = ({ pagination, onChange, unit, loading = false }
             <CPaginationItem
               className="cursor-pointer"
               key={page}
+              aria-label={`Página ${page}`}
               active={page === currentPage}
               onClick={() => page !== currentPage && onChange(page)}
             >
@@ -146,12 +155,14 @@ export const ReportPagination = ({ pagination, onChange, unit, loading = false }
           ))}
           {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
           <CPaginationItem
+            aria-label="Página siguiente"
             disabled={currentPage === totalPages}
             onClick={() => onChange(currentPage + 1)}
           >
             <ChevronRight size={14} />
           </CPaginationItem>
           <CPaginationItem
+            aria-label="Última página"
             disabled={currentPage === totalPages}
             onClick={() => onChange(totalPages)}
           >

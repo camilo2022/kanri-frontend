@@ -177,10 +177,11 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -320,12 +321,13 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           )}
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-url" className="d-flex gap-2 font-inter align-items-center">
             <Link size={15} />
             URL
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-url"
             type="text"
             name="url"
             value={formData.url}
@@ -360,12 +362,16 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           </CFormFeedback>
         </CCol>
         <CCol md={8}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-permission_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <CirclePile size={15} />
             Permiso Asociado
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select
+            inputId="field-permission_id"
             noOptionsMessage={noOptions('permisos')}
             name="permission_id"
             placeholder="Seleccione un permiso"

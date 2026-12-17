@@ -16,6 +16,7 @@ import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'luci
 import { Toast } from '@/components/Toast'
 import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 
@@ -41,6 +42,8 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
       })
     }
   }, [role])
+
+  const hasChanges = Object.keys(changedFields(formData, role)).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -118,10 +121,11 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
           </CFormLabel>
           <CFormInput
+            id="field-name"
             type="text"
             name="name"
             value={formData.name}
@@ -146,10 +150,11 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-title" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Título
           </CFormLabel>
           <CFormInput
+            id="field-title"
             type="text"
             name="title"
             value={formData.title}
@@ -208,7 +213,9 @@ const Edit = ({ role, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Roles' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () => onChangeView({ name: 'list', title: 'Listar Roles' }))
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

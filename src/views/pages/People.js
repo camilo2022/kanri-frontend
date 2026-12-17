@@ -71,6 +71,7 @@ const People = () => {
   const changeView = (newView) => {
     setTimeline({ audits: [], pagination: null })
     setErrors({})
+    setLoading(true)
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
   }

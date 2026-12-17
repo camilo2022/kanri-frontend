@@ -315,11 +315,15 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 </CFormFeedback>
               </div>
               <div className="w-100">
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-name"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Nombre
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
+                  id="field-name"
                   type="text"
                   name="name"
                   value={formData.name}
@@ -344,11 +348,15 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 </CFormFeedback>
               </div>
               <div className="w-100">
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-description"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Descripción
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
+                  id="field-description"
                   type="text"
                   name="description"
                   value={formData.description}
@@ -377,11 +385,15 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 </CFormFeedback>
               </div>
               <div className="w-100">
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-group_id"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Grupo
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <Select
+                  inputId="field-group_id"
                   noOptionsMessage={noOptions('grupos')}
                   name="group_id"
                   value={
@@ -436,11 +448,15 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 </CFormFeedback>
               </div>
               <div className="w-100">
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-code"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Código
                   <span className="required-mark">*</span>
                 </CFormLabel>
                 <CFormInput
+                  id="field-code"
                   type="text"
                   name="code"
                   value={formData.code}
