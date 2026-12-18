@@ -3197,3 +3197,41 @@
     margin-top: 0;
   }
 }
+
+.assistant-act-panel-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.assistant-act-row-state {
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &.is-pending { color: var(--kanri-gray-700); }
+  &.is-confirmed { color: #198754; }
+  &.is-cancelled { color: var(--kanri-gray-500); }
+  &.is-expired { color: #b26a00; }
+  &.is-error { color: #dc3545; }
+}
+
+.assistant-act-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+
+  &.is-confirm { color: #198754; border-color: #198754; }
+  &.is-cancel { color: #dc3545; border-color: #dc3545; }
+  &:disabled { opacity: 0.5; }
+}
+
+.assistant-act-run-summary {
+  margin-top: 8px;
+  font-size: 0.82rem;
+
+  ul { margin: 4px 0 0; padding-left: 18px; }
+}

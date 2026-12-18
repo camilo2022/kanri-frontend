@@ -6,6 +6,9 @@ import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import AssistantAvatar from './AssistantAvatar'
 import AssistantActionCard from './AssistantActionCard'
+import AssistantActionPanel from './AssistantActionPanel'
+import AssistantFailureTable from './AssistantFailureTable'
+import { actionsOf, usesPanel } from '@/utils/assistantAction'
 import AssistantAttachments from './AssistantAttachments'
 import AssistantLinks from './AssistantLinks'
 import AssistantQuestionCard from './AssistantQuestionCard'
@@ -89,11 +92,13 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
   const speaking = speakingId === message.id
   const canSpeak = supported && !mine && message.type === 'text'
 
+  const actions = actionsOf(message)
   const hasBubble = !!message.text || message.type === 'error' || message.type === 'limit'
   const hasExtras =
     message.tables?.length > 0 ||
     message.type === 'questions' ||
-    !!message.action ||
+    actions.length > 0 ||
+    message.actionFailures?.length > 0 ||
     message.attachments?.length > 0 ||
     message.links?.length > 0
   const avatarState = speaking ? 'talk' : 'idle'
@@ -171,12 +176,22 @@ const AssistantMessage = ({ message, onRetry, onAnswer, onDiscard, onAction, bus
                 />
               </div>
             )}
-            {message.action && (
-              <AssistantActionCard
-                key={message.action.ticket}
-                action={message.action}
+            {usesPanel(actions) ? (
+              <AssistantActionPanel
+                actions={actions}
                 onResolve={(mode, body) => onAction(message.messageId, mode, body)}
               />
+            ) : (
+              actions.map((action) => (
+                <AssistantActionCard
+                  key={action.ticket}
+                  action={action}
+                  onResolve={(mode, body) => onAction(message.messageId, mode, body)}
+                />
+              ))
+            )}
+            {message.actionFailures?.length > 0 && (
+              <AssistantFailureTable rows={message.actionFailures} />
             )}
             {message.attachments?.length > 0 && (
               <AssistantAttachments attachments={message.attachments} />

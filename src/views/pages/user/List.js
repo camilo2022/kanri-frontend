@@ -106,7 +106,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
       if (result.isConfirmed) {
         try {
           await deleteUser(user.id)
-          fetchUsers(params)
+          fetchUsers({ ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Usuario desactivado con éxito',
@@ -149,7 +149,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
       if (result.isConfirmed) {
         try {
           await restore(user.id)
-          fetchUsers(params)
+          fetchUsers({ ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Usuario activado con éxito',

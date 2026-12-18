@@ -155,7 +155,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
         <span className="fw-bold fs-5 font-montserrat">Editar Usuario</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol md={12}>
+        <CCol md={8}>
           <CFormLabel
             htmlFor="field-employee_id"
             className="d-flex gap-2 font-inter align-items-center"
@@ -209,7 +209,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
             className="font-montserrat input-custom"
           />
         </CCol>
-        <CCol md={4}>
+        <CCol md={6}>
           <CFormLabel
             htmlFor="field-password"
             className="d-flex gap-2 font-inter align-items-center"
@@ -261,7 +261,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <CCol md={4} className="mb-4">
+        <CCol md={6} className="mb-4">
           <CFormLabel
             htmlFor="field-password_confirmation"
             className="d-flex gap-2 font-inter align-items-center"

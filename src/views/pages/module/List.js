@@ -110,7 +110,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await deleteModule(module.id)
-          fetchModules(params)
+          fetchModules({ ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Módulo desactivado con éxito',
@@ -152,7 +152,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await restore(module.id)
-          fetchModules(params)
+          fetchModules({ ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Módulo activado con éxito',

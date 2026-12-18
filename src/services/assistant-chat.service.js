@@ -205,6 +205,9 @@ const toRunResult = (run, conversationId, errorMessage) => {
     tables: run.reply.tables ?? [],
     links: toLinks(run.reply.links),
     action: run.reply.action ?? null,
+    actions: run.reply.actions ?? (run.reply.action ? [run.reply.action] : []),
+    actionFailures: run.reply.action_failures ?? [],
+    pendingCount: run.reply.pending_count ?? 0,
   }
 
   return {
@@ -359,6 +362,13 @@ const getConversation = async (id, page = null) => {
           tables: message.tables ?? [],
           links: toLinks(message.links),
           action: message.action ?? null,
+          actions: message.actions?.length
+            ? message.actions
+            : message.action
+              ? [message.action]
+              : [],
+          actionFailures: message.action_failures ?? [],
+          pendingCount: message.pending_count ?? 0,
           clarificationAnswers: message.clarification_answers ?? null,
         }
         return message.clarification ? toQuestions(message.clarification, base) : base

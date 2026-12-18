@@ -114,7 +114,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await deleteSubmodule(submodule.id)
-          fetchSubmodules(module.id, params)
+          fetchSubmodules(module.id, { ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Submódulo desactivado con éxito',
@@ -156,7 +156,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await restore(submodule.id)
-          fetchSubmodules(module.id, params)
+          fetchSubmodules(module.id, { ...params, search: searchInput })
           Toast.fire({
             icon: 'success',
             title: 'Submódulo activado con éxito',

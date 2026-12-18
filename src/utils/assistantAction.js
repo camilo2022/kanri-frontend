@@ -1,3 +1,56 @@
+// Las tarjetas de un mensaje: la lista (varios lotes) o, en mensajes anteriores a las listas, la tarjeta única.
+export const actionsOf = (message) =>
+  message.actions?.length ? message.actions : message.action ? [message.action] : []
+
+// Más de 5 tarjetas se muestran como un solo panel tipo tabla; con 5 o menos, tarjetas normales
+export const PANEL_AFTER = 5
+
+export const usesPanel = (actions) => actions.length > PANEL_AFTER
+
+export const isLotAction = (action) =>
+  ['lot_schedule', 'lot_unschedule', 'lot_approve'].includes(action.kind)
+
+export const pendingActions = (actions) => actions.filter((action) => action.status === 'pending')
+
+export const replaceAction = (actions, updated) =>
+  actions.map((action) => (action.ticket === updated.ticket ? updated : action))
+
+const ROW_STATES = {
+  pending: 'Pendiente',
+  confirmed: 'Confirmada',
+  cancelled: 'Cancelada',
+  expired: 'Vencida, pídela de nuevo',
+  error: 'Error',
+}
+
+export const rowState = (action) => ROW_STATES[action.status] ?? ROW_STATES.error
+
+/**
+ * La pregunta antes de confirmar todas: «¿Programar 12 lotes?», «¿Quitar la fecha a 3 lotes?» o «¿Aprobar 8 lotes?».
+ */
+export const bulkQuestion = (kind, count) => {
+  const lots = `${count} ${count === 1 ? 'lote' : 'lotes'}`
+  if (kind === 'lot_unschedule') return `¿Quitar la fecha a ${lots}?`
+  if (kind === 'lot_approve') return `¿Aprobar ${lots}?`
+  return `¿Programar ${lots}?`
+}
+
+export const bulkTitle = (kind) => {
+  if (kind === 'lot_unschedule') return 'Fechas por quitar'
+  if (kind === 'lot_approve') return 'Lotes por aprobar'
+  return 'Lotes por programar'
+}
+
+/**
+ * El resumen de confirmar todas (o cancelar todas): cuántas se hicieron y, de las que fallaron, el lote y el motivo.
+ */
+export const runSummary = (rows) => ({
+  done: rows.filter((row) => row.status === 'confirmed' || row.status === 'cancelled').length,
+  failed: rows
+    .filter((row) => row.status !== 'confirmed' && row.status !== 'cancelled')
+    .map((row) => ({ reference: row.reference, reason: row.result ?? rowState(row) })),
+})
+
 export const acceptedOf = (action) =>
   Object.fromEntries(action.sizes.map((size) => [size.size_id, size.accepted ?? size.sent]))
 

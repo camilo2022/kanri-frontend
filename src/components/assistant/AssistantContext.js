@@ -2,6 +2,7 @@ import { playReplySound, playSendSound } from '@/utils/chatSound'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AssistantChatService from '@/services/assistant-chat.service'
+import { actionsOf, replaceAction } from '@/utils/assistantAction'
 import {
   DEFAULT_MODEL,
   FREE_ROUTE_FALLBACK,
@@ -364,9 +365,11 @@ export const AssistantProvider = ({ children }) => {
     const result = await AssistantChatService.resolveAction(messageId, mode, body)
     if (result.action) {
       setMessages((current) =>
-        current.map((message) =>
-          message.messageId === messageId ? { ...message, action: result.action } : message,
-        ),
+        current.map((message) => {
+          if (message.messageId !== messageId) return message
+          const actions = replaceAction(actionsOf(message), result.action)
+          return { ...message, actions, action: actions[0] ?? result.action }
+        }),
       )
     }
     return result

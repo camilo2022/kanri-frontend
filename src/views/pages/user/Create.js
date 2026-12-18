@@ -199,7 +199,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={4} className="mb-4">
+        <CCol md={6} className="mb-4">
           <CFormLabel
             htmlFor="field-password"
             className="d-flex gap-2 font-inter align-items-center"
@@ -252,7 +252,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             </CFormFeedback>
           </CInputGroup>
         </CCol>
-        <CCol md={4} className="mb-4">
+        <CCol md={6} className="mb-4">
           <CFormLabel
             htmlFor="field-password_confirmation"
             className="d-flex gap-2 font-inter align-items-center"
