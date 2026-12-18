@@ -1905,7 +1905,7 @@ const ProductionOrderRow = ({
                               value={programation[process.id]?.date ?? ''}
                               onChange={(e) => handleDateChange(process.id, e.target.value)}
                               min={new Date().toLocaleDateString('en-CA')}
-                              className={`font-inter text-center border-0 shadow-none cursor-pointer fs-base ${
+                              className={`process-date-input font-inter text-center border-0 shadow-none cursor-pointer fs-base ${
                                 unworkedDateOf(process)
                                   ? 'date-unworked'
                                   : partialOf(process)

@@ -73,11 +73,14 @@
   --kanri-blue-wash: rgba(239, 246, 255, 0.9);
   --kanri-green-wash: rgba(236, 253, 245, 0.9);
   --kanri-amber-wash: rgba(255, 251, 235, 0.9);
+  // Naranja de lo cancelado: distinto del amarillo de lo pendiente (el ícono y el borde izquierdo ya usan #f97316)
+  --kanri-orange-wash: rgba(255, 247, 237, 0.9);
   --kanri-red-wash: rgba(253, 236, 236, 0.9);
   // Bordes pastel de las tarjetas de resumen (Movimientos)
   --kanri-blue-line: #dbe9f5;
   --kanri-green-line: #d7f0de;
   --kanri-amber-line: #f0d875;
+  --kanri-orange-line: #fed7aa;
   --kanri-red-line: #f4d6d6;
   --kanri-info: #3085d6;
 
@@ -125,10 +128,12 @@
   --kanri-blue-wash: rgba(59, 130, 246, 0.12);
   --kanri-green-wash: rgba(16, 185, 129, 0.12);
   --kanri-amber-wash: rgba(245, 158, 11, 0.12);
+  --kanri-orange-wash: rgba(249, 115, 22, 0.12);
   --kanri-red-wash: rgba(220, 38, 38, 0.12);
   --kanri-blue-line: rgba(59, 130, 246, 0.3);
   --kanri-green-line: rgba(16, 185, 129, 0.3);
   --kanri-amber-line: rgba(245, 158, 11, 0.3);
+  --kanri-orange-line: rgba(249, 115, 22, 0.3);
   --kanri-red-line: rgba(220, 38, 38, 0.3);
 
   // Rojo y verde oscuros (texto sobre fondos suaves): en modo oscuro pasan a tonos claros para leerse
@@ -932,6 +937,12 @@ body {
 // Gestión y tablero: referencia trabajada en parte (solo aviso)
 .text-plan-partial {
   color: #c2410c !important;
+}
+
+// Gestión: la fecha de un proceso que no se puede cambiar (deshabilitada) va centrada: sin el ícono del calendario, que ocupaba su lugar y
+// corría el texto hacia la izquierda
+.process-date-input:disabled::-webkit-calendar-picker-indicator {
+  display: none;
 }
 
 // Gestión: fecha que pasó sin trabajarse, para reprogramar

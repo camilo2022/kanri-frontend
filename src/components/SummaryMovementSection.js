@@ -20,6 +20,7 @@ import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
+import { MOVEMENT_STATUS_COLORS } from '@/utils/movementStatusColors'
 import { hasPermission } from '@/utils/permissions'
 
 export const SummaryMovementSection = ({
@@ -95,40 +96,16 @@ export const SummaryMovementSection = ({
   const getStatusConfig = (status) => {
     switch (status) {
       case 'Pendiente':
-        return {
-          icon: Clock3,
-          color: '#eab308',
-          background: 'var(--kanri-amber-wash)',
-          border: 'var(--kanri-amber-line)',
-          label: 'Pendiente',
-        }
+        return { icon: Clock3, ...MOVEMENT_STATUS_COLORS.Pendiente, label: 'Pendiente' }
 
       case 'Aprobado':
-        return {
-          icon: CircleCheck,
-          color: 'var(--kanri-success)',
-          background: 'var(--kanri-green-wash)',
-          border: 'var(--kanri-green-line)',
-          label: 'Aprobado',
-        }
+        return { icon: CircleCheck, ...MOVEMENT_STATUS_COLORS.Aprobado, label: 'Aprobado' }
 
       case 'Rechazado':
-        return {
-          icon: CircleX,
-          color: 'var(--kanri-danger)',
-          background: 'var(--kanri-red-wash)',
-          border: 'var(--kanri-red-line)',
-          label: 'Rechazado',
-        }
+        return { icon: CircleX, ...MOVEMENT_STATUS_COLORS.Rechazado, label: 'Rechazado' }
 
       case 'Cancelado':
-        return {
-          icon: BanIcon,
-          color: '#f97316',
-          background: 'var(--kanri-amber-wash)',
-          border: 'var(--kanri-amber-line)',
-          label: 'Cancelado',
-        }
+        return { icon: BanIcon, ...MOVEMENT_STATUS_COLORS.Cancelado, label: 'Cancelado' }
 
       default:
         return {
