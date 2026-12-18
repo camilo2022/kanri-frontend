@@ -69,7 +69,7 @@ const TableRolls = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
       backdrop: 'rgba(0,0,10,0.4)',
     })

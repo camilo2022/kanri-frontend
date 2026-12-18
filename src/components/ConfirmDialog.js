@@ -16,7 +16,7 @@ const listOptions = (button, title, html) => ({
     cancelButton: 'btn btn-light px-4 py-2 mx-2 shadow-sm fw-bold font-poppins',
     popup: 'rounded-4 border-0 shadow-lg',
   },
-  cancelButtonText: 'No, cancelar',
+  cancelButtonText: 'Cancelar',
   reverseButtons: true,
   backdrop: 'rgba(0,0,10,0.4)',
 })

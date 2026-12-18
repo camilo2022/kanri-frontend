@@ -109,7 +109,7 @@ export const List = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, desactivar',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
       backdrop: `rgba(0,0,10,0.4)`,
     }).then(async (result) => {
@@ -139,7 +139,7 @@ export const List = ({
       html: `
       <div class="font-inter swal-body-text">
         Estás a punto de activar a <strong>${person.names} ${person.last_names}</strong>.<br/>
-        Esta persona volvera a acceder al sistema.
+        Esta persona volverá a acceder al sistema.
         <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
       </div>`,
       icon: 'warning',
@@ -152,7 +152,7 @@ export const List = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, activar',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
       backdrop: `rgba(0,0,10,0.4)`,
     }).then(async (result) => {

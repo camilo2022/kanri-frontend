@@ -101,7 +101,7 @@ export const List = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, desactivar',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
       backdrop: `rgba(0,0,10,0.4)`,
     }).then(async (result) => {
@@ -143,7 +143,7 @@ export const List = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, activar',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
       backdrop: `rgba(0,0,10,0.4)`,
     }).then(async (result) => {

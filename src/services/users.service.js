@@ -80,7 +80,7 @@ const assign = async (id, permission_id) => {
   try {
     const response = await api.post(
       `/users/authorization/assign/${id}`,
-      { permission_id },
+      Array.isArray(permission_id) ? { permission_ids: permission_id } : { permission_id },
       getConfig(),
     )
     return response.data
@@ -96,7 +96,7 @@ const remove = async (id, permission_id) => {
   try {
     const response = await api.post(
       `/users/authorization/remove/${id}`,
-      { permission_id },
+      Array.isArray(permission_id) ? { permission_ids: permission_id } : { permission_id },
       getConfig(),
     )
     return response.data

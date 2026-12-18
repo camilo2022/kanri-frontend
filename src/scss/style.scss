@@ -9709,7 +9709,7 @@ div[data-value]:has(> input[id^='react-select-'])::after {
     background-color: var(--cui-body-bg) !important;
   }
 
-  // Botón "No, cancelar" (btn-light) menos brillante sobre fondo oscuro
+  // Botón "Cancelar" (btn-light) menos brillante sobre fondo oscuro
   .swal2-popup .btn-light {
     --cui-btn-bg: var(--cui-tertiary-bg);
     --cui-btn-color: var(--cui-body-color);

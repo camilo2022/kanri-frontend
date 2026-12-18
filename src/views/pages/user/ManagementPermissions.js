@@ -278,9 +278,10 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                             )
                                             try {
                                               if (areAllActive) {
-                                                for (const permission of role.permissions) {
-                                                  await remove(user.id, permission.id)
-                                                }
+                                                await remove(
+                                                  user.id,
+                                                  role.permissions.map((p) => p.id),
+                                                )
                                                 Toast.fire({
                                                   icon: 'success',
                                                   title: `Permisos removidos correctamente`,
@@ -295,9 +296,10 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                                       (up) => up.id === p.id,
                                                     ),
                                                 )
-                                                for (const permission of missingPermissions) {
-                                                  await assign(user.id, permission.id)
-                                                }
+                                                await assign(
+                                                  user.id,
+                                                  missingPermissions.map((p) => p.id),
+                                                )
                                                 Toast.fire({
                                                   icon: 'success',
                                                   title: `Permisos asignados correctamente`,

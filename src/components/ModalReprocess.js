@@ -105,7 +105,7 @@ const ModalReprocess = ({
         popup: 'rounded-4 border-0 shadow-lg',
       },
       confirmButtonText: 'Sí, anular',
-      cancelButtonText: 'No, cancelar',
+      cancelButtonText: 'Cancelar',
       reverseButtons: true,
     }).then(async (result) => {
       if (!result.isConfirmed) return
