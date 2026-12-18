@@ -54,6 +54,7 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { thStyle } from '@/components/StyleManagementCollection'
 import { confirmLeave } from '@/components/ConfirmDialog'
+import { plural } from '@/utils/plural'
 
 export const Edit = ({
   production_order,
@@ -1107,7 +1108,7 @@ export const Edit = ({
                   ? `Mostrando ${(currentPage - 1) * Number(paramsRolls.per_page) + 1}–${Math.min(
                       currentPage * Number(paramsRolls.per_page),
                       rolls.meta.pagination.total,
-                    )} de ${rolls.meta.pagination.total} rollos`
+                    )} de ${rolls.meta.pagination.total} ${plural(rolls.meta.pagination.total, 'rollo', 'rollos')}`
                   : 'Sin registros'}
               </small>
             </div>

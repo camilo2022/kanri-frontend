@@ -196,31 +196,33 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
 
                   return (
                     <CCard key={role.id} className="mb-2 border-0 shadow-sm overflow-hidden">
-                      <div
-                        className={`p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        className={`w-100 border-0 text-start text-reset p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
                         onClick={() => toggleRole(role.id)}
                       >
-                        <div className="d-flex align-items-center gap-3">
+                        <span className="d-flex align-items-center gap-3">
                           {isAssigned ? (
                             <CheckCircle2 size={22} className="text-success" />
                           ) : (
                             <CircleX size={22} className="text-danger" />
                           )}
 
-                          <div>
-                            <div className="d-flex flex-wrap align-items-center column-gap-2">
+                          <span className="d-block">
+                            <span className="d-flex flex-wrap align-items-center column-gap-2">
                               <span className="fw-bold text-dark font-montserrat">
                                 {role.title}
                               </span>
                               <small className="text-muted font-inter">({role.name})</small>
-                            </div>
+                            </span>
                             <small className="text-muted d-block font-inter">
                               {role.description}
                             </small>
-                          </div>
-                        </div>
+                          </span>
+                        </span>
                         {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                      </div>
+                      </button>
                       <CCollapse visible={isOpen}>
                         {isOpen && (
                           <div className="p-3 p-md-4 border-top bg-white">
@@ -266,6 +268,7 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                             )
                                           }
                                           id={`check-all-${role.id}`}
+                                          aria-label={`Todos los permisos de ${role.title}`}
                                           checked={role.permissions.every((p) =>
                                             user?.permissions?.some((up) => up.id === p.id),
                                           )}
@@ -341,6 +344,7 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                               )
                                             }
                                             id={`perm-${perm.id}`}
+                                            aria-label={perm.title}
                                             size="lg"
                                             checked={user?.permissions?.some(
                                               (p) => p.id === perm.id,

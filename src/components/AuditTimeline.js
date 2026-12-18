@@ -73,6 +73,19 @@ const timeLabel = (date) => {
   return `${time.format('hh:mm:ss')} ${time.hour() < 12 ? 'a. m.' : 'p. m.'}`
 }
 
+const RELATION_EVENTS = ['attach', 'detach', 'sync']
+
+const relationLabel = (audit) => {
+  if (!RELATION_EVENTS.includes(audit.event)) return ''
+  const names = [
+    ...new Set(
+      Object.keys({ ...audit.old_values, ...audit.new_values }).map((key) => key.toLowerCase()),
+    ),
+  ]
+  if (names.length < 2) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
+}
+
 const routeOf = (url) => (url ? url.replace(/^https?:\/\/[^/]+/, '') : null)
 
 const Item = ({ audit, showRecord }) => {
@@ -89,6 +102,7 @@ const Item = ({ audit, showRecord }) => {
         <div className="audit-timeline-header">
           <span>
             <strong>{audit.user}</strong> {event.label.toLowerCase()}
+            {relationLabel(audit) && ` ${relationLabel(audit)}`}
             {event.ofRecord && !showRecord && ' el registro'}
             {showRecord && audit.record && (
               <>

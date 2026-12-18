@@ -35,6 +35,7 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
+import { plural } from '@/utils/plural'
 
 export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, restore, errors }) => {
   const user_active = useSelector((state) => state.user)
@@ -342,7 +343,7 @@ export const List = ({ data, loading, fetchAreas, onChangeView, deleteArea, rest
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),
                 data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} áreas`
+              )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'área', 'áreas')}`
             : 'Sin registros'}
         </small>
       </div>

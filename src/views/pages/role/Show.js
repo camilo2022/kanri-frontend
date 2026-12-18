@@ -30,6 +30,7 @@ import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
+import { plural } from '@/utils/plural'
 
 const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermissions }) => {
   const [params, setParams] = useState({
@@ -265,7 +266,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
                         ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                             currentPage * Number(params.per_page),
                             permissions.meta.pagination.total,
-                          )} de ${permissions.meta.pagination.total} permisos`
+                          )} de ${permissions.meta.pagination.total} ${plural(permissions.meta.pagination.total, 'permiso', 'permisos')}`
                         : 'Sin registros'}
                     </small>
                   </div>

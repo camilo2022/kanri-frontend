@@ -83,7 +83,7 @@ export const sizeTotals = (action, accepted) => ({
  */
 export const doneTone = (action) => {
   if (action.status === 'confirmed') {
-    if (action.kind === 'approve') return 'ok'
+    if (action.kind === 'approve' || action.kind === 'lot_approve') return 'ok'
     if (action.kind === 'send') return 'sent'
     if (action.kind === 'create') return 'created'
     if (action.kind === 'update' || action.kind === 'lot_schedule') return 'updated'
@@ -103,6 +103,7 @@ const DONE_TITLES = {
   create: 'Turno creado',
   update: 'Turno ajustado',
   deactivate: 'Turno desactivado',
+  lot_approve: 'Lote aprobado',
   lot_schedule: 'Lote programado',
   lot_unschedule: 'Fecha quitada',
   schedule: 'Lotes programados',

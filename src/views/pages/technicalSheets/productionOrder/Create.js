@@ -54,6 +54,7 @@ import useSortLock from '@/hooks/useSortLock'
 import { thStyle } from '@/components/StyleManagementCollection'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
+import { plural } from '@/utils/plural'
 
 export const Create = ({
   technical_sheet,
@@ -1034,7 +1035,7 @@ export const Create = ({
                   ? `Mostrando ${(currentPage - 1) * Number(paramsRolls.per_page) + 1}–${Math.min(
                       currentPage * Number(paramsRolls.per_page),
                       rolls.meta.pagination.total,
-                    )} de ${rolls.meta.pagination.total} rollos`
+                    )} de ${rolls.meta.pagination.total} ${plural(rolls.meta.pagination.total, 'rollo', 'rollos')}`
                   : 'Sin registros'}
               </small>
             </div>

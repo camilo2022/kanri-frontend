@@ -3000,6 +3000,10 @@
   }
 
   // Lotes de Gestión de producción: programar con el azul de ajustar y quitar la fecha con el rojo de desactivar
+  &.is-lot_approve {
+    --act-btn: var(--cui-success);
+  }
+
   &.is-lot_schedule {
     --act-btn: #2563eb;
   }

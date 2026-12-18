@@ -37,6 +37,7 @@ import { capacitiesFromSettings } from '@/components/RuleCapacitiesField'
 import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import { hasPermission } from '@/utils/permissions'
+import { plural } from '@/utils/plural'
 
 const SpecificityMeter = ({ fields, rule }) => {
   const total_points = fields.reduce((acc, f) => acc + (f.weight || 1), 0)
@@ -487,7 +488,7 @@ export const List = ({
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),
                   data.meta.pagination.total,
-                )} de ${data.meta.pagination.total} reglas`
+                )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'regla', 'reglas')}`
               : 'Sin registros'}
           </small>
         </div>

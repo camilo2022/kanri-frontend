@@ -28,6 +28,7 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
+import { plural } from '@/utils/plural'
 
 export const List = ({ data, loading, fetchCountries, onChangeView, errors }) => {
   const user_active = useSelector((state) => state.user)
@@ -195,7 +196,7 @@ export const List = ({ data, loading, fetchCountries, onChangeView, errors }) =>
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),
                 data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} países`
+              )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'país', 'países')}`
             : 'Sin registros'}
         </small>
       </div>

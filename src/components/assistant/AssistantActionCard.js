@@ -2,6 +2,7 @@ import { CButton, CFormInput, CFormTextarea } from '@coreui/react'
 import {
   ArrowRightLeft,
   Ban,
+  BadgeCheck,
   CalendarCheck,
   CalendarX,
   Check,
@@ -51,6 +52,7 @@ const ACTION_ICONS = {
   create: Plus,
   update: Pencil,
   deactivate: Trash2,
+  lot_approve: BadgeCheck,
   lot_schedule: CalendarCheck,
   lot_unschedule: CalendarX,
 }

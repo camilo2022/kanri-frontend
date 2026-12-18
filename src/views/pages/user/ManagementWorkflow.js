@@ -160,28 +160,32 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
 
                   return (
                     <CCard key={process.id} className="mb-3 border-0 shadow-sm overflow-hidden">
-                      <div
-                        className={`p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        className={`w-100 border-0 text-start text-reset p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
                         onClick={() => toggleProcess(process.id)}
                       >
-                        <div className="d-flex align-items-center gap-3 flex-grow-1">
+                        <span className="d-flex align-items-center gap-3 flex-grow-1">
                           {isProcessAssigned ? (
                             <CheckCircle2 size={22} className="text-success flex-shrink-0" />
                           ) : (
                             <CircleX size={22} className="text-danger flex-shrink-0" />
                           )}
 
-                          <div>
-                            <div className="fw-bold text-dark font-montserrat">{process.name}</div>
+                          <span className="d-block">
+                            <span className="d-block fw-bold text-dark font-montserrat">
+                              {process.name}
+                            </span>
 
                             <small className="text-muted d-block font-inter">
                               {process.description}
                             </small>
-                          </div>
-                        </div>
+                          </span>
+                        </span>
 
                         {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                      </div>
+                      </button>
 
                       <CCollapse visible={isOpen}>
                         <div className="p-3">
@@ -211,6 +215,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                       <div className="d-flex align-items-center justify-content-center gap-2">
                                         <CFormSwitch
                                           id={`operation-${process.id}`}
+                                          aria-label={process.name}
                                           className="table-switch"
                                           size="lg"
                                           disabled={
@@ -276,6 +281,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                             >
                                               <CFormSwitch
                                                 id={`check-subprocess-${subprocess.id}`}
+                                                aria-label={subprocess.name}
                                                 className="table-switch"
                                                 size="lg"
                                                 disabled={
@@ -305,6 +311,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                 <button
                                                   type="button"
                                                   className="btn btn-link p-0 border-0 d-flex align-items-center justify-content-center size-24 text-kanri-muted flex-shrink-0 text-decoration-none"
+                                                  aria-expanded={isSubprocessOpen}
                                                   aria-label={
                                                     isSubprocessOpen
                                                       ? 'Ocultar operaciones'
@@ -353,6 +360,7 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                                                   <div className="d-flex align-items-center justify-content-center gap-2">
                                                     <CFormSwitch
                                                       id={`operation-${operation.id}`}
+                                                      aria-label={operation.name}
                                                       className="table-switch"
                                                       size="lg"
                                                       disabled={

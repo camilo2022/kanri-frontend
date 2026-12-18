@@ -26,6 +26,7 @@ import DataLoader from '@/components/DataLoader'
 import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
+import { plural } from '@/utils/plural'
 
 export const Cities = ({
   country,
@@ -166,7 +167,7 @@ export const Cities = ({
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),
                 data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} ciudades`
+              )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'ciudad', 'ciudades')}`
             : 'Sin registros'}
         </small>
       </div>

@@ -176,6 +176,84 @@ const ValueCell = ({ field, value, other, side, emptyText, resolved }) => {
 
 const GRID = '200px minmax(0,1fr) 24px minmax(0,1fr)'
 
+const LIST_DIFF_FIELDS = ['permissions', 'Permisos']
+
+const ListDiffRow = ({ field, before, after, index, emptyOld, emptyNew, resolved }) => {
+  const [open, setOpen] = useState(false)
+  const oldList = isList(before) ? before : []
+  const newList = isList(after) ? after : []
+  const added = [...new Set(newList.filter((item) => !oldList.includes(item)))]
+  const removed = [...new Set(oldList.filter((item) => !newList.includes(item)))]
+  const group = (title, items, kind) =>
+    items.length > 0 && (
+      <div className="d-flex flex-column gap-1">
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--kanri-gray-700)' }}>
+          {title} ({items.length})
+        </span>
+        <span className="d-flex flex-wrap gap-1">
+          {items.map((item, i) => (
+            <Chip key={i} kind={kind}>
+              {formatScalar(field, item, resolved)}
+            </Chip>
+          ))}
+        </span>
+      </div>
+    )
+
+  return (
+    <div
+      className="d-grid"
+      style={{
+        gridTemplateColumns: '200px minmax(0,1fr)',
+        gap: 12,
+        padding: '12px 20px',
+        borderTop: index ? '1px solid var(--kanri-gray-200)' : 'none',
+      }}
+    >
+      <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--kanri-gray-800)' }}>
+        {fieldLabel(field)}
+      </span>
+      <div className="d-flex flex-column gap-2">
+        {added.length === 0 && removed.length === 0 && <Muted>Sin cambios en la lista</Muted>}
+        {group('Agregados', added, 'new')}
+        {group('Quitados', removed, 'old')}
+        <button
+          type="button"
+          className="btn btn-link p-0 text-start"
+          style={{ fontSize: 13 }}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Ocultar' : 'Ver'} lista completa (Antes: {oldList.length} · Después:{' '}
+          {newList.length})
+        </button>
+        {open && (
+          <div
+            className="d-grid"
+            style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 12 }}
+          >
+            <ValueCell
+              field={field}
+              value={before}
+              other={after}
+              side="old"
+              emptyText={emptyOld}
+              resolved={resolved}
+            />
+            <ValueCell
+              field={field}
+              value={after}
+              other={before}
+              side="new"
+              emptyText={emptyNew}
+              resolved={resolved}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** Tabla Campo | Antes | Después, igual al diseño del historial de cambios. */
 export function ChangeTable({ audit }) {
   const oldV = audit.old_values || {}
@@ -209,6 +287,20 @@ export function ChangeTable({ audit }) {
           <span>Después</span>
         </div>
         {keys.map((key, i) => {
+          if (LIST_DIFF_FIELDS.includes(key)) {
+            return (
+              <ListDiffRow
+                key={key}
+                field={key}
+                before={oldV[key]}
+                after={newV[key]}
+                index={i}
+                emptyOld={emptyOld}
+                emptyNew={emptyNew}
+                resolved={resolved}
+              />
+            )
+          }
           const diff = diffOf(oldV[key], newV[key])
           return (
             <div

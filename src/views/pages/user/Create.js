@@ -200,13 +200,17 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={4} className="mb-4">
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-password"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Lock size={15} /> Contraseña
             <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
               type={showPassword ? 'text' : 'password'}
+              id="field-password"
               name="password"
               value={formData.password}
               onChange={handleChange}
@@ -216,7 +220,16 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             />
             <CInputGroupText
               className="cursor-pointer rounded-end"
+              role="button"
+              tabIndex={0}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               onClick={() => {
+                if (!formData.password) return
+                setShowPassword(!showPassword)
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return
+                e.preventDefault()
                 if (!formData.password) return
                 setShowPassword(!showPassword)
               }}
@@ -240,13 +253,17 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
           </CInputGroup>
         </CCol>
         <CCol md={4} className="mb-4">
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Lock size={15} /> Confirmación Contraseña
+          <CFormLabel
+            htmlFor="field-password_confirmation"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
+            <Lock size={15} /> Confirmar contraseña
             <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
               type={showPasswordConfir ? 'text' : 'password'}
+              id="field-password_confirmation"
               name="password_confirmation"
               value={formData.password_confirmation}
               onChange={handleChange}
@@ -261,7 +278,16 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             />
             <CInputGroupText
               className="cursor-pointer rounded-end"
+              role="button"
+              tabIndex={0}
+              aria-label={showPasswordConfir ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               onClick={() => {
+                if (!formData.password_confirmation) return
+                setShowPasswordConfir(!showPasswordConfir)
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return
+                e.preventDefault()
                 if (!formData.password_confirmation) return
                 setShowPasswordConfir(!showPasswordConfir)
               }}

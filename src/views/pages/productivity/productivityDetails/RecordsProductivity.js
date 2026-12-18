@@ -15,6 +15,7 @@ import ModalReprocess from '@/components/ModalReprocess'
 import TableSkeleton from '@/components/TableSkeleton'
 import useModalPresence from '@/hooks/useModalPresence'
 import ProductivityDetailList from './List'
+import { plural } from '@/utils/plural'
 
 const formatTime = (time) => {
   if (!time) return ''
@@ -106,7 +107,7 @@ const RecordsProductivity = ({
           <div className="d-flex justify-content-end mb-2">
             <small className="text-muted font-inter">
               {records.length
-                ? `Mostrando ${from + 1}–${Math.min(from + perPage, records.length)} de ${records.length} registros`
+                ? `Mostrando ${from + 1}–${Math.min(from + perPage, records.length)} de ${records.length} ${plural(records.length, 'registro', 'registros')}`
                 : 'Sin registros'}
             </small>
           </div>

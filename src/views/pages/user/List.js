@@ -24,7 +24,7 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  ShieldCog,
+  Workflow,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
@@ -38,6 +38,7 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
+import { plural } from '@/utils/plural'
 
 export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, restore, errors }) => {
   const user_active = useSelector((state) => state.user)
@@ -193,7 +194,10 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
     username: `@${user.username}`,
     name: `${user?.employee?.person?.names || ''} ${user?.employee?.person?.last_names || ''}`,
     acciones: (
-      <div className="d-flex gap-2 justify-content-center">
+      <div
+        className="d-flex flex-nowrap gap-2 justify-content-center"
+        style={{ minWidth: 'max-content' }}
+      >
         <AuditTimelineButton
           permission="users.audit"
           disabled={!user.has_audits}
@@ -236,7 +240,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
           </AppTooltip>
         </ActionSlot>
         <ActionSlot show={!user.deleted_at}>
-          <AppTooltip content="Gestionar producción" placement="top">
+          <AppTooltip content="Gestionar Procesos" placement="top">
             <button
               className="action-btn show-btn"
               disabled={
@@ -251,7 +255,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
                 })
               }
             >
-              <ShieldCog size={18} strokeWidth={1.5} />
+              <Workflow size={18} strokeWidth={1.5} />
             </button>
           </AppTooltip>
         </ActionSlot>
@@ -306,6 +310,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
     },
     {
       key: 'name',
+      minWidth: 200,
       label: (
         <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('name')}>
           Nombre
@@ -395,7 +400,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
             ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                 currentPage * Number(params.per_page),
                 data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} usuarios`
+              )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'usuario', 'usuarios')}`
             : 'Sin registros'}
         </small>
       </div>
@@ -408,7 +413,7 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
                   <th
                     key={col.key}
                     className="text-center align-middle text-uppercase"
-                    style={thStyle}
+                    style={{ ...thStyle, minWidth: col.minWidth }}
                   >
                     {col.label}
                   </th>

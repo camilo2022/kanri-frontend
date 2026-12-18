@@ -57,6 +57,7 @@ import useSortLock from '@/hooks/useSortLock'
 import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
 import { hasPermission } from '@/utils/permissions'
+import { plural } from '@/utils/plural'
 
 const ProcessSkeleton = () => (
   <div className="animate-fade-in">
@@ -731,7 +732,7 @@ export const Productivity = ({
                       ? `Mostrando ${(params.page - 1) * Number(params.per_page) + 1}–${Math.min(
                           params.page * Number(params.per_page),
                           data.meta.pagination.total,
-                        )} de ${data.meta.pagination.total} turnos`
+                        )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'turno', 'turnos')}`
                       : 'Sin registros'}
                   </small>
                 )}
