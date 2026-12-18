@@ -86,8 +86,8 @@ export const doneTone = (action) => {
     if (action.kind === 'approve') return 'ok'
     if (action.kind === 'send') return 'sent'
     if (action.kind === 'create') return 'created'
-    if (action.kind === 'update') return 'updated'
-    if (action.kind === 'deactivate') return 'deactivated'
+    if (action.kind === 'update' || action.kind === 'lot_schedule') return 'updated'
+    if (action.kind === 'deactivate' || action.kind === 'lot_unschedule') return 'deactivated'
     return action.kind === 'cancel' ? 'cancelled' : 'rejected'
   }
   if (action.status === 'cancelled') return 'cancelled'
@@ -103,6 +103,8 @@ const DONE_TITLES = {
   create: 'Turno creado',
   update: 'Turno ajustado',
   deactivate: 'Turno desactivado',
+  lot_schedule: 'Lote programado',
+  lot_unschedule: 'Fecha quitada',
   schedule: 'Lotes programados',
 }
 

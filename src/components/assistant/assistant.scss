@@ -2998,6 +2998,15 @@
   &.is-deactivate {
     --act-btn: var(--kanri-danger);
   }
+
+  // Lotes de Gestión de producción: programar con el azul de ajustar y quitar la fecha con el rojo de desactivar
+  &.is-lot_schedule {
+    --act-btn: #2563eb;
+  }
+
+  &.is-lot_unschedule {
+    --act-btn: var(--kanri-danger);
+  }
 }
 
 // Pantalla extendida: los botones son íconos redondos a la derecha de la tarjeta (la palabra queda en el tooltip)

@@ -127,6 +127,10 @@ test('los totales de la tablita suman lo enviado y lo aceptado', () => {
 test('la tarjeta resuelta es verde si se aprobó, roja si se rechazó y naranja si se canceló', () => {
   assert.equal(doneTone({ status: 'confirmed', kind: 'approve' }), 'ok')
   assert.equal(doneTone({ status: 'confirmed', kind: 'decline' }), 'rejected')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'lot_schedule' }), 'updated')
+  assert.equal(doneTone({ status: 'confirmed', kind: 'lot_unschedule' }), 'deactivated')
+  assert.equal(doneTitle({ kind: 'lot_schedule', title: 'Programar lote' }), 'Lote programado')
+  assert.equal(doneTitle({ kind: 'lot_unschedule', title: 'Quitar fecha' }), 'Fecha quitada')
   assert.equal(doneTone({ status: 'cancelled', kind: 'approve' }), 'cancelled')
   assert.equal(doneTone({ status: 'confirmed', kind: 'cancel' }), 'cancelled')
   assert.equal(doneTone({ status: 'confirmed', kind: 'send' }), 'sent')

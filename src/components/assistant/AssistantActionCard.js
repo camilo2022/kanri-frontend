@@ -2,6 +2,8 @@ import { CButton, CFormInput, CFormTextarea } from '@coreui/react'
 import {
   ArrowRightLeft,
   Ban,
+  CalendarCheck,
+  CalendarX,
   Check,
   CheckCircle2,
   Clock,
@@ -49,6 +51,8 @@ const ACTION_ICONS = {
   create: Plus,
   update: Pencil,
   deactivate: Trash2,
+  lot_schedule: CalendarCheck,
+  lot_unschedule: CalendarX,
 }
 
 // La palabra del botón es solo la acción (sin «traslado»), también en tarjetas guardadas con el texto anterior
