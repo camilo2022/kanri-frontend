@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import {
   CCard,
   CFormInput,
@@ -44,6 +46,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     has_supplies: true,
     in_technical_sheet: true,
   })
+  const hasChanges = useFormChanges(formData)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -172,7 +175,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -207,7 +210,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -237,7 +240,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -264,7 +267,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -294,7 +297,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -340,7 +343,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -349,7 +352,9 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
             onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' }),
+              )
             }}
           >
             <ArrowLeftCircle size={16} /> Volver

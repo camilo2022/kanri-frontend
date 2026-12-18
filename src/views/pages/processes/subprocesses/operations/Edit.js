@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -103,6 +104,42 @@ const Edit = ({
     (key) => key === 'after_subprocesses' || key.startsWith('after_subprocesses.'),
   )
   const exitInvalid = exitErrors.length > 0
+
+  const idsOf = (list) => (list ?? []).map((item) => item.id)
+  const hasChanges =
+    !!operation &&
+    Object.keys(formData).length > 0 &&
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          [chainField]: (formData[chainField] ?? []).map((o) => o.value),
+          after_subprocesses: processInSequence
+            ? (formData.after_subprocesses ?? []).map((o) => o.value)
+            : [],
+          settings: {
+            in_technical_sheet: formData.in_technical_sheet,
+            in_production_order: formData.in_production_order,
+            color: formData.color || null,
+            productivity_measurement:
+              formData.productivity_measurement || inheritedMeasurement || null,
+            time_multiplier: formData.time_multiplier || null,
+            units_entry: formData.units_entry || null,
+            schedule_units: formData.schedule_units || null,
+            ...(formData.time_multiplier === 'manual' && {
+              time_multiplier_label: formData.time_multiplier_label,
+            }),
+          },
+        },
+        {
+          ...operation,
+          after_operations: idsOf(operation.after_operations),
+          before_operations: idsOf(operation.before_operations),
+          after_subprocesses: idsOf(operation.after_subprocesses),
+        },
+      ),
+    ).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -266,7 +303,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -301,7 +338,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -330,7 +367,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -379,7 +416,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -423,7 +460,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidUnitsEntry ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -467,7 +504,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidScheduleUnits ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -511,7 +548,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidTimeMultiplier ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -550,7 +587,7 @@ const Edit = ({
               <CFormFeedback valid>
                 <div className="d-flex align-items-center gap-1">
                   <BadgeCheck size={13} />
-                  <small className="font-inter">Dato Válido</small>
+                  <small className="font-inter">Dato válido</small>
                 </div>
               </CFormFeedback>
             </CInputGroup>
@@ -642,7 +679,7 @@ const Edit = ({
           <CFormFeedback valid className={nextValid ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -691,9 +728,11 @@ const Edit = ({
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Operaciones' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Operaciones' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

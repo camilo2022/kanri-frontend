@@ -2372,7 +2372,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2408,7 +2408,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid className={isValidTrademarkStara ? 'd-block' : 'd-none'}>
                     <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2445,7 +2445,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2487,7 +2487,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid className={isValidCategoryStara ? 'd-block' : 'd-none'}>
                     <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2531,7 +2531,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid className={isValidSubcategoryStara ? 'd-block' : 'd-none'}>
                     <div className="d-flex align-items-center gap-1 error-message">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2641,7 +2641,7 @@ const ProductionOrderRow = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <small className="font-inter">Dato Válido</small>
+                      <small className="font-inter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </CCol>
@@ -2690,7 +2690,7 @@ const ProductionOrderRow = ({
                     <CFormFeedback valid>
                       <div className="d-flex align-items-center gap-1">
                         <BadgeCheck size={13} />
-                        <small className="font-inter">Dato Válido</small>
+                        <small className="font-inter">Dato válido</small>
                       </div>
                     </CFormFeedback>
                   </CCol>

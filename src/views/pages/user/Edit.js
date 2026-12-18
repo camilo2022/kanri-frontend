@@ -190,7 +190,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -239,7 +239,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -288,7 +288,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>

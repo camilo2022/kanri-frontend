@@ -14,6 +14,8 @@ import { Toast } from '@/components/Toast'
 import { automaticDetails, syncAutomaticDetails } from '@/utils/technicalSheetStatus'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 
 export const Create = ({
   fetchCatalog,
@@ -69,6 +71,15 @@ export const Create = ({
   const [catalogsData, setCatalogsData] = useState({})
   const [catalogsReady, setCatalogsReady] = useState(false)
   const [dependentFields, setDependentFields] = useState({})
+  const { product_id: _productId, ...editableData } = formData
+  const hasChanges = useFormChanges({
+    ...editableData,
+    photo_d: photoDPreview?.file?.name,
+    photo_t: photoTPreview?.file?.name,
+    staticValues,
+    dinamicValues,
+    tecSupplies,
+  })
 
   useEffect(() => {
     if (!processes) return
@@ -405,9 +416,11 @@ export const Create = ({
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'back', title: 'Listar Productos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'back', title: 'Listar Productos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

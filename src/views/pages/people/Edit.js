@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -271,6 +272,35 @@ const Edit = ({
         ? { location_type: 'country', location_id: formData.country_id }
         : { location_type: '', location_id: '' }
 
+  const hasChanges =
+    Object.keys(
+      changedFields(
+        {
+          document_type_id: formData.document_type_id,
+          document: formData.document,
+          names: formData.names,
+          last_names: formData.last_names,
+          gender_id: formData.gender_id,
+          birth_date: formData.birth_date,
+          blood_type_id: formData.blood_type_id,
+          email: formData.email,
+          address: formData.address,
+          neighborhood: formData.neighborhood,
+          phone_country_id: formData.phone_country_id,
+          phone: formData.phone,
+          ...location,
+        },
+        {
+          ...person,
+          document_type_id: person.document_type?.id,
+          gender_id: person.gender?.id,
+          blood_type_id: person.blood_type?.id,
+          phone_country_id: person.phone_country?.id,
+          location_id: person.location?.id,
+        },
+      ),
+    ).length > 0 || formData.photo instanceof File
+
   const handleCountryChange = (e) => {
     const { value } = e.target
     setFormData((prev) => ({
@@ -439,7 +469,7 @@ const Edit = ({
                 <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -476,7 +506,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -511,7 +541,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -548,7 +578,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -618,7 +648,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -687,7 +717,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -720,7 +750,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -785,7 +815,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -857,7 +887,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -926,7 +956,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -969,7 +999,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1002,7 +1032,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1092,7 +1122,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1129,7 +1159,7 @@ const Edit = ({
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1195,7 +1225,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1252,7 +1282,7 @@ const Edit = ({
                 >
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </CCol>
@@ -1263,7 +1293,9 @@ const Edit = ({
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Personas' })
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Personas' }),
+              )
             }}
           >
             <ArrowLeftCircle size={16} /> Volver

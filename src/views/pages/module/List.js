@@ -212,7 +212,7 @@ export const List = ({
             </AppTooltip>
           </ActionSlot>
           <ActionSlot show={!modulo.deleted_at && modulo.has_submodules}>
-            <AppTooltip content="Gestionar Sudmódulos" placement="top">
+            <AppTooltip content="Gestionar Submódulos" placement="top">
               <button
                 className="action-btn permisos-btn"
                 disabled={

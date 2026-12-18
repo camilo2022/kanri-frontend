@@ -53,6 +53,7 @@ import DataLoader from '@/components/DataLoader'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { thStyle } from '@/components/StyleManagementCollection'
+import { confirmLeave } from '@/components/ConfirmDialog'
 
 export const Edit = ({
   production_order,
@@ -568,6 +569,15 @@ export const Edit = ({
     setSelectedRolls([])
   }
 
+  const hasChanges = !productionOrderChanges({
+    formData,
+    production_order,
+    settings: aux,
+    state: { rows, data, piecesAux, rollsAux },
+    hasReassignment,
+    hasStrokesFile: !!formData.trazos_file,
+  }).isEmpty
+
   const handleSubmit = async () => {
     Swal.fire({
       title: 'Editar Orden de Producción',
@@ -708,12 +718,14 @@ export const Edit = ({
         <div className="d-flex justify-content-end align-items-center gap-2">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({
-                name: 'list_production_orders',
-                title: 'Listar Ordenes de Producción',
-              })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({
+                  name: 'list_production_orders',
+                  title: 'Listar Ordenes de Producción',
+                }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -14,6 +14,8 @@ import { Toast } from '@/components/Toast'
 import { syncAutomaticDetails } from '@/utils/technicalSheetStatus'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import { changedFields } from '@/utils/changedFields'
 
 export const Edit = ({
   fetchCatalog,
@@ -94,6 +96,52 @@ export const Edit = ({
   })
   const [editingSupplies, setEditingSupplies] = useState(null)
   const [removedDetails, setRemovedDetails] = useState([])
+  const {
+    product_id: _productId,
+    photo_d: _photoD,
+    photo_t: _photoT,
+    physical_sample: physicalSample,
+    ...headerData
+  } = formData
+  const savedSupplies = Object.values(technical_sheet?.supplies ?? {})
+    .map((item) => item?.id)
+    .filter(Boolean)
+  const savedDetails = technical_sheet?.technical_sheet_details ?? {}
+  const sortedJson = (value) =>
+    JSON.stringify(value, (_key, item) =>
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : item,
+    )
+  const valuesJson = (value) => sortedJson(Object.keys(value ?? {}).length ? value : {})
+  const rowsWithoutId = (rows) => Object.values(rows ?? {}).map(({ id: _id, ...row }) => row)
+  const detailsChanged = Object.entries(savedDetails).some(
+    ([id, saved]) =>
+      !!details[id] &&
+      (details[id].status !== saved.status ||
+        valuesJson(staticValues[id]) !== valuesJson(saved.settings?.static?.values) ||
+        sortedJson(rowsWithoutId(dinamicValues[id])) !==
+          sortedJson(rowsWithoutId(saved.settings?.dinamic?.values))),
+  )
+  const hasChanges =
+    !!technical_sheet &&
+    catalogsReady &&
+    (detailsChanged ||
+      Object.keys(changedFields(headerData, technical_sheet)).length > 0 ||
+      Boolean(physicalSample) !== Boolean(technical_sheet.physical_sample) ||
+      !!photoDPreview?.file ||
+      !!photoTPreview?.file ||
+      removedDetails.length > 0 ||
+      Object.keys(
+        changedFields(
+          {
+            supplies: Object.values(tecSupplies)
+              .map((item) => item?.id)
+              .filter(Boolean),
+          },
+          { supplies: savedSupplies },
+        ),
+      ).length > 0)
 
   useEffect(() => {
     if (!processes || !technical_sheet?.technical_sheet_details) return
@@ -572,9 +620,11 @@ export const Edit = ({
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'back', title: 'Listar Productos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'back', title: 'Listar Productos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

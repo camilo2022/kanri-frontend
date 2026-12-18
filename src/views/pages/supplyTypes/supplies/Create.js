@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import {
   CCard,
   CFormInput,
@@ -108,6 +110,11 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     class: {},
     photos: {},
   })
+  const photoNames = (value, prefix = '') =>
+    Array.isArray(value)
+      ? value.map((file) => `${prefix}:${file.name}`)
+      : Object.entries(value ?? {}).flatMap(([key, item]) => photoNames(item, `${prefix}.${key}`))
+  const hasChanges = useFormChanges({ ...formData, photos: photoNames(formData.photos) })
   const [catalogsData, setCatalogsData] = useState({})
   const [catalogsReady, setCatalogsReady] = useState(false)
   const form = supply_type?.settings?.form || []
@@ -436,7 +443,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -471,7 +478,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -798,9 +805,11 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Insumos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Insumos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -52,6 +52,8 @@ import DataLoader from '@/components/DataLoader'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { thStyle } from '@/components/StyleManagementCollection'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 
 export const Create = ({
   technical_sheet,
@@ -118,6 +120,13 @@ export const Create = ({
   const [selectedReference, setSelectedReference] = useState('')
   const [dataNew, setDataNew] = useState(null)
   const [trazosFile, setTrazosFile] = useState(null)
+  const { trazos_file: _trazosFileId, ...editableData } = formData
+  const hasChanges = useFormChanges({
+    ...editableData,
+    piecesAux,
+    rollsAux,
+    selectedReference: selectedReference?.label ?? selectedReference,
+  })
 
   const metrosReales = aux.reduce(
     (acc, item) => acc + (Number(item.large) || 0) * (Number(item.quantity) || 0),
@@ -638,12 +647,14 @@ export const Create = ({
         <div className="d-flex justify-content-end align-items-center gap-2">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({
-                name: 'list_production_orders',
-                title: 'Listar Ordenes de Producción',
-              })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({
+                  name: 'list_production_orders',
+                  title: 'Listar Ordenes de Producción',
+                }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

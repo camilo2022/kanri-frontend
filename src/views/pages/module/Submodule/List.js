@@ -355,7 +355,7 @@ export const List = ({
             <Search size={15} className="list-header-search-icon" />
             <CFormInput
               className="font-inter"
-              placeholder="Buscar módulo..."
+              placeholder="Buscar submódulo..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
             />

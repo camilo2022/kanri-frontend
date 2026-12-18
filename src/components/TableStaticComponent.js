@@ -870,7 +870,7 @@ const TableStaticComponent = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <small className="font-inter fw-lighter">Dato Válido</small>
+                      <small className="font-inter fw-lighter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </div>
@@ -931,7 +931,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>
@@ -983,7 +983,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>
@@ -1046,7 +1046,7 @@ const TableStaticComponent = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <small className="font-inter fw-lighter">Dato Válido</small>
+                      <small className="font-inter fw-lighter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </div>
@@ -1113,7 +1113,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>
@@ -1167,7 +1167,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>
@@ -1230,7 +1230,7 @@ const TableStaticComponent = ({
                   <CFormFeedback valid>
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
-                      <small className="font-inter fw-lighter">Dato Válido</small>
+                      <small className="font-inter fw-lighter">Dato válido</small>
                     </div>
                   </CFormFeedback>
                 </div>
@@ -1288,7 +1288,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>
@@ -1342,7 +1342,7 @@ const TableStaticComponent = ({
                         <CFormFeedback valid>
                           <div className="d-flex align-items-center gap-1">
                             <BadgeCheck size={13} />
-                            <small className="font-inter fw-lighter">Dato Válido</small>
+                            <small className="font-inter fw-lighter">Dato válido</small>
                           </div>
                         </CFormFeedback>
                       </div>

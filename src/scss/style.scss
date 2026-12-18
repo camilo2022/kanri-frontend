@@ -6716,6 +6716,15 @@ input[type='number']::-webkit-inner-spin-button {
 .min-h-150 {
   min-height: 150px;
 }
+.icon-picker-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
 .min-h-500 {
   min-height: 500px;
 }
@@ -9376,7 +9385,9 @@ div[data-value]:has(> input[id^='react-select-'])::after {
 
 // Mensajes de validación: la columna reserva el alto de un mensaje de una línea y el mensaje lo compensa con margen
 // negativo, así al aparecer no empuja los botones Volver y Guardar (un mensaje de 2 o más líneas sí crece).
-[class*='col-']:has(> .invalid-feedback, > .valid-feedback) {
+// `.feedback-room` reserva igual en columnas cuyo mensaje solo se dibuja cuando hay error (ícono, casillas).
+[class*='col-']:has(> .invalid-feedback, > .valid-feedback),
+.feedback-room {
   --feedback-room: 1.5625rem;
   padding-bottom: var(--feedback-room);
 
@@ -9384,6 +9395,12 @@ div[data-value]:has(> input[id^='react-select-'])::after {
   > .valid-feedback {
     margin-bottom: calc(var(--feedback-room) * -1);
   }
+}
+
+// Ícono de los mensajes de validación: si el texto salta de línea, el flex no lo encoge hasta dejarlo como un punto.
+.invalid-feedback svg,
+.valid-feedback svg {
+  flex-shrink: 0;
 }
 
 // Tooltip de Kanri (components/AppTooltip.js): el contenedor recibe el mouse incluso si el botón está deshabilitado
@@ -9479,6 +9496,14 @@ div[data-value]:has(> input[id^='react-select-'])::after {
 [data-coreui-theme='dark'] {
   .edit-btn {
     color: #93c5fd;
+  }
+
+  .timeline-btn {
+    background-color: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+  }
+  .timeline-btn:hover:not(:disabled) {
+    background-color: rgba(99, 102, 241, 0.3);
   }
 
   .permisos-btn {

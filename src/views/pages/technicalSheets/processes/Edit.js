@@ -10,6 +10,7 @@ import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
+import { confirmLeave } from '@/components/ConfirmDialog'
 
 export const EditProcess = ({
   fetchCatalog,
@@ -62,6 +63,26 @@ export const EditProcess = ({
   const [dinamicValues, setDinamicValues] = useState({})
   const loadedSheet = useRef(null)
   const [staticValues, setStaticValues] = useState({})
+  const savedDetails = technical_sheet?.technical_sheet_details ?? {}
+  const sortedJson = (value) =>
+    JSON.stringify(value, (_key, item) =>
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : item,
+    )
+  const valuesJson = (value) => sortedJson(Object.keys(value ?? {}).length ? value : {})
+  const rowsWithoutId = (rows) => Object.values(rows ?? {}).map(({ id: _id, ...row }) => row)
+  const hasChanges =
+    !!technical_sheet &&
+    catalogsReady &&
+    Object.entries(savedDetails).some(
+      ([id, saved]) =>
+        !!details[id] &&
+        (details[id].status !== saved.status ||
+          valuesJson(staticValues[id]) !== valuesJson(saved.settings?.static?.values) ||
+          sortedJson(rowsWithoutId(dinamicValues[id])) !==
+            sortedJson(rowsWithoutId(saved.settings?.dinamic?.values))),
+    )
 
   useEffect(() => {
     if (!processes || !technical_sheet?.technical_sheet_details) return
@@ -504,9 +525,11 @@ export const EditProcess = ({
           </CButton>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'back', title: 'Listar Productos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'back', title: 'Listar Productos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -108,6 +109,62 @@ const Edit = ({
   }, [subprocess])
 
   const inSequence = process?.settings?.subprocess_flow === 'sequence'
+
+  const hasChanges =
+    !!subprocess &&
+    Object.keys(formData).length > 0 &&
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          after_subprocesses: inSequence
+            ? (formData.after_subprocesses ?? []).map((s) => s.value)
+            : [],
+          settings: {
+            operations: formData.operations,
+            ...(formData.operations && { operation_flow: formData.operation_flow }),
+            in_technical_sheet: formData.in_technical_sheet,
+            in_production_order: formData.in_production_order,
+            color: formData.color || null,
+            productivity_measurement:
+              formData.productivity_measurement || inheritedMeasurement || null,
+            time_multiplier: formData.time_multiplier || null,
+            units_entry: formData.units_entry || null,
+            schedule_units: formData.schedule_units || null,
+            ...(inSequence && { only_after_previous: !!formData.only_after_previous }),
+            ...(inSequence && {
+              next_conditions: Object.fromEntries(
+                (formData.after_subprocesses ?? [])
+                  .map((next) => [
+                    next.value,
+                    formData.next_conditions?.[next.value] ?? [],
+                    !!formData.next_returns?.[next.value],
+                  ])
+                  .filter(([, toneIds, returns]) => toneIds.length || returns)
+                  .map(([id, toneIds, returns]) => [
+                    id,
+                    {
+                      ...(toneIds.length > 0 && {
+                        wash_tone_ids: toneIds,
+                        ...(formData.next_except?.[id] && { except: true }),
+                      }),
+                      ...(returns && { returns: true }),
+                    },
+                  ]),
+              ),
+            }),
+            ...(formData.time_multiplier === 'manual' && {
+              time_multiplier_label: formData.time_multiplier_label,
+            }),
+          },
+        },
+        {
+          ...subprocess,
+          after_subprocesses: (subprocess.after_subprocesses ?? []).map((item) => item.id),
+        },
+      ),
+    ).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -307,7 +364,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -342,7 +399,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -369,7 +426,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -403,7 +460,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -432,7 +489,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -481,7 +538,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -525,7 +582,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidUnitsEntry ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -569,7 +626,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidScheduleUnits ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -613,7 +670,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidTimeMultiplier ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -652,7 +709,7 @@ const Edit = ({
               <CFormFeedback valid>
                 <div className="d-flex align-items-center gap-1">
                   <BadgeCheck size={13} />
-                  <small className="font-inter">Dato Válido</small>
+                  <small className="font-inter">Dato válido</small>
                 </div>
               </CFormFeedback>
             </CInputGroup>
@@ -748,7 +805,7 @@ const Edit = ({
             <CFormFeedback valid className={isValidOperationFlow ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -797,7 +854,7 @@ const Edit = ({
           <CFormFeedback valid className={nextValid ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -910,9 +967,11 @@ const Edit = ({
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Subprocesos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Subprocesos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -28,6 +28,7 @@ import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 
@@ -59,6 +60,24 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
       })
     }
   }, [supplier_type])
+
+  const hasChanges =
+    !!supplier_type &&
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          settings: {
+            has_person: formData.has_person,
+            has_account_bank: formData.has_account_bank,
+            in_production_order: formData.in_production_order,
+            paragraph: formData.paragraph,
+          },
+        },
+        supplier_type,
+      ),
+    ).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -179,7 +198,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -214,7 +233,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -243,7 +262,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -272,7 +291,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -303,7 +322,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -349,7 +368,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
             <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -357,7 +376,11 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

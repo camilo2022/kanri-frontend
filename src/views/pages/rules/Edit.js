@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -95,7 +96,7 @@ const SelectField = ({
       <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
         <div className="d-flex align-items-center gap-1 mt-1 text-success">
           <BadgeCheck size={13} />
-          <small className="font-inter">Dato Válido</small>
+          <small className="font-inter">Dato válido</small>
         </div>
       </CFormFeedback>
     </div>
@@ -495,6 +496,32 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
     return row?.[`${key}_id`] ?? null
   }
 
+  const capacitiesKey = (capacities) =>
+    JSON.stringify(
+      capacities
+        .map((capacity) => ({
+          people: Number(capacity.people),
+          time: Number(capacity.time),
+          time_unit: capacity.time_unit,
+        }))
+        .sort((a, b) => a.people - b.people),
+    )
+  const hasChanges =
+    !!rule &&
+    initialized &&
+    (formData.name !== rule.name ||
+      Object.entries({
+        ...Object.fromEntries(scope_fields.map((f) => [f.key, formData[f.key]])),
+        ...productData,
+      }).some(([key, value]) => String(value ?? '') !== String(rule?.[key]?.id ?? '')) ||
+      capacitiesKey(
+        formData.capacities.map((capacity) => ({
+          people: byLots ? Number(capacity.people) : 1,
+          time: Number(capacity.time),
+          time_unit: capacity.time_unit,
+        })),
+      ) !== capacitiesKey(capacitiesFromSettings(rule.settings)))
+
   if (!rule || !Array.isArray(processes) || !item || !catalogsReady) {
     return (
       <LoadingForm
@@ -717,9 +744,9 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
         <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Reglas' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () => onChangeView({ name: 'list', title: 'Listar Reglas' }))
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

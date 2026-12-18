@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -161,6 +162,25 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
     )
   }
 
+  const hasChanges =
+    formData.settings !== undefined &&
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          settings: {
+            ...formData.settings,
+            has_supplies: formData.settings.has_supplies,
+            in_technical_sheet: formData.settings.in_technical_sheet,
+            in_production_order: formData.settings.in_production_order,
+            paragraph: formData.settings.paragraph,
+          },
+        },
+        supply_type,
+      ),
+    ).length > 0
+
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
@@ -194,7 +214,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -229,7 +249,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -263,7 +283,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -294,7 +314,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -328,7 +348,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -378,7 +398,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
             <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -386,7 +406,11 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -36,6 +36,7 @@ import * as FaIcons from 'react-icons/fa'
 import LoadingForm from '@/components/LoadingForm'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 
@@ -51,6 +52,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
   const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
   const showValid = (key) => validated && !isChanged(key)
   const [searchTerm, setSearchTerm] = useState('')
+  const [iconOpen, setIconOpen] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const iconsPerPage = 80
   const [formData, setFormData] = useState({
@@ -86,6 +88,8 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
       setFormData(storedData())
     }
   }, [module])
+
+  const hasChanges = !!module && Object.keys(changedData()).length > 0
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -188,6 +192,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
         <CCol md={4}>
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             id="field-name"
@@ -210,16 +215,23 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={4}>
+        <CCol md={4} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CirclePile size={15} />
             Icono
+            <span className="required-mark">*</span>
           </CFormLabel>
-          <CDropdown className="w-100" autoClose="outside">
+          <CDropdown
+            className="w-100"
+            autoClose="outside"
+            visible={iconOpen}
+            onShow={() => setIconOpen(true)}
+            onHide={() => setIconOpen(false)}
+          >
             <CInputGroup
               className={`${errorsOf('icon') ? 'is-invalid' : ''}
                           ${!errorsOf('icon') && formData.icon && showValid('icon') ? 'is-valid' : ''}`}
@@ -250,18 +262,18 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
                 `}
                 variant="outline"
               >
-                {formData.icon || 'Selecciona un icono...'}
+                <span className="text-truncate">{formData.icon || 'Selecciona un icono...'}</span>
               </CDropdownToggle>
             </CInputGroup>
             <CDropdownMenu className="w-100 p-3 shadow border-0 rounded-3 dropdown-scroll">
               <CFormInput
-                placeholder="Escribe para filtrar (ej: home, user...)"
+                placeholder="Filtrar íconos..."
                 className="mb-3 sticky-top shadow-sm"
                 value={searchTerm}
                 onChange={handleSearch}
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className="d-flex flex-wrap gap-2 justify-content-center mb-3 min-h-150">
+              <div className="d-flex flex-wrap align-content-start gap-2 justify-content-center mb-3 min-h-150">
                 {currentIcons.length > 0 ? (
                   currentIcons.map((iconName) => {
                     const IconComponent = FaIcons[iconName]
@@ -269,9 +281,12 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
                       <CButton
                         key={iconName}
                         variant="ghost"
-                        className={`p-2 rounded-3 ${formData.icon === iconName ? 'bg-primary text-white' : 'btn-light'}`}
+                        className={`icon-picker-item rounded-3 ${formData.icon === iconName ? 'bg-primary text-white' : 'btn-light'}`}
                         title={iconName}
-                        onClick={() => setFormData({ ...formData, icon: iconName })}
+                        onClick={() => {
+                          setFormData({ ...formData, icon: iconName })
+                          setIconOpen(false)
+                        }}
                       >
                         <IconComponent size={22} />
                       </CButton>
@@ -330,12 +345,16 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
             </div>
           )}
         </CCol>
-        <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+        <CCol md={4} className="feedback-room">
+          <CFormLabel
+            htmlFor="field-has_submodules"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <ListTree size={15} /> ¿Tiene submódulos?
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has_submodules"
               name="has_submodules"
               label={
                 <span className="font-montserrat">Selecciona si el módulo agrupa submódulos</span>
@@ -403,7 +422,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
               <CFormFeedback valid>
                 <div className="d-flex align-items-center gap-1">
                   <BadgeCheck size={13} />
-                  <small className="font-inter">Dato Válido</small>
+                  <small className="font-inter">Dato válido</small>
                 </div>
               </CFormFeedback>
             </CCol>
@@ -475,7 +494,7 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
               >
                 <div className="d-flex align-items-center gap-1">
                   <BadgeCheck size={13} />
-                  <small className="font-inter">Dato Válido</small>
+                  <small className="font-inter">Dato válido</small>
                 </div>
               </CFormFeedback>
             </CCol>
@@ -484,7 +503,11 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Módulos' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Módulos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

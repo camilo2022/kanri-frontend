@@ -20,6 +20,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { confirmLeave } from '@/components/ConfirmDialog'
 
 const Edit = ({
   product,
@@ -43,6 +44,19 @@ const Edit = ({
   const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
+  const hasChanges =
+    !!product &&
+    Object.keys(formData).length > 0 &&
+    Object.keys(
+      changedFields(
+        {
+          code: formData.code,
+          trademark_id: formData.trademark_id,
+          subcategory_id: formData.subcategory_id,
+        },
+        product,
+      ),
+    ).length > 0
 
   useEffect(() => {
     if (product) {
@@ -191,7 +205,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -222,7 +236,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -253,7 +267,7 @@ const Edit = ({
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -304,7 +318,7 @@ const Edit = ({
           <CFormFeedback valid className={isValidCategory ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -358,16 +372,18 @@ const Edit = ({
           <CFormFeedback valid className={isValidSubcategory ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Productos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Productos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

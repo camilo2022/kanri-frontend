@@ -33,6 +33,8 @@ import * as FaIcons from 'react-icons/fa'
 import LoadingForm from '@/components/LoadingForm'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 
@@ -48,6 +50,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
   const errorsOf = (key) => (isChanged(key) ? undefined : errors?.[key])
   const showValid = (key) => validated && !isChanged(key)
   const [searchTerm, setSearchTerm] = useState('')
+  const [iconOpen, setIconOpen] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const iconsPerPage = 80
   const [formData, setFormData] = useState({
@@ -57,6 +60,8 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
     permission_id: '',
     module_id: moduleId,
   })
+
+  const hasChanges = useFormChanges(formData)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -174,17 +179,23 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <CirclePile size={15} />
             Icono
             <span className="required-mark">*</span>
           </CFormLabel>
-          <CDropdown className="w-100" autoClose="outside">
+          <CDropdown
+            className="w-100"
+            autoClose="outside"
+            visible={iconOpen}
+            onShow={() => setIconOpen(true)}
+            onHide={() => setIconOpen(false)}
+          >
             <CInputGroup
               className={`${errorsOf('icon') ? 'is-invalid' : ''}
                           ${!errorsOf('icon') && formData.icon && showValid('icon') ? 'is-valid' : ''}`}
@@ -215,19 +226,19 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
                 `}
                 variant="outline"
               >
-                {formData.icon || 'Selecciona un icono...'}
+                <span className="text-truncate">{formData.icon || 'Selecciona un icono...'}</span>
               </CDropdownToggle>
             </CInputGroup>
 
             <CDropdownMenu className="w-100 p-3 shadow border-0 rounded-3 dropdown-scroll">
               <CFormInput
-                placeholder="Escribe para filtrar (ej: home, user...)"
+                placeholder="Filtrar íconos..."
                 className="mb-3 sticky-top shadow-sm"
                 value={searchTerm}
                 onChange={handleSearch}
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className="d-flex flex-wrap gap-2 justify-content-center mb-3 min-h-150">
+              <div className="d-flex flex-wrap align-content-start gap-2 justify-content-center mb-3 min-h-150">
                 {currentIcons.length > 0 ? (
                   currentIcons.map((iconName) => {
                     const IconComponent = FaIcons[iconName]
@@ -235,9 +246,12 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
                       <CButton
                         key={iconName}
                         variant="ghost"
-                        className={`p-2 rounded-3 ${formData.icon === iconName ? 'bg-primary text-white' : 'btn-light'}`}
+                        className={`icon-picker-item rounded-3 ${formData.icon === iconName ? 'bg-primary text-white' : 'btn-light'}`}
                         title={iconName}
-                        onClick={() => setFormData({ ...formData, icon: iconName })}
+                        onClick={() => {
+                          setFormData({ ...formData, icon: iconName })
+                          setIconOpen(false)
+                        }}
                       >
                         <IconComponent size={22} />
                       </CButton>
@@ -333,7 +347,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -414,16 +428,18 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           >
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
         <div className="d-flex justify-content-between align-items-center gap-2 mb-4">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Módulos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Módulos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -295,6 +296,64 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
       .flat()
       .filter((value) => value !== null && value !== undefined && value !== '')
 
+  const hasChanges = (() => {
+    if (!supply || !formData.values) return false
+    const associatedFields = form.filter((input) => input.type === 'associated' && input.model)
+    const sortedRows = (rows) =>
+      [...rows]
+        .map((row) => ({ origin_id: row.origin_id, ids: [...row.ids].sort() }))
+        .sort((a, b) => String(a.origin_id).localeCompare(String(b.origin_id)))
+    const sentValues = {
+      ...formData.values,
+      ...Object.fromEntries(
+        associatedFields.map((input) => [
+          input.field,
+          sortedRows(
+            originValuesOf(form.find((other) => other.field === input.associated_to)).map(
+              (originId) => ({
+                origin_id: originId,
+                ids: formData.values[input.field]?.[originId] ?? [],
+              }),
+            ),
+          ),
+        ]),
+      ),
+    }
+    const storedValues = {
+      ...(supply.settings?.values || {}),
+      ...Object.fromEntries(
+        associatedFields.map((input) => [
+          input.field,
+          sortedRows(supply.settings?.values?.[input.field] ?? []),
+        ]),
+      ),
+    }
+    const storedClass = Object.fromEntries(
+      form
+        .filter((input) => input.type === 'selectdinamic')
+        .map((input) => [
+          input.field,
+          input.cardinality === 'multiple'
+            ? (supply[input.field] ?? [])
+            : (supply[input.field] ?? null),
+        ]),
+    )
+    const countFiles = (item) =>
+      item instanceof File
+        ? 1
+        : item && typeof item === 'object'
+          ? Object.values(item).reduce((total, other) => total + countFiles(other), 0)
+          : 0
+    return (
+      Object.keys(changedFields({ name: formData.name, description: formData.description }, supply))
+        .length > 0 ||
+      Object.keys(changedFields(sentValues, storedValues)).length > 0 ||
+      Object.keys(changedFields(formData.class ?? {}, storedClass)).length > 0 ||
+      countFiles(formData.photos) > 0 ||
+      (formData.deleted_files?.length ?? 0) > 0
+    )
+  })()
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     Swal.fire({
@@ -561,7 +620,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -596,7 +655,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -934,7 +993,11 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => onChangeView({ name: 'list', title: 'Listar Insumos' })}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Insumos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

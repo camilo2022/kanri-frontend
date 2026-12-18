@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import {
   CCard,
   CFormInput,
@@ -61,6 +62,39 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
       })
     }
   }, [process])
+
+  const hasChanges =
+    !!process &&
+    !!formData.settings &&
+    Object.keys(
+      changedFields(
+        {
+          name: formData.name,
+          description: formData.description,
+          after_processes: formData.after_processes.map((p) => p.value),
+          settings: {
+            subprocesses: formData.settings.subprocesses,
+            ...(formData.settings.subprocesses && {
+              subprocess_flow: formData.settings.subprocess_flow,
+            }),
+            in_technical_sheet: formData.settings.in_technical_sheet,
+            in_production_order: formData.settings.in_production_order,
+            color: formData.settings.color || null,
+            ...(formData.settings.in_production_order && {
+              paragraph: formData.settings.paragraph,
+              productivity_measurement: formData.settings.productivity_measurement,
+            }),
+            any_workstation: !!formData.settings.any_workstation,
+            reprocesses: !!formData.settings.reprocesses,
+            holding: !!formData.settings.holding,
+          },
+        },
+        {
+          ...process,
+          after_processes: (process.after_processes ?? []).map((item) => item.id),
+        },
+      ),
+    ).length > 0
 
   const isInvalid = Object.keys(errors).some((key) => key.startsWith('after_processes'))
   const isValid =
@@ -223,7 +257,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -258,7 +292,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -303,7 +337,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -346,7 +380,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -383,7 +417,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -431,7 +465,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -487,7 +521,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -682,7 +716,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -728,7 +762,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             <CFormFeedback valid className={isValidSubprocessFlow ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -736,9 +770,11 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Procesos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Procesos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

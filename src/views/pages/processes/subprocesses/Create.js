@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import {
   CCard,
   CFormInput,
@@ -73,6 +75,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
     color: '',
     time_multiplier_label: '',
   })
+  const hasChanges = useFormChanges(formData)
 
   const inSequence = process?.settings?.subprocess_flow === 'sequence'
 
@@ -260,7 +263,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -295,7 +298,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -322,7 +325,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -355,7 +358,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -384,7 +387,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -433,7 +436,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -477,7 +480,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             <CFormFeedback valid className={isValidUnitsEntry ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -521,7 +524,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             <CFormFeedback valid className={isValidScheduleUnits ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -565,7 +568,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             <CFormFeedback valid className={isValidTimeMultiplier ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -604,7 +607,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
               <CFormFeedback valid>
                 <div className="d-flex align-items-center gap-1">
                   <BadgeCheck size={13} />
-                  <small className="font-inter">Dato Válido</small>
+                  <small className="font-inter">Dato válido</small>
                 </div>
               </CFormFeedback>
             </CInputGroup>
@@ -700,7 +703,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             <CFormFeedback valid className={isValidOperationFlow ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -747,7 +750,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           <CFormFeedback valid className={nextValid ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -860,9 +863,11 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Subprocesos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Subprocesos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

@@ -722,7 +722,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                 <div className="d-flex align-items-center gap-1">
                                                   <BadgeCheck size={13} />
                                                   <small className="font-inter fw-lighter">
-                                                    Dato Válido
+                                                    Dato válido
                                                   </small>
                                                 </div>
                                               </CFormFeedback>
@@ -775,7 +775,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                 <div className="d-flex align-items-center gap-1">
                                                   <BadgeCheck size={13} />
                                                   <small className="font-inter fw-lighter">
-                                                    Dato Válido
+                                                    Dato válido
                                                   </small>
                                                 </div>
                                               </CFormFeedback>
@@ -867,7 +867,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                             <div className="d-flex align-items-center gap-1">
                                               <BadgeCheck size={13} />
                                               <small className="font-inter fw-lighter">
-                                                Dato Válido
+                                                Dato válido
                                               </small>
                                             </div>
                                           </CFormFeedback>
@@ -1008,7 +1008,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     <div className="d-flex align-items-center gap-1">
                                                       <BadgeCheck size={13} />
                                                       <small className="font-inter fw-lighter">
-                                                        Dato Válido
+                                                        Dato válido
                                                       </small>
                                                     </div>
                                                   </CFormFeedback>

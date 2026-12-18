@@ -518,7 +518,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                       <CFormFeedback valid>
                         <div className="d-flex align-items-center gap-1">
                           <BadgeCheck size={13} />
-                          <small className="font-inter">Dato Válido</small>
+                          <small className="font-inter">Dato válido</small>
                         </div>
                       </CFormFeedback>
                     </CCol>
@@ -560,7 +560,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                       <CFormFeedback valid>
                         <div className="d-flex align-items-center gap-1">
                           <BadgeCheck size={13} />
-                          <small className="font-inter">Dato Válido</small>
+                          <small className="font-inter">Dato válido</small>
                         </div>
                       </CFormFeedback>
                     </CCol>

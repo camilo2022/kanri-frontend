@@ -17,6 +17,8 @@ import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import { confirmLeave } from '@/components/ConfirmDialog'
+import useFormChanges from '@/hooks/useFormChanges'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
@@ -47,6 +49,11 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
     description: '',
     cover: {},
     logo: {},
+  })
+  const hasChanges = useFormChanges({
+    ...formData,
+    cover: formData.cover?.file?.name,
+    logo: formData.logo?.file?.name,
   })
   const isInvalid = !!errorsOf('group_id')
   const isValid = !errorsOf('group_id') && formData.group_id !== '' && checked('group_id')
@@ -206,7 +213,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
             <CFormFeedback valid className={isValidCover ? 'd-block' : 'd-none'}>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CCol>
@@ -286,7 +293,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                 <CFormFeedback valid className={isValidLogo ? 'd-block' : 'd-none'}>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -319,7 +326,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -356,7 +363,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -419,7 +426,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                 <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -452,7 +459,7 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
                 <CFormFeedback valid>
                   <div className="d-flex align-items-center gap-1">
                     <BadgeCheck size={13} />
-                    <small className="font-inter">Dato Válido</small>
+                    <small className="font-inter">Dato válido</small>
                   </div>
                 </CFormFeedback>
               </div>
@@ -462,9 +469,9 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Marcas' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () => onChangeView({ name: 'list', title: 'Listar Marcas' }))
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

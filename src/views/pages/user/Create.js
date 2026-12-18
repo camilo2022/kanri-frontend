@@ -195,7 +195,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
           <CFormFeedback valid className={isValid ? 'd-block' : 'd-none'}>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
-              <small className="font-inter">Dato Válido</small>
+              <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
         </CCol>
@@ -234,7 +234,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
@@ -284,7 +284,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />
-                <small className="font-inter">Dato Válido</small>
+                <small className="font-inter">Dato válido</small>
               </div>
             </CFormFeedback>
           </CInputGroup>
