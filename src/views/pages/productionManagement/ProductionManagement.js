@@ -31,6 +31,7 @@ import { selectStyles } from '@/components/StyleManagementCollection'
 import ManagementProductionOrders from '@/components/ManagementProductionOrders'
 import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCurveProgramationManagement'
 import noOptions from '@/utils/noOptions'
+import { buildOrderPayload } from '@/utils/managementOrderChanges'
 
 const ReferencesPanel = memo(
   ({ icon: Icon, label, title, tone, groups, open, onToggle, search, onPick }) => {
@@ -387,6 +388,8 @@ export const ProductionManagement = ({
   const [selectedSubcategory, setSelectedSubcategory] = useState(null)
   const [productionChanges, setProductionChanges] = useState({})
   const productionChangesRef = useRef(productionChanges)
+  // Copia de cada lote como estaba al empezar a editarlo: al guardar solo se envía lo que cambió respecto a ella
+  const originalOrdersRef = useRef({})
 
   useEffect(() => {
     productionChangesRef.current = productionChanges
@@ -417,6 +420,10 @@ export const ProductionManagement = ({
         }
 
         const orders = technicalSheetChanges.orders ?? {}
+
+        if (!orders[production_order.id]) {
+          originalOrdersRef.current[production_order.id] = structuredClone(production_order)
+        }
 
         const currentOrder = orders[production_order.id] ?? production_order
 
@@ -1179,8 +1186,14 @@ export const ProductionManagement = ({
               ...otherDetails,
             ]
 
+            const is_new = String(production_order_id).startsWith('new-')
+            const original = is_new ? null : originalOrdersRef.current[production_order_id]
+
             return {
               ...changes,
+              // undefined = se envía completo (lote nuevo o sin copia original); null = no cambió nada
+              edit_payload: original ? buildOrderPayload(changes, original) : undefined,
+              original,
               id: production_order_id,
               color_id: changes.color_id ?? changes.color?.[0]?.id ?? null,
               date: String(changes.date ?? '').split('T')[0],
@@ -1250,10 +1263,25 @@ export const ProductionManagement = ({
 
       const saveProductionOrder = async (production_order) => {
         try {
-          const result = await save({
-            ...production_order,
-            id: String(production_order.id).startsWith('new-') ? null : Number(production_order.id),
-          })
+          const { edit_payload, original, ...local_order } = production_order
+          const is_new = String(production_order.id).startsWith('new-')
+
+          // Editar un lote guardado envía su id y solo lo que cambió; crear envía todo
+          const body =
+            is_new || edit_payload === undefined
+              ? { ...local_order, id: is_new ? null : Number(production_order.id) }
+              : {
+                  id: Number(production_order.id),
+                  ...edit_payload,
+                  ...(production_order.reasigned_curve
+                    ? {
+                        reasigned_curve: true,
+                        reassigned_origins: production_order.reassigned_origins,
+                      }
+                    : {}),
+                }
+
+          const result = await save(body)
 
           if (result.success) {
             refreshReadyReferences(selectedCollection.value)
@@ -1261,8 +1289,9 @@ export const ProductionManagement = ({
 
             const savedOrderFromApi = result.data.production_order
 
+            // El lote guardado reemplaza al de pantalla con lo que respondió el servidor
             const savedOrder = {
-              ...production_order,
+              ...(original ?? local_order),
               ...savedOrderFromApi,
             }
 
@@ -1329,7 +1358,14 @@ export const ProductionManagement = ({
         }
       }
 
-      const ordersToSave = [...receivingOrders, ...normalOrders]
+      // Un lote que no cambió no se envía: solo se descarta su borrador
+      const unchangedOrders = normalOrders.filter((order) => order.edit_payload === null)
+      unchangedOrders.forEach(removeProductionOrderChange)
+
+      const ordersToSave = [
+        ...receivingOrders,
+        ...normalOrders.filter((order) => order.edit_payload !== null),
+      ]
 
       for (const production_order of ordersToSave) {
         const reassignmentData =
