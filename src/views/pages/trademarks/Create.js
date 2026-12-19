@@ -22,6 +22,7 @@ import useFormChanges from '@/hooks/useFormChanges'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const ERROR_KEYS = {
   logo: ['logo', 'logo.file'],
@@ -117,12 +118,6 @@ const Create = ({ onChangeView, onSubmit, errors, groups }) => {
       ...prev,
       [name]: value.toUpperCase(),
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   if (!Array.isArray(groups)) {

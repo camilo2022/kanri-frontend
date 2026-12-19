@@ -50,6 +50,7 @@ import no_data from '@/assets/images/no-data.png'
 import ModalFinishProductivityDetail from '@/components/ModalFinishProductivityDetail'
 import useModalPresence from '@/hooks/useModalPresence'
 import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
+import { customFilterOption } from '@/utils/filterOption'
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -381,14 +382,6 @@ const shiftProgress = (shift, now) => {
         ? `Faltan ${left} min para terminar`
         : `Faltan ${Math.floor(left / 60)} h ${left % 60} min para terminar`
   return { percentage: Math.round(percentage), text }
-}
-
-const borrowFilter = (option, rawInput) => {
-  const label = option.label.toLowerCase()
-  return rawInput
-    .toLowerCase()
-    .split(' ')
-    .every((word) => label.includes(word))
 }
 
 const BorrowOption = ({ data, isDisabled, innerProps }) => (
@@ -1902,7 +1895,7 @@ const Create = ({
                     isOptionDisabled={(option) => option.busy}
                     isDisabled={busy}
                     isSearchable
-                    filterOption={borrowFilter}
+                    filterOption={customFilterOption}
                     placeholder={`Agregar persona de otro puesto de ${station?.process?.name ?? 'este proceso'}...`}
                     noOptionsMessage={() => 'No hay más personas en este proceso'}
                     menuPortalTarget={document.body}

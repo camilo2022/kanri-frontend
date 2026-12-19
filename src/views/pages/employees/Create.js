@@ -33,6 +33,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import nextDay from '@/utils/nextDay'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const workstationOptions = (processes) =>
   (Array.isArray(processes) ? processes : []).flatMap((process) => {
@@ -191,12 +192,6 @@ const Create = ({
   }
 
   const workstationErrors = [...(errorsOf('workstation_id') ?? [])]
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
-  }
 
   if (
     !(

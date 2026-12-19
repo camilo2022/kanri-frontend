@@ -11,6 +11,7 @@ import Create from './people/Create'
 import Edit from './people/Edit'
 import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
+import { colombiaFirst } from '@/utils/colombiaFirst'
 
 const People = () => {
   const dispatch = useDispatch()
@@ -155,13 +156,15 @@ const People = () => {
     try {
       const response = await LocationsService.countries({ per_page: 1000 })
       setCountries(
-        response.data.countries.map((country) => ({
-          value: country.id,
-          label: country.name,
-          phoneLabel: `+${country.phone_code} ${country.name}`,
-          phoneCode: country.phone_code,
-          validations: activeValidations(country.settings),
-        })),
+        colombiaFirst(
+          response.data.countries.map((country) => ({
+            value: country.id,
+            label: country.name,
+            phoneLabel: `+${country.phone_code} ${country.name}`,
+            phoneCode: country.phone_code,
+            validations: activeValidations(country.settings),
+          })),
+        ),
       )
     } catch (error) {
       setCountries([])
@@ -312,6 +315,7 @@ const People = () => {
             bloodTypes={bloodTypes}
             personTypes={personTypes}
             documentTypes={documentTypes}
+            fecthDocumentTypes={fecthDocumentTypes}
             countries={countries}
             departments={departments}
             cities={cities}

@@ -21,6 +21,7 @@ import useFormChanges from '@/hooks/useFormChanges'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Create = ({ onChangeView, onSubmit, errors, roles }) => {
   const saving = useSelector((state) => state.saving)
@@ -92,12 +93,6 @@ const Create = ({ onChangeView, onSubmit, errors, roles }) => {
       ...prev,
       [name]: value,
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const roleOptions = Array.isArray(roles)

@@ -23,6 +23,7 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const ERROR_KEYS = {
   logo: ['logo', 'logo.file'],
@@ -152,12 +153,6 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
       ...prev,
       [name]: value.toUpperCase(),
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   if (!(trademark && Array.isArray(groups))) {

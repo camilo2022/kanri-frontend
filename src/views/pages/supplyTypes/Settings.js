@@ -41,6 +41,7 @@ import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import FieldRules from '@/components/FieldRules'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const SortableField = ({ id, disabled, children }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -384,12 +385,6 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
     })
 
     setStructure(newSchema)
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const fieldTypeOptions = fieldTypes.map((group) => ({

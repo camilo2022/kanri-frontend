@@ -14,6 +14,7 @@ import { Toast } from '@/components/Toast'
 import TransformationReassignmentCurve from '../../../../../components/TransformationReassignmentCurve'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 export const Create = ({
   fetchCatalog,
@@ -618,12 +619,6 @@ export const Create = ({
     } catch (error) {
       setValidated(true)
     }
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   if (!technical_sheet || !production_order || !catalogsReady) {

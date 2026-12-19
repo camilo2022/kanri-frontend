@@ -19,6 +19,7 @@ import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 export const reassignableProductsParams = (product, includeProductId = product?.id) => ({
   original: true,
@@ -314,12 +315,6 @@ const ModalAddReassignmentCurve = ({
         })
       }
     })
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const availablePerSize = useMemo(() => {

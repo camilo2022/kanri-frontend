@@ -8,6 +8,7 @@ import Select from 'react-select'
 import { getSelectStylesInsert } from '@/components/StyleManagementCollection'
 import { thStyle } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const TablePieces = ({
   pieces,
@@ -28,12 +29,6 @@ const TablePieces = ({
     const qty = parseFloat(item?.quantity)
     return !isNaN(qty) ? sum + qty : sum
   }, 0)
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
-  }
 
   const handleChange = (index, field, value) => {
     setPiecesAux((prev) => ({

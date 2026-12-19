@@ -39,6 +39,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
   const saving = useSelector((state) => state.saving)
@@ -174,12 +175,6 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
         height="400px"
       />
     )
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   return (

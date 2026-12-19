@@ -30,6 +30,7 @@ import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const TableDinamicComponent = ({
   data,
@@ -197,12 +198,6 @@ const TableDinamicComponent = ({
       ...deepCopy,
       body: aux,
     })
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const fieldTypeOptions = fieldTypes.map((group) => ({

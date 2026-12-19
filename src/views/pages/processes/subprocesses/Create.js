@@ -36,12 +36,7 @@ import Swal from 'sweetalert2'
 import { useSelector } from 'react-redux'
 import LoadingForm from '@/components/LoadingForm'
 import noOptions from '@/utils/noOptions'
-
-const customFilterOption = (option, rawInput) => {
-  const words = rawInput.toLowerCase().split(' ')
-  const label = option.label.toLowerCase()
-  return words.every((word) => label.includes(word))
-}
+import { customFilterOption } from '@/utils/filterOption'
 
 const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones = [] }) => {
   const saving = useSelector((state) => state.saving)

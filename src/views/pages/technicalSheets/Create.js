@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
+import { customFilterOption } from '@/utils/filterOption'
 
 export const Create = ({
   fetchCatalog,
@@ -380,12 +381,6 @@ export const Create = ({
     } catch (error) {
       setValidated(true)
     }
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   if (!product || !processes || !catalogsReady) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Select from 'react-select'
 import { getSelectStylesInsert, thStyle } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const insertSelectStyles = getSelectStylesInsert()
 
@@ -31,12 +32,6 @@ const TableStaticTechnicalSheet = ({
   const [openPopover, setOpenPopover] = useState({
     field: null,
   })
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
-  }
 
   const handleChange = (field, value) => {
     setStaticValues((prev) => ({

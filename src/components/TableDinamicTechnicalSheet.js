@@ -7,6 +7,7 @@ import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { getSelectStylesInsert, thStyle } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const TableDinamicTechnicalSheet = ({
   process_id,
@@ -70,12 +71,6 @@ const TableDinamicTechnicalSheet = ({
       })
     })
   })
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
-  }
 
   const clearChildren = (row, parentField) => {
     structure.body.forEach((item) => {

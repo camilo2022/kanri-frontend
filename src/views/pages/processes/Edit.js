@@ -38,6 +38,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
   const saving = useSelector((state) => state.saving)
@@ -180,12 +181,6 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
       ...prev,
       [name]: value.toUpperCase(),
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const paragraphOptions = [{ label: 'LUGAR DE PRODUCCION', value: 'production_place' }]

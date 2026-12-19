@@ -18,6 +18,7 @@ import { revokePreview } from '@/utils/revokePreview'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 
@@ -291,12 +292,6 @@ const InformationTechnicalSheet = ({
     } catch (error) {
       console.error(error)
     }
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const handleChange = (field, value) => {

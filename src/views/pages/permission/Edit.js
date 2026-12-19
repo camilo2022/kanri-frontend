@@ -22,6 +22,7 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -112,12 +113,6 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
       ...prev,
       [name]: value,
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const roleOptions = Array.isArray(roles)

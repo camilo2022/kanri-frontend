@@ -24,6 +24,7 @@ import CellError from '@/components/CellError'
 import PhotoViewer from '@/components/PhotoViewer'
 import noOptions from '@/utils/noOptions'
 import { changedFields } from '@/utils/changedFields'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Thumb = ({ src, onOpen, onRemove }) => (
   <div className="position-relative border rounded-2 overflow-hidden bg-kanri-gray-50 size-72">
@@ -492,12 +493,6 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
 
   const normalize = (title = '') => {
     return title.charAt(0).toUpperCase() + title.slice(1).toLowerCase()
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const rollColorOptions = () => {

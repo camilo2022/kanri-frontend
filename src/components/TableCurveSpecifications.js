@@ -35,6 +35,7 @@ import ModalAddReassignmentCurve, {
 } from '@/components/ModalAddReassignmentCurve'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const TableCurveSpecifications = ({
   technical_sheet,
@@ -259,12 +260,6 @@ const TableCurveSpecifications = ({
         })
       }
     })
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const options = product

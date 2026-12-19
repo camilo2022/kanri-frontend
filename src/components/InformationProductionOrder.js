@@ -8,6 +8,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import NoPhoto from '@/components/NoPhoto'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const EditableField = ({ label, is_required = true, editing, display, editor, error, valid }) => {
   return (
@@ -149,12 +150,6 @@ const InformationProductionOrder = ({
     } catch (error) {
       console.error(error)
     }
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const handleChange = (field, value) => {

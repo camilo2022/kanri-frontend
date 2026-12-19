@@ -20,6 +20,7 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
+import { customFilterOption } from '@/utils/filterOption'
 
 const Create = ({
   trademarks,
@@ -113,12 +114,6 @@ const Create = ({
       ...prev,
       [name]: value.toUpperCase(),
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   if (!Array.isArray(trademarks) || !Array.isArray(categories)) {

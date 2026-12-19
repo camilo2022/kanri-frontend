@@ -92,7 +92,7 @@ export const List = ({
 
   const handleConfirmDelete = (person) => {
     Swal.fire({
-      title: '<span class="font-montserrat fw-bold swal-title-text">Desactivar Usuario</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Desactivar Persona</span>',
       html: `
       <div class="font-inter swal-body-text">
         Estás a punto de desactivar a <strong>${person.names} ${person.last_names}</strong>.<br/>
@@ -135,7 +135,7 @@ export const List = ({
 
   const handleConfirmRestore = (person) => {
     Swal.fire({
-      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Usuario</span>',
+      title: '<span class="font-montserrat fw-bold swal-title-text">Activar Persona</span>',
       html: `
       <div class="font-inter swal-body-text">
         Estás a punto de activar a <strong>${person.names} ${person.last_names}</strong>.<br/>
@@ -311,7 +311,7 @@ export const List = ({
       key: 'phone',
       label: (
         <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('phone')}>
-          Telefono
+          Teléfono
           <SortArrows active={params.column === 'phone'} dir={params.dir} />
         </div>
       ),

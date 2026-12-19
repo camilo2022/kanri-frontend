@@ -34,6 +34,7 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 dayjs.extend(utc)
 
@@ -255,12 +256,6 @@ const Edit = ({
       ...prev,
       [name]: value,
     }))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const workstationErrors = [...(errorsOf('workstation_id') ?? [])]

@@ -105,6 +105,15 @@ export const Show = ({
     return acc
   }, {})
 
+  const hasMovementRow = (size) =>
+    [...(movement.movement_details_input || []), ...(movement.movement_details_output || [])].some(
+      (detail) => detail.movement_detail_quantities?.some((item) => item.size_id === size.id),
+    )
+
+  const displaySizes = sizes.filter(
+    (size) => !curve_original || size.id in curve_original || hasMovementRow(size),
+  )
+
   const remainingUnits = Object.values(curve).reduce(
     (total, quantity) => total + Number(quantity || 0),
     0,
@@ -226,7 +235,7 @@ export const Show = ({
                   </th>
 
                   <th
-                    colSpan={sizes.length}
+                    colSpan={displaySizes.length}
                     className="text-center align-middle"
                     style={{
                       ...thStyleGroup,
@@ -248,7 +257,7 @@ export const Show = ({
                 </tr>
 
                 <tr className="font-poppins">
-                  {sizes.map((size) => (
+                  {displaySizes.map((size) => (
                     <th
                       key={size.id}
                       className="text-center"
@@ -317,7 +326,7 @@ export const Show = ({
                     CURVA
                   </td>
 
-                  {sizes.map((size) => (
+                  {displaySizes.map((size) => (
                     <td
                       key={size.id}
                       className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
@@ -339,7 +348,7 @@ export const Show = ({
                     INGRESO
                   </td>
 
-                  {sizes.map((size) => (
+                  {displaySizes.map((size) => (
                     <td
                       key={size.id}
                       className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
@@ -379,7 +388,7 @@ export const Show = ({
                     SALIDA
                   </td>
 
-                  {sizes.map((size) => (
+                  {displaySizes.map((size) => (
                     <td
                       key={size.id}
                       className="py-2 px-2 text-center border-end border-light align-middle fs-sm"
@@ -441,7 +450,7 @@ export const Show = ({
 
           <SummaryMovementSection
             movement={movement}
-            sizes={sizes}
+            sizes={displaySizes}
             approve={approve}
             decline={decline}
             cancel={cancel}
@@ -503,7 +512,7 @@ export const Show = ({
           ) : (
             <UnitTransferSection
               movement={movement}
-              sizes={sizes}
+              sizes={displaySizes}
               curve_original={curve}
               received_by_size={receivedBySize}
               errors={errors}

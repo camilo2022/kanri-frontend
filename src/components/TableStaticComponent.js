@@ -14,6 +14,7 @@ import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const TableStaticComponent = ({
   data,
@@ -422,12 +423,6 @@ const TableStaticComponent = ({
 
   const isDisabled = (element) => {
     return auxEdit != null && auxEdit !== element
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const Preview = () => {

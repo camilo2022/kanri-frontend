@@ -15,6 +15,7 @@ import Edit from './supplierTypes/suppliers/Edit'
 import SupplierTypes from './SupplierTypes'
 import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
+import { colombiaFirst } from '@/utils/colombiaFirst'
 
 const Suppliers = ({ supplier_type_id }) => {
   const dispatch = useDispatch()
@@ -151,13 +152,15 @@ const Suppliers = ({ supplier_type_id }) => {
     try {
       const response = await LocationsService.countries({ per_page: 1000 })
       setCountries(
-        response.data.countries.map((country) => ({
-          value: country.id,
-          label: country.name,
-          phoneLabel: `+${country.phone_code} ${country.name}`,
-          phoneCode: country.phone_code,
-          validations: activeValidations(country.settings),
-        })),
+        colombiaFirst(
+          response.data.countries.map((country) => ({
+            value: country.id,
+            label: country.name,
+            phoneLabel: `+${country.phone_code} ${country.name}`,
+            phoneCode: country.phone_code,
+            validations: activeValidations(country.settings),
+          })),
+        ),
       )
     } catch (error) {
       setCountries([])
@@ -375,6 +378,7 @@ const Suppliers = ({ supplier_type_id }) => {
             banks={banks}
             account_types={accountTypes}
             document_types={documentTypes}
+            fecthDocumentTypes={fecthDocumentTypes}
             countries={countries}
             departments={departments}
             cities={cities}

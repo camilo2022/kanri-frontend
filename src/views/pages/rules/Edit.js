@@ -35,6 +35,7 @@ import RuleCapacitiesField, {
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const SelectField = ({
   label,
@@ -49,12 +50,6 @@ const SelectField = ({
   placeholder,
   rightElement,
 }) => {
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
-  }
-
   const selectOptions = options.map((o) => ({ value: o.id, label: o.name }))
   const isInvalid = !!error
   const isValid = !error && value !== '' && validated

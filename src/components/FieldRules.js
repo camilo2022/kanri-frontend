@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import { customFilterOption } from '@/utils/filterOption'
 
 const FIELD_RULES = {
   text: {
@@ -123,12 +124,6 @@ function FieldRules({
     ind !== 'static'
       ? updateField(index, 'options', newOptions.join(','))
       : updateFieldStatic('options', newOptions.join(','))
-  }
-
-  const customFilterOption = (option, rawInput) => {
-    const words = rawInput.toLowerCase().split(' ')
-    const label = option.label.toLowerCase()
-    return words.every((word) => label.includes(word))
   }
 
   const modelSelected =
