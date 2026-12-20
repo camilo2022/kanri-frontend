@@ -614,7 +614,7 @@ const Edit = ({
                 DATOS PERSONALES
               </div>
               <div className="person-grid">
-                <div className="pg-12">
+                <div className={isLegal ? 'pg-24' : 'pg-12'}>
                   <CFormLabel
                     htmlFor="field-names"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -897,7 +897,7 @@ const Edit = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-12">
+                <div className={isLegal ? 'pg-24' : 'pg-12'}>
                   <CFormLabel
                     htmlFor="field-email"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -1298,7 +1298,7 @@ const Edit = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-6">
+                <div className={isLegal ? 'pg-half' : 'pg-6'}>
                   <CFormLabel
                     htmlFor="field-address"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -1335,7 +1335,7 @@ const Edit = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-6">
+                <div className={isLegal ? 'pg-half' : 'pg-6'}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
                     <Phone size={15} /> Teléfono
                     <span className="required-mark">*</span>

@@ -86,6 +86,7 @@
 
   // Superficies y variantes de texto (cambian en modo oscuro)
   --kanri-surface: #ffffff; // fondo de tarjetas, paneles, celdas
+  --kanri-field-border: var(--cui-border-color); // borde de inputs y selectores
   --kanri-navy-text: #24247f; // navy usado como color de texto
   --kanri-info-soft: #eef2ff; // fondo suave azulado
 
@@ -118,6 +119,7 @@
   --kanri-gray-100: #2a303d;
   --kanri-gray-50: #262b37;
   --kanri-surface: #212631;
+  --kanri-field-border: var(--kanri-navy-text);
 
   --kanri-danger-soft: rgba(220, 38, 38, 0.16);
   --kanri-success-soft: rgba(22, 163, 74, 0.16);
@@ -261,7 +263,7 @@
   .form-control:not(.is-invalid):not(.is-valid):not(:hover):not(:focus),
   .form-select:not(.is-invalid):not(.is-valid):not(:hover):not(:focus),
   .list-header-search .form-control:not(:focus) {
-    border-color: var(--kanri-navy-text);
+    border-color: var(--kanri-field-border);
   }
 }
 
@@ -13985,8 +13987,15 @@ button.notif-var-card-head {
   .pg-9 {
     grid-column: span 9;
   }
-  .pg-12 {
+  .pg-12,
+  .pg-half {
     grid-column: span 12;
+  }
+  .pg-18 {
+    grid-column: span 18;
+  }
+  .pg-24 {
+    grid-column: 1 / -1;
   }
 
   @media (max-width: 1199.98px) {
@@ -13998,10 +14007,13 @@ button.notif-var-card-head {
     }
     .pg-6,
     .pg-8,
-    .pg-9 {
+    .pg-9,
+    .pg-half {
       grid-column: span 6;
     }
-    .pg-12 {
+    .pg-12,
+    .pg-18,
+    .pg-24 {
       grid-column: span 12;
     }
   }
@@ -14010,7 +14022,10 @@ button.notif-var-card-head {
     .pg-6,
     .pg-8,
     .pg-9,
-    .pg-12 {
+    .pg-12,
+    .pg-half,
+    .pg-18,
+    .pg-24 {
       grid-column: span 12;
     }
   }

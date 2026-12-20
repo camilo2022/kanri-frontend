@@ -452,7 +452,7 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false, isMulti = 
         ? 'var(--kanri-success)'
         : state.isFocused
           ? 'var(--kanri-blue)'
-          : 'var(--cui-border-color)',
+          : 'var(--kanri-field-border)',
     boxShadow: state.isFocused ? '0 0 0 0.2rem rgba(13, 110, 253, 0.25)' : 'none',
     borderRadius: '0.375rem',
     '&:hover': {
@@ -537,12 +537,12 @@ export const getPhonePrefixStyles = ({ isInvalid = false } = {}) => {
       ...styles,
       minHeight: '38px',
       backgroundColor: 'var(--cui-tertiary-bg)',
-      borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--cui-border-color)',
+      borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--kanri-field-border)',
       borderRadius: '0.375rem 0 0 0.375rem',
       boxShadow: 'none',
       cursor: 'pointer',
       '&:hover': {
-        borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--cui-border-color)',
+        borderColor: isInvalid ? 'var(--kanri-danger)' : 'var(--kanri-field-border)',
       },
     }),
     valueContainer: (styles) => ({

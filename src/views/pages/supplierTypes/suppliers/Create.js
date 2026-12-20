@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import {
@@ -45,6 +45,14 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
 
+const withoutNaturalDefault = (formData, naturalId) => {
+  const { person, ...rest } = formData
+  if (!person) return rest
+  const { person_type_id, ...others } = person
+  const kept = String(person_type_id) === String(naturalId) ? others : person
+  return Object.keys(kept).length ? { ...rest, person: kept } : rest
+}
+
 const isLegalPersonType = (person_types, id) =>
   String(
     (person_types ?? []).find((person_type) => String(person_type.id) === String(id))?.name ?? '',
@@ -83,7 +91,20 @@ const Create = ({
   const [formData, setFormData] = useState({
     supplier_type_id: supplier_type.id,
   })
-  const hasChanges = useFormChanges(formData)
+  const naturalId = Array.isArray(person_types)
+    ? person_types.find((person_type) => person_type.name?.toUpperCase() === 'NATURAL')?.id
+    : undefined
+  const hasChanges = useFormChanges(withoutNaturalDefault(formData, naturalId))
+
+  useEffect(() => {
+    if (naturalId === undefined || !supplier_type?.settings?.has_person) return
+    setFormData((prev) =>
+      prev.person?.person_type_id
+        ? prev
+        : { ...prev, person: { ...prev.person, person_type_id: String(naturalId) } },
+    )
+    fecthDocumentTypes(String(naturalId))
+  }, [naturalId])
   const isLegal = isLegalPersonType(person_types, formData.person?.person_type_id)
 
   const handleSubmit = async (event) => {
@@ -232,7 +253,7 @@ const Create = ({
   }
 
   const loadDocumentTypes = async (id) => {
-    if (document_types) return
+    if (!id) return
     try {
       await fecthDocumentTypes(id)
     } catch (error) {
@@ -417,7 +438,7 @@ const Create = ({
                 DATOS PERSONALES
               </div>
               <div className="person-grid">
-                <div className="pg-12">
+                <div className={isLegal ? 'pg-24' : 'pg-12'}>
                   <CFormLabel
                     htmlFor="field-names"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -524,6 +545,7 @@ const Create = ({
                         },
                         'person',
                       )
+                      handleChange({ target: { name: 'document_type_id', value: '' } }, 'person')
                       loadDocumentTypes(String(selected?.value ?? ''))
                     }}
                     options={personTypeOptions}
@@ -685,7 +707,7 @@ const Create = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-12">
+                <div className={isLegal ? 'pg-24' : 'pg-12'}>
                   <CFormLabel
                     htmlFor="field-email"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -1086,7 +1108,7 @@ const Create = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-6">
+                <div className={isLegal ? 'pg-half' : 'pg-6'}>
                   <CFormLabel
                     htmlFor="field-address"
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -1123,7 +1145,7 @@ const Create = ({
                     </div>
                   </CFormFeedback>
                 </div>
-                <div className="pg-6">
+                <div className={isLegal ? 'pg-half' : 'pg-6'}>
                   <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
                     <Phone size={15} /> Teléfono
                     <span className="required-mark">*</span>

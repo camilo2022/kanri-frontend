@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import {
@@ -85,7 +85,22 @@ const Create = ({
     phone: '',
     photo: '',
   })
-  const hasChanges = useFormChanges(formData)
+  const naturalId = Array.isArray(personTypes)
+    ? personTypes.find((person_type) => person_type.name?.toUpperCase() === 'NATURAL')?.id
+    : undefined
+  const hasChanges = useFormChanges({
+    ...formData,
+    person_type_id:
+      String(formData.person_type_id) === String(naturalId) ? '' : formData.person_type_id,
+  })
+
+  useEffect(() => {
+    if (naturalId === undefined) return
+    setFormData((prev) =>
+      prev.person_type_id === '' ? { ...prev, person_type_id: naturalId } : prev,
+    )
+    fecthDocumentTypes(naturalId)
+  }, [naturalId])
   const isLegal =
     Array.isArray(personTypes) &&
     (
@@ -251,7 +266,7 @@ const Create = ({
   }
 
   const loadDocumentTypes = async (id) => {
-    if (documentTypes) return
+    if (!id) return
     try {
       await fecthDocumentTypes(id)
     } catch (error) {
@@ -363,7 +378,7 @@ const Create = ({
               </CFormFeedback>
             </div>
           </div>
-          <div className="pg-9">
+          <div className={isLegal ? 'pg-18' : 'pg-9'}>
             <CFormLabel
               htmlFor="field-names"
               className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -468,6 +483,7 @@ const Create = ({
                 handleChange({
                   target: { name: 'person_type_id', value: selected?.value ?? '' },
                 })
+                handleChange({ target: { name: 'document_type_id', value: '' } })
                 loadDocumentTypes(selected?.value ?? '')
               }}
               options={personTypeOptions}
@@ -611,7 +627,7 @@ const Create = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-12">
+          <div className={isLegal ? 'pg-18' : 'pg-12'}>
             <CFormLabel
               htmlFor="field-email"
               className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -982,7 +998,7 @@ const Create = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className={isLegal ? 'pg-half' : 'pg-6'}>
             <CFormLabel
               htmlFor="field-neighborhood"
               className="d-flex gap-2 font-inter align-items-center text-nowrap"
@@ -1025,7 +1041,7 @@ const Create = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className={isLegal ? 'pg-half' : 'pg-6'}>
             <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
               <Phone size={15} /> Teléfono
               <span className="required-mark">*</span>
