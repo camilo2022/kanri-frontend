@@ -452,7 +452,7 @@ export const getSelectStyles = ({ isInvalid = false, isValid = false, isMulti = 
         ? 'var(--kanri-success)'
         : state.isFocused
           ? 'var(--kanri-blue)'
-          : 'var(--kanri-gray-200)',
+          : 'var(--cui-border-color)',
     boxShadow: state.isFocused ? '0 0 0 0.2rem rgba(13, 110, 253, 0.25)' : 'none',
     borderRadius: '0.375rem',
     '&:hover': {
