@@ -399,15 +399,15 @@ const Edit = ({
         <span className="fw-bold fs-5 font-montserrat">Editar Persona</span>
       </div>
       <CForm className="needs-validation" onSubmit={handleSubmit}>
-        <div className="row">
-          <CCol md={2} className="text-center border-md-end mb-4 mb-md-0">
+        <div className="person-grid">
+          <div className="pg-photo">
             <div className="avatar-picker-container">
-              <div className="d-flex flex-column align-items-center mt-4 mb-4">
+              <div className="d-flex flex-column align-items-center">
                 <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
                   Foto
                   <span className="required-mark">*</span>
                 </CFormLabel>
-                <div className="position-relative mb-3 size-150">
+                <div className="position-relative mb-2 person-photo">
                   <div
                     className={`rounded-circle d-flex align-items-center justify-content-center overflow-hidden w-100 h-100 bg-kanri-gray-50 transition-all photo-frame ${isInvalid ? 'is-invalid' : isValid ? 'is-valid' : ''}`}
                   >
@@ -419,7 +419,7 @@ const Edit = ({
                       />
                     ) : (
                       <Camera
-                        size={40}
+                        size={72}
                         className={
                           isInvalid ? 'text-danger' : isValid ? 'text-success' : 'text-muted'
                         }
@@ -430,9 +430,9 @@ const Edit = ({
                     type="button"
                     aria-label="Subir foto"
                     onClick={() => document.getElementById('photo-upload').click()}
-                    className="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 shadow-sm d-flex align-items-center cursor-pointer border-0"
+                    className="position-absolute person-photo-badge bg-primary text-white rounded-circle p-2 shadow-sm d-flex align-items-center cursor-pointer border-0"
                   >
-                    <Camera size={16} />
+                    <Camera size={20} />
                   </button>
                   <input
                     id="photo-upload"
@@ -443,7 +443,6 @@ const Edit = ({
                     onChange={handleFileChange}
                   />
                 </div>
-                <small className="text-muted font-inter">Haz clic en el icono para subir</small>
                 <CFormFeedback invalid className={isInvalid ? 'd-block' : 'd-none'}>
                   {errorsOf('photo')?.map((error, index) => (
                     <div key={index} className="d-flex align-items-center gap-1">
@@ -460,870 +459,836 @@ const Edit = ({
                 </CFormFeedback>
               </div>
             </div>
-          </CCol>
-          <CCol md={10} className="ps-md-4 ">
-            <div className="row g-3 mb-4">
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-names"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <UserRound size={15} /> {isLegal ? 'Razón social' : 'Nombres'}
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <CFormInput
-                  id="field-names"
-                  type="text"
-                  name="names"
-                  value={formData.names}
-                  maxLength={isLegal ? 120 : undefined}
-                  onChange={(e) =>
-                    handleChange({
-                      target: {
-                        name: e.target.name,
-                        value: isLegal
-                          ? e.target.value.toUpperCase().replace(/[^A-ZÁÉÍÓÚÜÑ0-9 .,&()/-]/g, '')
-                          : e.target.value.toUpperCase(),
-                      },
-                    })
-                  }
-                  invalid={!!errorsOf('names')}
-                  valid={!errorsOf('names') && formData.names !== '' && showValid('names')}
-                  className="font-montserrat input-custom"
-                />
-                <CFormFeedback invalid>
-                  {errorsOf('names')?.map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} />
-                      <small className="font-inter">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
+          </div>
+          <div className="pg-9">
+            <CFormLabel
+              htmlFor="field-names"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <UserRound size={15} /> {isLegal ? 'Razón social' : 'Nombres'}
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CFormInput
+              id="field-names"
+              type="text"
+              name="names"
+              value={formData.names}
+              maxLength={isLegal ? 120 : undefined}
+              onChange={(e) =>
+                handleChange({
+                  target: {
+                    name: e.target.name,
+                    value: isLegal
+                      ? e.target.value.toUpperCase().replace(/[^A-ZÁÉÍÓÚÜÑ0-9 .,&()/-]/g, '')
+                      : e.target.value.toUpperCase(),
+                  },
+                })
+              }
+              invalid={!!errorsOf('names')}
+              valid={!errorsOf('names') && formData.names !== '' && showValid('names')}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errorsOf('names')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          {!isLegal && (
+            <div className="pg-9">
+              <CFormLabel
+                htmlFor="field-last_names"
+                className="d-flex gap-2 font-inter align-items-center text-nowrap"
+              >
+                <UserRound size={15} /> Apellidos
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <CFormInput
+                id="field-last_names"
+                type="text"
+                name="last_names"
+                value={formData.last_names}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: e.target.name, value: e.target.value.toUpperCase() },
+                  })
+                }
+                invalid={!!errorsOf('last_names')}
+                valid={
+                  !errorsOf('last_names') && formData.last_names !== '' && showValid('last_names')
+                }
+                className="font-montserrat input-custom"
+              />
+              <CFormFeedback invalid>
+                {errorsOf('last_names')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter">{error}</small>
                   </div>
-                </CFormFeedback>
-              </CCol>
-              {!isLegal && (
-                <CCol sm={6} xl={4}>
-                  <CFormLabel
-                    htmlFor="field-last_names"
-                    className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                  >
-                    <UserRound size={15} /> Apellidos
-                    <span className="required-mark">*</span>
-                  </CFormLabel>
-                  <CFormInput
-                    id="field-last_names"
-                    type="text"
-                    name="last_names"
-                    value={formData.last_names}
-                    onChange={(e) =>
-                      handleChange({
-                        target: { name: e.target.name, value: e.target.value.toUpperCase() },
-                      })
-                    }
-                    invalid={!!errorsOf('last_names')}
-                    valid={
-                      !errorsOf('last_names') &&
-                      formData.last_names !== '' &&
-                      showValid('last_names')
-                    }
-                    className="font-montserrat input-custom"
-                  />
-                  <CFormFeedback invalid>
-                    {errorsOf('last_names')?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
-                        <BadgeAlert size={13} />
-                        <small className="font-inter">{error}</small>
-                      </div>
-                    ))}
-                  </CFormFeedback>
-                  <CFormFeedback valid>
-                    <div className="d-flex align-items-center gap-1">
-                      <BadgeCheck size={13} />
-                      <small className="font-inter">Dato válido</small>
-                    </div>
-                  </CFormFeedback>
-                </CCol>
-              )}
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-email"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <Mail size={15} /> Correo
-                </CFormLabel>
-                <CFormInput
-                  id="field-email"
-                  type="text"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  invalid={(errorsOf('email') ?? []).length > 0}
-                  valid={
-                    !(errorsOf('email') ?? []).length && formData.email !== '' && showValid('email')
-                  }
-                  className="font-montserrat input-custom"
-                />
-                <CFormFeedback
-                  invalid
-                  className={(errorsOf('email') ?? []).length ? 'd-block' : ''}
-                >
-                  {(errorsOf('email') ?? []).map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-person_type_id"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <Droplets size={15} /> Tipo de Persona
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <Select
-                  inputId="field-person_type_id"
-                  noOptionsMessage={noOptions('tipos de persona')}
-                  name="person_type_id"
-                  value={
-                    personTypeOptions.find(
-                      (opt) => String(opt.value) === String(formData.person_type_id),
-                    ) ?? null
-                  }
-                  onChange={(selected) => {
-                    const value = selected?.value ?? ''
-                    const nextLegal = isLegalType(personTypes, value)
-                    const savedTypeId = person.document_type?.person_type?.[0]?.id
-                    setFormData((prev) => ({
-                      ...prev,
-                      person_type_id: value,
-                      document_type_id:
-                        String(value) === String(savedTypeId) ? person.document_type?.id || '' : '',
-                      names:
-                        nextLegal && prev.names === person.names
-                          ? legalName(person)
-                          : !nextLegal && prev.names === legalName(person)
-                            ? person.names
-                            : prev.names,
-                    }))
-                    loadDocumentTypes(value)
-                  }}
-                  options={personTypeOptions}
-                  isDisabled={!Array.isArray(personTypes)}
-                  isSearchable
-                  filterOption={customFilterOption}
-                  className="w-100 font-montserrat"
-                  placeholder={
-                    !Array.isArray(personTypes)
-                      ? 'Cargando Tipos de Persona...'
-                      : 'Seleccione un Tipo de Persona'
-                  }
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                  styles={getSelectStyles({
-                    isInvalid: !!errorsOf('person_type_id'),
-                    isValid:
-                      !errorsOf('person_type_id') &&
-                      formData.person_type_id !== '' &&
-                      showValid('person_type_id'),
-                  })}
-                />
-                <CFormFeedback
-                  invalid
-                  className={errorsOf('person_type_id') ? 'd-block' : 'd-none'}
-                >
-                  {errorsOf('person_type_id')?.map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback
-                  valid
-                  className={
-                    !errorsOf('person_type_id') &&
-                    formData.person_type_id !== '' &&
-                    showValid('person_type_id')
-                      ? 'd-block'
-                      : 'd-none'
-                  }
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-document_type_id"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <IdCard size={15} /> T. de Documento
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <Select
-                  inputId="field-document_type_id"
-                  noOptionsMessage={noOptions('tipos de documento')}
-                  name="document_type_id"
-                  value={
-                    documentTypeOptions.find(
-                      (opt) => String(opt.value) === String(formData.document_type_id),
-                    ) ?? null
-                  }
-                  onChange={(selected) =>
-                    handleChange({
-                      target: { name: 'document_type_id', value: selected?.value ?? '' },
-                    })
-                  }
-                  options={documentTypeOptions}
-                  isDisabled={!Array.isArray(documentTypes)}
-                  isSearchable
-                  filterOption={customFilterOption}
-                  className="w-100 font-montserrat"
-                  placeholder={
-                    !Array.isArray(documentTypes)
-                      ? 'Cargando Tipos de Documentos...'
-                      : 'Seleccione un tipo de documento'
-                  }
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                  styles={getSelectStyles({
-                    isInvalid: !!errorsOf('document_type_id'),
-                    isValid:
-                      !errorsOf('document_type_id') &&
-                      formData.document_type_id !== '' &&
-                      showValid('document_type_id'),
-                  })}
-                />
-                <CFormFeedback
-                  invalid
-                  className={errorsOf('document_type_id') ? 'd-block' : 'd-none'}
-                >
-                  {errorsOf('document_type_id')?.map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback
-                  valid
-                  className={
-                    !errorsOf('document_type_id') &&
-                    formData.document_type_id !== '' &&
-                    showValid('document_type_id')
-                      ? 'd-block'
-                      : 'd-none'
-                  }
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-document"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <IdCard size={15} /> N° de Documento
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <CFormInput
-                  id="field-document"
-                  type="text"
-                  name="document"
-                  value={formData.document}
-                  onChange={handleChange}
-                  invalid={!!errorsOf('document')}
-                  valid={!errorsOf('document') && formData.document !== '' && showValid('document')}
-                  className="font-montserrat input-custom"
-                />
-                <CFormFeedback invalid>
-                  {errorsOf('document')?.map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} />
-                      <small className="font-inter">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xxl={3}>
-                <CFormLabel
-                  htmlFor="field-country_id"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <Globe size={15} /> País
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <Select
-                  inputId="field-country_id"
-                  noOptionsMessage={noOptions('países')}
-                  name="country_id"
-                  value={
-                    countryOptions.find(
-                      (opt) => String(opt.value) === String(formData.country_id),
-                    ) ?? null
-                  }
-                  onChange={(selected) =>
-                    handleCountryChange({
-                      target: { name: 'country_id', value: selected?.value ?? '' },
-                    })
-                  }
-                  options={countryOptions}
-                  isDisabled={!Array.isArray(countries)}
-                  isSearchable
-                  filterOption={customFilterOption}
-                  className="w-100 font-montserrat"
-                  placeholder="Seleccione un país"
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                  styles={getSelectStyles({
-                    isInvalid: locationErrors('country').length > 0,
-                    isValid:
-                      !locationErrors('country').length &&
-                      formData.country_id !== '' &&
-                      showValid('country_id'),
-                  })}
-                />
-                <CFormFeedback
-                  invalid
-                  className={locationErrors('country').length ? 'd-block' : 'd-none'}
-                >
-                  {locationErrors('country').map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback
-                  valid
-                  className={
-                    !locationErrors('country').length &&
-                    formData.country_id !== '' &&
-                    showValid('country_id')
-                      ? 'd-block'
-                      : 'd-none'
-                  }
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xxl={3}>
-                <CFormLabel
-                  htmlFor="field-department_id"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <Map size={15} /> Departamento
-                  {(departments ?? []).length > 0 && <span className="required-mark">*</span>}
-                </CFormLabel>
-                <Select
-                  inputId="field-department_id"
-                  noOptionsMessage={noOptions('departamentos')}
-                  name="department_id"
-                  value={
-                    departmentOptions.find(
-                      (opt) => String(opt.value) === String(formData.department_id),
-                    ) ?? null
-                  }
-                  onChange={(selected) =>
-                    handleDepartmentChange({
-                      target: { name: 'department_id', value: selected?.value ?? '' },
-                    })
-                  }
-                  options={departmentOptions}
-                  isDisabled={!formData.country_id || !departments?.length}
-                  isSearchable
-                  filterOption={customFilterOption}
-                  className="w-100 font-montserrat"
-                  placeholder={
-                    !formData.country_id
-                      ? 'Seleccione el país'
-                      : !Array.isArray(departments)
-                        ? 'Cargando departamentos...'
-                        : departments.length
-                          ? 'Seleccione un departamento'
-                          : 'El país no tiene departamentos'
-                  }
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                  styles={getSelectStyles({
-                    isInvalid: locationErrors('department').length > 0,
-                    isValid:
-                      !locationErrors('department').length &&
-                      formData.department_id !== '' &&
-                      showValid('department_id'),
-                  })}
-                />
-                <CFormFeedback
-                  invalid
-                  className={locationErrors('department').length ? 'd-block' : 'd-none'}
-                >
-                  {locationErrors('department').map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback
-                  valid
-                  className={
-                    !locationErrors('department').length &&
-                    formData.department_id !== '' &&
-                    showValid('department_id')
-                      ? 'd-block'
-                      : 'd-none'
-                  }
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xxl={3}>
-                <CFormLabel
-                  htmlFor="field-city_id"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <Building2 size={15} /> Ciudad
-                  {(cities ?? []).length > 0 && <span className="required-mark">*</span>}
-                </CFormLabel>
-                <Select
-                  inputId="field-city_id"
-                  noOptionsMessage={noOptions('ciudades')}
-                  name="city_id"
-                  value={
-                    cityOptions.find((opt) => String(opt.value) === String(formData.city_id)) ??
-                    null
-                  }
-                  onChange={(selected) =>
-                    handleChange({ target: { name: 'city_id', value: selected?.value ?? '' } })
-                  }
-                  options={cityOptions}
-                  isDisabled={!formData.department_id || !cities?.length}
-                  isSearchable
-                  filterOption={customFilterOption}
-                  className="w-100 font-montserrat"
-                  placeholder={
-                    !formData.department_id
-                      ? 'Seleccione el departamento'
-                      : !Array.isArray(cities)
-                        ? 'Cargando ciudades...'
-                        : cities.length
-                          ? 'Seleccione una ciudad'
-                          : 'El departamento no tiene ciudades'
-                  }
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                  styles={getSelectStyles({
-                    isInvalid: locationErrors('city').length > 0,
-                    isValid:
-                      !locationErrors('city').length &&
-                      formData.city_id !== '' &&
-                      showValid('city_id'),
-                  })}
-                />
-                <CFormFeedback
-                  invalid
-                  className={locationErrors('city').length ? 'd-block' : 'd-none'}
-                >
-                  {locationErrors('city').map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback
-                  valid
-                  className={
-                    !locationErrors('city').length &&
-                    formData.city_id !== '' &&
-                    showValid('city_id')
-                      ? 'd-block'
-                      : 'd-none'
-                  }
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xxl={3}>
-                <CFormLabel
-                  htmlFor="field-neighborhood"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <MapPin size={15} /> Barrio
-                </CFormLabel>
-                <CFormInput
-                  id="field-neighborhood"
-                  type="text"
-                  name="neighborhood"
-                  value={formData.neighborhood}
-                  onChange={(e) =>
-                    handleChange({
-                      target: { name: e.target.name, value: e.target.value.toUpperCase() },
-                    })
-                  }
-                  invalid={(errorsOf('neighborhood') ?? []).length > 0}
-                  valid={
-                    !(errorsOf('neighborhood') ?? []).length &&
-                    formData.neighborhood !== '' &&
-                    showValid('neighborhood')
-                  }
-                  className="font-montserrat input-custom"
-                />
-                <CFormFeedback
-                  invalid
-                  className={(errorsOf('neighborhood') ?? []).length ? 'd-block' : ''}
-                >
-                  {(errorsOf('neighborhood') ?? []).map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} className="flex-shrink-0" />
-                      <small className="font-inter ws-pre-line">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xl={4}>
-                <CFormLabel
-                  htmlFor="field-address"
-                  className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                >
-                  <MapPinHouse size={15} /> Dirección
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <CFormInput
-                  id="field-address"
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  invalid={!!errorsOf('address')}
-                  valid={!errorsOf('address') && formData.address !== '' && showValid('address')}
-                  className="font-montserrat input-custom"
-                />
-                <CFormFeedback invalid>
-                  {errorsOf('address')?.map((error, index) => (
-                    <div key={index} className="d-flex align-items-center gap-1">
-                      <BadgeAlert size={13} />
-                      <small className="font-inter">{error}</small>
-                    </div>
-                  ))}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              <CCol sm={6} xl={4}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
-                  <Phone size={15} /> Teléfono
-                  <span className="required-mark">*</span>
-                </CFormLabel>
-                <CInputGroup className="phone-input-group">
-                  <Select
-                    noOptionsMessage={noOptions('indicativos')}
-                    value={
-                      phoneCountryOptions.find(
-                        (opt) => String(opt.value) === String(formData.phone_country_id),
-                      ) ?? null
-                    }
-                    onChange={(selected) =>
-                      setFormData((prev) => ({ ...prev, phone_country_id: selected?.value ?? '' }))
-                    }
-                    options={phoneCountryOptions}
-                    isDisabled={!Array.isArray(countries)}
-                    isSearchable
-                    filterOption={(option, input) =>
-                      `+${option.data.phoneCode} ${option.label}`
-                        .normalize('NFD')
-                        .replace(/[̀-ͯ]/g, '')
-                        .toLowerCase()
-                        .includes(input.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase())
-                    }
-                    formatOptionLabel={(option, { context }) =>
-                      context === 'value'
-                        ? `+${option.phoneCode}`
-                        : `+${option.phoneCode} ${option.label}`
-                    }
-                    aria-label="Indicativo"
-                    className="font-montserrat phone-prefix-select"
-                    classNamePrefix="phone-prefix"
-                    placeholder="+"
-                    menuPortalTarget={document.body}
-                    menuPosition="fixed"
-                    styles={getPhonePrefixStyles({
-                      isInvalid:
-                        (errorsOf('phone_country_id') ?? []).length > 0 ||
-                        ((errorsOf('phone') ?? []).length > 0 && formData.phone_country_id === ''),
-                    })}
-                  />
-                  <CFormInput
-                    type="text"
-                    name="phone"
-                    aria-label="Número de teléfono"
-                    value={formData.phone}
-                    onChange={(e) =>
-                      handleChange({
-                        target: {
-                          name: e.target.name,
-                          value: e.target.value.replace(/[^0-9]/g, ''),
-                        },
-                      })
-                    }
-                    inputMode="numeric"
-                    invalid={
-                      [...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])]
-                        .length > 0
-                    }
-                    valid={
-                      ![...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])]
-                        .length &&
-                      formData.phone !== '' &&
-                      showValid('phone')
-                    }
-                    className="font-montserrat input-custom"
-                  />
-                </CInputGroup>
-                <CFormFeedback
-                  invalid
-                  className={
-                    [...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].length
-                      ? 'd-block'
-                      : ''
-                  }
-                >
-                  {[...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].map(
-                    (error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
-                        <BadgeAlert size={13} className="flex-shrink-0" />
-                        <small className="font-inter ws-pre-line">{error}</small>
-                      </div>
-                    ),
-                  )}
-                </CFormFeedback>
-                <CFormFeedback valid>
-                  <div className="d-flex align-items-center gap-1">
-                    <BadgeCheck size={13} />
-                    <small className="font-inter">Dato válido</small>
-                  </div>
-                </CFormFeedback>
-              </CCol>
-              {!isLegal && (
-                <>
-                  <CCol sm={6} xl={4}>
-                    <CFormLabel
-                      htmlFor="field-birth_date"
-                      className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                    >
-                      <UserRound size={15} /> F. de Nacimiento
-                      <span className="required-mark">*</span>
-                    </CFormLabel>
-                    <CFormInput
-                      id="field-birth_date"
-                      type="date"
-                      name="birth_date"
-                      value={formData.birth_date}
-                      onChange={handleChange}
-                      invalid={!!errorsOf('birth_date')}
-                      valid={
-                        !errorsOf('birth_date') &&
-                        formData.birth_date !== '' &&
-                        showValid('birth_date')
-                      }
-                      className="font-montserrat input-custom"
-                    />
-                    <CFormFeedback invalid>
-                      {errorsOf('birth_date')?.map((error, index) => (
-                        <div key={index} className="d-flex align-items-center gap-1">
-                          <BadgeAlert size={13} />
-                          <small className="font-inter">{error}</small>
-                        </div>
-                      ))}
-                    </CFormFeedback>
-                    <CFormFeedback valid>
-                      <div className="d-flex align-items-center gap-1">
-                        <BadgeCheck size={13} />
-                        <small className="font-inter">Dato válido</small>
-                      </div>
-                    </CFormFeedback>
-                  </CCol>
-                  <CCol sm={6} xl={4}>
-                    <CFormLabel
-                      htmlFor="field-blood_type_id"
-                      className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                    >
-                      <Droplets size={15} /> Tipo de Sangre
-                      <span className="required-mark">*</span>
-                    </CFormLabel>
-                    <Select
-                      inputId="field-blood_type_id"
-                      noOptionsMessage={noOptions('tipos de sangre')}
-                      name="blood_type_id"
-                      value={
-                        bloodTypeOptions.find(
-                          (opt) => String(opt.value) === String(formData.blood_type_id),
-                        ) ?? null
-                      }
-                      onChange={(selected) =>
-                        handleChange({
-                          target: { name: 'blood_type_id', value: selected?.value ?? '' },
-                        })
-                      }
-                      options={bloodTypeOptions}
-                      isDisabled={!Array.isArray(bloodTypes)}
-                      isSearchable
-                      filterOption={customFilterOption}
-                      className="w-100 font-montserrat"
-                      placeholder={
-                        !Array.isArray(bloodTypes)
-                          ? 'Cargando Tipos de Sangre...'
-                          : 'Seleccione un Tipo de Sangre'
-                      }
-                      menuPortalTarget={document.body}
-                      menuPosition="fixed"
-                      styles={getSelectStyles({
-                        isInvalid: !!errorsOf('blood_type_id'),
-                        isValid:
-                          !errorsOf('blood_type_id') &&
-                          formData.blood_type_id !== '' &&
-                          showValid('blood_type_id'),
-                      })}
-                    />
-                    <CFormFeedback
-                      invalid
-                      className={errorsOf('blood_type_id') ? 'd-block' : 'd-none'}
-                    >
-                      {errorsOf('blood_type_id')?.map((error, index) => (
-                        <div key={index} className="d-flex align-items-center gap-1">
-                          <BadgeAlert size={13} />
-                          <small className="font-inter ws-pre-line">{error}</small>
-                        </div>
-                      ))}
-                    </CFormFeedback>
-                    <CFormFeedback
-                      valid
-                      className={
-                        !errorsOf('blood_type_id') &&
-                        formData.blood_type_id !== '' &&
-                        showValid('blood_type_id')
-                          ? 'd-block'
-                          : 'd-none'
-                      }
-                    >
-                      <div className="d-flex align-items-center gap-1">
-                        <BadgeCheck size={13} />
-                        <small className="font-inter">Dato válido</small>
-                      </div>
-                    </CFormFeedback>
-                  </CCol>
-                  <CCol sm={6} xl={4}>
-                    <CFormLabel
-                      htmlFor="field-gender_id"
-                      className="d-flex gap-2 font-inter align-items-center text-nowrap"
-                    >
-                      <VenusAndMars size={15} /> Género
-                      <span className="required-mark">*</span>
-                    </CFormLabel>
-                    <Select
-                      inputId="field-gender_id"
-                      noOptionsMessage={noOptions('géneros')}
-                      name="gender_id"
-                      value={
-                        genderOptions.find(
-                          (opt) => String(opt.value) === String(formData.gender_id),
-                        ) ?? null
-                      }
-                      onChange={(selected) =>
-                        handleChange({
-                          target: { name: 'gender_id', value: selected?.value ?? '' },
-                        })
-                      }
-                      options={genderOptions}
-                      isDisabled={!Array.isArray(genders)}
-                      isSearchable
-                      filterOption={customFilterOption}
-                      className="w-100 font-montserrat"
-                      placeholder={
-                        !Array.isArray(genders) ? 'Cargando Géneros...' : 'Seleccione un género'
-                      }
-                      menuPortalTarget={document.body}
-                      menuPosition="fixed"
-                      styles={getSelectStyles({
-                        isInvalid: !!errorsOf('gender_id'),
-                        isValid:
-                          !errorsOf('gender_id') &&
-                          formData.gender_id !== '' &&
-                          showValid('gender_id'),
-                      })}
-                    />
-                    <CFormFeedback invalid className={errorsOf('gender_id') ? 'd-block' : 'd-none'}>
-                      {errorsOf('gender_id')?.map((error, index) => (
-                        <div key={index} className="d-flex align-items-center gap-1">
-                          <BadgeAlert size={13} />
-                          <small className="font-inter ws-pre-line">{error}</small>
-                        </div>
-                      ))}
-                    </CFormFeedback>
-                    <CFormFeedback
-                      valid
-                      className={
-                        !errorsOf('gender_id') &&
-                        formData.gender_id !== '' &&
-                        showValid('gender_id')
-                          ? 'd-block'
-                          : 'd-none'
-                      }
-                    >
-                      <div className="d-flex align-items-center gap-1">
-                        <BadgeCheck size={13} />
-                        <small className="font-inter">Dato válido</small>
-                      </div>
-                    </CFormFeedback>
-                  </CCol>
-                </>
-              )}
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
             </div>
-          </CCol>
+          )}
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-person_type_id"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <Droplets size={15} /> Tipo de Persona
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-person_type_id"
+              noOptionsMessage={noOptions('tipos de persona')}
+              name="person_type_id"
+              value={
+                personTypeOptions.find(
+                  (opt) => String(opt.value) === String(formData.person_type_id),
+                ) ?? null
+              }
+              onChange={(selected) => {
+                const value = selected?.value ?? ''
+                const nextLegal = isLegalType(personTypes, value)
+                const savedTypeId = person.document_type?.person_type?.[0]?.id
+                setFormData((prev) => ({
+                  ...prev,
+                  person_type_id: value,
+                  document_type_id:
+                    String(value) === String(savedTypeId) ? person.document_type?.id || '' : '',
+                  names:
+                    nextLegal && prev.names === person.names
+                      ? legalName(person)
+                      : !nextLegal && prev.names === legalName(person)
+                        ? person.names
+                        : prev.names,
+                }))
+                loadDocumentTypes(value)
+              }}
+              options={personTypeOptions}
+              isDisabled={!Array.isArray(personTypes)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={
+                !Array.isArray(personTypes)
+                  ? 'Cargando Tipos de Persona...'
+                  : 'Seleccione un Tipo de Persona'
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('person_type_id'),
+                isValid:
+                  !errorsOf('person_type_id') &&
+                  formData.person_type_id !== '' &&
+                  showValid('person_type_id'),
+              })}
+            />
+            <CFormFeedback invalid className={errorsOf('person_type_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('person_type_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('person_type_id') &&
+                formData.person_type_id !== '' &&
+                showValid('person_type_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-document_type_id"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <IdCard size={15} /> T. de Documento
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-document_type_id"
+              noOptionsMessage={noOptions('tipos de documento')}
+              name="document_type_id"
+              value={
+                documentTypeOptions.find(
+                  (opt) => String(opt.value) === String(formData.document_type_id),
+                ) ?? null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: { name: 'document_type_id', value: selected?.value ?? '' },
+                })
+              }
+              options={documentTypeOptions}
+              isDisabled={!Array.isArray(documentTypes)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={
+                !Array.isArray(documentTypes)
+                  ? 'Cargando Tipos de Documentos...'
+                  : 'Seleccione un tipo de documento'
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('document_type_id'),
+                isValid:
+                  !errorsOf('document_type_id') &&
+                  formData.document_type_id !== '' &&
+                  showValid('document_type_id'),
+              })}
+            />
+            <CFormFeedback invalid className={errorsOf('document_type_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('document_type_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('document_type_id') &&
+                formData.document_type_id !== '' &&
+                showValid('document_type_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-document"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <IdCard size={15} /> N° de Documento
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CFormInput
+              id="field-document"
+              type="text"
+              name="document"
+              value={formData.document}
+              onChange={handleChange}
+              invalid={!!errorsOf('document')}
+              valid={!errorsOf('document') && formData.document !== '' && showValid('document')}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errorsOf('document')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-12">
+            <CFormLabel
+              htmlFor="field-email"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <Mail size={15} /> Correo
+            </CFormLabel>
+            <CFormInput
+              id="field-email"
+              type="text"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              invalid={(errorsOf('email') ?? []).length > 0}
+              valid={
+                !(errorsOf('email') ?? []).length && formData.email !== '' && showValid('email')
+              }
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid className={(errorsOf('email') ?? []).length ? 'd-block' : ''}>
+              {(errorsOf('email') ?? []).map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          {!isLegal && (
+            <div className="pg-6">
+              <CFormLabel
+                htmlFor="field-blood_type_id"
+                className="d-flex gap-2 font-inter align-items-center text-nowrap"
+              >
+                <Droplets size={15} /> Tipo de Sangre
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <Select
+                inputId="field-blood_type_id"
+                noOptionsMessage={noOptions('tipos de sangre')}
+                name="blood_type_id"
+                value={
+                  bloodTypeOptions.find(
+                    (opt) => String(opt.value) === String(formData.blood_type_id),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  handleChange({
+                    target: { name: 'blood_type_id', value: selected?.value ?? '' },
+                  })
+                }
+                options={bloodTypeOptions}
+                isDisabled={!Array.isArray(bloodTypes)}
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder={
+                  !Array.isArray(bloodTypes)
+                    ? 'Cargando Tipos de Sangre...'
+                    : 'Seleccione un Tipo de Sangre'
+                }
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: !!errorsOf('blood_type_id'),
+                  isValid:
+                    !errorsOf('blood_type_id') &&
+                    formData.blood_type_id !== '' &&
+                    showValid('blood_type_id'),
+                })}
+              />
+              <CFormFeedback invalid className={errorsOf('blood_type_id') ? 'd-block' : 'd-none'}>
+                {errorsOf('blood_type_id')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={
+                  !errorsOf('blood_type_id') &&
+                  formData.blood_type_id !== '' &&
+                  showValid('blood_type_id')
+                    ? 'd-block'
+                    : 'd-none'
+                }
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </div>
+          )}
+          {!isLegal && (
+            <div className="pg-6">
+              <CFormLabel
+                htmlFor="field-birth_date"
+                className="d-flex gap-2 font-inter align-items-center text-nowrap"
+              >
+                <UserRound size={15} /> F. de Nacimiento
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <CFormInput
+                id="field-birth_date"
+                type="date"
+                name="birth_date"
+                value={formData.birth_date}
+                onChange={handleChange}
+                invalid={!!errorsOf('birth_date')}
+                valid={
+                  !errorsOf('birth_date') && formData.birth_date !== '' && showValid('birth_date')
+                }
+                className="font-montserrat input-custom"
+              />
+              <CFormFeedback invalid>
+                {errorsOf('birth_date')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </div>
+          )}
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-country_id"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <Globe size={15} /> País
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-country_id"
+              noOptionsMessage={noOptions('países')}
+              name="country_id"
+              value={
+                countryOptions.find((opt) => String(opt.value) === String(formData.country_id)) ??
+                null
+              }
+              onChange={(selected) =>
+                handleCountryChange({
+                  target: { name: 'country_id', value: selected?.value ?? '' },
+                })
+              }
+              options={countryOptions}
+              isDisabled={!Array.isArray(countries)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder="Seleccione un país"
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: locationErrors('country').length > 0,
+                isValid:
+                  !locationErrors('country').length &&
+                  formData.country_id !== '' &&
+                  showValid('country_id'),
+              })}
+            />
+            <CFormFeedback
+              invalid
+              className={locationErrors('country').length ? 'd-block' : 'd-none'}
+            >
+              {locationErrors('country').map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !locationErrors('country').length &&
+                formData.country_id !== '' &&
+                showValid('country_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-department_id"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <Map size={15} /> Departamento
+              {(departments ?? []).length > 0 && <span className="required-mark">*</span>}
+            </CFormLabel>
+            <Select
+              inputId="field-department_id"
+              noOptionsMessage={noOptions('departamentos')}
+              name="department_id"
+              value={
+                departmentOptions.find(
+                  (opt) => String(opt.value) === String(formData.department_id),
+                ) ?? null
+              }
+              onChange={(selected) =>
+                handleDepartmentChange({
+                  target: { name: 'department_id', value: selected?.value ?? '' },
+                })
+              }
+              options={departmentOptions}
+              isDisabled={!formData.country_id || !departments?.length}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={
+                !formData.country_id
+                  ? 'Seleccione el país'
+                  : !Array.isArray(departments)
+                    ? 'Cargando departamentos...'
+                    : departments.length
+                      ? 'Seleccione un departamento'
+                      : 'El país no tiene departamentos'
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: locationErrors('department').length > 0,
+                isValid:
+                  !locationErrors('department').length &&
+                  formData.department_id !== '' &&
+                  showValid('department_id'),
+              })}
+            />
+            <CFormFeedback
+              invalid
+              className={locationErrors('department').length ? 'd-block' : 'd-none'}
+            >
+              {locationErrors('department').map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !locationErrors('department').length &&
+                formData.department_id !== '' &&
+                showValid('department_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-city_id"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <Building2 size={15} /> Ciudad
+              {(cities ?? []).length > 0 && <span className="required-mark">*</span>}
+            </CFormLabel>
+            <Select
+              inputId="field-city_id"
+              noOptionsMessage={noOptions('ciudades')}
+              name="city_id"
+              value={
+                cityOptions.find((opt) => String(opt.value) === String(formData.city_id)) ?? null
+              }
+              onChange={(selected) =>
+                handleChange({ target: { name: 'city_id', value: selected?.value ?? '' } })
+              }
+              options={cityOptions}
+              isDisabled={!formData.department_id || !cities?.length}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={
+                !formData.department_id
+                  ? 'Seleccione el departamento'
+                  : !Array.isArray(cities)
+                    ? 'Cargando ciudades...'
+                    : cities.length
+                      ? 'Seleccione una ciudad'
+                      : 'El departamento no tiene ciudades'
+              }
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: locationErrors('city').length > 0,
+                isValid:
+                  !locationErrors('city').length && formData.city_id !== '' && showValid('city_id'),
+              })}
+            />
+            <CFormFeedback invalid className={locationErrors('city').length ? 'd-block' : 'd-none'}>
+              {locationErrors('city').map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !locationErrors('city').length && formData.city_id !== '' && showValid('city_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-address"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <MapPinHouse size={15} /> Dirección
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CFormInput
+              id="field-address"
+              type="text"
+              name="address"
+              value={formData.address}
+              onChange={handleChange}
+              invalid={!!errorsOf('address')}
+              valid={!errorsOf('address') && formData.address !== '' && showValid('address')}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errorsOf('address')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-neighborhood"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
+              <MapPin size={15} /> Barrio
+            </CFormLabel>
+            <CFormInput
+              id="field-neighborhood"
+              type="text"
+              name="neighborhood"
+              value={formData.neighborhood}
+              onChange={(e) =>
+                handleChange({
+                  target: { name: e.target.name, value: e.target.value.toUpperCase() },
+                })
+              }
+              invalid={(errorsOf('neighborhood') ?? []).length > 0}
+              valid={
+                !(errorsOf('neighborhood') ?? []).length &&
+                formData.neighborhood !== '' &&
+                showValid('neighborhood')
+              }
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback
+              invalid
+              className={(errorsOf('neighborhood') ?? []).length ? 'd-block' : ''}
+            >
+              {(errorsOf('neighborhood') ?? []).map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter ws-pre-line">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+              <Phone size={15} /> Teléfono
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup className="phone-input-group">
+              <Select
+                noOptionsMessage={noOptions('indicativos')}
+                value={
+                  phoneCountryOptions.find(
+                    (opt) => String(opt.value) === String(formData.phone_country_id),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, phone_country_id: selected?.value ?? '' }))
+                }
+                options={phoneCountryOptions}
+                isDisabled={!Array.isArray(countries)}
+                isSearchable
+                filterOption={(option, input) =>
+                  `+${option.data.phoneCode} ${option.label}`
+                    .normalize('NFD')
+                    .replace(/[̀-ͯ]/g, '')
+                    .toLowerCase()
+                    .includes(input.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase())
+                }
+                formatOptionLabel={(option, { context }) =>
+                  context === 'value'
+                    ? `+${option.phoneCode}`
+                    : `+${option.phoneCode} ${option.label}`
+                }
+                aria-label="Indicativo"
+                className="font-montserrat phone-prefix-select"
+                classNamePrefix="phone-prefix"
+                placeholder="+"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getPhonePrefixStyles({
+                  isInvalid:
+                    (errorsOf('phone_country_id') ?? []).length > 0 ||
+                    ((errorsOf('phone') ?? []).length > 0 && formData.phone_country_id === ''),
+                })}
+              />
+              <CFormInput
+                type="text"
+                name="phone"
+                aria-label="Número de teléfono"
+                value={formData.phone}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: e.target.name,
+                      value: e.target.value.replace(/[^0-9]/g, ''),
+                    },
+                  })
+                }
+                inputMode="numeric"
+                invalid={
+                  [...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].length > 0
+                }
+                valid={
+                  ![...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].length &&
+                  formData.phone !== '' &&
+                  showValid('phone')
+                }
+                className="font-montserrat input-custom"
+              />
+            </CInputGroup>
+            <CFormFeedback
+              invalid
+              className={
+                [...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].length
+                  ? 'd-block'
+                  : ''
+              }
+            >
+              {[...(errorsOf('phone') ?? []), ...(errorsOf('phone_country_id') ?? [])].map(
+                (error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} className="flex-shrink-0" />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ),
+              )}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          {!isLegal && (
+            <div className="pg-6">
+              <CFormLabel
+                htmlFor="field-gender_id"
+                className="d-flex gap-2 font-inter align-items-center text-nowrap"
+              >
+                <VenusAndMars size={15} /> Género
+                <span className="required-mark">*</span>
+              </CFormLabel>
+              <Select
+                inputId="field-gender_id"
+                noOptionsMessage={noOptions('géneros')}
+                name="gender_id"
+                value={
+                  genderOptions.find((opt) => String(opt.value) === String(formData.gender_id)) ??
+                  null
+                }
+                onChange={(selected) =>
+                  handleChange({
+                    target: { name: 'gender_id', value: selected?.value ?? '' },
+                  })
+                }
+                options={genderOptions}
+                isDisabled={!Array.isArray(genders)}
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder={
+                  !Array.isArray(genders) ? 'Cargando Géneros...' : 'Seleccione un género'
+                }
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: !!errorsOf('gender_id'),
+                  isValid:
+                    !errorsOf('gender_id') && formData.gender_id !== '' && showValid('gender_id'),
+                })}
+              />
+              <CFormFeedback invalid className={errorsOf('gender_id') ? 'd-block' : 'd-none'}>
+                {errorsOf('gender_id')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={
+                  !errorsOf('gender_id') && formData.gender_id !== '' && showValid('gender_id')
+                    ? 'd-block'
+                    : 'd-none'
+                }
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </div>
+          )}
         </div>
         <div className="d-flex justify-content-between align-items-center gap-2 pt-3 mt-3">
           <CButton

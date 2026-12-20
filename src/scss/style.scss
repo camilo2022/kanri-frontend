@@ -6754,9 +6754,14 @@ input[type='number']::-webkit-inner-spin-button {
   width: 40px;
   height: 40px;
 }
-.size-150 {
-  width: 150px;
-  height: 150px;
+.person-photo {
+  width: 180px;
+  height: 180px;
+}
+
+.person-photo-badge {
+  bottom: 8px;
+  right: 8px;
 }
 
 // ----------------------------------------------------------------------------
@@ -13329,7 +13334,6 @@ button.notif-var-card-head {
     content: '';
   }
 
-
   &.ProseMirror-selectednode {
     outline: 2px solid var(--kanri-blue);
     outline-offset: 1px;
@@ -13439,8 +13443,6 @@ button.notif-var-card-head {
 .notif-pv-toast .min-w-0 {
   min-width: 0;
 }
-
-
 
 .notif-bottom {
   grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
@@ -13632,7 +13634,6 @@ button.notif-var-card-head {
   }
 }
 
-
 // Destinatarios registrados: tarjetas por tipo, estado vacío y línea hacia la vista previa
 .notif-recipients {
   display: grid;
@@ -13752,11 +13753,9 @@ button.notif-var-card-head {
   font-weight: 600;
 }
 
-
 .notif-bottom {
   align-items: stretch;
 }
-
 
 // Destinatarios registrados: una sola lista, sin tarjetas
 .notif-list {
@@ -13923,4 +13922,63 @@ button.notif-var-card-head {
   background-color: #dbeafe;
   color: var(--kanri-blue);
   font-weight: 600;
+}
+
+.person-grid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+
+  > * {
+    min-width: 0;
+  }
+
+  .pg-photo {
+    grid-column: span 6;
+    grid-row: span 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .pg-6 {
+    grid-column: span 6;
+  }
+  .pg-8 {
+    grid-column: span 8;
+  }
+  .pg-9 {
+    grid-column: span 9;
+  }
+  .pg-12 {
+    grid-column: span 12;
+  }
+
+  @media (max-width: 1199.98px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    .pg-photo {
+      grid-column: span 12;
+      grid-row: auto;
+    }
+    .pg-6,
+    .pg-8,
+    .pg-9 {
+      grid-column: span 6;
+    }
+    .pg-12 {
+      grid-column: span 12;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .pg-6,
+    .pg-8,
+    .pg-9,
+    .pg-12 {
+      grid-column: span 12;
+    }
+  }
 }
