@@ -176,6 +176,11 @@ export const List = ({ data, loading, fetchUsers, onChangeView, deleteUser, rest
               className="w-100 h-100 object-fit-cover cursor-pointer"
               src={user.employee.person.photo.path}
               alt="profile"
+              fallback={
+                <div className="d-flex align-items-center justify-content-center h-100 text-muted">
+                  <small className="fw-bold">{user?.employee?.person?.names?.charAt(0)}</small>
+                </div>
+              }
               onClick={() =>
                 setPhotoPreview({
                   src: user.employee.person.photo.path,

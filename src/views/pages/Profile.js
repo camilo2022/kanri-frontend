@@ -54,9 +54,12 @@ const InfoBox = ({ icon: Icon, title, className = '', fill = false, children }) 
   </div>
 )
 
-const InfoRow = ({ icon: Icon, label, labelWidth = 150, children }) => (
+const InfoRow = ({ icon: Icon, label, labelWidth = 150, wrap = false, children }) => (
   <div className="info-row">
-    <div className="info-row-label" style={{ '--info-label-width': `${labelWidth}px` }}>
+    <div
+      className={`info-row-label${wrap ? ' info-row-label-wrap' : ''}`}
+      style={{ '--info-label-width': `${labelWidth}px` }}
+    >
       <span className="icon-slot d-flex align-items-center justify-content-center">
         <Icon size={15} strokeWidth={1.5} className="text-secondary" />
       </span>
@@ -388,7 +391,7 @@ const Profile = () => {
 
           <CCol xs={12} md={6} xl={3} className="d-flex">
             <InfoCard>
-              <InfoBox icon={HeartPulse} title="SALUD" fill>
+              <InfoBox icon={HeartPulse} title="SEGURIDAD SOCIAL" fill>
                 <InfoRow icon={Hospital} label="Riesgos (ARL)" labelWidth={130}>
                   {employee.risk_manager?.name || 'NO APLICA'}
                 </InfoRow>
@@ -408,16 +411,21 @@ const Profile = () => {
           <CCol xs={12} md={6} xl={3} className="d-flex">
             <InfoCard>
               <InfoBox icon={Building} title="DATOS DE CONTRATACIÓN" fill>
-                <InfoRow icon={Briefcase} label="Cargo" labelWidth={125}>
+                <InfoRow icon={Briefcase} label="Cargo" labelWidth={150}>
                   {employee.position?.name || 'NO APLICA'}
                 </InfoRow>
-                <InfoRow icon={MapPinHouse} label="Área" labelWidth={125}>
+                <InfoRow icon={MapPinHouse} label="Área" labelWidth={150}>
                   {employee.position?.area?.[0]?.name || 'NO APLICA'}
                 </InfoRow>
-                <InfoRow icon={CalendarRange} label="Fecha inicio" labelWidth={125}>
+                <InfoRow
+                  icon={CalendarRange}
+                  label="Fecha Inicio de Contrato"
+                  labelWidth={150}
+                  wrap
+                >
                   {employee.start_date ? dayjs(employee.start_date).format('DD/MM/YYYY') : '-'}
                 </InfoRow>
-                <InfoRow icon={CalendarRange} label="Fecha fin" labelWidth={125}>
+                <InfoRow icon={CalendarRange} label="Fecha Fin de Contrato" labelWidth={150} wrap>
                   {employee.end_date ? dayjs(employee.end_date).format('DD/MM/YYYY') : 'NO APLICA'}
                 </InfoRow>
               </InfoBox>

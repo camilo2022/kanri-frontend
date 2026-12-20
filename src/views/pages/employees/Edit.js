@@ -326,7 +326,7 @@ const Edit = ({
           <div className="pg-18">
             <CFormLabel
               htmlFor="field-person_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <UserRound size={15} /> Persona
               <span className="required-mark">*</span>
@@ -393,7 +393,7 @@ const Edit = ({
           <div className="pg-9">
             <CFormLabel
               htmlFor="field-start_date"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <CalendarRange size={15} /> Fecha Inicio de Contrato
               <span className="required-mark">*</span>
@@ -428,7 +428,7 @@ const Edit = ({
           <div className="pg-9">
             <CFormLabel
               htmlFor="field-end_date"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <CalendarRange size={15} /> Fecha Fin de Contrato
             </CFormLabel>
@@ -437,6 +437,7 @@ const Edit = ({
               type="date"
               name="end_date"
               disabled={!formData.start_date}
+              title={!formData.start_date ? 'Elige primero la fecha de inicio' : undefined}
               value={formData.end_date}
               onChange={handleChange}
               invalid={!!errorsOf('end_date')}
@@ -458,10 +459,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-18">
             <CFormLabel
               htmlFor="field-area_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <MapPinHouse size={15} /> Área
               <span className="required-mark">*</span>
@@ -528,10 +529,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-position_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <Briefcase size={15} /> Cargo
               <span className="required-mark">*</span>
@@ -571,7 +572,9 @@ const Edit = ({
               isSearchable
               filterOption={customFilterOption}
               className="w-100 font-montserrat"
-              placeholder={'Seleccione un cargo'}
+              placeholder={
+                formData.area_id === '' ? 'Elige primero el área' : 'Seleccione un cargo'
+              }
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={getSelectStyles({
@@ -605,10 +608,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-workstation_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <Workflow size={15} /> Puesto de Trabajo
             </CFormLabel>
@@ -669,10 +672,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-risk_manager_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <Hospital size={15} /> Administradora de Riesgos
               <span className="required-mark">*</span>
@@ -718,7 +721,7 @@ const Edit = ({
               isSearchable
               filterOption={customFilterOption}
               className="w-100 font-montserrat"
-              placeholder={'Seleccione una administradora'}
+              placeholder={'Seleccione…'}
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={getSelectStyles({
@@ -753,10 +756,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-health_entity_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <Hospital size={15} /> Entidad de Salud
               <span className="required-mark">*</span>
@@ -802,7 +805,7 @@ const Edit = ({
               isSearchable
               filterOption={customFilterOption}
               className="w-100 font-montserrat"
-              placeholder={'Seleccione una entidad'}
+              placeholder={'Seleccione…'}
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={getSelectStyles({
@@ -840,10 +843,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-pension_fund_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <BanknoteArrowDown size={15} /> Fondo de Pensión
               <span className="required-mark">*</span>
@@ -889,7 +892,7 @@ const Edit = ({
               isSearchable
               filterOption={customFilterOption}
               className="w-100 font-montserrat"
-              placeholder={'Seleccione un fondo de pensión'}
+              placeholder={'Seleccione…'}
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={getSelectStyles({
@@ -924,10 +927,10 @@ const Edit = ({
               </div>
             </CFormFeedback>
           </div>
-          <div className="pg-6">
+          <div className="pg-half">
             <CFormLabel
               htmlFor="field-compensation_fund_id"
-              className="d-flex gap-2 font-inter align-items-center"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
             >
               <BanknoteArrowDown size={15} /> Caja de Compensación
               <span className="required-mark">*</span>
@@ -975,7 +978,7 @@ const Edit = ({
               isSearchable
               filterOption={customFilterOption}
               className="w-100 font-montserrat"
-              placeholder={'Seleccione una caja de compensación'}
+              placeholder={'Seleccione…'}
               menuPortalTarget={document.body}
               menuPosition="fixed"
               styles={getSelectStyles({

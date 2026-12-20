@@ -1252,7 +1252,12 @@ body {
 
 .permission-card.active {
   transform: scale(1.02);
-  border-left-color: #0934a8 !important;
+  border-color: var(--kanri-blue) !important;
+  border-left-width: 6px !important;
+  background-color: var(--kanri-blue-wash) !important;
+  box-shadow:
+    0 0 0 2px var(--kanri-blue-line),
+    0 4px 12px rgba(9, 52, 168, 0.18) !important;
 }
 
 .permission-card-wrapper {
@@ -2419,6 +2424,20 @@ json-container pre {
 .pagination-locked {
   pointer-events: none;
   opacity: 0.55;
+}
+
+// Selector deshabilitado: el mismo gris que un campo de texto deshabilitado
+[class*='css-'][class$='-control']:has(input:disabled) {
+  background-color: var(--cui-secondary-bg) !important;
+}
+
+// Sin datos (búsqueda sin resultados): sin barra horizontal y sin paginador de «página 1»
+.table-responsive:has(.empty-state-img) {
+  overflow-x: hidden;
+}
+
+*:has(.empty-state-img) ~ .list-footer .pagination {
+  display: none;
 }
 
 .list-row-fade {
@@ -6111,6 +6130,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 .profile-scroll {
   max-height: 460px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 4px;
 }
@@ -6739,6 +6759,10 @@ input[type='number']::-webkit-inner-spin-button {
   @media (min-width: 576px) {
     width: var(--info-label-width, 150px);
   }
+}
+
+.info-row-label-wrap {
+  white-space: normal;
 }
 
 .info-row-value {

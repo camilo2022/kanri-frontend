@@ -194,6 +194,11 @@ export const List = ({
                 className="w-100 h-100 object-fit-cover cursor-pointer"
                 src={employee.person.photo.path}
                 alt="profile"
+                fallback={
+                  <div className="d-flex align-items-center justify-content-center h-100 text-muted">
+                    <small className="fw-bold">{employee.person.names?.charAt(0)}</small>
+                  </div>
+                }
                 onClick={() =>
                   setPhotoPreview({
                     src: employee.person.photo.path,
@@ -212,7 +217,7 @@ export const List = ({
       document: employee.person.document,
       name: `${employee.person.names || ''} ${employee.person.last_names || ''}`,
       position: employee.position?.name || '-',
-      workstation: employee.workstation ? employee.workstation.name : '-',
+      workstation: employee.workstation ? employee.workstation.name : 'NO APLICA',
       area: employee.position?.area[0].name || '-',
       acciones: (
         <div className="d-flex gap-2 justify-content-center">

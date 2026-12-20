@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { CRow, CCol, CCard, CButton, CBadge } from '@coreui/react'
 import {
   User,
@@ -59,6 +59,20 @@ const InfoRow = ({ icon: Icon, label, labelWidth = 130, children }) => (
   </div>
 )
 
+const BreakableCode = ({ code }) =>
+  String(code ?? '')
+    .split(/([._])/)
+    .map((part, index) =>
+      part === '.' || part === '_' ? (
+        <Fragment key={index}>
+          {part}
+          <wbr />
+        </Fragment>
+      ) : (
+        part
+      ),
+    )
+
 const PermissionCard = ({ title, name, description, active = false, onClick }) => (
   <div
     onClick={onClick}
@@ -70,7 +84,9 @@ const PermissionCard = ({ title, name, description, active = false, onClick }) =
       </div>
       <div className="lh-sm">
         <div className="fw-bold text-dark mb-1 fs-xs">{title}</div>
-        <div className="text-muted mb-1 fs-xs font-monospace text-break">{name}</div>
+        <div className="text-muted mb-1 fs-xs font-monospace text-break">
+          <BreakableCode code={name} />
+        </div>
         <div className="text-secondary fs-2xs fst-italic">
           {description || 'Sin descripción disponible'}
         </div>
@@ -158,6 +174,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                     className="w-100 h-100 object-fit-cover"
                     src={employee.person.photo.path}
                     alt="profile"
+                    fallback={getInitials(employee.person?.names)}
                   />
                 ) : (
                   getInitials(employee.person?.names)
@@ -252,7 +269,7 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
               </CCol>
 
               <CCol xs={12} lg={6} className="d-flex">
-                <InfoBox icon={HeartPulse} title="SALUD">
+                <InfoBox icon={HeartPulse} title="SEGURIDAD SOCIAL">
                   <InfoRow icon={Hospital} label="Riesgos (ARL)">
                     {employee.risk_manager?.name}
                   </InfoRow>
@@ -270,16 +287,16 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
 
               <CCol xs={12} lg={6} className="d-flex">
                 <InfoBox icon={Building} title="DATOS DE CONTRATACIÓN">
-                  <InfoRow icon={Factory} label="Puesto">
+                  <InfoRow icon={Factory} label="Puesto" labelWidth={215}>
                     {employee.workstation?.name}
                   </InfoRow>
-                  <InfoRow icon={CalendarRange} label="Fecha inicio">
+                  <InfoRow icon={CalendarRange} label="Fecha Inicio de Contrato" labelWidth={215}>
                     {formatDate(employee.start_date)}
                   </InfoRow>
-                  <InfoRow icon={CalendarRange} label="Fecha fin">
+                  <InfoRow icon={CalendarRange} label="Fecha Fin de Contrato" labelWidth={215}>
                     {formatDate(employee.end_date)}
                   </InfoRow>
-                  <InfoRow icon={Hourglass} label="Antigüedad">
+                  <InfoRow icon={Hourglass} label="Antigüedad" labelWidth={215}>
                     {seniority()}
                   </InfoRow>
                 </InfoBox>

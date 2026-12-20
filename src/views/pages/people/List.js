@@ -186,6 +186,11 @@ export const List = ({
               className="w-100 h-100 object-fit-cover cursor-pointer"
               src={person.photo.path}
               alt="profile"
+              fallback={
+                <div className="d-flex align-items-center justify-content-center h-100 text-muted">
+                  <small className="fw-bold">{person.names?.charAt(0)}</small>
+                </div>
+              }
               onClick={() =>
                 setPhotoPreview({
                   src: person.photo.path,
