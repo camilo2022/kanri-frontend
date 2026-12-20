@@ -12,6 +12,7 @@ import {
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import {
+  Camera,
   UserRound,
   Save,
   ArrowLeftCircle,
@@ -26,6 +27,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import LoadingImage from '@/components/LoadingImage'
 import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -289,6 +291,10 @@ const Edit = ({
     )
   }
 
+  const personPhoto = Array.isArray(people)
+    ? people.find((person) => person.id === formData.person_id)?.photo?.path
+    : undefined
+
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-4">
@@ -296,688 +302,718 @@ const Edit = ({
         <span className="fw-bold fs-5 font-montserrat">Editar Empleado</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol md={6} sm={12}>
-          <CFormLabel
-            htmlFor="field-person_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <UserRound size={15} /> Persona
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-person_id"
-            noOptionsMessage={noOptions('personas')}
-            name="person_id"
-            value={
-              Array.isArray(people)
-                ? (people
-                    ?.map((person) => ({
-                      value: person.id,
-                      label: `${person?.document || ''} | ${person?.names || ''} ${person?.last_names || ''} `,
-                    }))
-                    .find((opt) => opt.value === formData.person_id) ?? null)
-                : null
-            }
-            isDisabled
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'person_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            classNamePrefix="react-select"
-            placeholder={null}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('person_id'),
-              isValid:
-                !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id'),
-            })}
-          />
-          <CFormFeedback invalid className={!!errorsOf('person_id') ? 'd-block' : 'd-none'}>
-            {errorsOf('person_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+        <div className="person-grid">
+          <div className="pg-photo">
+            <div className="d-flex flex-column align-items-center">
+              <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+                Foto
+              </CFormLabel>
+              <div className="person-photo">
+                <div className="rounded-circle d-flex align-items-center justify-content-center overflow-hidden w-100 h-100 bg-kanri-gray-50 photo-frame">
+                  {personPhoto ? (
+                    <LoadingImage
+                      className="w-100 h-100 object-fit-cover"
+                      src={personPhoto}
+                      alt="Foto de la persona"
+                    />
+                  ) : (
+                    <Camera size={72} className="text-muted" />
+                  )}
+                </div>
               </div>
-            ))}
-          </CFormFeedback>
+            </div>
+          </div>
+          <div className="pg-18">
+            <CFormLabel
+              htmlFor="field-person_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <UserRound size={15} /> Persona
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-person_id"
+              noOptionsMessage={noOptions('personas')}
+              name="person_id"
+              value={
+                Array.isArray(people)
+                  ? (people
+                      ?.map((person) => ({
+                        value: person.id,
+                        label: `${person?.document || ''} | ${person?.names || ''} ${person?.last_names || ''} `,
+                      }))
+                      .find((opt) => opt.value === formData.person_id) ?? null)
+                  : null
+              }
+              isDisabled
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'person_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              classNamePrefix="react-select"
+              placeholder={null}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('person_id'),
+                isValid:
+                  !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id'),
+              })}
+            />
+            <CFormFeedback invalid className={!!errorsOf('person_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('person_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
 
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={3} sm={4}>
-          <CFormLabel
-            htmlFor="field-start_date"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <CalendarRange size={15} /> Fecha Inicio de Contrato
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <CFormInput
-            id="field-start_date"
-            type="date"
-            name="start_date"
-            value={formData.start_date}
-            onChange={handleChange}
-            invalid={!!errorsOf('start_date')}
-            valid={!errorsOf('start_date') && formData.start_date !== '' && showValid('start_date')}
-            className="font-montserrat input-custom"
-          />
-          <CFormFeedback invalid>
-            {errorsOf('start_date')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('person_id') && formData.person_id !== '' && showValid('person_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={3} sm={4}>
-          <CFormLabel
-            htmlFor="field-end_date"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <CalendarRange size={15} /> Fecha Fin de Contrato
-          </CFormLabel>
-          <CFormInput
-            id="field-end_date"
-            type="date"
-            name="end_date"
-            disabled={!formData.start_date}
-            min={formData.start_date}
-            value={formData.end_date}
-            onChange={handleChange}
-            invalid={!!errorsOf('end_date')}
-            valid={!errorsOf('end_date') && formData.end_date !== '' && showValid('end_date')}
-            className="font-montserrat input-custom"
-          />
-          <CFormFeedback invalid>
-            {errorsOf('end_date')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+            </CFormFeedback>
+          </div>
+          <div className="pg-9">
+            <CFormLabel
+              htmlFor="field-start_date"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <CalendarRange size={15} /> Fecha Inicio de Contrato
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CFormInput
+              id="field-start_date"
+              type="date"
+              name="start_date"
+              value={formData.start_date}
+              onChange={handleChange}
+              invalid={!!errorsOf('start_date')}
+              valid={
+                !errorsOf('start_date') && formData.start_date !== '' && showValid('start_date')
+              }
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errorsOf('start_date')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel
-            htmlFor="field-area_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <MapPinHouse size={15} /> Área
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-area_id"
-            noOptionsMessage={noOptions('áreas')}
-            classNamePrefix="react-select"
-            name="area_id"
-            value={
-              Array.isArray(areas)
-                ? (areas
-                    ?.map((area) => ({
+            </CFormFeedback>
+          </div>
+          <div className="pg-9">
+            <CFormLabel
+              htmlFor="field-end_date"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <CalendarRange size={15} /> Fecha Fin de Contrato
+            </CFormLabel>
+            <CFormInput
+              id="field-end_date"
+              type="date"
+              name="end_date"
+              disabled={!formData.start_date}
+              value={formData.end_date}
+              onChange={handleChange}
+              invalid={!!errorsOf('end_date')}
+              valid={!errorsOf('end_date') && formData.end_date !== '' && showValid('end_date')}
+              className="font-montserrat input-custom"
+            />
+            <CFormFeedback invalid>
+              {errorsOf('end_date')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-area_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <MapPinHouse size={15} /> Área
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-area_id"
+              noOptionsMessage={noOptions('áreas')}
+              classNamePrefix="react-select"
+              name="area_id"
+              value={
+                Array.isArray(areas)
+                  ? (areas
+                      ?.map((area) => ({
+                        value: area.id,
+                        label: `${area?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.area_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'area_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              options={
+                Array.isArray(areas)
+                  ? areas.map((area) => ({
                       value: area.id,
-                      label: `${area?.name} `,
+                      label: `${area.name}`,
                     }))
-                    .find((opt) => opt.value === formData.area_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'area_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            options={
-              Array.isArray(areas)
-                ? areas.map((area) => ({
-                    value: area.id,
-                    label: `${area.name}`,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(areas)}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione un área'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: formData.area_id === '' && errors.position_id,
-              isValid: formData.area_id !== '' && showValid('area_id'),
-            })}
-          />
-          <CFormFeedback
-            invalid
-            className={formData.area_id === '' && errors.position_id ? 'd-block' : 'd-none'}
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeAlert size={13} />
-              <small className="font-inter">Es obligatorio</small>
-            </div>
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={formData.area_id !== '' && showValid('area_id') ? 'd-block' : 'd-none'}
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel
-            htmlFor="field-position_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Briefcase size={15} /> Cargo
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-position_id"
-            noOptionsMessage={noOptions('cargos')}
-            classNamePrefix="react-select"
-            name="position_id"
-            value={
-              Array.isArray(positions)
-                ? (positions
-                    ?.map((position) => ({
+                  : []
+              }
+              isDisabled={!Array.isArray(areas)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione un área'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: formData.area_id === '' && errors.position_id,
+                isValid: formData.area_id !== '' && showValid('area_id'),
+              })}
+            />
+            <CFormFeedback
+              invalid
+              className={formData.area_id === '' && errors.position_id ? 'd-block' : 'd-none'}
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeAlert size={13} />
+                <small className="font-inter">Este campo es obligatorio.</small>
+              </div>
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={formData.area_id !== '' && showValid('area_id') ? 'd-block' : 'd-none'}
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-position_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Briefcase size={15} /> Cargo
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-position_id"
+              noOptionsMessage={noOptions('cargos')}
+              classNamePrefix="react-select"
+              name="position_id"
+              value={
+                Array.isArray(positions)
+                  ? (positions
+                      ?.map((position) => ({
+                        value: position.id,
+                        label: `${position?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.position_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'position_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              options={
+                Array.isArray(positions)
+                  ? positions.map((position) => ({
                       value: position.id,
                       label: `${position?.name} `,
                     }))
-                    .find((opt) => opt.value === formData.position_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'position_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            options={
-              Array.isArray(positions)
-                ? positions.map((position) => ({
-                    value: position.id,
-                    label: `${position?.name} `,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(positions) || formData.area_id === ''}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione un cargo'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('position_id'),
-              isValid:
-                !errorsOf('position_id') && formData.position_id !== '' && showValid('position_id'),
-            })}
-          />
-          <CFormFeedback invalid className={!!errorsOf('position_id') ? 'd-block' : 'd-none'}>
-            {errorsOf('position_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
-              </div>
-            ))}
-          </CFormFeedback>
+                  : []
+              }
+              isDisabled={!Array.isArray(positions) || formData.area_id === ''}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione un cargo'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('position_id'),
+                isValid:
+                  !errorsOf('position_id') &&
+                  formData.position_id !== '' &&
+                  showValid('position_id'),
+              })}
+            />
+            <CFormFeedback invalid className={!!errorsOf('position_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('position_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
 
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('position_id') && formData.position_id !== '' && showValid('position_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel
-            htmlFor="field-workstation_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Workflow size={15} /> Puesto de Trabajo
-          </CFormLabel>
-          <Select
-            inputId="field-workstation_id"
-            noOptionsMessage={noOptions('puestos de trabajo')}
-            classNamePrefix="react-select"
-            name="workstation_id"
-            value={
-              workstationOptions(processes)
-                .flatMap((group) => group.options)
-                .find((opt) => opt.value === Number(formData.workstation_id)) ?? null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'workstation_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            options={workstationOptions(processes)}
-            formatGroupLabel={formatWorkstationGroup}
-            formatOptionLabel={formatWorkstationOption}
-            isClearable
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione el puesto (opcional)'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: workstationErrors.length,
-              isValid: formData.workstation_id !== '' && showValid('workstation_id'),
-            })}
-          />
-          <CFormFeedback invalid className={workstationErrors.length ? 'd-block' : 'd-none'}>
-            {workstationErrors.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('position_id') && formData.position_id !== '' && showValid('position_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={
-              !workstationErrors.length &&
-              formData.workstation_id !== '' &&
-              showValid('workstation_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel
-            htmlFor="field-risk_manager_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Hospital size={15} /> Administradora de Riesgos
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-risk_manager_id"
-            noOptionsMessage={noOptions('administradoras de riesgos')}
-            classNamePrefix="react-select"
-            name="risk_manager_id"
-            value={
-              Array.isArray(risk_managers)
-                ? (risk_managers
-                    ?.map((a) => ({
-                      value: a.id,
-                      label: `${a?.name} `,
-                    }))
-                    .find((opt) => opt.value === formData.risk_manager_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'risk_manager_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            invalid={!!errorsOf('risk_manager_id')}
-            valid={
-              !errorsOf('risk_manager_id') &&
-              formData.risk_manager_id !== '' &&
-              showValid('risk_manager_id')
-            }
-            options={
-              Array.isArray(risk_managers)
-                ? risk_managers.map((a) => ({
-                    value: a.id,
-                    label: `${a.name}`,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(risk_managers)}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione una administradora'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('risk_manager_id'),
-              isValid:
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-workstation_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Workflow size={15} /> Puesto de Trabajo
+            </CFormLabel>
+            <Select
+              inputId="field-workstation_id"
+              noOptionsMessage={noOptions('puestos de trabajo')}
+              classNamePrefix="react-select"
+              name="workstation_id"
+              value={
+                workstationOptions(processes)
+                  .flatMap((group) => group.options)
+                  .find((opt) => opt.value === Number(formData.workstation_id)) ?? null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'workstation_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              options={workstationOptions(processes)}
+              formatGroupLabel={formatWorkstationGroup}
+              formatOptionLabel={formatWorkstationOption}
+              isClearable
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione el puesto (opcional)'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: workstationErrors.length,
+                isValid: formData.workstation_id !== '' && showValid('workstation_id'),
+              })}
+            />
+            <CFormFeedback invalid className={workstationErrors.length ? 'd-block' : 'd-none'}>
+              {workstationErrors.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !workstationErrors.length &&
+                formData.workstation_id !== '' &&
+                showValid('workstation_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-risk_manager_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Hospital size={15} /> Administradora de Riesgos
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-risk_manager_id"
+              noOptionsMessage={noOptions('administradoras de riesgos')}
+              classNamePrefix="react-select"
+              name="risk_manager_id"
+              value={
+                Array.isArray(risk_managers)
+                  ? (risk_managers
+                      ?.map((a) => ({
+                        value: a.id,
+                        label: `${a?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.risk_manager_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'risk_manager_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              invalid={!!errorsOf('risk_manager_id')}
+              valid={
                 !errorsOf('risk_manager_id') &&
                 formData.risk_manager_id !== '' &&
-                showValid('risk_manager_id'),
-            })}
-          />
-          <CFormFeedback invalid className={!!errorsOf('risk_manager_id') ? 'd-block' : 'd-none'}>
-            {errorsOf('risk_manager_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+                showValid('risk_manager_id')
+              }
+              options={
+                Array.isArray(risk_managers)
+                  ? risk_managers.map((a) => ({
+                      value: a.id,
+                      label: `${a.name}`,
+                    }))
+                  : []
+              }
+              isDisabled={!Array.isArray(risk_managers)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione una administradora'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('risk_manager_id'),
+                isValid:
+                  !errorsOf('risk_manager_id') &&
+                  formData.risk_manager_id !== '' &&
+                  showValid('risk_manager_id'),
+              })}
+            />
+            <CFormFeedback invalid className={!!errorsOf('risk_manager_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('risk_manager_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('risk_manager_id') &&
+                formData.risk_manager_id !== '' &&
+                showValid('risk_manager_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('risk_manager_id') &&
-              formData.risk_manager_id !== '' &&
-              showValid('risk_manager_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={4} sm={4}>
-          <CFormLabel
-            htmlFor="field-health_entity_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Hospital size={15} /> Entidad de Salud
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-health_entity_id"
-            noOptionsMessage={noOptions('entidades de salud')}
-            classNamePrefix="react-select"
-            name="health_entity_id"
-            value={
-              Array.isArray(health_entities)
-                ? (health_entities
-                    ?.map((e) => ({
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-health_entity_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Hospital size={15} /> Entidad de Salud
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-health_entity_id"
+              noOptionsMessage={noOptions('entidades de salud')}
+              classNamePrefix="react-select"
+              name="health_entity_id"
+              value={
+                Array.isArray(health_entities)
+                  ? (health_entities
+                      ?.map((e) => ({
+                        value: e.id,
+                        label: `${e?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.health_entity_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'health_entity_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              invalid={!!errorsOf('health_entity_id')}
+              valid={
+                !errorsOf('health_entity_id') &&
+                formData.health_entity_id !== '' &&
+                showValid('health_entity_id')
+              }
+              options={
+                Array.isArray(health_entities)
+                  ? health_entities.map((e) => ({
                       value: e.id,
                       label: `${e?.name} `,
                     }))
-                    .find((opt) => opt.value === formData.health_entity_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'health_entity_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            invalid={!!errorsOf('health_entity_id')}
-            valid={
-              !errorsOf('health_entity_id') &&
-              formData.health_entity_id !== '' &&
-              showValid('health_entity_id')
-            }
-            options={
-              Array.isArray(health_entities)
-                ? health_entities.map((e) => ({
-                    value: e.id,
-                    label: `${e?.name} `,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(health_entities) && formData.health_entity_id === ''}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione una entidad'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('health_entity_id'),
-              isValid:
+                  : []
+              }
+              isDisabled={!Array.isArray(health_entities) && formData.health_entity_id === ''}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione una entidad'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('health_entity_id'),
+                isValid:
+                  !errorsOf('health_entity_id') &&
+                  formData.health_entity_id !== '' &&
+                  showValid('health_entity_id'),
+              })}
+            />
+            <CFormFeedback
+              invalid
+              className={!!errorsOf('health_entity_id') ? 'd-block' : 'd-none'}
+            >
+              {errorsOf('health_entity_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
                 !errorsOf('health_entity_id') &&
                 formData.health_entity_id !== '' &&
-                showValid('health_entity_id'),
-            })}
-          />
-          <CFormFeedback invalid className={!!errorsOf('health_entity_id') ? 'd-block' : 'd-none'}>
-            {errorsOf('health_entity_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+                showValid('health_entity_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('health_entity_id') &&
-              formData.health_entity_id !== '' &&
-              showValid('health_entity_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6} sm={6}>
-          <CFormLabel
-            htmlFor="field-pension_fund_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <BanknoteArrowDown size={15} /> Fondo de Pensión
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-pension_fund_id"
-            noOptionsMessage={noOptions('fondos de pensión')}
-            classNamePrefix="react-select"
-            name="pension_fund_id"
-            value={
-              Array.isArray(pension_funds)
-                ? (pension_funds
-                    ?.map((p) => ({
-                      value: p.id,
-                      label: `${p?.name} `,
-                    }))
-                    .find((opt) => opt.value === formData.pension_fund_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'pension_fund_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            invalid={!!errorsOf('pension_fund_id')}
-            valid={
-              !errorsOf('pension_fund_id') &&
-              formData.pension_fund_id !== '' &&
-              showValid('pension_fund_id')
-            }
-            options={
-              Array.isArray(pension_funds)
-                ? pension_funds.map((p) => ({
-                    value: p.id,
-                    label: `${p.name}`,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(pension_funds)}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione un fondo de pensión'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('pension_fund_id'),
-              isValid:
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-pension_fund_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <BanknoteArrowDown size={15} /> Fondo de Pensión
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-pension_fund_id"
+              noOptionsMessage={noOptions('fondos de pensión')}
+              classNamePrefix="react-select"
+              name="pension_fund_id"
+              value={
+                Array.isArray(pension_funds)
+                  ? (pension_funds
+                      ?.map((p) => ({
+                        value: p.id,
+                        label: `${p?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.pension_fund_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'pension_fund_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              invalid={!!errorsOf('pension_fund_id')}
+              valid={
                 !errorsOf('pension_fund_id') &&
                 formData.pension_fund_id !== '' &&
-                showValid('pension_fund_id'),
-            })}
-          />
-          <CFormFeedback invalid className={!!errorsOf('pension_fund_id') ? 'd-block' : 'd-none'}>
-            {errorsOf('pension_fund_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+                showValid('pension_fund_id')
+              }
+              options={
+                Array.isArray(pension_funds)
+                  ? pension_funds.map((p) => ({
+                      value: p.id,
+                      label: `${p.name}`,
+                    }))
+                  : []
+              }
+              isDisabled={!Array.isArray(pension_funds)}
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione un fondo de pensión'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('pension_fund_id'),
+                isValid:
+                  !errorsOf('pension_fund_id') &&
+                  formData.pension_fund_id !== '' &&
+                  showValid('pension_fund_id'),
+              })}
+            />
+            <CFormFeedback invalid className={!!errorsOf('pension_fund_id') ? 'd-block' : 'd-none'}>
+              {errorsOf('pension_fund_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
+                !errorsOf('pension_fund_id') &&
+                formData.pension_fund_id !== '' &&
+                showValid('pension_fund_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('pension_fund_id') &&
-              formData.pension_fund_id !== '' &&
-              showValid('pension_fund_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6} sm={6}>
-          <CFormLabel
-            htmlFor="field-compensation_fund_id"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <BanknoteArrowDown size={15} /> Caja de Compensación
-            <span className="required-mark">*</span>
-          </CFormLabel>
-          <Select
-            inputId="field-compensation_fund_id"
-            noOptionsMessage={noOptions('cajas de compensación')}
-            classNamePrefix="react-select"
-            name="compensation_fund_id"
-            value={
-              Array.isArray(compensation_funds)
-                ? (compensation_funds
-                    ?.map((c) => ({
+            </CFormFeedback>
+          </div>
+          <div className="pg-6">
+            <CFormLabel
+              htmlFor="field-compensation_fund_id"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <BanknoteArrowDown size={15} /> Caja de Compensación
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <Select
+              inputId="field-compensation_fund_id"
+              noOptionsMessage={noOptions('cajas de compensación')}
+              classNamePrefix="react-select"
+              name="compensation_fund_id"
+              value={
+                Array.isArray(compensation_funds)
+                  ? (compensation_funds
+                      ?.map((c) => ({
+                        value: c.id,
+                        label: `${c?.name} `,
+                      }))
+                      .find((opt) => opt.value === formData.compensation_fund_id) ?? null)
+                  : null
+              }
+              onChange={(selected) =>
+                handleChange({
+                  target: {
+                    name: 'compensation_fund_id',
+                    value: selected?.value || '',
+                  },
+                })
+              }
+              invalid={!!errorsOf('compensation_fund_id')}
+              valid={
+                !errorsOf('compensation_fund_id') &&
+                formData.compensation_fund_id !== '' &&
+                showValid('compensation_fund_id')
+              }
+              options={
+                Array.isArray(compensation_funds)
+                  ? compensation_funds.map((c) => ({
                       value: c.id,
                       label: `${c?.name} `,
                     }))
-                    .find((opt) => opt.value === formData.compensation_fund_id) ?? null)
-                : null
-            }
-            onChange={(selected) =>
-              handleChange({
-                target: {
-                  name: 'compensation_fund_id',
-                  value: selected?.value || '',
-                },
-              })
-            }
-            invalid={!!errorsOf('compensation_fund_id')}
-            valid={
-              !errorsOf('compensation_fund_id') &&
-              formData.compensation_fund_id !== '' &&
-              showValid('compensation_fund_id')
-            }
-            options={
-              Array.isArray(compensation_funds)
-                ? compensation_funds.map((c) => ({
-                    value: c.id,
-                    label: `${c?.name} `,
-                  }))
-                : []
-            }
-            isDisabled={!Array.isArray(compensation_funds) && formData.compensation_fund_id === ''}
-            isSearchable
-            filterOption={customFilterOption}
-            className="w-100 font-montserrat"
-            placeholder={'Seleccione una caja de compensación'}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            styles={getSelectStyles({
-              isInvalid: !!errorsOf('compensation_fund_id'),
-              isValid:
+                  : []
+              }
+              isDisabled={
+                !Array.isArray(compensation_funds) && formData.compensation_fund_id === ''
+              }
+              isSearchable
+              filterOption={customFilterOption}
+              className="w-100 font-montserrat"
+              placeholder={'Seleccione una caja de compensación'}
+              menuPortalTarget={document.body}
+              menuPosition="fixed"
+              styles={getSelectStyles({
+                isInvalid: !!errorsOf('compensation_fund_id'),
+                isValid:
+                  !errorsOf('compensation_fund_id') &&
+                  formData.compensation_fund_id !== '' &&
+                  showValid('compensation_fund_id'),
+              })}
+            />
+            <CFormFeedback
+              invalid
+              className={!!errorsOf('compensation_fund_id') ? 'd-block' : 'd-none'}
+            >
+              {errorsOf('compensation_fund_id')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback
+              valid
+              className={
                 !errorsOf('compensation_fund_id') &&
                 formData.compensation_fund_id !== '' &&
-                showValid('compensation_fund_id'),
-            })}
-          />
-          <CFormFeedback
-            invalid
-            className={!!errorsOf('compensation_fund_id') ? 'd-block' : 'd-none'}
-          >
-            {errorsOf('compensation_fund_id')?.map((error, index) => (
-              <div key={index} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">{error}</small>
+                showValid('compensation_fund_id')
+                  ? 'd-block'
+                  : 'd-none'
+              }
+            >
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback
-            valid
-            className={
-              !errorsOf('compensation_fund_id') &&
-              formData.compensation_fund_id !== '' &&
-              showValid('compensation_fund_id')
-                ? 'd-block'
-                : 'd-none'
-            }
-          >
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
+            </CFormFeedback>
+          </div>
+        </div>
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"

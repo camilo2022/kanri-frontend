@@ -58,7 +58,7 @@ const Employees = () => {
       allProcesses()
     }
     if (view.name === 'create') {
-      allPeople({ with_employee: false })
+      allPeople({ with_employee: false, for_employee: true })
       allRiskManagers()
       allHealthEntities()
       allPensiondFunds()

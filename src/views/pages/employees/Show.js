@@ -368,10 +368,12 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                 <div className="p-3 rounded-3 shadow-sm font-inter alert-note fs-xs">
                   <div className="d-flex align-items-center gap-2 mb-1 fw-bold text-kanri-warning-dark">
                     <Info size={16} />
-                    <span>Sin roles registrados</span>
+                    <span>{employee.user ? 'Sin roles registrados' : 'Sin usuario'}</span>
                   </div>
                   <p className="m-0 text-kanri-warning-dark opacity-75">
-                    No hay roles ni permisos asociados al usuario.
+                    {employee.user
+                      ? 'No hay roles ni permisos asociados al usuario.'
+                      : 'Este empleado no tiene usuario en el sistema.'}
                   </p>
                 </div>
               )}
