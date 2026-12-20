@@ -324,7 +324,6 @@ const Show = ({ employee, role, findRole, permissions, onChangeView }) => {
                           <CCol
                             key={userRole.id}
                             xs={12}
-                            sm={6}
                             className="permission-card-wrapper"
                             style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
                           >

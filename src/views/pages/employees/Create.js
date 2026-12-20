@@ -214,9 +214,10 @@ const Create = ({
     )
   }
 
-  const personPhoto = Array.isArray(people)
-    ? people.find((person) => person.id === formData.person_id)?.photo?.path
+  const selectedPerson = Array.isArray(people)
+    ? people.find((person) => person.id === formData.person_id)
     : undefined
+  const personPhoto = selectedPerson?.photo?.path
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -238,6 +239,11 @@ const Create = ({
                       className="w-100 h-100 object-fit-cover"
                       src={personPhoto}
                       alt="Foto de la persona"
+                      fallback={
+                        <span className="fw-bold fs-1 text-muted">
+                          {selectedPerson?.names?.charAt(0)}
+                        </span>
+                      }
                     />
                   ) : (
                     <Camera size={72} className="text-muted" />
