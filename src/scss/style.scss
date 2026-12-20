@@ -6450,7 +6450,7 @@ input[type='number']::-webkit-inner-spin-button {
   width: 100%;
   padding: 2.6rem 2.75rem 2.25rem;
   border-radius: 18px;
-  background: var(--kanri-white);
+  background: var(--kanri-surface);
   box-shadow: 0 30px 60px rgba(7, 10, 40, 0.45);
 
   h2 {
@@ -6516,7 +6516,7 @@ input[type='number']::-webkit-inner-spin-button {
     z-index: 0;
     border: 1.5px solid var(--kanri-blue);
     border-radius: 8px;
-    background: var(--kanri-white);
+    background: var(--kanri-surface);
     box-shadow: 0 0 0 4px rgba(24, 87, 182, 0.12);
     clip-path: inset(-6px calc(100% + 6px) -6px -6px round 12px);
     transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1);
@@ -6544,6 +6544,13 @@ input[type='number']::-webkit-inner-spin-button {
 
   .form-control {
     font-size: 0.9rem;
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--kanri-gray-900);
+      box-shadow: 0 0 0 100px var(--kanri-surface) inset;
+      caret-color: var(--kanri-gray-900);
+    }
   }
 
   .input-group-text:last-child {
@@ -6606,6 +6613,32 @@ input[type='number']::-webkit-inner-spin-button {
   --cui-btn-disabled-bg: var(--kanri-navy);
   --cui-btn-disabled-border-color: var(--kanri-navy);
   --cui-btn-disabled-opacity: 0.8;
+}
+
+[data-coreui-theme='dark'] {
+  .login-card {
+    border: 1px solid var(--kanri-gray-200);
+  }
+
+  .login-card-logo {
+    filter: brightness(0) invert(1);
+  }
+
+  .login-input::before {
+    box-shadow: 0 0 0 4px rgba(107, 156, 240, 0.2);
+  }
+
+  .btn-login {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    --cui-btn-bg: #4a63d8;
+    --cui-btn-border-color: #4a63d8;
+    --cui-btn-hover-bg: #5b74e6;
+    --cui-btn-hover-border-color: #5b74e6;
+    --cui-btn-active-bg: #3f55c4;
+    --cui-btn-active-border-color: #3f55c4;
+    --cui-btn-disabled-bg: #4a63d8;
+    --cui-btn-disabled-border-color: #4a63d8;
+  }
 }
 
 @media (max-width: 991.98px) {
