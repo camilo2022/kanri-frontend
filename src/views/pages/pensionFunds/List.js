@@ -129,7 +129,7 @@ export const List = ({
   const handleConfirmRestore = (pensionFund) => {
     Swal.fire({
       title:
-        '<span class="font-montserrat fw-bold swal-title-text">Activar Fondo de pensión</span>',
+        '<span class="font-montserrat fw-bold swal-title-text">Activar Fondo de Pensión</span>',
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el fondo de pensión <strong>${pensionFund.name}</strong>.<br/>
@@ -197,7 +197,7 @@ export const List = ({
                 onClick={() =>
                   onChangeView({
                     name: 'edit',
-                    title: 'Editar Fondo de pensión',
+                    title: 'Editar Fondo de Pensión',
                     pensionFund: pensionFund,
                   })
                 }
@@ -312,7 +312,7 @@ export const List = ({
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
           <div className="d-flex flex-column lh-sm">
-            <span className="fw-bold fs-5 font-montserrat">Fondos de pensión</span>
+            <span className="fw-bold fs-5 font-montserrat">Fondos de Pensión</span>
           </div>
         </div>
         <div className="list-header-controls">

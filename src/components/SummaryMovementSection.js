@@ -1374,7 +1374,10 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
-                            {`${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`}
+                            {movement_detail.model?.production_order_detail?.production_order
+                              ?.technical_sheet?.collection?.name
+                              ? `${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`
+                              : '-'}
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
@@ -1382,7 +1385,9 @@ export const SummaryMovementSection = ({
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                            {`${movement_detail.model?.production_order_detail?.model?.code}-${movement_detail.model?.production_order_detail?.production_order?.cut}`}
+                            {movement_detail.model?.production_order_detail?.model?.code
+                              ? `${movement_detail.model.production_order_detail.model.code}-${movement_detail.model.production_order_detail.production_order?.cut ?? '-'}`
+                              : '-'}
                           </td>
 
                           <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
@@ -2052,7 +2057,10 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td className="py-2 px-2 text-center border-start border-end border-light align-middle fs-sm">
-                              {`${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`}
+                              {movement_detail.model?.production_order_detail?.production_order
+                                ?.technical_sheet?.collection?.name
+                                ? `${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.name}${movement_detail.model?.production_order_detail?.production_order?.technical_sheet?.collection?.description ? ` - ${movement_detail.model.production_order_detail.production_order.technical_sheet.collection.description}` : ''}`
+                                : '-'}
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
@@ -2060,7 +2068,9 @@ export const SummaryMovementSection = ({
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
-                              {`${movement_detail.movement?.production_order_detail?.model?.code}-${movement_detail.movement?.production_order_detail?.production_order?.cut}`}
+                              {movement_detail.movement?.production_order_detail?.model?.code
+                                ? `${movement_detail.movement.production_order_detail.model.code}-${movement_detail.movement.production_order_detail.production_order?.cut ?? '-'}`
+                                : '-'}
                             </td>
 
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
