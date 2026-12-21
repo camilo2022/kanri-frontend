@@ -332,7 +332,7 @@ export const List = ({
           <Search size={15} className="list-header-search-icon" />
           <CFormInput
             className="font-inter"
-            placeholder="Buscar Caja de Compensación..."
+            placeholder="Buscar caja de compensación..."
             value={searchInput}
             onChange={(e) => {
               const search = e.target.value.toUpperCase()
