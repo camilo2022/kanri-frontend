@@ -305,6 +305,12 @@
   cursor: pointer;
 }
 
+// Zona para subir un archivo: el campo está oculto solo a la vista (llega con el teclado) y la zona muestra el foco
+.upload-area:focus-within {
+  outline: 2px solid var(--kanri-blue);
+  outline-offset: 2px;
+}
+
 // Asterisco de campo obligatorio (antes: <span style={{ color: 'red', marginLeft: '-5px' }}>*</span>)
 .required-mark {
   color: var(--kanri-danger);
@@ -11279,6 +11285,30 @@ div[data-value]:has(> input[id^='react-select-'])::after {
 
 .dash-row-subtotal td {
   background: var(--kanri-gray-50);
+}
+
+.dash-row-rest td {
+  background: var(--kanri-gray-50);
+  color: var(--kanri-navy-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.dash-hour-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 9rem;
+
+  .dash-goal-track {
+    height: 10px;
+  }
+}
+
+.dash-hour-goal-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .dash-tv {

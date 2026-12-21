@@ -1,6 +1,15 @@
 import { useRef, useState, useEffect } from 'react'
 import { CButton, CPopover } from '@coreui/react'
-import { LayoutDashboard, Layers, Flag, CheckCircle2, Clock, XCircle, Shuffle } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Layers,
+  Flag,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Shuffle,
+  Coffee,
+} from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
 import { buildDashboard, programmedGoal, subprocessTabs } from '@/utils/shiftDashboard'
@@ -92,6 +101,25 @@ const Efficiency = ({ value, inProgress }) => {
       <EfficiencyFace level={level} />
       {percent(value)}
     </span>
+  )
+}
+
+const HourGoal = ({ hour }) => {
+  if (!hour.goal) return <span className="text-kanri-muted">—</span>
+  const tone = hour.goalCompliance >= 100 ? 'good' : hour.goalCompliance >= 85 ? 'near' : 'far'
+  return (
+    <div className="dash-hour-goal">
+      <div className="dash-goal-track">
+        <div
+          className={`dash-goal-bar dash-goal-bar-${tone}`}
+          style={{ '--dash-goal-width': `${Math.min(hour.goalCompliance, 100)}%` }}
+        />
+      </div>
+      <span className="dash-hour-goal-value">
+        {formatNumber(Math.round(hour.units))} de {formatNumber(hour.goal)} ·{' '}
+        {percent(hour.goalCompliance)}
+      </span>
+    </div>
   )
 }
 
@@ -474,6 +502,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
   const level = total.efficiency === null ? 'zero' : efficiencyLevel(total.efficiency)
   const goal =
     board.goal ?? (programsChain(process) ? null : programmedGoal(shift, new Date(moment)))
+  const hourGoals = board.hourly.some((hour) => hour.goal)
 
   return (
     <div ref={wrapper} className={`dash ${tv ? 'dash-tv' : ''}`}>
@@ -546,96 +575,129 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'TIEMPO TRABAJADO',
                   'TIEMPO PARADAS',
                   'PRODUCIDO',
-                  'CUMPLIMIENTO',
-                  'EFICIENCIA',
+                  'CUMPLIMIENTO DEL LOTE',
+                  ...(hourGoals ? ['CUMPLIMIENTO DE LA META POR HORA'] : []),
+                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
                 ]}
               />
               <tbody>
                 {board.hourly
-                  .filter((hour) => hour.rows.length > 0)
-                  .map((hour) => [
-                    ...hour.rows.map((row, index) => (
-                      <tr
-                        key={`${hour.from}-${row.record.id}`}
-                        className={[
-                          moment >= hour.from && moment < hour.to ? 'dash-row-current' : '',
-                          row.tone !== null ? `dash-split dash-split-${row.tone}` : '',
-                          row.tone !== null && hovered === row.record.id ? 'dash-split-hover' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        onMouseEnter={
-                          row.tone !== null ? () => setHovered(row.record.id) : undefined
-                        }
-                        onMouseLeave={row.tone !== null ? () => setHovered(null) : undefined}
+                  .filter((hour) => hour.rows.length > 0 || hour.rest)
+                  .map((hour) => {
+                    const lines = [
+                      ...hour.rows.map((row) => ({ from: row.from, row })),
+                      ...(hour.rest ? [{ from: hour.rest.from, rest: hour.rest }] : []),
+                    ].sort((a, b) => a.from - b.from)
+                    const span = lines.length + 1
+                    const hourCell = (
+                      <td
+                        rowSpan={span}
+                        style={thStyle}
+                        className="dash-hour text-center align-middle text-nowrap"
                       >
-                        {index === 0 && (
-                          <td
-                            rowSpan={hour.rows.length + 1}
-                            style={thStyle}
-                            className="dash-hour text-center align-middle text-nowrap"
+                        {clock(hour.from)} – {clock(hour.to)}
+                      </td>
+                    )
+                    const goalCell = hourGoals && (
+                      <td rowSpan={span} className="text-center align-middle">
+                        <HourGoal hour={hour} />
+                      </td>
+                    )
+                    return [
+                      ...lines.map(({ row, rest }, index) =>
+                        rest ? (
+                          <tr key={`${hour.from}-rest`} className="dash-row-rest">
+                            {index === 0 && hourCell}
+                            <td colSpan={9} className="text-center text-nowrap">
+                              <Coffee size={14} className="me-1" />
+                              DESCANSO · {clock(rest.from)} – {clock(rest.to)} ·{' '}
+                              {duration((rest.to - rest.from) / 60000)}
+                            </td>
+                            {index === 0 && goalCell}
+                            <td />
+                          </tr>
+                        ) : (
+                          <tr
+                            key={`${hour.from}-${row.record.id}`}
+                            className={[
+                              moment >= hour.from && moment < hour.to ? 'dash-row-current' : '',
+                              row.tone !== null ? `dash-split dash-split-${row.tone}` : '',
+                              row.tone !== null && hovered === row.record.id
+                                ? 'dash-split-hover'
+                                : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                            onMouseEnter={
+                              row.tone !== null ? () => setHovered(row.record.id) : undefined
+                            }
+                            onMouseLeave={row.tone !== null ? () => setHovered(null) : undefined}
                           >
-                            {clock(hour.from)} – {clock(hour.to)}
-                          </td>
-                        )}
-                        <td className="text-center">{row.record.workstation}</td>
-                        <td className="text-center">
-                          <span className="d-inline-flex align-items-center gap-1 text-nowrap">
-                            {row.record.reference}
-                            {row.tone !== null && (
-                              <AppTooltip
-                                content={`${clock(row.record.start)} → ${clock(row.record.end)} · ${duration(row.record.clock)} · ${row.parts} horas`}
-                                placement="top"
-                              >
-                                <span className={`dash-split-chip dash-split-chip-${row.tone}`}>
-                                  <Layers size={11} />
-                                  {row.part}/{row.parts}
-                                </span>
-                              </AppTooltip>
-                            )}
-                          </span>
+                            {index === 0 && hourCell}
+                            <td className="text-center">{row.record.workstation}</td>
+                            <td className="text-center">
+                              <span className="d-inline-flex align-items-center gap-1 text-nowrap">
+                                {row.record.reference}
+                                {row.tone !== null && (
+                                  <AppTooltip
+                                    content={`${clock(row.record.start)} → ${clock(row.record.end)} · ${duration(row.record.clock)} · ${row.parts} horas`}
+                                    placement="top"
+                                  >
+                                    <span className={`dash-split-chip dash-split-chip-${row.tone}`}>
+                                      <Layers size={11} />
+                                      {row.part}/{row.parts}
+                                    </span>
+                                  </AppTooltip>
+                                )}
+                              </span>
+                            </td>
+                            <td className="text-center">{row.record.garment}</td>
+                            <td className="text-center">{row.record.people}</td>
+                            <td className="text-center">{formatNumber(row.record.lot)}</td>
+                            <td className="text-center text-nowrap">
+                              {clock(row.from)} – {clock(row.to)}
+                              <span className="d-block text-kanri-muted fs-2xs">
+                                {duration(row.clock)}
+                              </span>
+                            </td>
+                            <td className="text-center text-nowrap">
+                              {row.stops.length
+                                ? duration(row.stops.reduce((acc, stop) => acc + stop.minutes, 0))
+                                : '—'}
+                            </td>
+                            <td className="text-center fw-bold">
+                              {formatNumber(Math.round(row.units))}
+                            </td>
+                            <td className="text-center">{percent(row.compliance)}</td>
+                            {index === 0 && goalCell}
+                            <td className="text-center">
+                              <Efficiency
+                                value={row.efficiency}
+                                inProgress={row.record.inProgress}
+                              />
+                            </td>
+                          </tr>
+                        ),
+                      ),
+                      <tr key={`${hour.from}-total`} className="dash-row-subtotal">
+                        <td colSpan={3} style={thStyle} className="text-center align-middle">
+                          TOTAL DE LA HORA
                         </td>
-                        <td className="text-center">{row.record.garment}</td>
-                        <td className="text-center">{row.record.people}</td>
-                        <td className="text-center">{formatNumber(row.record.lot)}</td>
+                        <td className="text-center fw-semibold">{hour.people}</td>
+                        <td colSpan={2} />
                         <td className="text-center text-nowrap">
-                          {clock(row.from)} – {clock(row.to)}
-                          <span className="d-block text-kanri-muted fs-2xs">
-                            {duration(row.clock)}
-                          </span>
-                        </td>
-                        <td className="text-center text-nowrap">
-                          {row.stops.length
-                            ? duration(row.stops.reduce((acc, stop) => acc + stop.minutes, 0))
-                            : '—'}
+                          {hour.stopMinutes > 0 ? duration(hour.stopMinutes) : '—'}
                         </td>
                         <td className="text-center fw-bold">
-                          {formatNumber(Math.round(row.units))}
+                          {formatNumber(Math.round(hour.units))}
                         </td>
-                        <td className="text-center">{percent(row.compliance)}</td>
+                        <td />
                         <td className="text-center">
-                          <Efficiency value={row.efficiency} inProgress={row.record.inProgress} />
+                          <Efficiency value={hour.efficiency} />
                         </td>
-                      </tr>
-                    )),
-                    <tr key={`${hour.from}-total`} className="dash-row-subtotal">
-                      <td colSpan={3} style={thStyle} className="text-center align-middle">
-                        TOTAL DE LA HORA
-                      </td>
-                      <td className="text-center fw-semibold">{hour.people}</td>
-                      <td colSpan={2} />
-                      <td className="text-center text-nowrap">
-                        {hour.stopMinutes > 0 ? duration(hour.stopMinutes) : '—'}
-                      </td>
-                      <td className="text-center fw-bold">
-                        {formatNumber(Math.round(hour.units))}
-                      </td>
-                      <td />
-                      <td className="text-center">
-                        <Efficiency value={hour.efficiency} />
-                      </td>
-                    </tr>,
-                  ])}
+                      </tr>,
+                    ]
+                  })}
               </tbody>
             </table>
           </Section>
@@ -653,8 +715,8 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'FIN',
                   'TIEMPO TRABAJADO',
                   'PRODUCIDO',
-                  'CUMPLIMIENTO',
-                  'EFICIENCIA',
+                  'CUMPLIMIENTO DEL LOTE',
+                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
                 ]}
               />
               <tbody>
@@ -706,9 +768,9 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'PERSONAS',
                   'LOTE',
                   'PRODUCIDO',
-                  'CUMPLIMIENTO',
+                  'CUMPLIMIENTO DEL LOTE',
                   'TIEMPO TRABAJADO',
-                  'EFICIENCIA',
+                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
                 ]}
               />
               <tbody>

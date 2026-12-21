@@ -97,15 +97,22 @@ export const automaticDetails = (process, status, technicalSheetId, details = {}
       .map((subprocess) => [subprocess.id, subprocessDetail(subprocess, status, technicalSheetId)]),
   )
 
+const startsChain = (subprocess, process) =>
+  !isAutomatic(subprocess) &&
+  !subprocess.deleted_at &&
+  process?.settings?.subprocess_flow === 'sequence' &&
+  (subprocess.after_subprocesses ?? []).length > 0 &&
+  !Object.values(process?.subprocesses ?? {}).some(
+    (previous) =>
+      !previous.deleted_at &&
+      (previous.after_subprocesses ?? []).some((next) => sameId(next.id, subprocess.id)) &&
+      !previous?.settings?.next_conditions?.[subprocess.id]?.returns,
+  )
+
 export const defaultDetails = (process, status, technicalSheetId) =>
   Object.fromEntries(
     Object.values(process?.subprocesses ?? {})
-      .filter(
-        (subprocess) =>
-          !isAutomatic(subprocess) &&
-          subprocess?.settings?.default_in_technical_sheet &&
-          !subprocess.deleted_at,
-      )
+      .filter((subprocess) => startsChain(subprocess, process))
       .map((subprocess) => [subprocess.id, subprocessDetail(subprocess, status, technicalSheetId)]),
   )
 

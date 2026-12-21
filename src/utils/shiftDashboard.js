@@ -11,6 +11,8 @@
  *   listado de turnos: lo que no ha llegado al final de la cadena no suma, aunque se haya trabajado.
  * - Cumplimiento = producido ÷ unidades del lote.
  * - Eficiencia = minutos estándar ganados ÷ minutos trabajados (personas × minutos, sin paradas) × 100.
+ * - Meta de la hora = meta por hora del turno × la parte de la hora dentro del turno, sin el descanso; su cumplimiento es
+ *   lo producido en la hora ÷ esa meta. Es otra medida: la eficiencia va contra la regla, no contra la meta.
  */
 
 import {
@@ -259,8 +261,17 @@ export const buildDashboard = (shift, process, now = new Date()) => {
       .map((item, index) => [item.id, index % SPLIT_TONES]),
   )
 
+  const goalHour = Number(shift.settings?.goal_hour) || 0
+
   // Hora a hora: cada registro en las franjas que tocó, con su parte de lo producido y sus paradas
   const hourly = hours.map((hour, index) => {
+    const restFrom = rest ? Math.max(rest.from, hour.from, shiftStart) : 0
+    const restTo = rest ? Math.min(rest.to, hour.to, shiftEnd) : 0
+    const hourRest = restTo > restFrom ? { from: restFrom, to: restTo } : null
+    const goalMs =
+      Math.max(0, Math.min(hour.to, shiftEnd) - Math.max(hour.from, shiftStart)) -
+      (hourRest ? hourRest.to - hourRest.from : 0)
+    const hourGoal = goalHour ? Math.round((goalHour * goalMs) / HOUR) : null
     const rows = records
       .flatMap((item) =>
         item.segments
@@ -279,10 +290,14 @@ export const buildDashboard = (shift, process, now = new Date()) => {
       .sort((a, b) => a.from - b.from)
     const earned = rows.reduce((total, row) => total + row.earned, 0)
     const worked = rows.reduce((total, row) => total + row.worked, 0)
+    const units = rows.reduce((total, row) => total + row.units, 0)
     return {
       ...hour,
       rows,
-      units: rows.reduce((total, row) => total + row.units, 0),
+      rest: hourRest,
+      goal: hourGoal,
+      goalCompliance: hourGoal ? ratio(units, hourGoal) : null,
+      units,
       people: unique(rows.flatMap((row) => row.record.employees)).length,
       stopMinutes: rows.reduce((total, row) => total + row.stopMinutes, 0),
       efficiency: ratio(earned, worked),
@@ -319,7 +334,6 @@ export const buildDashboard = (shift, process, now = new Date()) => {
     .sort((a, b) => b.produced - a.produced)
 
   const total = summarize(records, anyWorkstation)
-  const goalHour = Number(shift.settings?.goal_hour) || 0
   const goal = goalHour
     ? {
         hour: goalHour,

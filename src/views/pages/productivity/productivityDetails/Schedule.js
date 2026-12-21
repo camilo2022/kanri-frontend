@@ -406,8 +406,11 @@ const ProductivityDetailSchedule = ({
           (other) =>
             !other.removed &&
             other.production_order_id === production_order_id &&
-            other.model_type === previous.model_type &&
-            other.model_id === previous.model_id,
+            [previous, ...(previous.workstations ?? [])].some(
+              (workstation) =>
+                other.model_type === workstation.model_type &&
+                other.model_id === workstation.model_id,
+            ),
         ),
     )
 

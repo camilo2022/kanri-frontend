@@ -193,8 +193,9 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
             >
               <TextInitial size={15} /> Portada del Catálogo
             </CFormLabel>
-            <div
-              className="position-relative rounded-3 d-flex align-items-center justify-content-center bg-light overflow-hidden shadow-sm shadow-hover bg-kanri-gray-50"
+            <label
+              htmlFor="field-cover"
+              className="upload-area cursor-pointer position-relative rounded-3 d-flex align-items-center justify-content-center bg-light overflow-hidden shadow-sm shadow-hover bg-kanri-gray-50"
               style={{
                 height: '400px',
                 border: isInvalidCover
@@ -245,10 +246,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     cover: URL.createObjectURL(file),
                   }))
                 }}
-                className="position-absolute w-100 h-100 opacity-0 cursor-pointer"
+                className="visually-hidden"
                 accept=".jpg,.jpeg,.png"
               />
-            </div>
+            </label>
             <CFormFeedback invalid className={isInvalidCover ? 'd-block' : 'd-none'}>
               {coverErrors?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
@@ -268,8 +269,9 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
             <div className="d-flex flex-column gap-3">
               <div>
                 <div className="d-flex align-items-center gap-3 mb-2">
-                  <div
-                    className="position-relative rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm overflow-hidden flex-shrink-0"
+                  <label
+                    htmlFor="field-logo"
+                    className="upload-area cursor-pointer position-relative rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm overflow-hidden flex-shrink-0"
                     style={{
                       width: '80px',
                       height: '80px',
@@ -316,10 +318,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                           logo: URL.createObjectURL(file),
                         }))
                       }}
-                      className="position-absolute w-100 h-100 opacity-0 cursor-pointer"
+                      className="visually-hidden"
                       accept="image/*"
                     />
-                  </div>
+                  </label>
                   <div>
                     <CFormLabel
                       htmlFor="field-logo"

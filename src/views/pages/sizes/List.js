@@ -58,9 +58,9 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
-    finished_only: false,
+    finished_only: true,
   })
-  const [finishedShown, setFinishedShown] = useState(false)
+  const [finishedShown, setFinishedShown] = useState(true)
   const query = ({ finished_only, ...rest }) => ({
     ...rest,
     ...(finished_only && { is_finished_product: true }),
@@ -142,11 +142,6 @@ export const List = ({
       name: <TruncatedText>{size.name}</TruncatedText>,
       description: <TruncatedText>{size.description || '*'}</TruncatedText>,
       code: <TruncatedText>{size.settings?.code || '-'}</TruncatedText>,
-      finished_product: size.settings?.finished_product ? (
-        <span className="badge bg-success-subtle text-success">Sí</span>
-      ) : (
-        <span className="badge bg-light text-muted border">No</span>
-      ),
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
@@ -245,10 +240,6 @@ export const List = ({
           <SortArrows active={params.column === 'code'} dir={params.dir} />
         </div>
       ),
-    },
-    {
-      key: 'finished_product',
-      label: <div className="sortable-header text-center">Producto terminado</div>,
     },
     {
       key: 'acciones',
@@ -389,7 +380,7 @@ export const List = ({
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="6" className="py-5 border-0">
+                    <td colSpan="5" className="py-5 border-0">
                       <DataLoader />
                     </td>
                   </tr>
