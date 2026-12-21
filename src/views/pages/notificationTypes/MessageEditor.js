@@ -443,6 +443,11 @@ const MessageEditor = ({
     onUpdate: ({ editor: current }) => onChange(current.getHTML()),
     onFocus: () => onFocus?.(),
     editorProps: {
+      attributes: {
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': 'Mensaje de la alerta',
+      },
       handleDrop: (view, event) => {
         const raw = event.dataTransfer?.getData('application/x-kanri-variable')
         if (!raw) return false

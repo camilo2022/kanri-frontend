@@ -101,8 +101,8 @@ const Section = ({ number, title, aside, last, children }) => (
   </div>
 )
 
-const FieldLabel = ({ required, children }) => (
-  <CFormLabel className="notif-field-label font-inter">
+const FieldLabel = ({ required, htmlFor, children }) => (
+  <CFormLabel htmlFor={htmlFor} className="notif-field-label font-inter">
     {children}
     {required && <span className="required-mark ms-1">*</span>}
   </CFormLabel>
@@ -422,7 +422,7 @@ const Settings = ({
         await onSubmit(notificationType.id, changes)
       }
       Toast.fire({ icon: 'success', title: isCreate ? 'Alerta creada' : 'Configuración guardada' })
-      onChangeView({ name: 'list', title: 'Eventos' })
+      onChangeView({ name: 'list', title: 'Listar Eventos' })
     } catch (error) {
       if (error?.errors?.fields) {
         Toast.fire({ icon: 'info', title: error.errors.fields[0] })
@@ -432,7 +432,7 @@ const Settings = ({
     }
   }
 
-  const goBack = () => onChangeView({ name: 'list', title: 'Eventos' })
+  const goBack = () => onChangeView({ name: 'list', title: 'Listar Eventos' })
 
   if (!ready) return null
 
@@ -481,7 +481,7 @@ const Settings = ({
           <IoMdArrowDropright className="text-kanri-red" size={35} />
           <div className="d-flex flex-column lh-sm">
             <span className="fw-bold fs-5 font-montserrat">
-              {isCreate ? 'Nueva alerta' : 'Configurar notificación'}
+              {isCreate ? 'Nueva alerta' : 'Configurar Alerta'}
             </span>
             {isCreate && <span className="notif-event-tag font-inter">{event.settings.label}</span>}
           </div>
@@ -515,8 +515,11 @@ const Settings = ({
             <div className="notif-stack">
               {isCreate && (
                 <div>
-                  <FieldLabel required>Disparador</FieldLabel>
+                  <FieldLabel required htmlFor="field-trigger">
+                    Disparador
+                  </FieldLabel>
                   <Select
+                    inputId="field-trigger"
                     options={event.settings.triggers.map((item) => ({
                       value: item.key,
                       label: item.label,
@@ -555,8 +558,11 @@ const Settings = ({
 
                   return (
                     <div key={field.key}>
-                      <FieldLabel required>{field.label}</FieldLabel>
+                      <FieldLabel required htmlFor={`field-condition-${field.key}`}>
+                        {field.label}
+                      </FieldLabel>
                       <Select
+                        inputId={`field-condition-${field.key}`}
                         options={options}
                         value={
                           options.find((option) => option.value === conditionValues[field.key]) ??
@@ -588,8 +594,11 @@ const Settings = ({
 
                 return (
                   <div key={parameter.key}>
-                    <FieldLabel required>{parameter.label}</FieldLabel>
+                    <FieldLabel required htmlFor={`field-parameter-${parameter.key}`}>
+                      {parameter.label}
+                    </FieldLabel>
                     <CFormInput
+                      id={`field-parameter-${parameter.key}`}
                       type="number"
                       min={parameter.min ?? 1}
                       className="font-montserrat fs-sm input-custom"
@@ -608,10 +617,11 @@ const Settings = ({
                 )
               })}
               <div>
-                <FieldLabel required={isCreate}>
-                  {isCreate ? 'Nombre de la alerta' : 'Notificación'}
+                <FieldLabel required={isCreate} htmlFor="field-name">
+                  {isCreate ? 'Nombre de la alerta' : 'Alerta'}
                 </FieldLabel>
                 <CFormInput
+                  id="field-name"
                   value={isCreate ? name : notificationType.name}
                   disabled={!isCreate}
                   invalid={!!errors.name}
@@ -625,12 +635,15 @@ const Settings = ({
                 {feedback('name')}
               </div>
               <div>
-                <FieldLabel required>Título</FieldLabel>
+                <FieldLabel required htmlFor="field-title">
+                  Título
+                </FieldLabel>
                 <CFormInput
+                  id="field-title"
                   className="font-montserrat fs-sm input-custom"
                   value={title}
                   invalid={!!errors['settings.title']}
-                  placeholder="Título de la notificación"
+                  placeholder="Título de la alerta"
                   onChange={(e) => {
                     setTitle(e.target.value)
                     dropError('settings.title')

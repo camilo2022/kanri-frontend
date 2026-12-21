@@ -95,7 +95,22 @@ export const parseDevice = (ua) => {
 
 const isDateKey = (key) => /_at$|_date$|^date$/.test(key)
 
+const HTML_TEXT = /<(p|br|div|span|ul|ol|li|strong|em|b|i|u|a|h[1-6])[\s>/]/i
+
+const isHtml = (value) => typeof value === 'string' && HTML_TEXT.test(value)
+
+const htmlToText = (html) => {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  doc.querySelectorAll('.var-chip, [data-variable]').forEach((chip) => {
+    chip.textContent = `{${chip.textContent}}`
+  })
+  doc.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
+  doc.querySelectorAll('p, div, li').forEach((block) => block.append('\n'))
+  return doc.body.textContent.replace(/\n{3,}/g, '\n\n').trim()
+}
+
 const formatScalar = (key, value, resolved) => {
+  if (isHtml(value)) return htmlToText(value)
   const name = resolved?.[key]?.[value]
   if (name !== undefined && name !== null) return String(name)
   if (typeof value === 'boolean') return value ? 'Sí' : 'No'
@@ -137,13 +152,13 @@ const CHIP = {
 
 const MAX_TEXT = 80
 
-const Chip = ({ kind, children }) => {
+const Chip = ({ kind, children, full }) => {
   const text = typeof children === 'string' ? children : null
-  const long = text && text.length > MAX_TEXT
+  const long = !full && text && text.length > MAX_TEXT
   return (
     <span
       className="text-break"
-      style={{ ...CHIP.base, ...CHIP[kind] }}
+      style={{ ...CHIP.base, ...CHIP[kind], ...(full ? { whiteSpace: 'pre-line' } : {}) }}
       title={long ? text : undefined}
     >
       {long ? `${text.slice(0, MAX_TEXT)}…` : children}
@@ -171,7 +186,11 @@ const ValueCell = ({ field, value, other, side, emptyText, resolved }) => {
       </span>
     )
   }
-  return <Chip kind={side}>{formatScalar(field, value, resolved)}</Chip>
+  return (
+    <Chip kind={side} full={isHtml(value)}>
+      {formatScalar(field, value, resolved)}
+    </Chip>
+  )
 }
 
 const GRID = '200px minmax(0,1fr) 24px minmax(0,1fr)'

@@ -44,6 +44,7 @@ const RecipientModal = ({
       visible={visible}
       onClose={close}
       alignment="center"
+      size="lg"
       backdrop="static"
       className="font-montserrat"
     >

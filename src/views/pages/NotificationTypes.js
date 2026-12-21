@@ -10,7 +10,7 @@ import Settings from './notificationTypes/Settings'
 
 const NotificationTypes = () => {
   const dispatch = useDispatch()
-  const [view, setView] = useState({ name: 'list', title: 'Eventos' })
+  const [view, setView] = useState({ name: 'list', title: 'Listar Eventos' })
   const [data, setData] = useState({})
   const [notificationType, setNotificationType] = useState(null)
   const [modelTypes, setModelTypes] = useState(null)
@@ -23,7 +23,7 @@ const NotificationTypes = () => {
   useEffect(() => {
     if (view.name === 'list') {
       setLoading(true)
-      dispatch({ type: 'set', action: 'Eventos' })
+      dispatch({ type: 'set', action: 'Listar Eventos' })
     }
     if (view.name === 'create') {
       setSettingsReady(false)
@@ -116,7 +116,7 @@ const NotificationTypes = () => {
             loading={loading}
             errors={errors}
             fetchTimeline={fetchTimeline}
-            onBack={() => changeView({ name: 'list', title: 'Eventos' })}
+            onBack={() => changeView({ name: 'list', title: 'Listar Eventos' })}
           />
         )
       case 'create':
