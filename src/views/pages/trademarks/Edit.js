@@ -286,6 +286,8 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                       <BadgeCheck size={20} className="text-muted" />
                     )}
                     <input
+                      id="field-logo"
+                      aria-label="Subir logo de la marca"
                       type="file"
                       name="logo"
                       onChange={(e) => {
@@ -310,7 +312,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                     />
                   </div>
                   <div>
-                    <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                    <CFormLabel
+                      htmlFor="field-logo"
+                      className="d-flex gap-2 font-inter align-items-center"
+                    >
                       <TextInitial size={15} /> Logo de la Marca
                       <span className="required-mark">*</span>
                     </CFormLabel>

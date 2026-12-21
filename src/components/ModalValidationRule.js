@@ -6,6 +6,7 @@ import {
   CModalBody,
   CModalFooter,
   CButton,
+  CCloseButton,
   CFormInput,
   CFormLabel,
   CFormFeedback,
@@ -58,7 +59,7 @@ const ModalValidationRule = ({ visible, rule, errors, saving, onClose, onSubmit 
 
   const handleSave = () => {
     const found = {}
-    if (!form.prefix) found.prefix = ['Es obligatorio.']
+    if (!form.prefix) found.prefix = ['Este campo es obligatorio.']
     if (!/^[1-9][0-9]?$/.test(String(form.digits))) found.digits = ['Entre 1 y 99.']
     setLocalErrors(found)
     if (Object.keys(found).length) return
@@ -79,10 +80,11 @@ const ModalValidationRule = ({ visible, rule, errors, saving, onClose, onSubmit 
 
   return (
     <CModal visible={visible} onClose={onClose} alignment="center" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <CModalHeader className="modal-header-soft" closeButton={false}>
         <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
           <ShieldCheck size={18} /> {rule?.id ? 'Editar validación' : 'Nueva validación'}
         </CModalTitle>
+        <CCloseButton aria-label="Cerrar" onClick={onClose} />
       </CModalHeader>
       <CModalBody>
         <CRow className="g-3">

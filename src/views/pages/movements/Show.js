@@ -1,7 +1,8 @@
 import { CCard, CButton } from '@coreui/react'
 import { useEffect } from 'react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { Info, ArrowLeftCircle } from 'lucide-react'
+import { ArrowLeftCircle, Check, Info, Minus } from 'lucide-react'
+import MovementStateCard, { SectionTitle } from '@/components/MovementStateCard'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import PageSkeleton from '@/components/PageSkeleton'
 import UnitTransferSection from '@/components/UnitTransferSection'
@@ -112,6 +113,11 @@ export const Show = ({
 
   const displaySizes = sizes.filter(
     (size) => !curve_original || size.id in curve_original || hasMovementRow(size),
+  )
+
+  const receivedTotal = Object.values(receivedBySize).reduce(
+    (total, quantity) => total + Number(quantity || 0),
+    0,
   )
 
   const remainingUnits = Object.values(curve).reduce(
@@ -428,25 +434,7 @@ export const Show = ({
         </div>
 
         <div className="mb-4">
-          <div className="d-flex align-items-center gap-3">
-            <div
-              style={{
-                flex: 0.02,
-                height: '2px',
-                backgroundColor: 'var(--kanri-gray-200)',
-              }}
-            />
-
-            <h5 className="mb-0 fw-bold font-montserrat">Resumen de Movimientos</h5>
-
-            <div
-              style={{
-                flex: 1,
-                height: '2px',
-                backgroundColor: 'var(--kanri-gray-200)',
-              }}
-            />
-          </div>
+          <SectionTitle>Resumen de Movimientos</SectionTitle>
 
           <SummaryMovementSection
             movement={movement}
@@ -459,56 +447,20 @@ export const Show = ({
         </div>
 
         <div className="mb-4">
-          <div className="d-flex align-items-center gap-3">
-            <div
-              style={{
-                flex: 0.02,
-                height: '2px',
-                backgroundColor: 'var(--kanri-gray-200)',
-              }}
-            />
-
-            <h5 className="mb-0 fw-bold font-montserrat">Traslado de Unidades</h5>
-
-            <div
-              style={{
-                flex: 1,
-                height: '2px',
-                backgroundColor: 'var(--kanri-gray-200)',
-              }}
-            />
-          </div>
+          <SectionTitle>Traslado de Unidades</SectionTitle>
 
           {remainingUnits === 0 ? (
-            <div
-              className="mt-3 px-3 py-3 rounded"
-              style={{
-                backgroundColor: 'var(--kanri-blue-wash)',
-                border: '1px solid var(--kanri-blue-line)',
-                margin: '0 auto',
-                textAlign: 'center',
-              }}
-            >
-              <div className="mb-2">
-                <Info size={27} strokeWidth={2} style={{ color: '#4d91c9' }} />
-              </div>
-
-              <div
-                className="fw-semibold font-montserrat mb-1"
-                style={{
-                  fontSize: '16px',
-                  color: 'var(--kanri-blue)',
-                }}
-              >
-                UNIDADES YA TRASLADADAS
-              </div>
-
-              <div className="font-inter mx-auto fs-base lh-base" style={{ color: '#607d94' }}>
-                Los traslados de ingreso registrados ya fueron movidos a un proceso posterior de la
-                misma referencia, o fueron reasignados a otras referencias. Por esta razón, no hay
-                cantidades disponibles para realizar nuevos traslados desde este proceso.
-              </div>
-            </div>
+            receivedTotal > 0 ? (
+              <MovementStateCard tone="success" icon={Check} title="UNIDADES YA TRASLADADAS">
+                Las {receivedTotal.toLocaleString('es-CO')} unidades que ingresaron a{' '}
+                {movement.model?.name} ya fueron trasladadas a un proceso posterior o reasignadas a
+                otras referencias. Aquí no queda nada por trasladar.
+              </MovementStateCard>
+            ) : (
+              <MovementStateCard tone="muted" icon={Minus} title="NADA POR TRASLADAR">
+                Todavía no han ingresado unidades de esta referencia a {movement.model?.name}.
+              </MovementStateCard>
+            )
           ) : (
             <UnitTransferSection
               movement={movement}

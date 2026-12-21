@@ -2717,6 +2717,66 @@ json-container pre {
   cursor: pointer !important;
 }
 
+.state-card {
+  --state-color: var(--kanri-gray-500);
+  --state-soft: var(--kanri-gray-50);
+  --state-line: var(--kanri-gray-200);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 28px;
+  border: 1px solid var(--state-line);
+  border-radius: 12px;
+  background-color: var(--state-soft);
+  text-align: center;
+}
+
+.state-card-success {
+  --state-color: var(--kanri-success);
+  --state-soft: var(--kanri-success-soft);
+  --state-line: rgba(22, 163, 74, 0.3);
+}
+
+.state-card-warning {
+  --state-color: #b45309;
+  --state-soft: var(--kanri-warning-soft);
+  --state-line: rgba(245, 158, 11, 0.4);
+}
+
+.state-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--state-color);
+  color: #ffffff;
+}
+
+.state-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--state-color);
+}
+
+.state-card-warning .state-card-title {
+  color: var(--kanri-warning-dark);
+}
+
+.state-card-success .state-card-title {
+  color: var(--kanri-success-dark);
+}
+
+.state-card-text {
+  max-width: 560px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--kanri-gray-600);
+}
+
 .table-input.cursor-locked {
   cursor: default !important;
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CSpinner } from '@coreui/react'
-import { Activity, Clock, Gauge, Package, PauseCircle, Users } from 'lucide-react'
+import { Clock, Gauge, Hourglass, Package, PauseCircle, Timer, Users } from 'lucide-react'
+import MovementStateCard, { SectionTitle } from '@/components/MovementStateCard'
 import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
-import no_data from '@/assets/images/no-data.png'
 import { detailMetrics, employeesOf } from '@/utils/productivityMetrics'
 
 const toDate = (value) => (value ? new Date(String(value).replace(' ', 'T')) : null)
@@ -75,7 +75,6 @@ const MovementProductivity = ({ movement, load }) => {
       )
   }, [movement?.id])
 
-  const destination = movement?.production_order_detail?.destination
   const details = (data?.productivity_details ?? []).map((detail) => ({
     ...detail,
     ...detailMetrics(detail),
@@ -118,25 +117,30 @@ const MovementProductivity = ({ movement, load }) => {
   const topUnits = Math.max(...workstations.map((group) => group.units), 1)
 
   return (
-    <div className="position-relative p-3 p-md-4 border rounded-3 border-kanri mt-4 font-inter">
-      <div className="position-absolute bg-white px-2 py-1 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos-lg fs-xs tracking-wide text-kanri-accent">
-        <Activity size={14} /> PRODUCTIVIDAD EN EL PROCESO{destination ? ` · ${destination}` : ''}
-      </div>
+    <div className="mt-4 font-inter">
+      <SectionTitle>Productividad</SectionTitle>
 
       {!data && !error ? (
-        <div className="d-flex align-items-center justify-content-center gap-2 py-4 fs-sm fw-semibold text-kanri-muted">
+        <div className="d-flex align-items-center justify-content-center gap-2 py-4 mt-3 fs-sm fw-semibold text-kanri-muted">
           <CSpinner size="sm" className="text-kanri-navy" />
           Consultando la productividad...
         </div>
       ) : error ? (
-        <div className="ws-alert ws-alert-danger fs-sm mt-2">{error}</div>
+        <div className="ws-alert ws-alert-danger fs-sm mt-3">{error}</div>
       ) : !details.length ? (
-        <div className="d-flex flex-column align-items-center gap-2 py-4 text-kanri-muted fs-sm">
-          <img src={no_data} alt="" className="img-fluid empty-state-img" />
-          Todavía no se ha registrado trabajo de esta referencia en {movement?.model?.name}.
-        </div>
+        data?.received > 0 ? (
+          <MovementStateCard tone="warning" icon={Timer} title="SIN PRODUCTIVIDAD REGISTRADA">
+            Las unidades ingresaron a {movement?.model?.name}, pero todavía no hay trabajo
+            registrado de esta referencia en este proceso.
+          </MovementStateCard>
+        ) : (
+          <MovementStateCard tone="muted" icon={Hourglass} title="ESPERANDO INGRESO">
+            La productividad aparecerá cuando ingresen unidades a este proceso y se registre
+            trabajo.
+          </MovementStateCard>
+        )
       ) : (
-        <div className="d-flex flex-column gap-4 pt-2">
+        <div className="d-flex flex-column gap-4 p-3 p-md-4 border rounded-3 border-kanri mt-3">
           <div className="mp-kpis">
             <Kpi
               tone="units"

@@ -92,7 +92,7 @@ export const List = ({
       title: '<span class="font-montserrat fw-bold swal-title-text">Desactivar Marca</span>',
       html: `
         <div class="font-inter swal-body-text">
-          Estás a punto de desactivar el marca <strong>${trademark.name}</strong>.<br/>
+          Estás a punto de desactivar la marca <strong>${trademark.name}</strong>.<br/>
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -134,7 +134,7 @@ export const List = ({
       title: '<span class="font-montserrat fw-bold swal-title-text">Activar Marca</span>',
       html: `
         <div class="font-inter swal-body-text">
-          Estás a punto de activar el marca <strong>${trademark.name}</strong>.<br/>
+          Estás a punto de activar la marca <strong>${trademark.name}</strong>.<br/>
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
