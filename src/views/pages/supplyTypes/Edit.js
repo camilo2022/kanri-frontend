@@ -104,6 +104,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

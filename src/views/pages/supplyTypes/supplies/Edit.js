@@ -442,6 +442,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
           })
           onChangeView({ name: 'list', title: 'Listar Insumos' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

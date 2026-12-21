@@ -139,7 +139,7 @@ export const List = ({ data, loading, fetchPermissions, onChangeView, errors }) 
       key: 'title',
       label: (
         <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('title')}>
-          Titulo
+          Título
           <SortArrows active={params.column === 'title'} dir={params.dir} />
         </div>
       ),

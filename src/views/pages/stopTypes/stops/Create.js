@@ -82,6 +82,7 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Paradas' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

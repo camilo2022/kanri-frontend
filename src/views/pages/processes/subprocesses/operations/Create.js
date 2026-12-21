@@ -136,6 +136,7 @@ const Create = ({
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Operaciones' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

@@ -58,6 +58,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Bancos' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

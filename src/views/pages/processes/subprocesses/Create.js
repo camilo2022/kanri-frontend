@@ -144,6 +144,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Subprocesos' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

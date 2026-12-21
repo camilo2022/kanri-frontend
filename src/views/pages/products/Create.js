@@ -95,6 +95,7 @@ const Create = ({
           })
           onChangeView({ name: 'list', title: 'Listar Marcas' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

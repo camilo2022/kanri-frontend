@@ -583,6 +583,7 @@ export const Edit = ({
         },
       }))
     } catch (error) {
+      if (error?.offline) return
       setValidated(true)
     }
   }

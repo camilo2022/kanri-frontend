@@ -65,6 +65,7 @@ const Create = ({ onChangeView, onSubmit, errors, areaId }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Cargos' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

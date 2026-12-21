@@ -177,6 +177,7 @@ const Create = ({
           })
           onChangeView({ name: 'list', title: 'Listar Personas' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

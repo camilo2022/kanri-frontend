@@ -94,6 +94,7 @@ const Edit = ({ waistband_type, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Pretina' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

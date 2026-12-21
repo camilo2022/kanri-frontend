@@ -87,6 +87,7 @@ const Create = ({ onChangeView, onSubmit, errors, employees }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

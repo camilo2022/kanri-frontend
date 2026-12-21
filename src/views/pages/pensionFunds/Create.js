@@ -64,6 +64,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Fondos de Pensión' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

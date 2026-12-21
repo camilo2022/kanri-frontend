@@ -8,7 +8,7 @@ const SKIPPED = /\/reports\/\d+\/(generate|export)|\/assistant\/chat\//
 
 const isSaving = (config) => WRITES.includes(config?.method) && !SKIPPED.test(config?.url ?? '')
 
-const setupInterceptors = (onServerError, onSaving, onSaveError) => {
+const setupInterceptors = (onServerError, onSaving, onSaveError, onConnectionError) => {
   let pending = 0
 
   const finish = (config) => {
@@ -35,7 +35,8 @@ const setupInterceptors = (onServerError, onSaving, onSaveError) => {
       const serverFailed =
         error.code !== 'ERR_CANCELED' && (!error.response?.status || error.response.status >= 500)
       if (serverFailed && isSaving(error.config)) {
-        onSaveError()
+        if (error.response?.status) onSaveError()
+        else onConnectionError()
       } else if (
         SCREEN_STATUSES.includes(error.response?.status) &&
         !(error.response.status === 403 && SKIPPED.test(error.config?.url ?? ''))

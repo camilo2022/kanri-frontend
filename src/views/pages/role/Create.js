@@ -67,6 +67,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Roles' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }
@@ -156,12 +157,16 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={12} className="mb-4">
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
             <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
+              id="field-description"
               type="text"
               name="description"
               value={formData.description}

@@ -85,6 +85,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipologías' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

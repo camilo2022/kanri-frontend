@@ -87,6 +87,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Proveedores' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

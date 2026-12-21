@@ -78,6 +78,7 @@ const Edit = ({ piece, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Piezas' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

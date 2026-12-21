@@ -4,8 +4,6 @@ import {
   CRow,
   CCol,
   CButton,
-  CForm,
-  CFormLabel,
   CFormInput,
   CPagination,
   CPaginationItem,
@@ -31,6 +29,18 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { plural } from '@/utils/plural'
+
+const InfoRow = ({ label, children }) => (
+  <div className="info-row">
+    <div className="info-row-label" style={{ '--info-label-width': '130px' }}>
+      <span className="icon-slot d-flex align-items-center justify-content-center">
+        <TextInitial size={15} strokeWidth={1.5} className="text-secondary" />
+      </span>
+      <span className="fw-medium text-kanri-muted">{label}:</span>
+    </div>
+    <div className="info-row-value text-dark">{children || 'NO APLICA'}</div>
+  </div>
+)
 
 const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermissions }) => {
   const [params, setParams] = useState({
@@ -97,7 +107,7 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
       key: 'title',
       label: (
         <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('title')}>
-          Titulo
+          Título
           <SortArrows active={params.column === 'title'} dir={params.dir} />
         </div>
       ),
@@ -172,59 +182,11 @@ const Show = ({ role, loading, onChangeView, errors, permissions = [], allPermis
         </div>
         <CRow>
           <CCol md={12}>
-            <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
-              <CCol md={6}>
-                <CFormLabel
-                  htmlFor="field-name"
-                  className="d-flex gap-2 font-inter align-items-center"
-                >
-                  <TextInitial size={15} />
-                  Nombre
-                </CFormLabel>
-                <CFormInput
-                  id="field-name"
-                  type="text"
-                  name="name"
-                  value={role?.name || ''}
-                  disabled
-                  className="font-montserrat"
-                />
-              </CCol>
-              <CCol md={6}>
-                <CFormLabel
-                  htmlFor="field-title"
-                  className="d-flex gap-2 font-inter align-items-center"
-                >
-                  <TextInitial size={15} />
-                  Título
-                </CFormLabel>
-                <CFormInput
-                  id="field-title"
-                  type="text"
-                  name="title"
-                  value={role?.title || ''}
-                  disabled
-                  className="font-montserrat"
-                />
-              </CCol>
-              <CCol md={12}>
-                <CFormLabel
-                  htmlFor="field-description"
-                  className="d-flex gap-2 font-inter align-items-center"
-                >
-                  <TextInitial size={15} />
-                  Descripción
-                </CFormLabel>
-                <CFormInput
-                  id="field-description"
-                  type="text"
-                  name="description"
-                  value={role?.description || ''}
-                  disabled
-                  className="font-montserrat"
-                />
-              </CCol>
-            </CForm>
+            <div className="d-flex flex-column gap-2 font-inter small px-0 py-3 p-md-4">
+              <InfoRow label="Nombre">{role?.name}</InfoRow>
+              <InfoRow label="Título">{role?.title}</InfoRow>
+              <InfoRow label="Descripción">{role?.description}</InfoRow>
+            </div>
           </CCol>
           <CCol md={12} className="mb-4">
             <div className="mb-4 mt-3 px-0 px-md-4">

@@ -110,6 +110,7 @@ const Edit = ({ user, onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Usuarios', id: null })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

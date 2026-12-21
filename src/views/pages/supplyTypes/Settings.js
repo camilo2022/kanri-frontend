@@ -248,6 +248,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
 
       return true
     } catch (error) {
+      if (error?.offline) return
       setValidated(true)
       return false
     }

@@ -272,6 +272,7 @@ export const TechnicalSheetDetail = ({
             title: 'Estructura actualizada',
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -326,6 +327,7 @@ export const TechnicalSheetDetail = ({
             title: 'Estructura actualizada',
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -381,6 +383,7 @@ export const TechnicalSheetDetail = ({
             title: 'Estructura actualizada',
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -405,6 +408,7 @@ export const TechnicalSheetDetail = ({
         title: 'Estructura actualizada',
       })
     } catch (error) {
+      if (error?.offline) return
       setValidated(true)
     }
   }

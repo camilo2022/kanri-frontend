@@ -75,6 +75,7 @@ const Edit = ({ account_type, onChangeView, onSubmit, errors }) => {
           setFormData({})
           onChangeView({ name: 'list', title: 'Listar Tipos de Cuenta' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

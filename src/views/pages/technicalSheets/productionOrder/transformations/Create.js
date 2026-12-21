@@ -591,6 +591,7 @@ export const Create = ({
             onChangeView({ name: 'back', title: 'Listar Productos' })
           }, 2510)*/
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -617,6 +618,7 @@ export const Create = ({
         },
       }))
     } catch (error) {
+      if (error?.offline) return
       setValidated(true)
     }
   }

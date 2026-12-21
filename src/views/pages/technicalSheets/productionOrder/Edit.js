@@ -651,6 +651,7 @@ export const Edit = ({
             title: 'Listar Ordenes de Producción',
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
           if (error?.errors?.fields) {
             Toast.fire({

@@ -95,6 +95,7 @@ const Create = ({ onChangeView, onSubmit, errors, roles, moduleId }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Submódulos' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

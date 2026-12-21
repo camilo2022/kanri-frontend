@@ -103,6 +103,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Insumo' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
           Toast.fire({

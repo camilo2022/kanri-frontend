@@ -117,6 +117,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
             setValidated(false)
           }, 2510)
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -180,6 +181,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
             setShowForm(false)
           }, 2510)
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -222,6 +224,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
             title: response.message,
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {
@@ -264,6 +267,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
             title: response.message,
           })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {

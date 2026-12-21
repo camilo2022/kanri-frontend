@@ -379,6 +379,7 @@ export const Create = ({
         },
       }))
     } catch (error) {
+      if (error?.offline) return
       setValidated(true)
     }
   }

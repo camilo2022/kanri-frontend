@@ -103,6 +103,7 @@ const Edit = ({ typology, onChangeView, onSubmit, errors, processes }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Tipologías' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

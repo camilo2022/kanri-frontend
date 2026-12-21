@@ -457,6 +457,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
           })
           onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

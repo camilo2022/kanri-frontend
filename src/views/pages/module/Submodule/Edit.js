@@ -123,6 +123,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
           })
           onChangeView({ name: 'list', title: 'Listar Submódulos' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

@@ -81,6 +81,11 @@ const DefaultLayout = () => {
             title:
               'No se pudo guardar por un error del servidor. Intenta de nuevo y, si continúa, avisa a sistemas.',
           }),
+        () =>
+          Toast.fire({
+            icon: 'error',
+            title: 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+          }),
       ),
     [dispatch],
   )

@@ -302,6 +302,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
           })
           onChangeView({ name: 'list', title: 'Listar Insumos' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

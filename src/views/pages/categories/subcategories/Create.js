@@ -65,6 +65,7 @@ const Create = ({ onChangeView, onSubmit, errors, category_id }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Subcategorías' })
         } catch (error) {
+          if (error?.offline) return
           setSentData(formData)
           setValidated(true)
         }

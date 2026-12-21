@@ -480,6 +480,7 @@ export const EditProcess = ({
           })
           onChangeView({ name: 'back', title: 'Listar Productos' })
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
         }
       } else {

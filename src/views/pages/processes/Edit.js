@@ -155,6 +155,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             title: response.message,
           })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',

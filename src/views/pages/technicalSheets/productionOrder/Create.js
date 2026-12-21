@@ -613,6 +613,7 @@ export const Create = ({
             })
           }, 2510)*/
         } catch (error) {
+          if (error?.offline) return
           setValidated(true)
           Toast.fire({
             icon: 'error',

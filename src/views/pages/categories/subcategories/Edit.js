@@ -79,6 +79,7 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
           })
           onChangeView({ name: 'list', title: 'Listar Subcategorías' })
         } catch (error) {
+          if (error?.offline) return
           if (error.errors?.fields) {
             Toast.fire({
               icon: 'info',
