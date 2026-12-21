@@ -689,6 +689,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
                   />
                 ) : input.type === 'boolean' ? (
                   <CFormCheck
+                    aria-label={normalize(input.label)}
                     name={`${input.field}`}
                     value={formData?.[`${input.field}`]}
                     onChange={handleChange}

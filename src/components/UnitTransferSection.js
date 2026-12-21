@@ -3,7 +3,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -18,6 +17,7 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import CellError from '@/components/CellError'
 import { customFilterOption } from '@/utils/filterOption'
+import ModalHeader from '@/components/ModalHeader'
 
 export const UnitTransferSection = ({
   movement,
@@ -1204,11 +1204,11 @@ export const UnitTransferSection = ({
         size="lg"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="text-kanri-strong" style={{ fontSize: '1rem', fontWeight: 700 }}>
             Movimientos de Talla {movementDetailSize?.name}
           </CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
 
         <CModalBody>
           {movementDetail.length > 0 && (
@@ -1387,9 +1387,9 @@ export const UnitTransferSection = ({
         size="lg"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Distribuir unidades</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody>
           {distributionTarget && (
             <>

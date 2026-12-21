@@ -17,6 +17,7 @@ import { changedFields } from '@/utils/changedFields'
 import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ garment_type, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -105,6 +106,7 @@ const Edit = ({ garment_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description', 'settings.code'])
           setSentData(formData)
           setValidated(true)
         }

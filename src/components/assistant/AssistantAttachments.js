@@ -1,17 +1,10 @@
-import {
-  CButton,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CSpinner,
-} from '@coreui/react'
+import { CButton, CModal, CModalBody, CModalFooter, CModalTitle, CSpinner } from '@coreui/react'
 import { Download, ExternalLink, FileSpreadsheet, FileText, Image as ImageIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import AssistantChatService from '../../services/assistant-chat.service'
 import AssistantAvatar from './AssistantAvatar'
 import { formatSize } from './assistantImages'
+import ModalHeader from '@/components/ModalHeader'
 
 const saveFile = (href, fileName) => {
   const anchor = document.createElement('a')
@@ -28,9 +21,9 @@ export const ImagePreviewModal = ({ title, url, visible, onClose }) => (
     alignment="center"
     className="font-montserrat"
   >
-    <CModalHeader className="modal-header-soft">
+    <ModalHeader className="modal-header-soft">
       <CModalTitle className="modal-title-soft">{title}</CModalTitle>
-    </CModalHeader>
+    </ModalHeader>
     <CModalBody className="assistant-preview-image">
       <img src={url} alt={title} />
     </CModalBody>
@@ -83,9 +76,9 @@ export const PdfPreviewModal = ({ title, url, fileName, onClose }) => {
 
   return (
     <CModal visible onClose={onClose} size="xl" alignment="center" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">{title}</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="assistant-preview-body p-0">
         {source ? (
           <iframe title={title} src={source} className="assistant-preview-frame" />
@@ -216,9 +209,9 @@ export const ExcelPreviewModal = ({ title, url, fileName, onClose }) => {
 
   return (
     <CModal visible onClose={onClose} size="xl" alignment="center" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">{title}</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="assistant-preview-sheet">
         {state.loading && (
           <div className="assistant-preview-loading">

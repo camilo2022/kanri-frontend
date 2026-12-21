@@ -172,6 +172,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-defined-time-range"
               name="has_defined_time_range"
               label={
                 <span className="font-montserrat">

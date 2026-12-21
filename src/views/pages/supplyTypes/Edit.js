@@ -32,6 +32,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const FieldErrors = ({ messages }) =>
   messages ? (
@@ -116,6 +117,14 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'settings.paragraph',
+            'name',
+            'description',
+            'settings.has_supplies',
+            'settings.in_technical_sheet',
+            'settings.in_production_order',
+          ])
           setSentData(formData)
           setValidated(true)
           Toast.fire({
@@ -293,6 +302,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-technical-sheet"
               name="in_technical_sheet"
               label={
                 <span className="font-montserrat">Selecciona si pertenece a la ficha tecnica</span>
@@ -324,6 +334,7 @@ const Edit = ({ supply_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">

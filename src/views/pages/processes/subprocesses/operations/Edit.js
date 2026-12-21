@@ -36,6 +36,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({
   subprocess,
@@ -204,6 +205,16 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'settings.productivity_measurement',
+            'settings.units_entry',
+            'settings.schedule_units',
+            'settings.time_multiplier',
+            'name',
+            'description',
+            'settings.time_multiplier_label',
+            'settings.color',
+          ])
           setSentData(formData)
           setValidated(true)
         }
@@ -348,6 +359,7 @@ const Edit = ({
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">

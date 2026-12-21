@@ -682,6 +682,7 @@ const Settings = ({
                     />
                     <input
                       type="text"
+                      aria-label="Código del color"
                       value={color || ''}
                       onChange={(e) => {
                         const digits = e.target.value

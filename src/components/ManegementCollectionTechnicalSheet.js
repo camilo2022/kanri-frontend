@@ -1,15 +1,7 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react'
 import ManagementCollectionTechnicalSheetBody from './ManegementCollectionTechnicalSheetBody'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
-import {
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CButton,
-  CSpinner,
-} from '@coreui/react'
+import { CModal, CModalTitle, CModalBody, CModalFooter, CButton, CSpinner } from '@coreui/react'
 import Select from 'react-select'
 import { tableSelectStyles } from '@/components/StyleManagementCollection'
 import { Save } from 'lucide-react'
@@ -18,6 +10,7 @@ import { Toast } from '@/components/Toast'
 import { useDispatch, useSelector } from 'react-redux'
 import { useRef } from 'react'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const ManagementCollectionTechnicalSheet = ({
   technical_sheets,
@@ -450,9 +443,9 @@ const ManagementCollectionTechnicalSheet = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Editar información del producto</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">

@@ -10,7 +10,6 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
@@ -22,9 +21,10 @@ import PageSkeleton from '@/components/PageSkeleton'
 import AppTooltip from '@/components/AppTooltip'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
+import ModalHeader from '@/components/ModalHeader'
 
 const Header = ({ bank, children }) => (
-  <CModalHeader className="modal-header-soft">
+  <ModalHeader className="modal-header-soft">
     <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
       <Settings2 size={18} /> Configurar Banco
       <CBadge color="light" className="text-muted font-inter fw-medium" shape="pill">
@@ -33,7 +33,7 @@ const Header = ({ bank, children }) => (
       </CBadge>
     </CModalTitle>
     {children}
-  </CModalHeader>
+  </ModalHeader>
 )
 
 const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) => {
@@ -172,6 +172,7 @@ const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) 
                         <div className="d-flex align-items-center gap-2">
                           <CFormInput
                             type="text"
+                            aria-label={`${name === 'regex' ? 'Expresión regular' : 'Mensaje'} de ${accountTypes?.find((accountType) => String(accountType.value) === String(row.account_type_id))?.label ?? row.account_type_id}`}
                             value={row[name]}
                             onChange={(e) => handleChange(row.key, name, e.target.value)}
                             invalid={!!errorsOf(index, name)}

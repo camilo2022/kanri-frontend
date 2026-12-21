@@ -25,6 +25,7 @@ import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ color, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -112,6 +113,7 @@ const Edit = ({ color, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description', 'settings.code'])
           setSentData(formData)
           setValidated(true)
         }
@@ -251,6 +253,7 @@ const Edit = ({ color, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-finished-product"
               name="finished_product"
               label={
                 <span className="font-montserrat">

@@ -2,7 +2,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -20,6 +19,7 @@ import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollectio
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import ModalHeader from '@/components/ModalHeader'
 
 const ModalAddReassignmentCurveProgramation = ({
   products,
@@ -754,9 +754,9 @@ const ModalAddReassignmentCurveProgramation = ({
         className="font-montserrat modal-fluid"
         size="xl"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Reasignación de Curva</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="px-3 px-md-4 py-3">
           <div
             className="p-3 rounded-3 bg-kanri-gray-50"

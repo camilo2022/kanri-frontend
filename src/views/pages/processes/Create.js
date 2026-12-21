@@ -252,6 +252,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-technical-sheet"
               name="in_technical_sheet"
               label={
                 <span className="font-montserrat">
@@ -281,6 +282,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-subprocesses"
               name="subprocesses"
               label={<span className="font-montserrat">Selecciona si tiene subprocesos</span>}
               checked={formData.subprocesses}
@@ -306,6 +308,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">
@@ -440,6 +443,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-any-workstation"
               name="any_workstation"
               label={
                 <span className="font-montserrat">
@@ -463,6 +467,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-reprocesses"
               name="reprocesses"
               label={
                 <span className="font-montserrat">
@@ -486,6 +491,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-holding"
               name="holding"
               label={
                 <span className="font-montserrat">

@@ -1,15 +1,8 @@
 import { createElement, useEffect, useState } from 'react'
-import {
-  CButton,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CSpinner,
-} from '@coreui/react'
+import { CButton, CModal, CModalBody, CModalFooter, CModalTitle, CSpinner } from '@coreui/react'
 import { SquareCheckBig } from 'lucide-react'
 import PickList from './PickList'
+import ModalHeader from '@/components/ModalHeader'
 
 const RecipientModal = ({
   visible,
@@ -48,9 +41,9 @@ const RecipientModal = ({
       backdrop="static"
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Agregar destinatarios</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody>
         <div className="notif-model-tiles">
           {Object.entries(models).map(([modelKey, model]) => (

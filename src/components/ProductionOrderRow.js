@@ -5,7 +5,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -47,6 +46,7 @@ import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import NoPhoto from '@/components/NoPhoto'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const selectStylesWithPortal = {
   ...tableSelectStyles,
@@ -2328,9 +2328,9 @@ const ProductionOrderRow = ({
             alignment="center"
             className="font-montserrat"
           >
-            <CModalHeader className="modal-header-soft">
+            <ModalHeader className="modal-header-soft">
               <CModalTitle className="modal-title-soft">Crear Producto</CModalTitle>
-            </CModalHeader>
+            </ModalHeader>
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>
@@ -2573,9 +2573,9 @@ const ProductionOrderRow = ({
             alignment="center"
             className="font-montserrat"
           >
-            <CModalHeader className="modal-header-soft">
+            <ModalHeader className="modal-header-soft">
               <CModalTitle className="modal-title-soft">Cambiar lugar de producción</CModalTitle>
-            </CModalHeader>
+            </ModalHeader>
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>

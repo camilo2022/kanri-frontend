@@ -11,7 +11,11 @@ import InformationTechnicalSheet from '@/components/InformationTechnicalSheet'
 import TechnicalSheetDetail from '@/components/TechnicalSheetDetail'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
-import { automaticDetails, syncAutomaticDetails } from '@/utils/technicalSheetStatus'
+import {
+  automaticDetails,
+  defaultDetails,
+  syncAutomaticDetails,
+} from '@/utils/technicalSheetStatus'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { confirmLeave } from '@/components/ConfirmDialog'
@@ -105,7 +109,12 @@ export const Create = ({
         },
         status: 'Pendiente',
       }
-      Object.assign(aux_details, automaticDetails(process, 'Pendiente'))
+      const defaults = defaultDetails(process, 'Pendiente')
+      Object.assign(
+        aux_details,
+        defaults,
+        automaticDetails(process, 'Pendiente', undefined, defaults),
+      )
     })
 
     setDetails({ ...aux_details })

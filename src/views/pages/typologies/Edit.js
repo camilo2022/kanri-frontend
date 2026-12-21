@@ -22,6 +22,7 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ typology, onChangeView, onSubmit, errors, processes }) => {
   const saving = useSelector((state) => state.saving)
@@ -115,6 +116,7 @@ const Edit = ({ typology, onChangeView, onSubmit, errors, processes }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description', 'settings.code'])
           setSentData(formData)
           setValidated(true)
         }

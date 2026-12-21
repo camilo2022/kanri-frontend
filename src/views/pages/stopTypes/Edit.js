@@ -26,6 +26,7 @@ import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -45,7 +46,7 @@ const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
       setFormData({
         name: stop_type.name || '',
         description: stop_type.description || '',
-        has_defined_time_range: stop_type.settings.has_defined_time_range || '',
+        has_defined_time_range: !!stop_type.settings.has_defined_time_range,
       })
     }
   }, [stop_type])
@@ -110,6 +111,7 @@ const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description'])
           setSentData(formData)
           setValidated(true)
         }
@@ -219,6 +221,7 @@ const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-defined-time-range"
               name="has_defined_time_range"
               label={
                 <span className="font-montserrat">

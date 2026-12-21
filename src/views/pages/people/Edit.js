@@ -40,6 +40,7 @@ import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const isLegalType = (personTypes, id) =>
   Array.isArray(personTypes) &&
@@ -231,6 +232,24 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'photo',
+            '',
+            'location_id',
+            'names',
+            'last_names',
+            'person_type_id',
+            'document_type_id',
+            'document',
+            'email',
+            'blood_type_id',
+            'birth_date',
+            'address',
+            'neighborhood',
+            'phone_country_id',
+            'phone',
+            'gender_id',
+          ])
           setSentData(formData)
           setValidated(true)
         }

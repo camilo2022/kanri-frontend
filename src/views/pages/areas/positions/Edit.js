@@ -18,6 +18,7 @@ import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ areaId, position, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -94,6 +95,7 @@ const Edit = ({ areaId, position, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description'])
           setSentData(formData)
           setValidated(true)
         }

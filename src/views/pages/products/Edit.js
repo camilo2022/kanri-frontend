@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({
   product,
@@ -135,6 +136,7 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, ['trademark_id', 'subcategory_id', 'code'])
           setSentData(formData)
           setValidated(true)
         }

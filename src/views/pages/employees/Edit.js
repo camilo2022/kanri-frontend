@@ -37,6 +37,7 @@ import utc from 'dayjs/plugin/utc'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 dayjs.extend(utc)
 
@@ -244,6 +245,17 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'workstation_id',
+            'person_id',
+            'start_date',
+            'end_date',
+            'position_id',
+            'risk_manager_id',
+            'health_entity_id',
+            'pension_fund_id',
+            'compensation_fund_id',
+          ])
           setSentData(formData)
           setValidated(true)
         }

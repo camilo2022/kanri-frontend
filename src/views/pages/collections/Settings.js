@@ -5,7 +5,6 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
@@ -15,6 +14,7 @@ import { confirmAction } from '@/components/ConfirmDialog'
 import CellError from '@/components/CellError'
 import { useSelector } from 'react-redux'
 import { thStyle } from '@/components/StyleManagementCollection'
+import ModalHeader from '@/components/ModalHeader'
 
 const FIELDS = [
   { key: 'name', label: 'Nombre' },
@@ -67,11 +67,11 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
 
   return (
     <CModal visible onClose={onClose} alignment="center" size="xl" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
           <Settings2 size={18} /> Configurar Colecciones
         </CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody>
         <div className="bg-white border rounded-3 overflow-hidden border-kanri">
           <div className="table-responsive">
@@ -104,6 +104,7 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
                         <div className="d-flex align-items-center gap-2">
                           <CFormInput
                             type="text"
+                            aria-label={`${name === 'regex' ? 'Expresión regular' : 'Mensaje'} de ${label}`}
                             value={formData[key][name]}
                             onChange={(e) => handleChange(key, name, e.target.value)}
                             invalid={!!errorsOf(key, name)}

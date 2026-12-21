@@ -36,6 +36,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const SelectField = ({
   label,
@@ -469,6 +470,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
             })
             return
           }
+          notifyHiddenError(error.errors, ['relations.', 'name'])
           setSentData(formData)
           setValidated(true)
 

@@ -193,6 +193,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-data-person"
               name="has_data_person"
               label={
                 <span className="font-montserrat">
@@ -222,6 +223,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-account-bank"
               name="has_account_bank"
               label={
                 <span className="font-montserrat">
@@ -251,6 +253,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">

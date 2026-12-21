@@ -5,7 +5,6 @@ import {
   CFormSelect,
   CModal,
   CModalBody,
-  CModalHeader,
   CModalTitle,
   CPagination,
   CPaginationItem,
@@ -46,6 +45,7 @@ import {
 import tableLayout from '@/utils/tableLayout'
 import AssistantAvatar from './AssistantAvatar'
 import { useAssistant } from './AssistantContext'
+import ModalHeader from '@/components/ModalHeader'
 
 const label = (column) => {
   const text = column.replace(/_/g, ' ').trim()
@@ -524,9 +524,9 @@ const WindowTable = ({ messageId, table }) => {
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">{table.title}</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody>
           <WindowBody
             key={attempt}

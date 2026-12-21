@@ -5,7 +5,6 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
@@ -26,6 +25,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { CirclePlus, GripVertical, Layers, Search, X, Save } from 'lucide-react'
 import { useSelector } from 'react-redux'
+import ModalHeader from '@/components/ModalHeader'
 
 const PRIMARY = '#24247F'
 
@@ -349,7 +349,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
       scrollable
       className="font-montserrat"
     >
-      <CModalHeader
+      <ModalHeader
         style={{
           borderBottom: '1px solid var(--kanri-gray-200)',
           background: 'var(--kanri-gray-50)',
@@ -395,7 +395,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
             </span>
           </div>
         </CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
 
       <CModalBody className="p-3 p-md-4">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

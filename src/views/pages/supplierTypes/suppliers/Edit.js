@@ -45,6 +45,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const isLegalPersonType = (person_types, id) =>
   String(
@@ -271,6 +272,25 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'person.',
+            'name',
+            'description',
+            'settings.code',
+            'person.names',
+            'person.last_names',
+            'person.document_type_id',
+            'person.document',
+            'person.blood_type_id',
+            'person.birth_date',
+            'person.address',
+            'person.gender_id',
+            'account_bank.bank_id',
+            'account_bank.account_type_id',
+            'account_bank.account_number',
+            'account_bank.bank_certificate',
+            'account_bank.new_bank_certificate.file',
+          ])
           setSentData(formData)
           setValidated(true)
         }

@@ -1,7 +1,6 @@
 import {
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -13,6 +12,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { Toast } from '@/components/Toast'
 import { createPortal } from 'react-dom'
 import { useSelector } from 'react-redux'
+import ModalHeader from '@/components/ModalHeader'
 
 const ModalDefinePriority = ({
   openModalPriority,
@@ -156,9 +156,9 @@ const ModalDefinePriority = ({
       alignment="center"
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Definir Prioridad</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
 
       <CModalBody className="px-4 py-3">
         <div className="d-flex flex-column gap-3">

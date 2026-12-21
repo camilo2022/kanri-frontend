@@ -39,6 +39,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
   const saving = useSelector((state) => state.saving)
@@ -167,6 +168,19 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'settings.paragraph',
+            'settings.productivity_measurement',
+            'settings.subprocess_flow',
+            'name',
+            'description',
+            'settings.in_technical_sheet',
+            'settings.subprocesses',
+            'settings.after_processes',
+            'settings.in_production_order',
+            'settings.color',
+            'after_processes',
+          ])
           setSentData(formData)
           setValidated(true)
         }
@@ -302,6 +316,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-technical-sheet"
               name="in_technical_sheet"
               label={
                 <span className="font-montserrat">
@@ -347,6 +362,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-subprocesses"
               name="subprocesses"
               label={
                 <span className="font-montserrat">Selecciona si el proceso tiene subprocesos</span>
@@ -390,6 +406,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">
@@ -540,6 +557,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-any-workstation"
               name="any_workstation"
               label={
                 <span className="font-montserrat">
@@ -566,6 +584,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-reprocesses"
               name="reprocesses"
               label={
                 <span className="font-montserrat">
@@ -592,6 +611,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-holding"
               name="holding"
               label={
                 <span className="font-montserrat">

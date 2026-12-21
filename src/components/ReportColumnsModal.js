@@ -1,13 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  CButton,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CFormInput,
-} from '@coreui/react'
+import { CButton, CModal, CModalBody, CModalFooter, CModalTitle, CFormInput } from '@coreui/react'
 import { Search, GripVertical, X, Check, Folder, ChevronDown, SquareCheckBig } from 'lucide-react'
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import {
@@ -19,6 +11,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import Select from 'react-select'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const SortableField = ({ field, index, onRemove, onDisplayChange }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -368,9 +361,9 @@ const ReportColumnsModal = ({
       className="font-montserrat"
       size="xl"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Configurar columnas</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
 
       <CModalBody>
         <div className="row g-4">

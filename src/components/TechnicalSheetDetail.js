@@ -10,7 +10,6 @@ import {
   CFormSwitch,
   CPopover,
   CModal,
-  CModalHeader,
   CModalFooter,
   CModalTitle,
   CModalBody,
@@ -39,6 +38,7 @@ import { Toast } from '@/components/Toast'
 import Select from 'react-select'
 import { tableSelectStyles } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const hasDynamicTable = (structure) => (structure?.body?.length ?? 0) > 0
 
@@ -2139,9 +2139,9 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Cambiar Estado</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
@@ -2218,9 +2218,9 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Cambiar Tipología</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
@@ -2286,9 +2286,9 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Agregar Subproceso</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
@@ -2370,9 +2370,9 @@ export const TechnicalSheetDetail = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Agregar Operación</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">

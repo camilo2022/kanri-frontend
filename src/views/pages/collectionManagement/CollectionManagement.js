@@ -7,7 +7,6 @@ import {
   CNavLink,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -40,6 +39,7 @@ import CollectionManagementService from '../../../services/collection_management
 import ManagementCollectionTechnicalSheet from '@/components/ManegementCollectionTechnicalSheet'
 import { useSelector, useDispatch } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const trademarkHasErrors = (trademark, errors) =>
   Object.values(trademark.categories ?? {}).some((category) =>
@@ -1126,9 +1126,9 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Asociar Nueva Marca a la Colección</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
@@ -1195,9 +1195,9 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Asociar Categoría a la Marca</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
@@ -1264,9 +1264,9 @@ export const CollectionManagement = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Asociar Subcategoría</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">

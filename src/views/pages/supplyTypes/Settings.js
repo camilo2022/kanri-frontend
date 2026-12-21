@@ -675,6 +675,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                 NOMBRE VISIBLE
                                               </label>
                                               <CFormInput
+                                                aria-label={`Nombre visible del campo ${index + 1}`}
                                                 size="sm"
                                                 className="font-montserrat fw-semibold custom-input"
                                                 value={field.label}
@@ -728,6 +729,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                 NOMBRE VALOR
                                               </label>
                                               <CFormInput
+                                                aria-label={`Nombre del valor del campo ${index + 1}`}
                                                 size="sm"
                                                 className="font-inter text-primary custom-input fs-xs"
                                                 value={field.field}
@@ -783,6 +785,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                             TIPO DE DATO
                                           </label>
                                           <Select
+                                            aria-label={`Tipo de dato del campo ${index + 1}`}
                                             noOptionsMessage={noOptions('tipos de dato')}
                                             value={
                                               fieldTypeValues.find(
@@ -908,6 +911,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     {getParamConfig(field).label.toUpperCase()}
                                                   </label>
                                                   <Select
+                                                    aria-label={`${getParamConfig(field).label} del campo ${index + 1}`}
                                                     noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       (
@@ -1023,6 +1027,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     CANTIDAD DE VALORES
                                                   </label>
                                                   <Select
+                                                    aria-label={`Cantidad de valores del campo ${index + 1}`}
                                                     noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       cardinalityOptions.find(
@@ -1061,6 +1066,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     ASOCIADO A
                                                   </label>
                                                   <Select
+                                                    aria-label={`Asociado a, campo ${index + 1}`}
                                                     value={
                                                       originOptions(index).find(
                                                         (opt) => opt.value === field.associated_to,
@@ -1099,6 +1105,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     QUÉ SE ASOCIA
                                                   </label>
                                                   <Select
+                                                    aria-label={`Qué se asocia, campo ${index + 1}`}
                                                     noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       associatedOptions.find((opt) =>
@@ -1152,6 +1159,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                     CANTIDAD DE FOTOS
                                                   </label>
                                                   <Select
+                                                    aria-label={`Cantidad de fotos del campo ${index + 1}`}
                                                     noOptionsMessage={noOptions('opciones')}
                                                     value={
                                                       photoCardinalityOptions.find(
@@ -1190,6 +1198,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                                       Solo tallas que no son de producto terminado
                                                     </span>
                                                     <CFormCheck
+                                                      aria-label={`Solo tallas que no son de producto terminado, campo ${index + 1}`}
                                                       checked={field.finished_product === false}
                                                       invalid={
                                                         !!configErrors(index, 'finished_product')
@@ -1223,6 +1232,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                                               ¿Es obligatorio?
                                             </span>
                                             <CFormCheck
+                                              aria-label={`Es obligatorio el campo ${index + 1}`}
                                               checked={field.rules.includes('required')}
                                               valid={validated && editingIndex === index}
                                               onChange={(e) => {

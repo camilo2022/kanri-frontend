@@ -25,6 +25,7 @@ import PhotoViewer from '@/components/PhotoViewer'
 import noOptions from '@/utils/noOptions'
 import { changedFields } from '@/utils/changedFields'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Thumb = ({ src, onOpen, onRemove }) => (
   <div className="position-relative border rounded-2 overflow-hidden bg-kanri-gray-50 size-72">
@@ -454,6 +455,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
             })
             return
           }
+          notifyHiddenError(error.errors, ['name', 'description', 'photos.', 'values.'])
           setSentData(formData)
           setValidated(true)
         }
@@ -879,6 +881,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
                   />
                 ) : input?.type === 'boolean' ? (
                   <CFormCheck
+                    aria-label={normalize(input?.label)}
                     name={`${input?.field}`}
                     value={formData?.[`${input?.field}`]}
                     onChange={handleChange}

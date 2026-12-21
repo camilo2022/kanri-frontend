@@ -123,8 +123,13 @@ const isEmpty = (v) => v === null || v === undefined || v === ''
 const isList = (v) => Array.isArray(v) && v.every((x) => typeof x !== 'object' || x === null)
 
 // Diferencia entre dos números: "+15.000 (5,6%)"
-const diffOf = (before, after) => {
+const TEXT_FIELD =
+  /c[oó]digo|documento|tel[eé]fono|celular|n[uú]mero|nit|cuenta|referencia|prefijo|placa/i
+
+const diffOf = (field, before, after) => {
   if (isEmpty(before) || isEmpty(after) || typeof before === 'boolean') return null
+  if (TEXT_FIELD.test(fieldLabel(field))) return null
+  if (/^0d/.test(String(before)) || /^0d/.test(String(after))) return null
   const x = Number(before)
   const y = Number(after)
   if (Number.isNaN(x) || Number.isNaN(y) || x === y) return null
@@ -320,7 +325,7 @@ export function ChangeTable({ audit }) {
               />
             )
           }
-          const diff = diffOf(oldV[key], newV[key])
+          const diff = diffOf(key, oldV[key], newV[key])
           return (
             <div
               key={key}

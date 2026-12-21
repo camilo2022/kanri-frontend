@@ -1,14 +1,7 @@
-import {
-  CButton,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CSpinner,
-} from '@coreui/react'
+import { CButton, CModal, CModalBody, CModalFooter, CModalTitle, CSpinner } from '@coreui/react'
 import { Link, Printer, QrCode } from 'lucide-react'
 import { Toast } from '@/components/Toast'
+import ModalHeader from '@/components/ModalHeader'
 
 /**
  * Modal con el QR del puesto de trabajo (proceso, subproceso u operación) listo para imprimir.
@@ -65,9 +58,9 @@ const ModalQrWorkstation = ({ visible, onClose, loading, data }) => {
 
   return (
     <CModal visible={visible} onClose={onClose} alignment="center" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Código QR generado</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="p-3 p-md-4">
         {loading ? (
           <div className="d-flex flex-column align-items-center justify-content-center py-5">

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -16,6 +15,7 @@ import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
 import { Toast } from '@/components/Toast'
 import { thStyle } from '@/components/StyleManagementCollection'
+import ModalHeader from '@/components/ModalHeader'
 
 const cell = 'table-cell py-2 px-2 text-center align-middle fs-sm'
 
@@ -129,12 +129,12 @@ const ModalReprocess = ({
       size="lg"
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
           <RotateCcw size={18} /> Reproceso · {referenceOf(detail?.production_order)} en{' '}
           {detail?.model?.name}
         </CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="p-3 p-md-4 font-inter">
         {!data ? (
           <div className="d-flex align-items-center justify-content-center gap-2 py-4 fs-sm text-kanri-muted">

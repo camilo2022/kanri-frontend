@@ -167,6 +167,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CFormInput
             id="field-code"
+            maxLength={10}
             type="text"
             name="code"
             value={formData.code}
@@ -196,6 +197,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-finished-product"
               name="finished_product"
               label={
                 <span className="font-montserrat">

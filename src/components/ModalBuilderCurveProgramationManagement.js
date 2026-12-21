@@ -2,7 +2,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -35,6 +34,7 @@ import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import noOptions from '@/utils/noOptions'
 import { changedFields } from '@/utils/changedFields'
+import ModalHeader from '@/components/ModalHeader'
 
 const CustomValueContainer = ({ children, getValue, ...props }) => {
   const selected = getValue()
@@ -547,9 +547,9 @@ const ModalBuilderCurveProgramationManagement = ({
       className="font-montserrat modal-fluid"
       size="xl"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Gestión de Constructor</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
 
       <CForm onSubmit={handleSubmit}>
         <CModalBody className="px-4 py-3">

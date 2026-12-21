@@ -15,7 +15,6 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CFormInput,
 } from '@coreui/react'
@@ -51,6 +50,7 @@ import ModalFinishProductivityDetail from '@/components/ModalFinishProductivityD
 import useModalPresence from '@/hooks/useModalPresence'
 import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
 import { customFilterOption } from '@/utils/filterOption'
+import ModalHeader from '@/components/ModalHeader'
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -486,9 +486,9 @@ const ModalStop = ({ visible, onClose, stops, busy, onSelect, now, shiftEnd }) =
       scrollable
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Registrar parada</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="p-3 p-md-4 font-inter d-flex flex-column gap-3">
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
           <p className="fs-sm text-kanri-muted mb-0">

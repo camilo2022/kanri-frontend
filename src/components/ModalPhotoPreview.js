@@ -1,6 +1,7 @@
-import { CModal, CModalHeader, CModalTitle, CModalBody } from '@coreui/react'
+import { CModal, CModalTitle, CModalBody } from '@coreui/react'
 import { Image } from 'lucide-react'
 import LoadingImage from '@/components/LoadingImage'
+import ModalHeader from '@/components/ModalHeader'
 
 const ModalPhotoPreview = ({ photo, onClose }) => (
   <CModal
@@ -10,11 +11,11 @@ const ModalPhotoPreview = ({ photo, onClose }) => (
     size="lg"
     className="font-montserrat"
   >
-    <CModalHeader className="modal-header-soft">
+    <ModalHeader className="modal-header-soft">
       <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
         <Image size={18} /> {photo?.title}
       </CModalTitle>
-    </CModalHeader>
+    </ModalHeader>
     <CModalBody className="d-flex justify-content-center bg-kanri-gray-50">
       {photo && (
         <LoadingImage

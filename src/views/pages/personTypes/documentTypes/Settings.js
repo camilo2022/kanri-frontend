@@ -668,6 +668,7 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
                 <div className="d-flex align-items-center gap-2 text-muted small">
                   Ver
                   <CFormSelect
+                    aria-label="Registros por página"
                     className="per-page-select"
                     size="sm"
                     value={perPage}

@@ -5,13 +5,13 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
 import { AlertTriangle, ChartSpline, CheckCircle2, ClipboardList, PauseCircle } from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
+import ModalHeader from '@/components/ModalHeader'
 
 const CardHeader = ({ icon: Icon, title, children }) => (
   <div
@@ -175,9 +175,9 @@ const ModalFinishProductivityDetail = ({
       size={createsIngress ? 'xl' : 'lg'}
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Finalizar trabajo</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="p-3 p-md-4 font-inter">
         <div className="ws-result">
           <div className={`ws-efficiency-card ws-efficiency-${level}`}>

@@ -4,7 +4,6 @@ import {
   CSpinner,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -58,6 +57,7 @@ import noOptions from '@/utils/noOptions'
 import SortArrows from '@/components/SortArrows'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import ModalHeader from '@/components/ModalHeader'
 
 const ProcessSkeleton = () => (
   <div className="animate-fade-in">
@@ -1134,11 +1134,11 @@ export const Productivity = ({
         size="lg"
         className="font-montserrat"
       >
-        <CModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
+        <ModalHeader style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
           <CModalTitle style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>
             {editing ? 'Editar turno' : 'Programar turno'}
           </CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-4">
           <div
             className="mb-3 p-3 font-inter"

@@ -4,13 +4,13 @@ import {
   CModal,
   CModalBody,
   CModalFooter,
-  CModalHeader,
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
 import { BadgeAlert, Plus, RotateCcw, Users, X } from 'lucide-react'
 import Select from 'react-select'
 import { getSelectStyles } from '@/components/StyleManagementCollection'
+import ModalHeader from '@/components/ModalHeader'
 
 const portal = (base) => ({ ...base, zIndex: 9999, fontFamily: 'Inter, sans-serif' })
 
@@ -119,9 +119,9 @@ const ScheduleEmployeesModal = ({
       size="lg"
       className="font-montserrat"
     >
-      <CModalHeader className="modal-header-soft">
+      <ModalHeader className="modal-header-soft">
         <CModalTitle className="modal-title-soft">Gestionar empleados</CModalTitle>
-      </CModalHeader>
+      </ModalHeader>
       <CModalBody className="p-3 p-md-4 d-flex flex-column gap-4 font-inter">
         <div className="d-flex flex-wrap gap-4 p-3 rounded-3 bg-kanri-gray-50">
           <div className="d-flex flex-column">

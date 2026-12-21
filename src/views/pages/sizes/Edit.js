@@ -25,6 +25,7 @@ import { changedFields } from '@/utils/changedFields'
 import { confirmAction, confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ size, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -45,7 +46,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
         name: size.name || '',
         description: size.description || '',
         code: size.settings.code || '',
-        finished_product: size.settings.finished_product || '',
+        finished_product: !!size.settings.finished_product,
       })
     }
   }, [size])
@@ -100,6 +101,12 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
         })
         return
       }
+      notifyHiddenError(error.errors, [
+        'name',
+        'description',
+        'settings.code',
+        'settings.finished_product',
+      ])
       setSentData(formData)
       setValidated(true)
     }
@@ -203,6 +210,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <CFormInput
             id="field-code"
+            maxLength={10}
             type="text"
             name="code"
             value={formData.code}
@@ -232,6 +240,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-finished-product"
               name="finished_product"
               label={
                 <span className="font-montserrat">
@@ -248,8 +257,11 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
               valid={formData.finished_product && showValid('finished_product')}
             />
           </div>
-          <CFormFeedback invalid className={!!errorsOf('finished_product') ? 'd-block' : 'd-none'}>
-            {errorsOf('settings')?.map((error, index) => (
+          <CFormFeedback
+            invalid
+            className={!!errorsOf('settings.finished_product') ? 'd-block' : 'd-none'}
+          >
+            {errorsOf('settings.finished_product')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
                 <small className="font-inter">{error}</small>

@@ -97,6 +97,18 @@ export const automaticDetails = (process, status, technicalSheetId, details = {}
       .map((subprocess) => [subprocess.id, subprocessDetail(subprocess, status, technicalSheetId)]),
   )
 
+export const defaultDetails = (process, status, technicalSheetId) =>
+  Object.fromEntries(
+    Object.values(process?.subprocesses ?? {})
+      .filter(
+        (subprocess) =>
+          !isAutomatic(subprocess) &&
+          subprocess?.settings?.default_in_technical_sheet &&
+          !subprocess.deleted_at,
+      )
+      .map((subprocess) => [subprocess.id, subprocessDetail(subprocess, status, technicalSheetId)]),
+  )
+
 export const syncAutomaticDetails = (details, processes, technicalSheetId, washToneId) => {
   let next = details
   const removed = []

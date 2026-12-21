@@ -2,7 +2,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -36,6 +35,7 @@ import ModalAddReassignmentCurve, {
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import ModalHeader from '@/components/ModalHeader'
 
 const TableCurveSpecifications = ({
   technical_sheet,
@@ -593,9 +593,9 @@ const TableCurveSpecifications = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Crear Producto</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="px-4 py-1">
           <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
             <CCol md={12}>

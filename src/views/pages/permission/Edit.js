@@ -23,6 +23,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -99,6 +100,7 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['role_id', 'name', 'title', 'description'])
           setSentData(formData)
           setValidated(true)
         }

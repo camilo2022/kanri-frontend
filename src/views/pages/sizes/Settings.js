@@ -2,7 +2,9 @@ import { useState } from 'react'
 import {
   CBadge,
   CButton,
+  CCloseButton,
   CFormInput,
+  CFormTextarea,
   CModal,
   CModalBody,
   CModalFooter,
@@ -68,7 +70,7 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
 
   return (
     <CModal visible onClose={onClose} alignment="center" size="xl" className="font-montserrat">
-      <CModalHeader className="modal-header-soft">
+      <CModalHeader className="modal-header-soft" closeButton={false}>
         <CModalTitle className="modal-title-soft d-flex align-items-center gap-2">
           <Settings2 size={18} /> Configurar Tallas
           <CBadge color="light" className="text-muted font-inter fw-medium" shape="pill">
@@ -76,6 +78,7 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
             Producto terminado
           </CBadge>
         </CModalTitle>
+        <CCloseButton aria-label="Cerrar" onClick={onClose} />
       </CModalHeader>
       <CModalBody>
         <div className="bg-white border rounded-3 overflow-hidden border-kanri">
@@ -107,13 +110,25 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
                     {['regex', 'message'].map((name) => (
                       <td key={name} className="table-cell">
                         <div className="d-flex align-items-center gap-2">
-                          <CFormInput
-                            type="text"
-                            value={formData[key][name]}
-                            onChange={(e) => handleChange(key, name, e.target.value)}
-                            invalid={!!errorsOf(key, name)}
-                            className={`font-montserrat custom-input${name === 'regex' ? ' font-monospace' : ''}`}
-                          />
+                          {name === 'regex' ? (
+                            <CFormInput
+                              type="text"
+                              aria-label={`Expresión regular de ${label}`}
+                              value={formData[key][name]}
+                              onChange={(e) => handleChange(key, name, e.target.value)}
+                              invalid={!!errorsOf(key, name)}
+                              className="font-montserrat custom-input font-monospace"
+                            />
+                          ) : (
+                            <CFormTextarea
+                              rows={2}
+                              aria-label={`Mensaje de ${label}`}
+                              value={formData[key][name]}
+                              onChange={(e) => handleChange(key, name, e.target.value)}
+                              invalid={!!errorsOf(key, name)}
+                              className="font-montserrat custom-input"
+                            />
+                          )}
                           <CellError messages={errorsOf(key, name)} />
                         </div>
                       </td>

@@ -10,6 +10,7 @@ import {
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import ActionSlot from '@/components/ActionSlot'
+import TruncatedText from '@/components/TruncatedText'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
@@ -24,6 +25,7 @@ import {
   ChevronRight,
   Search,
   Settings2,
+  PackageCheck,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
@@ -56,6 +58,12 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    finished_only: false,
+  })
+  const [finishedShown, setFinishedShown] = useState(false)
+  const query = ({ finished_only, ...rest }) => ({
+    ...rest,
+    ...(finished_only && { is_finished_product: true }),
   })
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
@@ -68,15 +76,16 @@ export const List = ({
     const handler = setTimeout(() => {
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchSizes(currentParams)).finally(() => {
+      Promise.resolve(fetchSizes(query(currentParams))).finally(() => {
         if (request !== searchRequest.current) return
         setSearched(currentParams.search)
         endSort(currentParams)
+        setFinishedShown(currentParams.finished_only)
       })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
+  }, [params.page, params.per_page, params.column, params.dir, params.search, params.finished_only])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -97,7 +106,7 @@ export const List = ({
     if (!confirmed) return
     try {
       await deleteSize(size.id)
-      fetchSizes(params)
+      fetchSizes(query(params))
       Toast.fire({
         icon: 'success',
         title: 'Talla desactivada con éxito',
@@ -117,7 +126,7 @@ export const List = ({
     if (!confirmed) return
     try {
       await restore(size.id)
-      fetchSizes(params)
+      fetchSizes(query(params))
       Toast.fire({
         icon: 'success',
         title: 'Talla activada con éxito',
@@ -130,8 +139,14 @@ export const List = ({
   const formattedData = data?.sizes?.map((size) => {
     return {
       ...size,
-      description: size.description || '*',
-      code: size.settings?.code || '-',
+      name: <TruncatedText>{size.name}</TruncatedText>,
+      description: <TruncatedText>{size.description || '*'}</TruncatedText>,
+      code: <TruncatedText>{size.settings?.code || '-'}</TruncatedText>,
+      finished_product: size.settings?.finished_product ? (
+        <span className="badge bg-success-subtle text-success">Sí</span>
+      ) : (
+        <span className="badge bg-light text-muted border">No</span>
+      ),
       acciones: (
         <div className="d-flex gap-2 justify-content-center">
           <AuditTimelineButton
@@ -232,6 +247,10 @@ export const List = ({
       ),
     },
     {
+      key: 'finished_product',
+      label: <div className="sortable-header text-center">Producto terminado</div>,
+    },
+    {
       key: 'acciones',
       label: <div className="sortable-header text-center">Acciones </div>,
     },
@@ -296,24 +315,53 @@ export const List = ({
           </div>
         </div>
         <div className="list-summary">
-          <div className="list-header-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar talla..."
-              value={searchInput}
-              onChange={(e) => {
-                const search = e.target.value.toUpperCase()
-                setSearchInput(search)
-                setParams((prev) => ({ ...prev, search, page: 1 }))
-              }}
-            />
-            {searchInput !== searched && (
-              <CSpinner size="sm" className="list-header-search-spinner" />
-            )}
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar talla..."
+                value={searchInput}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
+            </div>
+            <AppTooltip
+              content={
+                params.finished_only
+                  ? 'Mostrando solo las tallas de producto terminado'
+                  : 'Mostrando todas las tallas'
+              }
+              placement="top"
+            >
+              <button
+                type="button"
+                role="switch"
+                aria-checked={params.finished_only}
+                className={`list-filter-toggle font-inter ${params.finished_only ? 'active' : ''}`}
+                onClick={() =>
+                  setParams((prev) => ({ ...prev, finished_only: !prev.finished_only, page: 1 }))
+                }
+              >
+                <PackageCheck size={15} />
+                Solo producto terminado
+                <span className="list-filter-toggle-track">
+                  <span className="list-filter-toggle-knob" />
+                </span>
+              </button>
+            </AppTooltip>
           </div>
           <small className="text-muted font-inter list-summary-legend">
             {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+            {params.finished_only !== finishedShown && (
+              <CSpinner size="sm" className="list-footer-spinner" />
+            )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),
@@ -341,7 +389,7 @@ export const List = ({
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="py-5 border-0">
+                    <td colSpan="6" className="py-5 border-0">
                       <DataLoader />
                     </td>
                   </tr>
@@ -447,7 +495,7 @@ export const List = ({
           onSubmit={settingSizes}
           onSaved={() => {
             setModalSettings(false)
-            fetchSizes({ ...params, search: searchInput })
+            fetchSizes(query({ ...params, search: searchInput }))
           }}
           errors={errors}
         />

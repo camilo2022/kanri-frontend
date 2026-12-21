@@ -40,6 +40,7 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
   const saving = useSelector((state) => state.saving)
@@ -136,6 +137,13 @@ const Edit = ({ module, onChangeView, onSubmit, errors, roles }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'name',
+            'icon',
+            'has_submodules',
+            'url',
+            'permission_id',
+          ])
           setSentData(formData)
           setValidated(true)
         }

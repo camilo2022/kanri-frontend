@@ -1,7 +1,8 @@
-import { CModal, CModalBody, CModalHeader, CModalTitle } from '@coreui/react'
+import { CModal, CModalBody, CModalTitle } from '@coreui/react'
 import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { thStyleGroup } from '@/components/StyleManagementCollection'
+import ModalHeader from '@/components/ModalHeader'
 
 // Hasta 10 filas la tabla va en el mensaje; con más se abre en una ventana (la misma regla de las tablas de Blessi)
 export const INLINE_MAX = 10
@@ -73,9 +74,9 @@ const AssistantFailureTable = ({ rows }) => {
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">{title}</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody>
           <Rows rows={rows} />
         </CModalBody>

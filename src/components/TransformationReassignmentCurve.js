@@ -2,7 +2,6 @@ import {
   CFormInput,
   CButton,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -32,6 +31,7 @@ import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import Select from 'react-select'
 import { getSelectStylesInsertUniq } from '@/components/StyleManagementCollection'
 import noOptions from '@/utils/noOptions'
+import ModalHeader from '@/components/ModalHeader'
 
 const TransformationReassignmentCurve = ({
   production_order,
@@ -521,9 +521,9 @@ const TransformationReassignmentCurve = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Crear Producto</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="px-3 px-md-4 py-1">
           <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
             <CCol md={12}>

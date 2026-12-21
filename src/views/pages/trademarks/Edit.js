@@ -24,6 +24,7 @@ import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const ERROR_KEYS = {
   logo: ['logo', 'logo.file'],
@@ -137,6 +138,14 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'group_id',
+            'name',
+            'description',
+            'logo',
+            'cover',
+            'settings.code',
+          ])
           setChanged({})
           setValidated(true)
         }

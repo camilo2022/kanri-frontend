@@ -32,6 +32,7 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -128,6 +129,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
+          notifyHiddenError(error.errors, ['paragraph', 'name', 'description'])
           setSentData(formData)
           setValidated(true)
         }
@@ -243,6 +245,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-person"
               name="has_person"
               label={
                 <span className="font-montserrat">
@@ -272,6 +275,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-has-account-bank"
               name="has_account_bank"
               label={
                 <span className="font-montserrat">
@@ -302,6 +306,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">

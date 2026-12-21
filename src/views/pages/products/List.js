@@ -7,7 +7,6 @@ import {
   CFormSelect,
   CButton,
   CModal,
-  CModalHeader,
   CModalFooter,
   CModalTitle,
   CModalBody,
@@ -51,6 +50,7 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import ModalHeader from '@/components/ModalHeader'
 
 export const List = ({
   data,
@@ -885,9 +885,9 @@ export const List = ({
         alignment="center"
         className="font-montserrat"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Cambiar Estado</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">

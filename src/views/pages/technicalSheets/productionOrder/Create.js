@@ -7,7 +7,6 @@ import {
   CRow,
   CCol,
   CModal,
-  CModalHeader,
   CModalTitle,
   CModalBody,
   CModalFooter,
@@ -55,6 +54,7 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import { plural } from '@/utils/plural'
+import ModalHeader from '@/components/ModalHeader'
 
 export const Create = ({
   technical_sheet,
@@ -880,9 +880,9 @@ export const Create = ({
         className="font-montserrat"
         size="lg"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Insertar filas</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody>
           <div className="row g-4">
             <div className={previewRows.length > 0 ? 'col-md-5' : 'col-md-12'}>
@@ -1007,9 +1007,9 @@ export const Create = ({
         className="font-montserrat"
         size="xl"
       >
-        <CModalHeader className="modal-header-soft">
+        <ModalHeader className="modal-header-soft">
           <CModalTitle className="modal-title-soft">Listado de Rollos Disponibles</CModalTitle>
-        </CModalHeader>
+        </ModalHeader>
         <CModalBody className="px-4 py-3">
           <div className="list-summary">
             <div className="list-header-search">
@@ -1087,6 +1087,7 @@ export const Create = ({
                         >
                           <td className="table-cell text-center">
                             <CFormCheck
+                              aria-label={`Seleccionar el rollo ${item.name ?? item.id}`}
                               className="table-check"
                               checked={isChecked}
                               onChange={() => handleSelectRow(item)}

@@ -37,6 +37,7 @@ import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({
   process,
@@ -78,6 +79,7 @@ const Edit = ({
         time_multiplier: subprocess.settings.time_multiplier || '',
         units_entry: subprocess.settings.units_entry || '',
         schedule_units: subprocess.settings.schedule_units || '',
+        default_in_technical_sheet: subprocess.settings.default_in_technical_sheet || false,
         only_after_previous: subprocess.settings.only_after_previous || false,
         next_conditions: Object.fromEntries(
           Object.entries(subprocess.settings.next_conditions ?? {}).map(([id, condition]) => [
@@ -120,6 +122,8 @@ const Edit = ({
             operations: formData.operations,
             ...(formData.operations && { operation_flow: formData.operation_flow }),
             in_technical_sheet: formData.in_technical_sheet,
+            default_in_technical_sheet:
+              !!formData.in_technical_sheet && !!formData.default_in_technical_sheet,
             in_production_order: formData.in_production_order,
             color: formData.color || null,
             productivity_measurement:
@@ -192,6 +196,8 @@ const Edit = ({
               operations: formData.operations,
               ...(formData.operations && { operation_flow: formData.operation_flow }),
               in_technical_sheet: formData.in_technical_sheet,
+              default_in_technical_sheet:
+                !!formData.in_technical_sheet && !!formData.default_in_technical_sheet,
               in_production_order: formData.in_production_order,
               color: formData.color || null,
               productivity_measurement:
@@ -250,6 +256,18 @@ const Edit = ({
             })
             return
           }
+          notifyHiddenError(error.errors, [
+            'settings.productivity_measurement',
+            'settings.units_entry',
+            'settings.schedule_units',
+            'settings.time_multiplier',
+            'settings.operation_flow',
+            'name',
+            'description',
+            'settings.time_multiplier_label',
+            'settings.color',
+            'settings.next_conditions',
+          ])
           setSentData(formData)
           setValidated(true)
         }
@@ -409,6 +427,7 @@ const Edit = ({
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-operations"
               name="operations"
               label={
                 <span className="font-montserrat">Selecciona si el proceso tiene operaciones</span>
@@ -470,6 +489,7 @@ const Edit = ({
           </CFormLabel>
           <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
             <CFormCheck
+              id="field-in-production-order"
               name="in_production_order"
               label={
                 <span className="font-montserrat">
@@ -886,6 +906,31 @@ const Edit = ({
             </div>
           </CFormFeedback>
         </CCol>
+        {formData.in_technical_sheet && (
+          <CCol md={6}>
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <FileCheckCorner size={15} /> ¿Viene en la ficha desde que se crea?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-default-in-technical-sheet"
+                name="default_in_technical_sheet"
+                label={
+                  <span className="font-montserrat">
+                    Línea básica: la ficha nueva nace con él, sin operaciones
+                  </span>
+                }
+                checked={!!formData.default_in_technical_sheet}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    default_in_technical_sheet: e.target.checked,
+                  }))
+                }
+              />
+            </div>
+          </CCol>
+        )}
         {inSequence && (
           <CCol md={6}>
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
@@ -893,6 +938,7 @@ const Edit = ({
             </CFormLabel>
             <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
               <CFormCheck
+                id="field-only-after-previous"
                 name="only_after_previous"
                 label={
                   <span className="font-montserrat">
