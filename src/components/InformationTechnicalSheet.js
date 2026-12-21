@@ -307,7 +307,7 @@ const InformationTechnicalSheet = ({
         <CCol md={12} lg={3}>
           <CRow className="g-3">
             <CCol md={6} lg={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel htmlFor="photo_d" className="d-flex gap-2 font-inter align-items-center">
                 Foto Delantera
                 <span className="required-mark">*</span>
               </CFormLabel>
@@ -418,7 +418,7 @@ const InformationTechnicalSheet = ({
               </div>
             </CCol>
             <CCol md={6} lg={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel htmlFor="photo_t" className="d-flex gap-2 font-inter align-items-center">
                 Foto Trasera
                 <span className="required-mark">*</span>
               </CFormLabel>

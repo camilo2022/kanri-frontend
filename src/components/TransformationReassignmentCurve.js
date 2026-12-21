@@ -565,11 +565,15 @@ const TransformationReassignmentCurve = ({
               </CFormFeedback>
             </CCol>
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-trademark_id"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Marca
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-trademark_id"
                 type="text"
                 name="trademark_id"
                 value={trademarks?.find((opt) => opt.id === formDataStara.trademark_id)?.name ?? ''}
@@ -671,11 +675,15 @@ const TransformationReassignmentCurve = ({
               </CFormFeedback>
             </CCol>
             <CCol md={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel
+                htmlFor="field-trademark_id-2"
+                className="d-flex gap-2 font-inter align-items-center"
+              >
                 <TextInitial size={15} /> Subcategoría
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput
+                id="field-trademark_id-2"
                 type="text"
                 name="trademark_id"
                 value={formData.subcategory ? formData.subcategory : ''}

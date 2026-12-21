@@ -206,11 +206,12 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel htmlFor="field-group" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Marca
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-group"
             type="text"
             name="group"
             value={product?.trademark.name}
@@ -237,11 +238,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-group-2"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Grupo
             <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
+            id="field-group-2"
             type="text"
             name="group"
             value={trademarks.find((trademark) => trademark.value === formData.trademark_id)?.group}

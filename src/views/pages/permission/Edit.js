@@ -143,12 +143,14 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             id="field-name"
             type="text"
             name="name"
             value={formData.name}
+            disabled
             onChange={handleChange}
             invalid={!!errorsOf('name')}
             valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
@@ -172,6 +174,7 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel htmlFor="field-title" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Título
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             id="field-title"
@@ -199,11 +202,16 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-description"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Descripción
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <CFormInput
+              id="field-description"
               type="text"
               name="description"
               value={formData.description}
@@ -231,11 +239,16 @@ const Edit = ({ roles, permission, onChangeView, onSubmit, errors }) => {
           </CInputGroup>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-role_id"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <TextInitial size={15} /> Rol
+            <span className="required-mark">*</span>
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-role_id"
               noOptionsMessage={noOptions('roles')}
               name="role_id"
               value={

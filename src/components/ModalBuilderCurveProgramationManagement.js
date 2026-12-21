@@ -555,8 +555,11 @@ const ModalBuilderCurveProgramationManagement = ({
         <CModalBody className="px-4 py-3">
           <CRow className="g-3">
             <CCol md={4}>
-              <CFormLabel className="fw-semibold text-secondary small">Marca(s)</CFormLabel>
+              <CFormLabel htmlFor="field-marca-s" className="fw-semibold text-secondary small">
+                Marca(s)
+              </CFormLabel>
               <Select
+                inputId="field-marca-s"
                 noOptionsMessage={noOptions('marcas')}
                 isMulti
                 closeMenuOnSelect={false}
@@ -631,8 +634,11 @@ const ModalBuilderCurveProgramationManagement = ({
             </CCol>
 
             <CCol md={4}>
-              <CFormLabel className="fw-semibold text-secondary small">Categoría(s)</CFormLabel>
+              <CFormLabel htmlFor="field-categoria-s" className="fw-semibold text-secondary small">
+                Categoría(s)
+              </CFormLabel>
               <Select
+                inputId="field-categoria-s"
                 noOptionsMessage={noOptions('categorías')}
                 isMulti
                 closeMenuOnSelect={false}
@@ -664,8 +670,14 @@ const ModalBuilderCurveProgramationManagement = ({
             </CCol>
 
             <CCol md={4}>
-              <CFormLabel className="fw-semibold text-secondary small">Subcategoría(s)</CFormLabel>
+              <CFormLabel
+                htmlFor="field-subcategoria-s"
+                className="fw-semibold text-secondary small"
+              >
+                Subcategoría(s)
+              </CFormLabel>
               <Select
+                inputId="field-subcategoria-s"
                 noOptionsMessage={noOptions('subcategorías')}
                 isMulti
                 closeMenuOnSelect={false}

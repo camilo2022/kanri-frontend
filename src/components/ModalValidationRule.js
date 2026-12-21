@@ -87,10 +87,14 @@ const ModalValidationRule = ({ visible, rule, errors, saving, onClose, onSubmit 
       <CModalBody>
         <CRow className="g-3">
           <CCol xs={5}>
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <CFormLabel
+              htmlFor="field-prefijo"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
               <Type size={15} /> Prefijo
             </CFormLabel>
             <CFormInput
+              id="field-prefijo"
               className="font-montserrat custom-input"
               placeholder="Ej: BO"
               value={form.prefix}
@@ -105,10 +109,14 @@ const ModalValidationRule = ({ visible, rule, errors, saving, onClose, onSubmit 
             {feedback(fieldErrors('prefix', 'regex'))}
           </CCol>
           <CCol xs={7}>
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <CFormLabel
+              htmlFor="field-cantidad-de-numeros"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
               <Hash size={15} /> Cantidad de números
             </CFormLabel>
             <CFormInput
+              id="field-cantidad-de-numeros"
               type="number"
               min={1}
               max={99}

@@ -276,11 +276,15 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-paragraph"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <ListChecks size={15} /> ¿A que apartado pertenece?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-paragraph"
               noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={

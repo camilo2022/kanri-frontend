@@ -418,11 +418,15 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-paragraph"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <ListChecks size={15} /> ¿A que apartado pertenece?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-paragraph"
               noOptionsMessage={noOptions('opciones')}
               name="paragraph"
               value={
@@ -467,11 +471,15 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CInputGroup>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-productivity_measurement"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-productivity_measurement"
               noOptionsMessage={noOptions('medidas de productividad')}
               name="productivity_measurement"
               value={
@@ -601,13 +609,17 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </div>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-color-asociado"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Palette size={15} /> Color asociado
           </CFormLabel>
           <div
             className={`d-flex align-items-center gap-2 px-2 border rounded-3 bg-white input-box ${errorsOf('settings.color') ? 'border-danger' : ''}`}
           >
             <input
+              id="field-color-asociado"
               type="color"
               value={
                 /^#[0-9A-F]{6}$/.test(formData.settings?.color || '')
@@ -717,11 +729,15 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-como-trabajan-sus-subprocesos"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <GitBranch size={15} /> ¿Cómo trabajan sus subprocesos?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-como-trabajan-sus-subprocesos"
               noOptionsMessage={noOptions('opciones')}
               value={
                 subprocessFlowOptions.find(

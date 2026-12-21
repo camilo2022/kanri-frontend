@@ -368,11 +368,15 @@ const Edit = ({
           </CFormFeedback>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-como-se-mide-la-productividad"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Gauge size={15} /> ¿Cómo se mide la productividad?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-como-se-mide-la-productividad"
               noOptionsMessage={noOptions('medidas de productividad')}
               value={
                 productivityMeasurementOptions.find(
@@ -418,11 +422,15 @@ const Edit = ({
           </CInputGroup>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-por-unidades-como-registran-lo-que-hicieron"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Gauge size={15} /> Por unidades, ¿cómo registran lo que hicieron?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-por-unidades-como-registran-lo-que-hicieron"
               noOptionsMessage={noOptions('opciones')}
               value={
                 unitsEntryOptions.find(
@@ -462,11 +470,15 @@ const Edit = ({
           </CInputGroup>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-por-unidades-como-se-ponen-las-unidades-al-programar"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Gauge size={15} /> Por unidades, ¿cómo se ponen las unidades al programar?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-por-unidades-como-se-ponen-las-unidades-al-programar"
               noOptionsMessage={noOptions('opciones')}
               value={
                 scheduleUnitsOptions.find(
@@ -506,11 +518,15 @@ const Edit = ({
           </CInputGroup>
         </CCol>
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-por-que-se-multiplica-el-tiempo-de-la-regla"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <X size={15} /> ¿Por qué se multiplica el tiempo de la regla?
           </CFormLabel>
           <CInputGroup>
             <Select
+              inputId="field-por-que-se-multiplica-el-tiempo-de-la-regla"
               noOptionsMessage={noOptions('opciones')}
               value={
                 timeMultiplierOptions.find(
@@ -551,11 +567,15 @@ const Edit = ({
         </CCol>
         {formData.time_multiplier === 'manual' && (
           <CCol md={6}>
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <CFormLabel
+              htmlFor="field-que-cantidad-se-digita"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
               <Tag size={15} /> ¿Qué cantidad se digita?
             </CFormLabel>
             <CInputGroup>
               <CFormInput
+                id="field-que-cantidad-se-digita"
                 value={formData.time_multiplier_label ?? ''}
                 onChange={(e) =>
                   setFormData((prev) => ({
@@ -590,13 +610,17 @@ const Edit = ({
           </CCol>
         )}
         <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+          <CFormLabel
+            htmlFor="field-color-asociado"
+            className="d-flex gap-2 font-inter align-items-center"
+          >
             <Palette size={15} /> Color asociado
           </CFormLabel>
           <div
             className={`d-flex align-items-center gap-2 px-2 border rounded-3 bg-white input-box ${errorsOf('settings.color') ? 'border-danger' : ''}`}
           >
             <input
+              id="field-color-asociado"
               type="color"
               value={/^#[0-9A-F]{6}$/.test(formData.color || '') ? formData.color : '#000000'}
               onChange={(e) =>

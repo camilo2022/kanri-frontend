@@ -402,10 +402,14 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
           <CCol md={12}>
             <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
               <CCol md={4}>
-                <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                <CFormLabel
+                  htmlFor="field-name"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
                   <TextInitial size={15} /> Nombre
                 </CFormLabel>
                 <CFormInput
+                  id="field-name"
                   type="text"
                   name="name"
                   value={country?.name}
@@ -485,10 +489,14 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
                   </CButton>
                   <CCol md={12} className="row g-3 justify-content-center">
                     <CCol md={4} sm={12}>
-                      <CFormLabel className="d-flex gap-2 small font-inter align-items-center">
+                      <CFormLabel
+                        htmlFor="field-name-2"
+                        className="d-flex gap-2 small font-inter align-items-center"
+                      >
                         <Terminal size={15} /> Expresión Regular (Regex)
                       </CFormLabel>
                       <CFormInput
+                        id="field-name-2"
                         type="text"
                         name="name"
                         size="sm"
@@ -527,10 +535,14 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
                       </CFormFeedback>
                     </CCol>
                     <CCol md={6} sm={12}>
-                      <CFormLabel className="d-flex gap-2 small font-inter align-items-center">
+                      <CFormLabel
+                        htmlFor="field-name-3"
+                        className="d-flex gap-2 small font-inter align-items-center"
+                      >
                         <MessageSquare size={14} /> Mensaje de Error
                       </CFormLabel>
                       <CFormInput
+                        id="field-name-3"
                         type="text"
                         name="name"
                         size="sm"

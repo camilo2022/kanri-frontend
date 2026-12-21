@@ -1337,12 +1337,16 @@ const Edit = ({
                   </CFormFeedback>
                 </div>
                 <div className={isLegal ? 'pg-half' : 'pg-6'}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+                  <CFormLabel
+                    htmlFor="field-telefono"
+                    className="d-flex gap-2 font-inter align-items-center text-nowrap"
+                  >
                     <Phone size={15} /> Teléfono
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <CInputGroup className="phone-input-group">
                     <Select
+                      inputId="field-telefono"
                       noOptionsMessage={noOptions('indicativos')}
                       value={
                         phoneCountryOptions.find(
@@ -1699,7 +1703,10 @@ const Edit = ({
                 </CCol>
                 <CCol md={12}>
                   <div>
-                    <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+                    <CFormLabel
+                      htmlFor="field-bank_certificate"
+                      className="d-flex gap-2 font-inter align-items-center text-nowrap"
+                    >
                       <Upload size={15} /> Certificado Bancario
                       <span className="required-mark">*</span>
                     </CFormLabel>
@@ -1731,6 +1738,7 @@ const Edit = ({
                         </div>
                       )}
                       <CFormInput
+                        id="field-bank_certificate"
                         type="file"
                         name="bank_certificate"
                         accept=".pdf"

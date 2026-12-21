@@ -374,7 +374,7 @@ const InformationTransformation = ({
         <CCol md={12} lg={3}>
           <CRow className="g-3">
             <CCol md={6} lg={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel htmlFor="photo_d" className="d-flex gap-2 font-inter align-items-center">
                 Foto Delantera
                 <span className="required-mark">*</span>
               </CFormLabel>
@@ -485,7 +485,7 @@ const InformationTransformation = ({
               </div>
             </CCol>
             <CCol md={6} lg={12}>
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <CFormLabel htmlFor="photo_t" className="d-flex gap-2 font-inter align-items-center">
                 Foto Trasera
                 <span className="required-mark">*</span>
               </CFormLabel>
@@ -668,8 +668,11 @@ const InformationTransformation = ({
             </CCol>
             <CCol md={5} xxl={4}>
               <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
-                <CFormLabel className="font-inter mb-0">Marca</CFormLabel>
+                <CFormLabel htmlFor="field-trademark_id" className="font-inter mb-0">
+                  Marca
+                </CFormLabel>
                 <CFormInput
+                  id="field-trademark_id"
                   type="text"
                   name="trademark_id"
                   value={formData.trademark ?? ''}
@@ -702,8 +705,11 @@ const InformationTransformation = ({
             </CCol>
             <CCol md={4}>
               <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
-                <CFormLabel className="font-inter mb-0">Grupo</CFormLabel>
+                <CFormLabel htmlFor="field-trademark_id-2" className="font-inter mb-0">
+                  Grupo
+                </CFormLabel>
                 <CFormInput
+                  id="field-trademark_id-2"
                   type="text"
                   name="trademark_id"
                   value={formData.group ?? ''}

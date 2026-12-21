@@ -323,7 +323,10 @@ const Create = ({
         <div className="person-grid">
           <div className="pg-photo">
             <div className="d-flex flex-column align-items-center">
-              <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+              <CFormLabel
+                htmlFor="photo-upload"
+                className="d-flex gap-2 font-inter align-items-center text-nowrap"
+              >
                 Foto
                 <span className="required-mark">*</span>
               </CFormLabel>
@@ -1043,12 +1046,16 @@ const Create = ({
             </CFormFeedback>
           </div>
           <div className={isLegal ? 'pg-half' : 'pg-6'}>
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center text-nowrap">
+            <CFormLabel
+              htmlFor="field-telefono"
+              className="d-flex gap-2 font-inter align-items-center text-nowrap"
+            >
               <Phone size={15} /> Teléfono
               <span className="required-mark">*</span>
             </CFormLabel>
             <CInputGroup className="phone-input-group">
               <Select
+                inputId="field-telefono"
                 noOptionsMessage={noOptions('indicativos')}
                 value={
                   phoneCountryOptions.find(

@@ -2579,11 +2579,15 @@ const ProductionOrderRow = ({
             <CModalBody className="px-4 py-1">
               <CForm className="row g-3 needs-validation p-4">
                 <CCol md={12}>
-                  <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                  <CFormLabel
+                    htmlFor="field-lugar-de-produccion"
+                    className="d-flex gap-2 font-inter align-items-center"
+                  >
                     <TextInitial size={15} /> Lugar de Producción
                     <span className="required-mark">*</span>
                   </CFormLabel>
                   <Select
+                    inputId="field-lugar-de-produccion"
                     noOptionsMessage={noOptions('lugares de producción')}
                     options={[
                       {
@@ -2647,11 +2651,15 @@ const ProductionOrderRow = ({
                 </CCol>
                 {changePlaceData.production_place === 'SATELITE' && (
                   <CCol md={12}>
-                    <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+                    <CFormLabel
+                      htmlFor="field-satelite"
+                      className="d-flex gap-2 font-inter align-items-center"
+                    >
                       <TextInitial size={15} /> Satelite
                       <span className="required-mark">*</span>
                     </CFormLabel>
                     <Select
+                      inputId="field-satelite"
                       noOptionsMessage={noOptions('satélites')}
                       options={Object.values(suppliers)}
                       isDisabled={!Object.keys(suppliers).length}

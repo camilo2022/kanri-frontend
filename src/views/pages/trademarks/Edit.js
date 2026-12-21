@@ -174,7 +174,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <div className="row g-4">
           <CCol md={8} lg={6} className="px-5">
-            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <CFormLabel
+              htmlFor="field-cover"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
               <TextInitial size={15} /> Portada del Catálogo
             </CFormLabel>
             <div
@@ -209,6 +212,7 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
                 </div>
               )}
               <input
+                id="field-cover"
                 type="file"
                 name="cover"
                 onChange={(e) => {
