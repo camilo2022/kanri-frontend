@@ -195,7 +195,10 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                   const isOpen = openRoles.includes(role.id)
 
                   return (
-                    <CCard key={role.id} className="mb-2 border-0 shadow-sm overflow-hidden">
+                    <CCard
+                      key={role.id}
+                      className="role-block mb-2 border-0 shadow-sm overflow-hidden"
+                    >
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -268,7 +271,7 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                             )
                                           }
                                           id={`check-all-${role.id}`}
-                                          aria-label={`Todos los permisos de ${role.title}`}
+                                          aria-label={`Activar todos los permisos de ${role.title}`}
                                           checked={role.permissions.every((p) =>
                                             user?.permissions?.some((up) => up.id === p.id),
                                           )}
@@ -346,7 +349,7 @@ const ManagementPermissions = ({ user, onChangeView, errors, roles = [], assign,
                                               )
                                             }
                                             id={`perm-${perm.id}`}
-                                            aria-label={perm.title}
+                                            aria-label={`Activar ${perm.title}`}
                                             size="lg"
                                             checked={user?.permissions?.some(
                                               (p) => p.id === perm.id,

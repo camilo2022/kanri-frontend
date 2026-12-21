@@ -87,6 +87,10 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Submódulo',
       html: `<div style="font-size:14px">

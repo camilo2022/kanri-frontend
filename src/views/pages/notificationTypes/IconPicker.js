@@ -11,11 +11,10 @@ import {
   Search,
 } from 'lucide-react'
 import { getNotificationIcon, notificationColorStyle } from '@/utils/notificationAppearance'
-import { NOTIFICATION_ICONS, notificationIconLabel } from '@/utils/notificationIcons'
 
-const ICONS_PER_PAGE = 120
+const ICONS_PER_PAGE = 48
 const MENU_WIDTH = 320
-const plain = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const iconNames = Object.keys(FaIcons)
 
 const IconPicker = ({ value, onChange, color, invalid }) => {
   const [open, setOpen] = useState(false)
@@ -27,8 +26,8 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
   const SelectedIcon = getNotificationIcon(value)
 
   const filtered = useMemo(() => {
-    const term = plain(search.trim())
-    return NOTIFICATION_ICONS.filter((icon) => plain(icon.label).includes(term))
+    const term = search.trim().toLowerCase()
+    return iconNames.filter((name) => name.toLowerCase().includes(term))
   }, [search])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ICONS_PER_PAGE))
@@ -86,7 +85,7 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
           {createElement(SelectedIcon, { size: 15 })}
         </span>
         <span className="flex-grow-1 font-montserrat fs-sm text-truncate">
-          {value ? notificationIconLabel(value) : 'Selecciona un icono...'}
+          {value || 'Selecciona un icono...'}
         </span>
         <ChevronDown size={16} style={{ color: 'var(--kanri-gray-400)' }} />
       </button>
@@ -120,7 +119,7 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
                 size="sm"
                 className="font-inter"
                 style={{ paddingLeft: 30 }}
-                placeholder="Buscar (campana, usuario, camión...)"
+                placeholder="Buscar (file, user, bell...)"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -130,7 +129,7 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
             </div>
             <div className="notif-icon-grid">
               {visible.length > 0 ? (
-                visible.map(({ name, label }) => {
+                visible.map((name) => {
                   const Icon = FaIcons[name]
                   return (
                     <button
@@ -138,8 +137,7 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
                       type="button"
                       className="notif-icon-option"
                       data-active={value === name}
-                      title={label}
-                      aria-label={label}
+                      title={name}
                       onClick={() => {
                         onChange(name)
                         setOpen(false)
@@ -155,41 +153,39 @@ const IconPicker = ({ value, onChange, color, invalid }) => {
                 </div>
               )}
             </div>
-            {totalPages > 1 && (
-              <div className="notif-icon-pager">
-                <div className="d-flex">
-                  <button type="button" disabled={page === 1} onClick={() => setPage(1)}>
-                    <ChevronsLeft size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={page === 1}
-                    onClick={() => setPage((prev) => prev - 1)}
-                  >
-                    <ChevronLeft size={15} />
-                  </button>
-                </div>
-                <span className="text-muted font-poppins">
-                  {page} de {totalPages} · {filtered.length}
-                </span>
-                <div className="d-flex">
-                  <button
-                    type="button"
-                    disabled={page === totalPages}
-                    onClick={() => setPage((prev) => prev + 1)}
-                  >
-                    <ChevronRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={page === totalPages}
-                    onClick={() => setPage(totalPages)}
-                  >
-                    <ChevronsRight size={15} />
-                  </button>
-                </div>
+            <div className="notif-icon-pager">
+              <div className="d-flex">
+                <button type="button" disabled={page === 1} onClick={() => setPage(1)}>
+                  <ChevronsLeft size={15} />
+                </button>
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => setPage((prev) => prev - 1)}
+                >
+                  <ChevronLeft size={15} />
+                </button>
               </div>
-            )}
+              <span className="text-muted font-poppins">
+                {page} de {totalPages} · {filtered.length}
+              </span>
+              <div className="d-flex">
+                <button
+                  type="button"
+                  disabled={page === totalPages}
+                  onClick={() => setPage((prev) => prev + 1)}
+                >
+                  <ChevronRight size={15} />
+                </button>
+                <button
+                  type="button"
+                  disabled={page === totalPages}
+                  onClick={() => setPage(totalPages)}
+                >
+                  <ChevronsRight size={15} />
+                </button>
+              </div>
+            </div>
           </div>,
           document.body,
         )}

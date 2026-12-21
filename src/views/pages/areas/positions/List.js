@@ -217,7 +217,7 @@ export const List = ({
                   )
                 }
                 onClick={() =>
-                  onChangeView({ name: 'show', title: 'Visualizar Cargo', position: position })
+                  onChangeView({ name: 'show', title: 'Permisos del cargo', position: position })
                 }
               >
                 <ShieldCheck size={18} strokeWidth={1.5} />

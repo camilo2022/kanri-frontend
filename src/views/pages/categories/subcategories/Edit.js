@@ -52,6 +52,10 @@ const Edit = ({ subcategory, onChangeView, onSubmit, errors, category_id }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Subcategoría',
       html: `<div style="font-size:14px">

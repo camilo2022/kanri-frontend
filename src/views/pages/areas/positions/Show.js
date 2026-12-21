@@ -116,7 +116,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
             <IoMdArrowDropright className="text-kanri-red" size={35} />
-            <span className="fw-bold fs-5 font-montserrat">Detalles del Cargo</span>
+            <span className="fw-bold fs-5 font-montserrat">Permisos del cargo</span>
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
@@ -130,7 +130,23 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
         <CRow>
           <CCol md={12}>
             <CForm className="row g-3 needs-validation px-0 py-3 p-md-4">
-              <CCol md={8}>
+              <CCol md={4}>
+                <CFormLabel
+                  htmlFor="field-area"
+                  className="d-flex gap-2 font-inter align-items-center"
+                >
+                  <TextInitial size={15} /> Área
+                </CFormLabel>
+                <CFormInput
+                  id="field-area"
+                  type="text"
+                  name="area"
+                  value={position.area?.[0]?.name || ''}
+                  disabled
+                  className="font-montserrat input-custom"
+                />
+              </CCol>
+              <CCol md={4}>
                 <CFormLabel
                   htmlFor="field-name"
                   className="d-flex gap-2 font-inter align-items-center"
@@ -141,9 +157,9 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                   id="field-name"
                   type="text"
                   name="name"
-                  value={`${position.name} `}
+                  value={position.name || ''}
                   disabled
-                  className="font-montserrat"
+                  className="font-montserrat input-custom"
                 />
               </CCol>
               <CCol md={4}>
@@ -159,7 +175,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                   name="description"
                   value={position?.description || ''}
                   disabled
-                  className="font-montserrat"
+                  className="font-montserrat input-custom"
                 />
               </CCol>
             </CForm>
@@ -194,7 +210,10 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                   const isOpen = openRoles.includes(role.id)
 
                   return (
-                    <CCard key={role.id} className="mb-2 border-0 shadow-sm overflow-hidden">
+                    <CCard
+                      key={role.id}
+                      className="role-block mb-2 border-0 shadow-sm overflow-hidden"
+                    >
                       <div
                         className={`p-3 d-flex align-items-center justify-content-between cursor-pointer ${isOpen ? 'bg-kanri-gray-50' : 'bg-kanri-surface'}`}
                         onClick={() => toggleRole(role.id)}
@@ -254,6 +273,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                                         <CFormSwitch
                                           className="table-switch"
                                           size="lg"
+                                          aria-label={`Activar todos los permisos de ${role.title}`}
                                           disabled={
                                             !hasPermission(
                                               user_active,
@@ -322,6 +342,7 @@ const Show = ({ position, onChangeView, errors, roles = [], assign, remove }) =>
                                               )
                                             }
                                             id={`perm-${perm.id}`}
+                                            aria-label={`Activar ${perm.title}`}
                                             size="lg"
                                             checked={position?.permissions?.some(
                                               (p) => p.id === perm.id,

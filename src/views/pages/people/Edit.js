@@ -167,6 +167,10 @@ const Edit = ({
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Persona',
       html: `<div style="font-size:14px">

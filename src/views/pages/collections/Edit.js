@@ -62,6 +62,10 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Colección',
       html: `<div style="font-size:14px">

@@ -1259,6 +1259,11 @@ body {
     0 4px 12px rgba(9, 52, 168, 0.18) !important;
 }
 
+[data-coreui-theme='dark'] .role-block {
+  border: 1px solid var(--kanri-gray-300) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
 .permission-card-wrapper {
   opacity: 0;
   transform: translateY(10px);
@@ -1426,6 +1431,10 @@ body {
   background-color: var(--cui-body-bg);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
   animation: form-loader-float 3s ease-in-out infinite;
+}
+
+[data-coreui-theme='dark'] .bless-pulse img {
+  filter: brightness(0) invert(1);
 }
 
 .form-loader-line {

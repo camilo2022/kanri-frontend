@@ -159,7 +159,10 @@ const ManagementWorkflow = ({ user, onChangeView, errors, processes = [], assign
                   const isProcessAssigned = user?.processes?.some((item) => item.id === process.id)
 
                   return (
-                    <CCard key={process.id} className="mb-3 border-0 shadow-sm overflow-hidden">
+                    <CCard
+                      key={process.id}
+                      className="role-block mb-3 border-0 shadow-sm overflow-hidden"
+                    >
                       <button
                         type="button"
                         aria-expanded={isOpen}

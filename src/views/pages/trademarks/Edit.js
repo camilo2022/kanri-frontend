@@ -91,6 +91,10 @@ const Edit = ({ trademark, onChangeView, onSubmit, errors, groups }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Marca',
       html: `<div style="font-size:14px">

@@ -357,6 +357,10 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Insumo',
       html: `<div style="font-size:14px">

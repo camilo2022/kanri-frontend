@@ -52,6 +52,10 @@ const Edit = ({ person_type, document_type, onChangeView, onSubmit, errors }) =>
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (!hasChanges) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Tipo de Documento',
       html: `<div style="font-size:14px">
