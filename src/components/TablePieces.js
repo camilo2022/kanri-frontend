@@ -52,7 +52,7 @@ const TablePieces = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
+      confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
     })
 
@@ -169,7 +169,7 @@ const TablePieces = ({
             </CButton>
           </div>
         </div>
-        <div className="table-responsive">
+        <div className="table-responsive sheet-table">
           <table
             className="table align-middle mb-0 w-100"
             style={{ borderCollapse: 'separate', borderSpacing: 0 }}

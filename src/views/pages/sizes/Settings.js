@@ -53,7 +53,7 @@ const Settings = ({ item, onClose, onSubmit, onSaved, errors }) => {
     const confirmed = await confirmAction({
       title: 'Configurar Tallas',
       html: 'Se guardará el formato que deben cumplir las tallas al crearlas o editarlas.',
-      confirmText: 'Si, guardar',
+      confirmText: 'Sí, guardar',
     })
     if (!confirmed) return
     try {

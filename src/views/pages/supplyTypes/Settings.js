@@ -124,7 +124,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
+      confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
     })
 
@@ -213,7 +213,7 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Si, guardar',
+        confirmButtonText: 'Sí, guardar',
         cancelButtonText: 'Cancelar',
       })
 

@@ -67,7 +67,7 @@ const Edit = ({ size, onChangeView, onSubmit, errors }) => {
     const confirmed = await confirmAction({
       title: 'Editar Talla',
       html: 'Se guardará la nueva información de la talla en el sistema.',
-      confirmText: 'Si, actualizar',
+      confirmText: 'Sí, actualizar',
     })
     if (!confirmed) return
     try {

@@ -101,7 +101,7 @@ const Edit = ({ submodule, onChangeView, onSubmit, errors, moduleId, roles }) =>
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, actualizar',
+      confirmButtonText: 'Sí, actualizar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {

@@ -45,6 +45,16 @@ const hasDynamicTable = (structure) => (structure?.body?.length ?? 0) > 0
 const hasStaticTable = (structure) =>
   (structure?.body?.length ?? 0) > 0 || Object.keys(structure?.header || {}).length > 0
 
+const closeNestedAccordions = (event) => {
+  if (!event.isTrusted) return
+  const button = event.currentTarget.querySelector('.accordion-button')
+  const item = event.currentTarget.closest('.accordion-item')
+  if (!button || !item || button.classList.contains('collapsed')) return
+  item
+    .querySelectorAll('.accordion-collapse .accordion-button:not(.collapsed)')
+    .forEach((open) => open.click())
+}
+
 const SheetAccordionHeader = ({ empty, noArrow, children }) =>
   empty ? (
     <div className="accordion-header font-inter">
@@ -57,7 +67,9 @@ const SheetAccordionHeader = ({ empty, noArrow, children }) =>
       </button>
     </div>
   ) : (
-    <CAccordionHeader className="font-inter">{children}</CAccordionHeader>
+    <CAccordionHeader className="font-inter" onClick={closeNestedAccordions}>
+      {children}
+    </CAccordionHeader>
   )
 
 export const TechnicalSheetDetail = ({
@@ -242,7 +254,7 @@ export const TechnicalSheetDetail = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, continuar',
+      confirmButtonText: 'Sí, continuar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -296,7 +308,7 @@ export const TechnicalSheetDetail = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, continuar',
+      confirmButtonText: 'Sí, continuar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -351,7 +363,7 @@ export const TechnicalSheetDetail = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, continuar',
+      confirmButtonText: 'Sí, continuar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {

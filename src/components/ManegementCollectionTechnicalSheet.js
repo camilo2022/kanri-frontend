@@ -80,7 +80,7 @@ const ManagementCollectionTechnicalSheet = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, actualizar',
+      confirmButtonText: 'Sí, actualizar',
       cancelButtonText: 'Cancelar',
     })
 

@@ -606,7 +606,8 @@ export const getSelectStylesInsert = ({ isInvalid = false, isValid = false } = {
         : isValid
           ? '0 0 0 0.2rem rgba(25, 135, 84, 0.25)'
           : 'var(--kanri-gray-50)'
-      : 'none',
+      : 'transparent',
+    ...(state.isDisabled && { backgroundColor: 'transparent', opacity: 1 }),
   }),
 
   menuPortal: (base) => ({

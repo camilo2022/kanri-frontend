@@ -384,7 +384,7 @@ export const CollectionManagement = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, guardar',
+      confirmButtonText: 'Sí, guardar',
       cancelButtonText: 'Cancelar',
     })
 
@@ -566,7 +566,7 @@ export const CollectionManagement = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, cambiar',
+      confirmButtonText: 'Sí, cambiar',
       cancelButtonText: 'Cancelar',
     })
     if (!result.isConfirmed) {

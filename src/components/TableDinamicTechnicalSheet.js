@@ -141,7 +141,7 @@ const TableDinamicTechnicalSheet = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
+      confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
     })
 
@@ -229,7 +229,7 @@ const TableDinamicTechnicalSheet = ({
           )}
         </div>
       )}
-      <div className="table-responsive">
+      <div className="table-responsive sheet-table">
         {structure?.body?.length > 0 ? (
           <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
             <thead>

@@ -266,7 +266,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, crear',
+      confirmButtonText: 'Sí, crear',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {

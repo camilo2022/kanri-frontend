@@ -69,7 +69,7 @@ const Edit = ({ bloodType, onChangeView, onSubmit, errors }) => {
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
       cancelButtonText: 'Cancelar',
-      confirmButtonText: 'Si, actualizar',
+      confirmButtonText: 'Sí, actualizar',
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {

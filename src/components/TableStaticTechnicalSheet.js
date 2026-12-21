@@ -54,7 +54,7 @@ const TableStaticTechnicalSheet = ({
   return (
     <div className="bg-white border rounded-3 overflow-hidden border-kanri font-inter w-100">
       {(structure?.body?.length ?? 0) > 0 || Object.keys(structure?.header || {}).length > 0 ? (
-        <div className="table-responsive">
+        <div className="table-responsive sheet-table">
           <table className="w-100" style={{ minWidth: 'max-content', borderCollapse: 'collapse' }}>
             <thead>
               <tr>

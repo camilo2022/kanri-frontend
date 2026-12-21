@@ -435,7 +435,7 @@ const ManagementCollectionTechnicalSheetRow = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, eliminar',
+      confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
     })
 
@@ -510,7 +510,7 @@ const ManagementCollectionTechnicalSheetRow = ({
         <td rowSpan={2} className={getCellClass('code')}>
           <div className="d-flex align-items-center gap-2">
             <div
-              className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100 h-100"
+              className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isReferenceLocked ? 'cursor-locked' : 'cursor-pointer'} me-auto w-100 h-100`}
               onClick={() => {
                 if (isReferenceLocked) return
                 setEditingField('code')
@@ -574,7 +574,7 @@ const ManagementCollectionTechnicalSheetRow = ({
               />
             ) : (
               <div
-                className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer me-auto w-100"
+                className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isReferenceLocked ? 'cursor-locked' : 'cursor-pointer'} me-auto w-100`}
                 onClick={() => {
                   if (isReferenceLocked) return
                   setReferenceDraft(sheet?.product?.code || '')
@@ -649,7 +649,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                 />
               ) : (
                 <div
-                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                  className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isLocked ? 'cursor-locked' : 'cursor-pointer'} w-100`}
                   onClick={() => {
                     if (isLocked) return
                     setEditingField('garment_type')
@@ -728,7 +728,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                 />
               ) : (
                 <div
-                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                  className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isLocked ? 'cursor-locked' : 'cursor-pointer'} w-100`}
                   onClick={() => {
                     if (isLocked) return
                     setEditingField('wash_tone')
@@ -807,7 +807,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                 />
               ) : (
                 <div
-                  className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                  className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isLocked ? 'cursor-locked' : 'cursor-pointer'} w-100`}
                   onClick={() => {
                     if (isLocked) return
                     setEditingField('boot_type')
@@ -880,7 +880,7 @@ const ManagementCollectionTechnicalSheetRow = ({
               />
             ) : (
               <div
-                className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100 me-auto table-cell-clamp-3"
+                className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isLocked ? 'cursor-locked' : 'cursor-pointer'} w-100 me-auto table-cell-clamp-3`}
                 data-editing-field={`observation-${sheetId}`}
                 onClick={() => {
                   if (isLocked) return
@@ -1088,7 +1088,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                       />
                     ) : (
                       <div
-                        className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                        className={`table-input border-0 shadow-none px-2 py-2 font-inter ${isLocked ? 'cursor-locked' : 'cursor-pointer'} w-100`}
                         onClick={() => {
                           if (isLocked) return
                           setEditingField(`supply.${supplyType.id}`)
@@ -1197,7 +1197,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                       />
                     ) : (
                       <div
-                        className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                        className={`table-input border-0 shadow-none px-2 py-2 font-inter ${
+                          isLocked ||
+                          sheet?.technical_sheet_details?.[process.id]?.status === 'Aprobado'
+                            ? 'cursor-locked'
+                            : 'cursor-pointer'
+                        } w-100`}
                         onClick={() => {
                           if (
                             isLocked ||
@@ -1389,7 +1394,12 @@ const ManagementCollectionTechnicalSheetRow = ({
                       />
                     ) : (
                       <div
-                        className="table-input border-0 shadow-none px-2 py-2 font-inter cursor-pointer w-100"
+                        className={`table-input border-0 shadow-none px-2 py-2 font-inter ${
+                          isProcessLocked ||
+                          sheet?.technical_sheet_details?.[process.id]?.status === 'Aprobado'
+                            ? 'cursor-locked'
+                            : 'cursor-pointer'
+                        } w-100`}
                         onClick={() => {
                           if (
                             isProcessLocked ||

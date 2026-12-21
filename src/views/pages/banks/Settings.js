@@ -68,7 +68,7 @@ const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) 
     const confirmed = await confirmAction({
       title: 'Configurar Banco',
       html: `Se guardarán los tipos de cuenta que maneja <strong>${bank?.name}</strong> y la regla de cada uno. Los tipos que no estén en la tabla no los maneja el banco.`,
-      confirmText: 'Si, guardar',
+      confirmText: 'Sí, guardar',
     })
     if (!confirmed) return
     try {

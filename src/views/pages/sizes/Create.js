@@ -48,7 +48,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     const confirmed = await confirmAction({
       title: 'Crear Talla',
       html: 'Se guardará la información de la talla en el sistema.',
-      confirmText: 'Si, crear',
+      confirmText: 'Sí, crear',
     })
     if (!confirmed) return
     try {

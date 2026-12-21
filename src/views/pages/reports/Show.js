@@ -1288,7 +1288,7 @@ const Show = ({
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, cambiar',
+      confirmButtonText: 'Sí, cambiar',
       cancelButtonText: 'Cancelar',
     })
     if (!result.isConfirmed) {

@@ -119,7 +119,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Si, editar',
+      confirmButtonText: 'Sí, editar',
       cancelButtonText: 'Cancelar',
     }).then(async (result) => {
       if (result.isConfirmed) {

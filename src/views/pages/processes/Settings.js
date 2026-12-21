@@ -92,7 +92,7 @@ const Settings = ({ fetchCatalog, process, onChangeView, errors, setting, models
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Si, guardar',
+        confirmButtonText: 'Sí, guardar',
         cancelButtonText: 'Cancelar',
       })
 
