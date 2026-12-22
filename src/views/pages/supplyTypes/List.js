@@ -198,7 +198,7 @@ export const List = ({
 
   const importIssues = (error) => {
     const form = supplyTypeSeleted?.settings?.form ?? []
-    const labels = { name: 'Nombre', description: 'Descripción', file: 'Archivo' }
+    const labels = { name: 'Nombre', description: 'Descripción', supplies: 'Insumos' }
     const rows = []
     Object.entries(error?.errors ?? {}).forEach(([key, messages]) => {
       const match = key.match(/^supplies\.(\d+)\.(.+)$/)
@@ -243,15 +243,17 @@ export const List = ({
       Toast.fire({ icon: 'success', title: 'Archivo descargado con éxito' })
     } catch (error) {
       Swal.close()
-      if (error?.offline) return
       Toast.fire({
         icon: 'error',
-        title: error?.message ?? 'No se pudo descargar el archivo',
+        title: 'No se pudo generar el archivo. Inténtalo de nuevo.',
       })
     } finally {
       setDownloadingId(null)
     }
   }
+
+  const onlyFileError =
+    Object.keys(importError?.errors ?? {}).length === 1 && Boolean(importError?.errors?.file)
 
   const closeUpload = () => {
     setModalUpload(false)
@@ -661,15 +663,19 @@ export const List = ({
             </div>
             {importError && (
               <div className="mt-3 border border-danger rounded-3 p-3">
-                <div className="font-inter fw-semibold text-danger mb-2">
-                  {importError.message ?? 'La importación no se pudo realizar.'}
-                </div>
+                {!onlyFileError && (
+                  <div className="font-inter fw-semibold text-danger mb-2">
+                    {importError.message ?? 'La importación no se pudo realizar.'}
+                  </div>
+                )}
                 {importIssues(importError).map((issue, index) => (
                   <div key={index} className="font-inter fs-sm mb-2">
-                    <div className="fw-semibold">
-                      {issue.row ? `Fila ${issue.row} · ` : ''}
-                      {issue.field}
-                    </div>
+                    {!onlyFileError && (
+                      <div className="fw-semibold">
+                        {issue.row ? `Fila ${issue.row} · ` : ''}
+                        {issue.field}
+                      </div>
+                    )}
                     {issue.messages.map((message, position) => (
                       <div key={position} className="text-danger">
                         {message}

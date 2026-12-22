@@ -142,7 +142,7 @@ const excel = async (supply_type_id) => {
 const upload = async (file, supply_type_id) => {
   try {
     const formData = new FormData()
-    formData.append('file', file)
+    if (file) formData.append('file', file)
 
     const response = await api.post(
       `/typification/supply_types/supplies/import/${supply_type_id}`,
