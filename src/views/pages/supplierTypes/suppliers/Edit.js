@@ -44,6 +44,7 @@ import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagem
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
+import { withCurrentOption } from '@/utils/currentOption'
 import { customFilterOption } from '@/utils/filterOption'
 import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
@@ -434,23 +435,32 @@ const Edit = ({
     )
   }
 
-  const personTypeOptions = (Array.isArray(person_types) ? person_types : []).map(
-    (person_type) => ({
+  const storedPerson = supplier?.person?.[0]
+
+  const personTypeOptions = withCurrentOption(
+    (Array.isArray(person_types) ? person_types : []).map((person_type) => ({
       label: person_type.name,
       value: person_type.id,
-    }),
+    })),
+    storedPerson?.document_type?.person_type?.[0],
   )
 
-  const documentTypeOptions = (Array.isArray(document_types) ? document_types : [])
-    .filter((document_type) =>
-      (document_type.settings?.validations ?? []).some(
-        (validation) => !validation.deleted_at && validation.regex,
-      ),
-    )
-    .map((document_type) => ({
-      label: document_type.name,
-      value: document_type.id,
-    }))
+  const documentTypeOptions = withCurrentOption(
+    (Array.isArray(document_types) ? document_types : [])
+      .filter((document_type) =>
+        (document_type.settings?.validations ?? []).some(
+          (validation) => !validation.deleted_at && validation.regex,
+        ),
+      )
+      .map((document_type) => ({
+        label: document_type.name,
+        value: document_type.id,
+      })),
+    String(formData.person?.person_type_id) ===
+      String(storedPerson?.document_type?.person_type?.[0]?.id)
+      ? storedPerson?.document_type
+      : null,
+  )
 
   const countryOptions = (Array.isArray(countries) ? countries : []).map((country) => ({
     label: country.label,
@@ -467,15 +477,22 @@ const Edit = ({
     value: city.value,
   }))
 
-  const bloodTypeOptions = (Array.isArray(blood_types) ? blood_types : []).map((blood_type) => ({
-    label: blood_type.name,
-    value: blood_type.id,
-  }))
+  const bloodTypeOptions = withCurrentOption(
+    (Array.isArray(blood_types) ? blood_types : []).map((blood_type) => ({
+      label: blood_type.name,
+      value: blood_type.id,
+    })),
+    storedPerson?.blood_type,
+  )
 
-  const genderOptions = (Array.isArray(genders) ? genders : []).map((gender) => ({
-    label: gender.description,
-    value: gender.id,
-  }))
+  const genderOptions = withCurrentOption(
+    (Array.isArray(genders) ? genders : []).map((gender) => ({
+      label: gender.description,
+      value: gender.id,
+    })),
+    storedPerson?.gender,
+    'description',
+  )
 
   const bankOptions = (Array.isArray(banks) ? banks : []).map((bank) => ({
     label: bank.name,

@@ -38,6 +38,7 @@ import { useSelector } from 'react-redux'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
 import { notifyHiddenError } from '@/utils/notifyHiddenError'
+import { withCurrentOption } from '@/utils/currentOption'
 
 dayjs.extend(utc)
 
@@ -278,6 +279,35 @@ const Edit = ({
   }
 
   const workstationErrors = [...(errorsOf('workstation_id') ?? [])]
+
+  const positionOptions = withCurrentOption(
+    (Array.isArray(positions) ? positions : []).map((position) => ({
+      value: position.id,
+      label: `${position?.name} `,
+    })),
+    String(formData.area_id) === String(employee?.position?.area?.[0]?.id)
+      ? employee?.position
+      : null,
+  )
+
+  const workstationGroups = (() => {
+    const groups = workstationOptions(processes)
+    const stored = employee?.workstation
+    const listed = groups.some((group) =>
+      group.options.some((option) => option.value === stored?.id),
+    )
+
+    return stored?.id && !listed
+      ? [
+          ...groups,
+          {
+            label: stored.name,
+            level: 'process',
+            options: [{ value: stored.id, label: stored.name }],
+          },
+        ]
+      : groups
+  })()
 
   const isDataReady =
     employee &&
@@ -570,12 +600,7 @@ const Edit = ({
               name="position_id"
               value={
                 Array.isArray(positions)
-                  ? (positions
-                      ?.map((position) => ({
-                        value: position.id,
-                        label: `${position?.name} `,
-                      }))
-                      .find((opt) => opt.value === formData.position_id) ?? null)
+                  ? (positionOptions.find((opt) => opt.value === formData.position_id) ?? null)
                   : null
               }
               onChange={(selected) =>
@@ -586,14 +611,7 @@ const Edit = ({
                   },
                 })
               }
-              options={
-                Array.isArray(positions)
-                  ? positions.map((position) => ({
-                      value: position.id,
-                      label: `${position?.name} `,
-                    }))
-                  : []
-              }
+              options={Array.isArray(positions) ? positionOptions : []}
               isDisabled={!Array.isArray(positions) || formData.area_id === ''}
               isSearchable
               filterOption={customFilterOption}
@@ -647,7 +665,7 @@ const Edit = ({
               classNamePrefix="react-select"
               name="workstation_id"
               value={
-                workstationOptions(processes)
+                workstationGroups
                   .flatMap((group) => group.options)
                   .find((opt) => opt.value === Number(formData.workstation_id)) ?? null
               }
@@ -659,7 +677,7 @@ const Edit = ({
                   },
                 })
               }
-              options={workstationOptions(processes)}
+              options={workstationGroups}
               formatGroupLabel={formatWorkstationGroup}
               formatOptionLabel={formatWorkstationOption}
               isClearable

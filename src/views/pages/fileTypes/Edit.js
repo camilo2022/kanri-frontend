@@ -130,7 +130,6 @@ const Edit = ({ file_type, onChangeView, onSubmit, errors }) => {
         <CCol md={6}>
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
-            <span className="required-mark">*</span>
           </CFormLabel>
           <CFormInput
             id="field-name"
@@ -138,8 +137,7 @@ const Edit = ({ file_type, onChangeView, onSubmit, errors }) => {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            invalid={!!errorsOf('name')}
-            valid={!errorsOf('name') && formData.name !== '' && showValid('name')}
+            disabled
             className="font-montserrat custom-input"
           />
           <CFormFeedback invalid>

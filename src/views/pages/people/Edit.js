@@ -38,6 +38,7 @@ import { getPhonePrefixStyles, getSelectStyles } from '@/components/StyleManagem
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
 import LoadingImage from '@/components/LoadingImage'
+import { withCurrentOption } from '@/utils/currentOption'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
 import { notifyHiddenError } from '@/utils/notifyHiddenError'
@@ -378,21 +379,29 @@ const Edit = ({
     )
   }
 
-  const personTypeOptions = personTypes.map((person_type) => ({
-    label: person_type.name,
-    value: person_type.id,
-  }))
+  const personTypeOptions = withCurrentOption(
+    personTypes.map((person_type) => ({
+      label: person_type.name,
+      value: person_type.id,
+    })),
+    person.document_type?.person_type?.[0],
+  )
 
-  const documentTypeOptions = (documentTypes ?? [])
-    .filter((document_type) =>
-      (document_type.settings?.validations ?? []).some(
-        (validation) => !validation.deleted_at && validation.regex,
-      ),
-    )
-    .map((document_type) => ({
-      label: document_type.name,
-      value: document_type.id,
-    }))
+  const documentTypeOptions = withCurrentOption(
+    (documentTypes ?? [])
+      .filter((document_type) =>
+        (document_type.settings?.validations ?? []).some(
+          (validation) => !validation.deleted_at && validation.regex,
+        ),
+      )
+      .map((document_type) => ({
+        label: document_type.name,
+        value: document_type.id,
+      })),
+    String(formData.person_type_id) === String(person.document_type?.person_type?.[0]?.id)
+      ? person.document_type
+      : null,
+  )
 
   const countryOptions = (countries ?? []).map((country) => ({
     label: country.label,
@@ -406,15 +415,22 @@ const Edit = ({
 
   const cityOptions = (cities ?? []).map((city) => ({ label: city.label, value: city.value }))
 
-  const bloodTypeOptions = bloodTypes.map((blood_type) => ({
-    label: blood_type.name,
-    value: blood_type.id,
-  }))
+  const bloodTypeOptions = withCurrentOption(
+    bloodTypes.map((blood_type) => ({
+      label: blood_type.name,
+      value: blood_type.id,
+    })),
+    person.blood_type,
+  )
 
-  const genderOptions = genders.map((gender) => ({
-    label: gender.description,
-    value: gender.id,
-  }))
+  const genderOptions = withCurrentOption(
+    genders.map((gender) => ({
+      label: gender.description,
+      value: gender.id,
+    })),
+    person.gender,
+    'description',
+  )
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
