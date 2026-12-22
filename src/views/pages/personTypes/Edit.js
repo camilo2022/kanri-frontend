@@ -78,7 +78,7 @@ const Edit = ({ person_type, onChangeView, onSubmit, errors }) => {
             icon: 'success',
             title: response.message,
           })
-          onChangeView({ name: 'list', title: 'Listar Tipos de Personas' })
+          onChangeView({ name: 'list', title: 'Listar Tipos de Persona' })
         } catch (error) {
           if (error?.offline) return
           if (error.errors?.fields) {

@@ -12,7 +12,7 @@ import AuditTimeline from '@/components/AuditTimeline'
 
 const DocumentTypes = ({ person_type_id }) => {
   const dispatch = useDispatch()
-  const [view, setView] = useState({ name: 'list', title: 'Listar Tipos de Documentos' })
+  const [view, setView] = useState({ name: 'list', title: 'Listar Tipos de Documento' })
   const [data, setData] = useState({})
   const [documentType, setDocumentType] = useState({})
   const [personType, SetPersonType] = useState(null)
@@ -29,7 +29,7 @@ const DocumentTypes = ({ person_type_id }) => {
     setLoading(true)
     setDocumentType('')
     if (view.name === 'list') {
-      dispatch({ type: 'set', action: 'Listar Tipos de Documentos' })
+      dispatch({ type: 'set', action: 'Listar Tipos de Documento' })
     }
     if (view.name === 'settings' && view.document_type?.id) {
       findDocumentType(view.document_type.id)
@@ -164,7 +164,7 @@ const DocumentTypes = ({ person_type_id }) => {
             loading={loading}
             errors={errors}
             fetchTimeline={fetchTimeline}
-            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Documentos' })}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipos de Documento' })}
           />
         )
       case 'create':

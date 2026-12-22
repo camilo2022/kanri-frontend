@@ -218,14 +218,14 @@ export const List = ({
             </AppTooltip>
           </ActionSlot>
           <ActionSlot show={!person_type.deleted_at}>
-            <AppTooltip content="Gestionar Tipos de Documentos" placement="top">
+            <AppTooltip content="Gestionar Tipos de Documento" placement="top">
               <button
                 className="action-btn permisos-btn"
                 disabled={!hasPermission(user_active, 'person_types.document_types.all')}
                 onClick={() =>
                   onChangeView({
                     name: 'show',
-                    title: 'Tipos de Documentos',
+                    title: 'Tipos de Documento',
                     person_type: person_type,
                   })
                 }

@@ -116,7 +116,7 @@ const routes = [
   { path: '/pension_funds', name: 'Fondos de Pensión', element: PensionFunds },
   { path: '/people', name: 'Personas', element: People },
   { path: '/permissions', name: 'Permisos', element: Permissions },
-  { path: '/person_types', name: 'Tipos de Personas', element: PersonTypes },
+  { path: '/person_types', name: 'Tipos de Persona', element: PersonTypes },
   { path: '/countries', name: 'Países', element: Countries },
   { path: '/notification_types', name: 'Eventos', element: NotificationTypes },
   { path: '/pieces', name: 'Piezas', element: Pieces },

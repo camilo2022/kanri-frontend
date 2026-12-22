@@ -65,7 +65,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             name: '',
             description: '',
           })
-          onChangeView({ name: 'list', title: 'Listar Tipos de Personas' })
+          onChangeView({ name: 'list', title: 'Listar Tipos de Persona' })
         } catch (error) {
           if (error?.offline) return
           setSentData(formData)
@@ -166,7 +166,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
             onClick={() =>
               confirmLeave(hasChanges, () =>
-                onChangeView({ name: 'list', title: 'Listar Tipos de Personas' }),
+                onChangeView({ name: 'list', title: 'Listar Tipos de Persona' }),
               )
             }
           >

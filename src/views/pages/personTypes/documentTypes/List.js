@@ -214,21 +214,23 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Configuraciones" placement="top">
-            <button
-              className="action-btn show-btn"
-              disabled={!hasPermission(user_active, 'person_types.document_types.settings')}
-              onClick={() =>
-                onChangeView({
-                  name: 'settings',
-                  title: 'Configurar Tipo de Documento',
-                  document_type: document_type,
-                })
-              }
-            >
-              <FolderCog size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!document_type.deleted_at}>
+            <AppTooltip content="Configuraciones" placement="top">
+              <button
+                className="action-btn show-btn"
+                disabled={!hasPermission(user_active, 'person_types.document_types.settings')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'settings',
+                    title: 'Configurar Tipo de Documento',
+                    document_type: document_type,
+                  })
+                }
+              >
+                <FolderCog size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={document_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
