@@ -14185,3 +14185,20 @@ button.notif-var-card-head {
 [data-coreui-theme='dark'] .custom-input.text-primary {
   color: var(--kanri-blue-dark) !important;
 }
+
+[data-coreui-theme='dark'] .btn-item-settings {
+  color: #c4b5fd !important;
+  border-color: #c4b5fd !important;
+}
+
+[data-coreui-theme='dark'] .btn-item-settings:hover:not(:disabled) {
+  color: #1e1b4b !important;
+  background-color: #c4b5fd !important;
+  border-color: #c4b5fd !important;
+}
+
+[data-coreui-theme='dark'] .btn-primary-dark.list-header-action:hover:not(:disabled) {
+  color: #1e1b4b;
+  background-color: var(--kanri-navy-text);
+  border-color: var(--kanri-navy-text);
+}

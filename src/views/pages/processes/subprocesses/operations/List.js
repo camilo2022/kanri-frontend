@@ -262,23 +262,25 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Configuraciones" placement="top">
-            <button
-              className="action-btn show-btn"
-              disabled={
-                !hasPermission(user_active, 'workflow.processes.subprocesses.operations.settings')
-              }
-              onClick={() =>
-                onChangeView({
-                  name: 'settings',
-                  title: 'Configurar Operación',
-                  operation: operation,
-                })
-              }
-            >
-              <FolderCog size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!operation.deleted_at}>
+            <AppTooltip content="Configuraciones" placement="top">
+              <button
+                className="action-btn show-btn"
+                disabled={
+                  !hasPermission(user_active, 'workflow.processes.subprocesses.operations.settings')
+                }
+                onClick={() =>
+                  onChangeView({
+                    name: 'settings',
+                    title: 'Configurar Operación',
+                    operation: operation,
+                  })
+                }
+              >
+                <FolderCog size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={!operation.deleted_at}>
             <AppTooltip content="Generar QR" placement="top">
               <button className="action-btn qr-btn" onClick={() => handleGenerateQr(operation.id)}>
