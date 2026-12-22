@@ -137,6 +137,7 @@ export const stopsOf = (detail, now = new Date()) => {
         stop_id: stop.model_id,
         name: settings.name ?? 'PARADA',
         type: settings.type ?? 'unprogrammed',
+        people: Number(settings.people) || null,
         start: stamp(clippedFrom),
         end: open && !detail.end ? null : stamp(clippedTo),
         minutes: round((clippedTo - clippedFrom) / 60000),
@@ -189,6 +190,30 @@ const deadMinutes = (stops) => {
   return dead
 }
 
+export const deadPersonMinutes = (stops, people, from = -Infinity, to = Infinity) => {
+  const ranges = stops
+    .map((stop) => ({
+      from: Math.max(stop.from, from),
+      to: Math.min(stop.to, to),
+      people: stop.people,
+    }))
+    .filter((range) => range.to > range.from)
+  const points = [...new Set(ranges.flatMap((range) => [range.from, range.to]))].sort(
+    (a, b) => a - b,
+  )
+  return points.slice(0, -1).reduce((dead, point, index) => {
+    const active = ranges.filter((range) => range.from <= point && range.to >= points[index + 1])
+    if (!active.length) return dead
+    const stopped = active.some((range) => !range.people)
+      ? people
+      : Math.min(
+          people,
+          active.reduce((total, range) => total + range.people, 0),
+        )
+    return dead + ((points[index + 1] - point) / 60000) * stopped
+  }, 0)
+}
+
 export const detailMetrics = (detail, { now = new Date(), shift = null } = {}) => {
   const start = toDate(detail.start)
   let stops = stopsOf(detail, now)
@@ -210,7 +235,7 @@ export const detailMetrics = (detail, { now = new Date(), shift = null } = {}) =
   const people = Math.max(1, (detail.employees ?? []).length)
   const duration = Math.max(0, (end - start) / 60000)
   const dead = deadMinutes(stops)
-  const worked = (duration - dead) * people
+  const worked = duration * people - deadPersonMinutes(stops, people)
   const factor = factorOf(detail)
   const units = unitsOf(detail)
   const capacity = standardCapacity(detail, people)

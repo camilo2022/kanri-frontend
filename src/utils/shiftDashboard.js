@@ -10,13 +10,23 @@
  *   suman entre sí. En un proceso por lote en secuencia (cadena) solo cuenta lo entregado (ingresos creados y lo digitado), como el
  *   listado de turnos: lo que no ha llegado al final de la cadena no suma, aunque se haya trabajado.
  * - Cumplimiento = producido ÷ unidades del lote.
- * - Eficiencia = minutos estándar ganados ÷ minutos trabajados (personas × minutos, sin paradas) × 100.
+ * - Eficiencia = minutos estándar ganados ÷ minutos trabajados (personas × minutos, sin paradas) × 100. En un registro
+ *   por unidades con regla es lo producido ÷ la meta entera de cada hora (así la calcula el Siver): en cada segmento
+ *   `earned` son las unidades y `worked` la meta, y todo total suma esas dos.
  * - Meta de la hora = meta por hora del turno × la parte de la hora dentro del turno, sin el descanso; su cumplimiento es
  *   lo producido en la hora ÷ esa meta. Es otra medida: la eficiencia va contra la regla, no contra la meta.
+ * - Turno sin meta por hora y registros por unidades (módulos): la meta sale de la regla, por registro y por hora =
+ *   minutos-persona trabajados en la hora ÷ minutos de la regla por prenda (toda parada y el descanso la bajan, como en
+ *   el Siver), redondeada a prendas enteras en cada registro y hora; los totales suman esas metas enteras, como el Siver
+ *   (Módulo 1 del 2026-08-31: 677, no 681). La de la hora es la suma de sus registros. Su cumplimiento es el mismo número de la eficiencia; por eso
+ *   el tablero muestra la meta en prendas y el porcentaje solo en la eficiencia.
+ * - Una parada puede ser de parte de las personas (settings.people; sin él, de todo el registro): descuenta solo sus
+ *   minutos-persona. «Tiempo trabajado» es entonces el equivalente por persona.
  */
 
 import {
   byLots as isByLots,
+  deadPersonMinutes,
   factorOf,
   ingressUnits,
   lotUnits,
@@ -67,6 +77,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
       to: Math.min((toDate(stop.settings?.end) ?? now).getTime(), now.getTime()),
       name: stop.settings?.name ?? 'PARADA',
       programmed: stop.settings?.type === 'programmed',
+      people: Number(stop.settings?.people) || null,
       open: !stop.settings?.end || toDate(stop.settings.end) > now,
     }))
     .filter((stop) => stop.from)
@@ -97,11 +108,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
     Math.max(
       0,
       overlap(start, end, from, to) -
-        stops.reduce(
-          (total, stop) =>
-            total + overlap(Math.max(stop.from, start), Math.min(stop.to, end), from, to),
-          0,
-        ),
+        deadPersonMinutes(stops, people, Math.max(from, start), Math.min(to, end)) / people,
     )
 
   const byLots = isByLots(detail)
@@ -139,14 +146,18 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
       if (clock <= 0 && !touches && !hourStops.length) return null
       const share = clockTotal > 0 ? clock / clockTotal : 0
       const units = unitsAt.length ? touches : produced * share
+      const from = Math.max(start, hour.from)
+      const to = Math.min(end, hour.to)
+      const goal = !byLots && unitStandard > 0 ? Math.round((clock * people) / unitStandard) : null
       return {
         hour: index,
-        from: Math.max(start, hour.from),
-        to: Math.min(end, hour.to),
+        from,
+        to,
+        goal,
         clock,
-        worked: clock * people,
+        worked: goal === null ? clock * people : goal,
         units,
-        earned: unitsAt.length ? units * unitStandard : standard * share,
+        earned: goal !== null ? units : unitsAt.length ? units * unitStandard : standard * share,
         stops: hourStops,
         stopMinutes: hourStops.reduce((total, stop) => total + stop.minutes, 0),
       }
@@ -170,7 +181,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
     sequence,
     produced,
     clock: clockTotal,
-    worked: clockTotal * people,
+    worked: segments.reduce((total, segment) => total + segment.worked, 0),
     earned: segments.reduce((total, segment) => total + segment.earned, 0),
     segments,
     stops,
@@ -214,6 +225,26 @@ const summarize = (records, anyWorkstation) => {
     minutes: records.reduce((total, item) => total + item.clock, 0),
     efficiency: ratio(earned, worked),
     inProgress: records.some((item) => item.inProgress),
+  }
+}
+
+// Meta por la regla de un grupo de registros (un puesto o el turno): suma de las metas de sus horas contra lo producido
+const goalTotal = (records) => {
+  const segments = records.flatMap((item) => item.segments)
+  const ruled = segments.filter((segment) => segment.goal)
+  const goal = ruled.reduce((total, segment) => total + segment.goal, 0)
+  const goalUnits = ruled.reduce((total, segment) => total + segment.units, 0)
+  return {
+    people: unique(records.flatMap((item) => item.employees)).length,
+    stopMinutes: segments.reduce((total, segment) => total + segment.stopMinutes, 0),
+    units: segments.reduce((total, segment) => total + segment.units, 0),
+    goal: goal > 0 ? goal : null,
+    goalUnits,
+    goalCompliance: goal > 0 ? ratio(goalUnits, goal) : null,
+    efficiency: ratio(
+      records.reduce((total, item) => total + item.earned, 0),
+      records.reduce((total, item) => total + item.worked, 0),
+    ),
   }
 }
 
@@ -283,6 +314,7 @@ export const buildDashboard = (shift, process, now = new Date()) => {
             parts: item.segments.length,
             tone: splitTone[item.id] ?? null,
             compliance: ratio(segment.units, item.lot),
+            goalCompliance: segment.goal ? ratio(segment.units, segment.goal) : null,
             efficiency:
               item.byLots && item.inProgress ? null : ratio(segment.earned, segment.worked),
           })),
@@ -291,12 +323,22 @@ export const buildDashboard = (shift, process, now = new Date()) => {
     const earned = rows.reduce((total, row) => total + row.earned, 0)
     const worked = rows.reduce((total, row) => total + row.worked, 0)
     const units = rows.reduce((total, row) => total + row.units, 0)
+    const ruled = hourGoal ? [] : rows.filter((row) => row.goal)
+    const ruleGoal = ruled.reduce((total, row) => total + row.goal, 0)
     return {
       ...hour,
       rows,
       rest: hourRest,
-      goal: hourGoal,
-      goalCompliance: hourGoal ? ratio(units, hourGoal) : null,
+      goal: hourGoal ?? (ruleGoal > 0 ? ruleGoal : null),
+      goalUnits: hourGoal ? units : ruled.reduce((total, row) => total + row.units, 0),
+      goalCompliance: hourGoal
+        ? ratio(units, hourGoal)
+        : ruleGoal > 0
+          ? ratio(
+              ruled.reduce((total, row) => total + row.units, 0),
+              ruleGoal,
+            )
+          : null,
       units,
       people: unique(rows.flatMap((row) => row.record.employees)).length,
       stopMinutes: rows.reduce((total, row) => total + row.stopMinutes, 0),
@@ -334,6 +376,16 @@ export const buildDashboard = (shift, process, now = new Date()) => {
     .sort((a, b) => b.produced - a.produced)
 
   const total = summarize(records, anyWorkstation)
+
+  // Por puesto: la meta total de cada uno y la del turno
+  const stations = {}
+  records.forEach((item) => {
+    stations[item.workstationKey] ??= []
+    stations[item.workstationKey].push(item)
+  })
+  const workstations = Object.values(stations)
+    .map((items) => ({ workstation: items[0].workstation, ...goalTotal(items) }))
+    .sort((a, b) => a.workstation.localeCompare(b.workstation, 'es', { numeric: true }))
   const goal = goalHour
     ? {
         hour: goalHour,
@@ -357,6 +409,9 @@ export const buildDashboard = (shift, process, now = new Date()) => {
 
   return {
     hourly,
+    rowGoals: !goalHour && hourly.some((hour) => hour.goal),
+    workstations,
+    goalTotal: goalTotal(records),
     references,
     garments: byGarment,
     total,
@@ -367,14 +422,15 @@ export const buildDashboard = (shift, process, now = new Date()) => {
 
 /**
  * Pestañas del tablero: «General» con todos los registros iniciados y una por cada subproceso del proceso con los
- * registros del subproceso y de sus operaciones. `count` = cuántos registros tiene cada una.
+ * registros del subproceso y de sus operaciones. `count` = cuántas referencias distintas tiene cada una.
  */
 export const subprocessTabs = (shift, process) => {
   const details = (shift.productivity_details ?? []).filter((detail) => detail.settings?.scanned_at)
+  const references = (list) => unique(list.map((detail) => detail.production_order_id)).length
   const isType = (detail, type) => String(detail.model_type).endsWith(type)
   const subprocesses = Object.values(process?.subprocesses ?? {})
   return [
-    { key: 'general', name: 'GENERAL', details, count: details.length },
+    { key: 'general', name: 'GENERAL', details, count: references(details) },
     ...subprocesses.map((subprocess) => {
       const operations = Object.values(subprocess.operations ?? {}).map((operation) => operation.id)
       const own = details.filter(
@@ -386,7 +442,7 @@ export const subprocessTabs = (shift, process) => {
         key: `subprocess-${subprocess.id}`,
         name: subprocess.name,
         details: own,
-        count: own.length,
+        count: references(own),
       }
     }),
   ]

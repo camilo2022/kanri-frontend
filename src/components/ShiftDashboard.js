@@ -104,8 +104,8 @@ const Efficiency = ({ value, inProgress }) => {
   )
 }
 
-const HourGoal = ({ hour }) => {
-  if (!hour.goal) return <span className="text-kanri-muted">—</span>
+const HourGoal = ({ hour, units = false }) => {
+  if (!(hour.goal >= 0.5)) return <span className="text-kanri-muted">—</span>
   const tone = hour.goalCompliance >= 100 ? 'good' : hour.goalCompliance >= 85 ? 'near' : 'far'
   return (
     <div className="dash-hour-goal">
@@ -116,8 +116,9 @@ const HourGoal = ({ hour }) => {
         />
       </div>
       <span className="dash-hour-goal-value">
-        {formatNumber(Math.round(hour.units))} de {formatNumber(hour.goal)} ·{' '}
-        {percent(hour.goalCompliance)}
+        {formatNumber(Math.round(hour.goalUnits ?? hour.units))} de{' '}
+        {formatNumber(Math.round(hour.goal))}
+        {!units && ` · ${percent(hour.goalCompliance)}`}
       </span>
     </div>
   )
@@ -503,6 +504,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
   const goal =
     board.goal ?? (programsChain(process) ? null : programmedGoal(shift, new Date(moment)))
   const hourGoals = board.hourly.some((hour) => hour.goal)
+  const efficiencyLabel = board.rowGoals ? 'EFICIENCIA' : 'EFICIENCIA (CON RESPECTO A LA REGLA)'
 
   return (
     <div ref={wrapper} className={`dash ${tv ? 'dash-tv' : ''}`}>
@@ -576,8 +578,10 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'TIEMPO PARADAS',
                   'PRODUCIDO',
                   'CUMPLIMIENTO DEL LOTE',
-                  ...(hourGoals ? ['CUMPLIMIENTO DE LA META POR HORA'] : []),
-                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
+                  ...(hourGoals
+                    ? [board.rowGoals ? 'META POR HORA' : 'CUMPLIMIENTO DE LA META POR HORA']
+                    : []),
+                  efficiencyLabel,
                 ]}
               />
               <tbody>
@@ -598,7 +602,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                         {clock(hour.from)} – {clock(hour.to)}
                       </td>
                     )
-                    const goalCell = hourGoals && (
+                    const goalCell = hourGoals && !board.rowGoals && (
                       <td rowSpan={span} className="text-center align-middle">
                         <HourGoal hour={hour} />
                       </td>
@@ -614,6 +618,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                               {duration((rest.to - rest.from) / 60000)}
                             </td>
                             {index === 0 && goalCell}
+                            {board.rowGoals && <td />}
                             <td />
                           </tr>
                         ) : (
@@ -670,6 +675,11 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                             </td>
                             <td className="text-center">{percent(row.compliance)}</td>
                             {index === 0 && goalCell}
+                            {board.rowGoals && (
+                              <td className="text-center align-middle">
+                                <HourGoal hour={row} units />
+                              </td>
+                            )}
                             <td className="text-center">
                               <Efficiency
                                 value={row.efficiency}
@@ -692,12 +702,44 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                           {formatNumber(Math.round(hour.units))}
                         </td>
                         <td />
+                        {board.rowGoals && (
+                          <td className="text-center align-middle">
+                            <HourGoal hour={hour} units />
+                          </td>
+                        )}
                         <td className="text-center">
                           <Efficiency value={hour.efficiency} />
                         </td>
                       </tr>,
                     ]
                   })}
+                {board.rowGoals &&
+                  [
+                    ...board.workstations.map((row) => ({
+                      ...row,
+                      label: `TOTAL ${row.workstation}`,
+                    })),
+                    { ...board.goalTotal, label: 'TOTAL DEL TURNO' },
+                  ].map((row) => (
+                    <tr key={row.label} className="dash-row-subtotal">
+                      <td colSpan={4} style={thStyle} className="text-center align-middle">
+                        {row.label}
+                      </td>
+                      <td className="text-center fw-semibold">{row.people}</td>
+                      <td colSpan={2} />
+                      <td className="text-center text-nowrap">
+                        {row.stopMinutes > 0 ? duration(row.stopMinutes) : '—'}
+                      </td>
+                      <td className="text-center fw-bold">{formatNumber(Math.round(row.units))}</td>
+                      <td />
+                      <td className="text-center align-middle">
+                        <HourGoal hour={row} />
+                      </td>
+                      <td className="text-center">
+                        <Efficiency value={row.efficiency} />
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </Section>
@@ -716,7 +758,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'TIEMPO TRABAJADO',
                   'PRODUCIDO',
                   'CUMPLIMIENTO DEL LOTE',
-                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
+                  efficiencyLabel,
                 ]}
               />
               <tbody>
@@ -770,7 +812,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'PRODUCIDO',
                   'CUMPLIMIENTO DEL LOTE',
                   'TIEMPO TRABAJADO',
-                  'EFICIENCIA (CON RESPECTO A LA REGLA)',
+                  efficiencyLabel,
                 ]}
               />
               <tbody>
