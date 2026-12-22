@@ -396,8 +396,7 @@ export const List = ({
         </div>
         <div className="list-header-controls">
           <CButton
-            variant="outline"
-            className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"
+            className="font-poppins btn-item-settings d-flex align-items-center gap-2 list-header-action"
             onClick={() => onChangeView({ name: 'graph', title: 'Líneas de proceso' })}
           >
             <Route size={18} />

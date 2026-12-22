@@ -385,7 +385,10 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               }
             />
           </div>
-          <CFormFeedback invalid>
+          <CFormFeedback
+            invalid
+            className={errorsOf('settings.subprocesses') ? 'd-block' : 'd-none'}
+          >
             {errorsOf('settings.subprocesses')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />

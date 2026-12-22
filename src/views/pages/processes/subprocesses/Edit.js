@@ -433,7 +433,9 @@ const Edit = ({
               id="field-operations"
               name="operations"
               label={
-                <span className="font-montserrat">Selecciona si el subproceso tiene operaciones</span>
+                <span className="font-montserrat">
+                  Selecciona si el subproceso tiene operaciones
+                </span>
               }
               checked={formData.operations}
               onChange={(e) => {
@@ -446,7 +448,7 @@ const Edit = ({
               valid={formData.operations && showValid('operations')}
             />
           </div>
-          <CFormFeedback invalid>
+          <CFormFeedback invalid className={errorsOf('settings.operations') ? 'd-block' : 'd-none'}>
             {errorsOf('settings.operations')?.map((error, index) => (
               <div key={index} className="d-flex align-items-center gap-1">
                 <BadgeAlert size={13} />
