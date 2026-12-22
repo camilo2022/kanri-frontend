@@ -725,6 +725,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
                   components={input.cardinality === 'multiple' ? checkSelectComponents : undefined}
                   closeMenuOnSelect={input.cardinality !== 'multiple'}
                   hideSelectedOptions={false}
+                  isClearable={!input.rules?.includes('required')}
                   name={`${input.field}`}
                   value={
                     input.cardinality === 'multiple'

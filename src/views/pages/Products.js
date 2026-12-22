@@ -24,6 +24,7 @@ const Products = () => {
   const [trademarks, setTrademarks] = useState({})
   const [categories, setCategories] = useState({})
   const [subcategories, setSubcategories] = useState({})
+  const [productOptions, setProductOptions] = useState([])
   const [process, setProcess] = useState({})
   const [product, setProduct] = useState({})
   const [loading, setLoading] = useState(false)
@@ -37,6 +38,7 @@ const Products = () => {
     setTimeline({ audits: [], pagination: null })
     if (view.name === 'create' || view.name === 'edit') {
       setSubcategories(null)
+      setProductOptions([])
     }
     if (view.name === 'edit' && view.product?.id) {
       findProduct(view.product.id)
@@ -145,6 +147,7 @@ const Products = () => {
           ? response.data.categories.map((category) => ({
               label: category.name,
               value: category.id,
+              set: !!category.settings?.product_set,
             }))
           : [],
       )
@@ -172,6 +175,30 @@ const Products = () => {
       throw error
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchProductOptionsRequest = useRef(0)
+
+  const fetchProductOptions = async (search) => {
+    const request = ++fetchProductOptionsRequest.current
+    try {
+      const response = await ProductsService.all({ search, per_page: 20 })
+      if (request !== fetchProductOptionsRequest.current) return
+      setProductOptions(
+        response.data.products
+          .filter(
+            (product) =>
+              !product.subcategory?.category?.some((category) => category.settings?.product_set),
+          )
+          .map((product) => ({
+            label: `${product.code} · ${product.subcategory?.name ?? ''}`,
+            value: product.id,
+          })),
+      )
+    } catch (error) {
+      if (request !== fetchProductOptionsRequest.current) return
+      setProductOptions([])
     }
   }
 
@@ -272,6 +299,8 @@ const Products = () => {
             subcategories={subcategories}
             onChangeView={changeView}
             fetchSubcategories={fetchSubcategories}
+            productOptions={productOptions}
+            fetchProductOptions={fetchProductOptions}
             onSubmit={createProduct}
             errors={errors}
           />
@@ -286,6 +315,8 @@ const Products = () => {
             subcategories={subcategories}
             onChangeView={changeView}
             fetchSubcategories={fetchSubcategories}
+            productOptions={productOptions}
+            fetchProductOptions={fetchProductOptions}
             onSubmit={editProduct}
             errors={errors}
           />

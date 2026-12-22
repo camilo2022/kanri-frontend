@@ -1303,11 +1303,11 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
                       </div>
 
                       <h6 className="font-montserrat fw-bold text-secondary">
-                        Aún no hay columnas definidas
+                        Aún no hay campos definidos
                       </h6>
 
                       <p className="text-muted font-inter small mb-0">
-                        Utiliza el botón "Agregar Columna" para empezar a construir la estructura
+                        Utiliza el botón "Añadir Campo" para empezar a construir la estructura
                         dinámica.
                       </p>
                     </div>

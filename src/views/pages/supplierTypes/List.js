@@ -93,7 +93,7 @@ export const List = ({
           Estás a punto de desactivar el tipo de proveedor <strong>${supplier_type.name}</strong>.<br/>
           ${
             supplier_type.active_suppliers > 0
-              ? `<div class="mt-2">Se desactivarán también sus ${supplier_type.active_suppliers} ${plural(supplier_type.active_suppliers, 'proveedor activo', 'proveedores activos')}.</div>`
+              ? `<div class="mt-2">${supplier_type.active_suppliers === 1 ? 'Se desactivará también su proveedor activo.' : `Se desactivarán también sus ${supplier_type.active_suppliers} proveedores activos.`}</div>`
               : ''
           }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
@@ -141,7 +141,7 @@ export const List = ({
           Estás a punto de activar el tipo de proveedor <strong>${supplier_type.name}</strong>.<br/>
           ${
             supplier_type.restorable_suppliers > 0
-              ? `<div class="mt-2">Se activarán también sus ${supplier_type.restorable_suppliers} ${plural(supplier_type.restorable_suppliers, 'proveedor', 'proveedores')}.</div>`
+              ? `<div class="mt-2">${supplier_type.restorable_suppliers === 1 ? 'Se activará también su proveedor.' : `Se activarán también sus ${supplier_type.restorable_suppliers} proveedores.`}</div>`
               : ''
           }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>

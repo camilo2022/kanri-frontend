@@ -10,7 +10,16 @@ import {
   CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial } from 'lucide-react'
+import {
+  Save,
+  ArrowLeftCircle,
+  BadgeCheck,
+  BadgeAlert,
+  TextInitial,
+  Shirt,
+  CirclePlus,
+  CircleMinus,
+} from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -22,6 +31,9 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import { customFilterOption } from '@/utils/filterOption'
 
+const MIN_SET_PRODUCTS = 2
+const MAX_SET_PRODUCTS = 3
+
 const Create = ({
   trademarks,
   categories,
@@ -30,6 +42,8 @@ const Create = ({
   onSubmit,
   errors,
   fetchSubcategories,
+  productOptions,
+  fetchProductOptions,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [categorySelected, setCategorySelected] = useState(null)
@@ -46,6 +60,7 @@ const Create = ({
     code: '',
     trademark_id: '',
     subcategory_id: '',
+    products: [null, null],
   })
   const hasChanges = useFormChanges(formData)
 
@@ -59,6 +74,18 @@ const Create = ({
   const isInvalidSubcategory = !!errorsOf('subcategory_id')
   const isValidSubcategory =
     !errorsOf('subcategory_id') && formData.subcategory_id !== '' && showValid('subcategory_id')
+
+  const isSet =
+    !!categories?.find?.((category) => category.value === categorySelected)?.set &&
+    !!formData.subcategory_id
+  const isInvalidProducts = !!errorsOf('products')
+  const isValidProducts =
+    !errorsOf('products') && formData.products?.every(Boolean) && showValid('products')
+  const setGarment = (index, option) =>
+    setFormData((prev) => ({
+      ...prev,
+      products: prev.products.map((current, position) => (position === index ? option : current)),
+    }))
 
   useEffect(() => {
     if (!categorySelected) return
@@ -82,7 +109,14 @@ const Create = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await onSubmit(formData)
+          const response = await onSubmit({
+            code: formData.code,
+            trademark_id: formData.trademark_id,
+            subcategory_id: formData.subcategory_id,
+            ...(isSet
+              ? { products: formData.products.filter(Boolean).map((option) => option.value) }
+              : {}),
+          })
           setValidated(true)
           Toast.fire({
             icon: 'success',
@@ -92,6 +126,7 @@ const Create = ({
             code: '',
             trademark_id: '',
             subcategory_id: '',
+            products: [null, null],
           })
           onChangeView({ name: 'list', title: 'Listar Marcas' })
         } catch (error) {
@@ -265,7 +300,10 @@ const Create = ({
                 ? (categories.find((opt) => opt.value === categorySelected) ?? null)
                 : null
             }
-            onChange={(selected) => setCategorySelected(selected?.value)}
+            onChange={(selected) => {
+              setCategorySelected(selected?.value)
+              setFormData((prev) => ({ ...prev, subcategory_id: '' }))
+            }}
             invalid={isInvalidCategory}
             valid={isValidCategory}
             options={categories}
@@ -347,6 +385,90 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
+        {isSet && (
+          <CCol xs={12}>
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <Shirt size={15} /> Prendas del conjunto
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <div className="row g-3">
+              {formData.products.map((selected, index) => (
+                <CCol md={4} key={index}>
+                  <div className="d-flex align-items-center gap-2">
+                    <Select
+                      inputId={`field-products-${index}`}
+                      noOptionsMessage={() => 'Escriba una referencia para buscar'}
+                      value={selected}
+                      onChange={(option) => setGarment(index, option)}
+                      onInputChange={(value, { action }) => {
+                        if (action === 'input-change' && value.trim().length >= 2) {
+                          fetchProductOptions(value.trim())
+                        }
+                      }}
+                      options={(productOptions ?? []).filter(
+                        (option) =>
+                          !formData.products.some((chosen) => chosen?.value === option.value),
+                      )}
+                      filterOption={() => true}
+                      isClearable
+                      isSearchable
+                      className="w-100 font-montserrat"
+                      placeholder={`Prenda ${index + 1}`}
+                      menuPortalTarget={document.body}
+                      menuPosition="fixed"
+                      styles={getSelectStyles({
+                        isInvalid: isInvalidProducts,
+                        isValid: isValidProducts,
+                      })}
+                    />
+                    {index >= MIN_SET_PRODUCTS && (
+                      <CButton
+                        color="danger"
+                        variant="ghost"
+                        className="p-1"
+                        title="Quitar prenda"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            products: prev.products.filter((_, position) => position !== index),
+                          }))
+                        }
+                      >
+                        <CircleMinus size={18} />
+                      </CButton>
+                    )}
+                  </div>
+                </CCol>
+              ))}
+              {formData.products.length < MAX_SET_PRODUCTS && (
+                <CCol md={4} className="d-flex align-items-center">
+                  <CButton
+                    className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
+                    onClick={() =>
+                      setFormData((prev) => ({ ...prev, products: [...prev.products, null] }))
+                    }
+                  >
+                    <CirclePlus size={16} /> Agregar prenda
+                  </CButton>
+                </CCol>
+              )}
+            </div>
+            <CFormFeedback invalid className={isInvalidProducts ? 'd-block' : 'd-none'}>
+              {errorsOf('products')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid className={isValidProducts ? 'd-block' : 'd-none'}>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
+              </div>
+            </CFormFeedback>
+          </CCol>
+        )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"

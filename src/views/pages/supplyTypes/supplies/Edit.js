@@ -919,6 +919,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
                   components={input?.cardinality === 'multiple' ? checkSelectComponents : undefined}
                   closeMenuOnSelect={input?.cardinality !== 'multiple'}
                   hideSelectedOptions={false}
+                  isClearable={!input?.rules?.includes('required')}
                   name={`${input?.field}`}
                   value={
                     input?.cardinality === 'multiple'

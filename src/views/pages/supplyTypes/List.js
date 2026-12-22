@@ -45,6 +45,7 @@ import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
 import ModalHeader from '@/components/ModalHeader'
+import { API_URL } from '@/base'
 
 export const List = ({
   data,
@@ -59,6 +60,8 @@ export const List = ({
 }) => {
   const [modalUpload, setModalUpload] = useState(false)
   const [file, setFile] = useState(null)
+  const [importError, setImportError] = useState(null)
+  const [downloadingId, setDownloadingId] = useState(null)
   const [supplyTypeSeleted, setSupplyTypeSelected] = useState(null)
   const user_active = useSelector((state) => state.user)
   const [params, setParams] = useState({
@@ -107,7 +110,7 @@ export const List = ({
           Estás a punto de desactivar el tipo de insumo <strong>${supply_type.name}</strong>.<br/>
           ${
             supply_type.active_supplies > 0
-              ? `<div class="mt-2">Se desactivarán también sus ${supply_type.active_supplies} ${plural(supply_type.active_supplies, 'insumo activo', 'insumos activos')}.</div>`
+              ? `<div class="mt-2">${supply_type.active_supplies === 1 ? 'Se desactivará también su insumo activo.' : `Se desactivarán también sus ${supply_type.active_supplies} insumos activos.`}</div>`
               : ''
           }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
@@ -154,7 +157,7 @@ export const List = ({
           Estás a punto de activar el tipo de insumo <strong>${supply_type.name}</strong>.<br/>
           ${
             supply_type.restorable_supplies > 0
-              ? `<div class="mt-2">Se activarán también sus ${supply_type.restorable_supplies} ${plural(supply_type.restorable_supplies, 'insumo', 'insumos')}.</div>`
+              ? `<div class="mt-2">${supply_type.restorable_supplies === 1 ? 'Se activará también su insumo.' : `Se activarán también sus ${supply_type.restorable_supplies} insumos.`}</div>`
               : ''
           }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
@@ -193,6 +196,23 @@ export const List = ({
     })
   }
 
+  const importIssues = (error) => {
+    const form = supplyTypeSeleted?.settings?.form ?? []
+    const labels = { name: 'Nombre', description: 'Descripción', file: 'Archivo' }
+    const rows = []
+    Object.entries(error?.errors ?? {}).forEach(([key, messages]) => {
+      const match = key.match(/^supplies\.(\d+)\.(.+)$/)
+      const path = match ? match[2].replace(/^(class|settings\.values)\./, '') : key
+      const field = path.split('.')[0]
+      rows.push({
+        row: match ? Number(match[1]) + 2 : null,
+        field: labels[field] ?? form.find((column) => column.field === field)?.label ?? field,
+        messages: [].concat(messages),
+      })
+    })
+    return rows
+  }
+
   const handleImportExcel = async (file, supply_type) => {
     try {
       await importExcel(file, supply_type.id)
@@ -202,10 +222,43 @@ export const List = ({
       })
       setModalUpload(false)
       setFile(null)
+      setImportError(null)
     } catch (error) {
-      console.error(error)
+      if (error?.offline) return
+      setImportError(error)
     }
   }
+
+  const handleDownload = async (supply_type) => {
+    setDownloadingId(supply_type.id)
+    Toast.fire({
+      icon: 'info',
+      title: 'Generando el archivo, esto puede tardar…',
+      timer: 0,
+      timerProgressBar: false,
+    })
+    try {
+      await generateExcel(supply_type.id, supply_type.name)
+      Swal.close()
+      Toast.fire({ icon: 'success', title: 'Archivo descargado con éxito' })
+    } catch (error) {
+      Swal.close()
+      if (error?.offline) return
+      Toast.fire({
+        icon: 'error',
+        title: error?.message ?? 'No se pudo descargar el archivo',
+      })
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  const closeUpload = () => {
+    setModalUpload(false)
+    setImportError(null)
+  }
+
+  const reportUrl = (path) => `${API_URL.replace(/\/api\/?$/, '')}/storage/${path}`
 
   const formattedData = data?.supply_types?.map((supply_type) => {
     return {
@@ -318,10 +371,11 @@ export const List = ({
               <button
                 className="action-btn download-btn"
                 disabled={
+                  downloadingId === supply_type.id ||
                   !hasPermission(user_active, 'supply_types.find') ||
                   !hasPermission(user_active, 'supply_types.update')
                 }
-                onClick={() => generateExcel(supply_type.id, supply_type.name)}
+                onClick={() => handleDownload(supply_type)}
               >
                 <ArrowDownFromLine size={18} strokeWidth={1.5} />
               </button>
@@ -570,7 +624,7 @@ export const List = ({
         </div>
         <CModal
           visible={modalUpload}
-          onClose={() => setModalUpload(false)}
+          onClose={closeUpload}
           alignment="center"
           className="font-montserrat"
         >
@@ -599,12 +653,46 @@ export const List = ({
               <CFormInput
                 type="file"
                 accept=".xlsx,.xls"
-                onChange={(e) => setFile(e.target.files[0])}
+                onChange={(e) => {
+                  setFile(e.target.files[0])
+                  setImportError(null)
+                }}
               />
             </div>
+            {importError && (
+              <div className="mt-3 border border-danger rounded-3 p-3">
+                <div className="font-inter fw-semibold text-danger mb-2">
+                  {importError.message ?? 'La importación no se pudo realizar.'}
+                </div>
+                {importIssues(importError).map((issue, index) => (
+                  <div key={index} className="font-inter fs-sm mb-2">
+                    <div className="fw-semibold">
+                      {issue.row ? `Fila ${issue.row} · ` : ''}
+                      {issue.field}
+                    </div>
+                    {issue.messages.map((message, position) => (
+                      <div key={position} className="text-danger">
+                        {message}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+                {importError.file && (
+                  <a
+                    className="btn btn-sm btn-outline-danger mt-2"
+                    href={reportUrl(importError.file)}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                  >
+                    Descargar reporte
+                  </a>
+                )}
+              </div>
+            )}
           </CModalBody>
           <CModalFooter className="modal-footer-soft">
-            <CButton color="secondary" size="sm" onClick={() => setModalUpload(false)}>
+            <CButton color="secondary" size="sm" onClick={closeUpload}>
               Cancelar
             </CButton>
 

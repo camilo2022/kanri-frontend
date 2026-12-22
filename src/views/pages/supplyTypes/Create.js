@@ -74,19 +74,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
               in_technical_sheet: formData.in_technical_sheet,
               in_production_order: formData.in_production_order,
               paragraph: formData.paragraph,
-              form: [
-                {
-                  id: 1,
-                  path: 'settings.code',
-                  type: 'selectdinamic',
-                  field: 'supplier_id',
-                  label: 'PROVEEDOR',
-                  model: 'App\\Models\\Supplier',
-                  rules: ['required', 'exists:subitems,id,item_id,App\\Models\\Supplier::ITEM_ID'],
-                  option: 'name',
-                  cardinality: 'single',
-                },
-              ],
+              form: [],
             },
           }
           const response = await onSubmit(inf)
