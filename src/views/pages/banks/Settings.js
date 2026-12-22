@@ -13,10 +13,9 @@ import {
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
-import { CirclePlus, Landmark, Save, Settings2, Trash2 } from 'lucide-react'
+import { BadgeAlert, CirclePlus, Landmark, Save, Settings2, Trash2 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import { confirmAction } from '@/components/ConfirmDialog'
-import CellError from '@/components/CellError'
 import PageSkeleton from '@/components/PageSkeleton'
 import AppTooltip from '@/components/AppTooltip'
 import { useSelector } from 'react-redux'
@@ -57,14 +56,36 @@ const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) 
       : errors?.[`settings.validations.${index}.${name}`]
 
   const availableTypes = accountTypes.filter(
-    (accountType) => !rows.some((row) => String(row.account_type_id) === String(accountType.value)),
+    (accountType) =>
+      !accountType.deleted &&
+      !rows.some((row) => String(row.account_type_id) === String(accountType.value)),
   )
+
+  const feedback = (messages) =>
+    messages?.length > 0 && (
+      <div className="invalid-feedback d-block text-start">
+        {messages.map((message) => (
+          <div key={message} className="d-flex align-items-center gap-1">
+            <BadgeAlert size={13} className="flex-shrink-0" />
+            <small className="font-inter">{message}</small>
+          </div>
+        ))}
+      </div>
+    )
 
   const handleChange = (key, name, value) => {
     setRows((prev) => prev.map((row) => (row.key === key ? { ...row, [name]: value } : row)))
   }
 
   const handleSave = async () => {
+    const stored = (bank?.settings?.validations ?? []).map(
+      (rule) => `${rule.account_type_id}|${rule.regex}|${rule.message}`,
+    )
+    const sent = rows.map((row) => `${row.account_type_id}|${row.regex}|${row.message}`)
+    if (JSON.stringify([...stored].sort()) === JSON.stringify([...sent].sort())) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     const confirmed = await confirmAction({
       title: 'Configurar Banco',
       html: `Se guardarán los tipos de cuenta que maneja <strong>${bank?.name}</strong> y la regla de cada uno. Los tipos que no estén en la tabla no los maneja el banco.`,
@@ -83,9 +104,14 @@ const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) 
       })
       Toast.fire({ icon: 'success', title: response.message })
       onSaved()
-    } catch {
+    } catch (error) {
+      if (error?.offline) return
       setSentData(rows)
-      return
+      Toast.fire(
+        error?.errors?.fields
+          ? { icon: 'info', title: 'No hay cambios para guardar' }
+          : { icon: 'error', title: error?.message ?? 'La acción no se pudo realizar' },
+      )
     }
   }
 
@@ -164,21 +190,24 @@ const RulesTable = ({ bank, accountTypes, onClose, onSubmit, onSaved, errors }) 
                           (accountType) =>
                             String(accountType.value) === String(row.account_type_id),
                         )?.label ?? row.account_type_id}
-                        <CellError messages={errorsOf(index, 'account_type_id')} />
                       </div>
+                      {feedback(errorsOf(index, 'account_type_id'))}
                     </th>
                     {['regex', 'message'].map((name) => (
                       <td key={name} className="table-cell">
-                        <div className="d-flex align-items-center gap-2">
+                        <div>
                           <CFormInput
                             type="text"
                             aria-label={`${name === 'regex' ? 'Expresión regular' : 'Mensaje'} de ${accountTypes?.find((accountType) => String(accountType.value) === String(row.account_type_id))?.label ?? row.account_type_id}`}
                             value={row[name]}
                             onChange={(e) => handleChange(row.key, name, e.target.value)}
+                            placeholder={
+                              name === 'regex' ? 'Ej: /^[0-9]{11}$/' : 'Ej: Debe tener 11 números'
+                            }
                             invalid={!!errorsOf(index, name)}
                             className={`font-montserrat custom-input${name === 'regex' ? ' font-monospace' : ''}`}
                           />
-                          <CellError messages={errorsOf(index, name)} />
+                          {feedback(errorsOf(index, name))}
                         </div>
                       </td>
                     ))}

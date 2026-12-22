@@ -88,11 +88,13 @@ const Banks = () => {
 
   const fetchAccountTypes = async () => {
     try {
-      const response = await AccountTypesService.all()
+      const response = await AccountTypesService.all({ with_trashed: true })
       setAccountTypes(
-        response.data.account_types
-          .filter((accountType) => !accountType.deleted_at)
-          .map((accountType) => ({ value: accountType.id, label: accountType.name })),
+        response.data.account_types.map((accountType) => ({
+          value: accountType.id,
+          label: accountType.name,
+          deleted: !!accountType.deleted_at,
+        })),
       )
     } catch (error) {
       setErrors(error.error)

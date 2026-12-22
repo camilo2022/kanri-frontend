@@ -494,24 +494,34 @@ const Edit = ({
     'description',
   )
 
-  const bankOptions = (Array.isArray(banks) ? banks : []).map((bank) => ({
-    label: bank.name,
-    value: bank.id,
-  }))
+  const storedAccount = supplier?.bank_account?.[0]
+
+  const bankOptions = withCurrentOption(
+    (Array.isArray(banks) ? banks : []).map((bank) => ({
+      label: bank.name,
+      value: bank.id,
+    })),
+    storedAccount?.bank,
+  )
 
   const bankAccountTypeIds = (bankId) =>
-    (Array.isArray(banks) ? banks : [])
+    [...(Array.isArray(banks) ? banks : []), ...(storedAccount?.bank ? [storedAccount.bank] : [])]
       .find((bank) => String(bank.id) === String(bankId))
       ?.settings?.validations?.map((validation) => String(validation.account_type_id)) ?? []
 
-  const accountTypeOptions = (Array.isArray(account_types) ? account_types : [])
-    .filter((account_type) =>
-      bankAccountTypeIds(formData.account_bank?.bank_id).includes(String(account_type.id)),
-    )
-    .map((account_type) => ({
-      label: account_type.name,
-      value: account_type.id,
-    }))
+  const accountTypeOptions = withCurrentOption(
+    (Array.isArray(account_types) ? account_types : [])
+      .filter((account_type) =>
+        bankAccountTypeIds(formData.account_bank?.bank_id).includes(String(account_type.id)),
+      )
+      .map((account_type) => ({
+        label: account_type.name,
+        value: account_type.id,
+      })),
+    String(formData.account_bank?.bank_id) === String(storedAccount?.bank_id)
+      ? storedAccount?.account_type
+      : null,
+  )
 
   const hasChanges = (() => {
     if (formData.supplier_type_id === undefined) return false

@@ -81,7 +81,7 @@ export const List = ({
   }, [params.page, params.per_page, params.column, params.dir, params.search])
 
   useEffect(() => {
-    if (Object.keys(errors).length !== 0) {
+    if (errors?.message) {
       Toast.fire({
         icon: 'error',
         title: errors.message,
