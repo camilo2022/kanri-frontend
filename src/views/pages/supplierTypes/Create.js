@@ -283,7 +283,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             htmlFor="field-paragraph"
             className="d-flex gap-2 font-inter align-items-center"
           >
-            <ListChecks size={15} /> ¿A que apartado pertenece?
+            <ListChecks size={15} /> ¿A qué apartado pertenece?
           </CFormLabel>
           <CInputGroup>
             <Select

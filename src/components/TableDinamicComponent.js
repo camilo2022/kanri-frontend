@@ -23,7 +23,7 @@ import {
   Ruler,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import FieldRules from '@/components/FieldRules'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -41,6 +41,7 @@ const TableDinamicComponent = ({
   models,
   catalogsData,
   dataGet,
+  onDirtyChange,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [edit, setEdit] = useState(false)
@@ -48,6 +49,13 @@ const TableDinamicComponent = ({
     header: '',
     body: [],
   })
+
+  const dirty = edit && JSON.stringify(structure) !== JSON.stringify(data)
+
+  useEffect(() => {
+    onDirtyChange?.('dinamic', dirty)
+    return () => onDirtyChange?.('dinamic', false)
+  }, [dirty])
 
   const fieldTypes = [
     {
@@ -222,7 +230,7 @@ const TableDinamicComponent = ({
               <div className="position-relative flex-grow-1" style={{ maxWidth: '300px' }}>
                 <CFormInput
                   size="sm"
-                  className={`text-kanri-red fw-bold font-poppins shadow-none transition-all ${
+                  className={`text-body fw-bold font-poppins shadow-none transition-all ${
                     edit
                       ? 'custom-input-editing p-2'
                       : 'border-0 p-0 bg-transparent custom-input-readonly'
@@ -498,7 +506,7 @@ const TableDinamicComponent = ({
                         <div className="position-relative p-3 pt-4 border rounded-3 mb-3 mt-3 border-kanri">
                           <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
                             <Ruler size={15} strokeWidth={2.5} />
-                            PARAMETROS
+                            PARÁMETROS
                           </div>
                           <div className="d-flex flex-column gap-1 animate-fade-in">
                             <label className="text-muted fw-bold fs-2xs">TIPO DE DATO</label>

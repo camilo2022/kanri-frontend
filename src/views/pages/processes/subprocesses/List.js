@@ -42,6 +42,7 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import { deactivationNotice } from '@/utils/deactivationNotice'
 
 export const List = ({
   data,
@@ -113,6 +114,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el subproceso <strong>${subprocess.name}</strong>.<br/>
+          ${deactivationNotice({
+            operations: process?.subprocesses?.find((item) => item.id === subprocess.id)
+              ?.operations,
+            previous: subprocess.before_subprocesses,
+          })}
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -223,7 +229,7 @@ export const List = ({
                 onClick={() =>
                   onChangeView({
                     name: 'edit',
-                    title: 'Editar Subsubproceso',
+                    title: 'Editar Subproceso',
                     subprocess: subprocess,
                   })
                 }
@@ -232,7 +238,7 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          {subprocess.settings['operations'] && (
+          <ActionSlot show={subprocess.settings['operations'] && !subprocess.deleted_at}>
             <AppTooltip content="Gestionar Operaciones" placement="top">
               <button
                 className="action-btn permisos-btn"
@@ -246,7 +252,7 @@ export const List = ({
                 <ListTree size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
+          </ActionSlot>
           <ActionSlot show={subprocess.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
@@ -269,21 +275,23 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Configuraciones" placement="top">
-            <button
-              className="action-btn show-btn"
-              disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.settings')}
-              onClick={() =>
-                onChangeView({
-                  name: 'settings',
-                  title: 'Configurar Subproceso',
-                  subprocess: subprocess,
-                })
-              }
-            >
-              <FolderCog size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!subprocess.deleted_at}>
+            <AppTooltip content="Configuraciones" placement="top">
+              <button
+                className="action-btn show-btn"
+                disabled={!hasPermission(user_active, 'workflow.processes.subprocesses.settings')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'settings',
+                    title: 'Configurar Subproceso',
+                    subprocess: subprocess,
+                  })
+                }
+              >
+                <FolderCog size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           {!subprocess.settings?.operations &&
             !process?.subprocesses?.find((item) => item.id === subprocess.id)?.operations?.length &&
             !subprocess.deleted_at && (

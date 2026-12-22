@@ -14177,3 +14177,11 @@ button.notif-var-card-head {
     }
   }
 }
+
+[data-coreui-theme='dark'] .graph-badge-info {
+  color: var(--kanri-blue-dark);
+}
+
+[data-coreui-theme='dark'] .custom-input.text-primary {
+  color: var(--kanri-blue-dark) !important;
+}

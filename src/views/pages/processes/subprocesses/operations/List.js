@@ -41,6 +41,7 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import { deactivationNotice } from '@/utils/deactivationNotice'
 
 export const List = ({
   data,
@@ -112,6 +113,7 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar la operación <strong>${operation.name}</strong>.<br/>
+          ${deactivationNotice({ previous: operation.before_operations })}
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',

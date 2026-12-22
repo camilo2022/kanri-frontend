@@ -14,8 +14,13 @@ import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import TableDinamicComponent from '@/components/TableDinamicComponent'
 import TableStaticComponent from '@/components/TableStaticComponent'
+import { confirmLeave } from '@/components/ConfirmDialog'
 
 const Settings = ({ fetchCatalog, subprocess, onChangeView, errors, setting, models }) => {
+  const [dirty, setDirty] = useState({})
+  const hasChanges = Object.values(dirty).some(Boolean)
+  const handleDirty = (key, value) =>
+    setDirty((prev) => (prev[key] === value ? prev : { ...prev, [key]: value }))
   const [catalogsData, setCatalogsData] = useState({})
   const [validated, setValidated] = useState({})
 
@@ -166,9 +171,11 @@ const Settings = ({ fetchCatalog, subprocess, onChangeView, errors, setting, mod
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Subprocesos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Subprocesos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>
@@ -223,6 +230,7 @@ const Settings = ({ fetchCatalog, subprocess, onChangeView, errors, setting, mod
                 </div>
                 <div className="p-3">
                   <TableDinamicComponent
+                    onDirtyChange={handleDirty}
                     data={subprocess?.settings?.schema?.dinamic}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}
@@ -241,6 +249,7 @@ const Settings = ({ fetchCatalog, subprocess, onChangeView, errors, setting, mod
                 </div>
                 <div className="p-3">
                   <TableStaticComponent
+                    onDirtyChange={handleDirty}
                     data={subprocess?.settings?.schema?.static}
                     handleSubmitEdit={handleSubmitEdit}
                     errors={errors}

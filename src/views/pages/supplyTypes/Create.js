@@ -249,7 +249,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
               id="field-in-technical-sheet"
               name="in_technical_sheet"
               label={
-                <span className="font-montserrat">Selecciona si pertenece a la ficha tecnica</span>
+                <span className="font-montserrat">Selecciona si pertenece a la ficha técnica</span>
               }
               checked={formData.in_technical_sheet}
               onChange={(e) => {
@@ -304,7 +304,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             htmlFor="field-paragraph"
             className="d-flex gap-2 font-inter align-items-center"
           >
-            <ListChecks size={15} /> ¿A que apartado pertenece?
+            <ListChecks size={15} /> ¿A qué apartado pertenece?
           </CFormLabel>
           <CInputGroup>
             <Select

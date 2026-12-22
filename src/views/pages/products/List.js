@@ -423,7 +423,7 @@ export const List = ({
             )}
           </div>
           {!product.deleted_at && (
-            <AppTooltip content="Agregar Ficha Tecnica" placement="top">
+            <AppTooltip content="Agregar Ficha Técnica" placement="top">
               <button
                 className="action-btn show-btn"
                 hidden={product.technical_sheet}

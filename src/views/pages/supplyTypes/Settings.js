@@ -39,6 +39,7 @@ import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@d
 import { CSS } from '@dnd-kit/utilities'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
+import { confirmLeave } from '@/components/ConfirmDialog'
 import FieldRules from '@/components/FieldRules'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
@@ -278,6 +279,13 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
     )
   }
 
+  const savedForm = supply_type.settings.form || []
+  const hasChanges =
+    (editingIndex !== null && JSON.stringify(structure) !== JSON.stringify(savedForm)) ||
+    (!!sortedForm &&
+      JSON.stringify(sortedForm.map((field) => field.id)) !==
+        JSON.stringify(savedForm.map((field) => field.id)))
+
   const fieldTypes = [
     {
       name: 'Texto y Contenido',
@@ -463,9 +471,11 @@ const Settings = ({ fetchCatalog, supply_type, onChangeView, errors, setting, mo
           </div>
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
-            onClick={() => {
-              onChangeView({ name: 'list', title: 'Listar Procesos' })
-            }}
+            onClick={() =>
+              confirmLeave(hasChanges, () =>
+                onChangeView({ name: 'list', title: 'Listar Procesos' }),
+              )
+            }
           >
             <ArrowLeftCircle size={16} /> Volver
           </CButton>

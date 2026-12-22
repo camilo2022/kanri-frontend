@@ -603,7 +603,7 @@ export const Edit = ({
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div className="d-flex align-items-center">
           <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Editar Ficha Tecnica</span>
+          <span className="fw-bold fs-5 font-montserrat">Editar Ficha Técnica</span>
         </div>
         <div className="d-flex justify-content-end align-items-center mt-3 gap-2">
           <CButton

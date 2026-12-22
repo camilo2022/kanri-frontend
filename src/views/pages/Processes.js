@@ -11,6 +11,7 @@ import Subprocesses from './Subprocesses'
 import Graph from './processes/Graph'
 import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
+import { Toast } from '@/components/Toast'
 
 const Processes = () => {
   const dispatch = useDispatch()
@@ -120,7 +121,8 @@ const Processes = () => {
       setModels(response.data.model_types)
       return response
     } catch (error) {
-      throw error
+      Toast.fire({ icon: 'error', title: error.message ?? 'No se pudo cargar el proceso.' })
+      changeView({ name: 'list', title: 'Listar Procesos' })
     }
   }
 

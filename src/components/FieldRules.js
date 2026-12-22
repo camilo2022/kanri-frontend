@@ -155,7 +155,7 @@ function FieldRules({
       {config.rules.includes('min') && (
         <RuleBlock inline={inline}>
           <label className="text-muted fw-bold fs-2xs">
-            {type === 'number' ? 'INICIO DE RANGO' : 'MINIMO DE CARACTERES'}
+            {type === 'number' ? 'INICIO DE RANGO' : 'MÍNIMO DE CARACTERES'}
           </label>
           <CFormInput
             size="sm"

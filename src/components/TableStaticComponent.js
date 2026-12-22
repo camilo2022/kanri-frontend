@@ -8,7 +8,7 @@ import {
   CCol,
 } from '@coreui/react'
 import { Form, BadgeCheck, BadgeAlert, Info, Plus, Edit3, Layout, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import FieldRules from '@/components/FieldRules'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -25,6 +25,7 @@ const TableStaticComponent = ({
   catalogsData,
   models,
   dataGet,
+  onDirtyChange,
 }) => {
   const [edit, setEdit] = useState(false)
   const [auxEdit, setAuxEdit] = useState()
@@ -32,6 +33,16 @@ const TableStaticComponent = ({
     header: {},
     body: [],
   })
+
+  const dirty =
+    edit &&
+    JSON.stringify(structure) !==
+      JSON.stringify(Object.keys(data || {}).length === 0 ? { header: {}, body: [] } : data)
+
+  useEffect(() => {
+    onDirtyChange?.('static', dirty)
+    return () => onDirtyChange?.('static', false)
+  }, [dirty])
 
   const [auxHeader, setAuxHeader] = useState({
     label: '',
@@ -521,7 +532,7 @@ const TableStaticComponent = ({
                     <tr>
                       <th
                         colSpan={header.colspan}
-                        className="p-3 text-center font-inter position-relative text-kanri-red fw-semibold text-uppercase"
+                        className="p-3 text-center font-inter position-relative text-body fw-semibold text-uppercase"
                         style={{ fontSize: '17px' }}
                         onClick={() => edit && onEditHeader()}
                       >

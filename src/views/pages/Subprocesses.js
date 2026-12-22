@@ -11,6 +11,7 @@ import Operations from './Operations'
 import Settings from './processes/subprocesses/Settings'
 import AuditService from '../../services/audits.service'
 import AuditTimeline from '@/components/AuditTimeline'
+import { Toast } from '@/components/Toast'
 
 const Subprocesses = ({ process }) => {
   const dispatch = useDispatch()
@@ -106,7 +107,11 @@ const Subprocesses = ({ process }) => {
       setModels(response.data.model_types)
       return response
     } catch (error) {
-      throw error
+      Toast.fire({
+        icon: 'error',
+        title: error.message ?? 'No se pudo cargar el subproceso.',
+      })
+      changeView({ name: 'list', title: 'Listar Subprocesos' })
     }
   }
 

@@ -257,6 +257,7 @@ const Edit = ({
             'settings.schedule_units',
             'settings.time_multiplier',
             'settings.operation_flow',
+            'settings.operations',
             'name',
             'description',
             'settings.time_multiplier_label',
@@ -328,15 +329,22 @@ const Edit = ({
   ]
   const isInvalidProductivityMeasurement = !!errorsOf('settings.productivity_measurement')
   const isValidProductivityMeasurement =
-    !errorsOf('settings.productivity_measurement') && showValid('settings.productivity_measurement')
+    !!formData.productivity_measurement &&
+    !errorsOf('settings.productivity_measurement') &&
+    showValid('settings.productivity_measurement')
   const isInvalidUnitsEntry = !!errorsOf('settings.units_entry')
-  const isValidUnitsEntry = !errorsOf('settings.units_entry') && showValid('settings.units_entry')
+  const isValidUnitsEntry =
+    !!formData.units_entry && !errorsOf('settings.units_entry') && showValid('settings.units_entry')
   const isInvalidScheduleUnits = !!errorsOf('settings.schedule_units')
   const isValidScheduleUnits =
-    !errorsOf('settings.schedule_units') && showValid('settings.schedule_units')
+    !!formData.schedule_units &&
+    !errorsOf('settings.schedule_units') &&
+    showValid('settings.schedule_units')
   const isInvalidTimeMultiplier = !!errorsOf('settings.time_multiplier')
   const isValidTimeMultiplier =
-    !errorsOf('settings.time_multiplier') && showValid('settings.time_multiplier')
+    !!formData.time_multiplier &&
+    !errorsOf('settings.time_multiplier') &&
+    showValid('settings.time_multiplier')
   const isInvalidOperationFlow = !!errorsOf('settings.operation_flow')
   const isValidOperationFlow =
     !errorsOf('settings.operation_flow') &&
@@ -425,7 +433,7 @@ const Edit = ({
               id="field-operations"
               name="operations"
               label={
-                <span className="font-montserrat">Selecciona si el proceso tiene operaciones</span>
+                <span className="font-montserrat">Selecciona si el subproceso tiene operaciones</span>
               }
               checked={formData.operations}
               onChange={(e) => {
@@ -434,9 +442,18 @@ const Edit = ({
                   operations: e.target.checked,
                 }))
               }}
+              invalid={!!errorsOf('settings.operations')}
               valid={formData.operations && showValid('operations')}
             />
           </div>
+          <CFormFeedback invalid>
+            {errorsOf('settings.operations')?.map((error, index) => (
+              <div key={index} className="d-flex align-items-center gap-1">
+                <BadgeAlert size={13} />
+                <small className="font-inter">{error}</small>
+              </div>
+            ))}
+          </CFormFeedback>
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />
@@ -805,54 +822,56 @@ const Edit = ({
             </div>
           ))}
         </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-como-trabajan-sus-operaciones"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <GitBranch size={15} /> ¿Cómo trabajan sus operaciones?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-como-trabajan-sus-operaciones"
-              noOptionsMessage={noOptions('opciones')}
-              value={
-                operationFlowOptions.find(
-                  (opt) => String(opt.value) === String(formData.operation_flow ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({ ...prev, operation_flow: selected?.value ?? '' }))
-              }
-              options={operationFlowOptions}
-              isDisabled={!formData.operations}
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidOperationFlow,
-                isValid: isValidOperationFlow,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidOperationFlow ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.operation_flow')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
+        {formData.operations && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-como-trabajan-sus-operaciones"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <GitBranch size={15} /> ¿Cómo trabajan sus operaciones?
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-como-trabajan-sus-operaciones"
+                noOptionsMessage={noOptions('opciones')}
+                value={
+                  operationFlowOptions.find(
+                    (opt) => String(opt.value) === String(formData.operation_flow ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, operation_flow: selected?.value ?? '' }))
+                }
+                options={operationFlowOptions}
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidOperationFlow,
+                  isValid: isValidOperationFlow,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidOperationFlow ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.operation_flow')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidOperationFlow ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
                 </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidOperationFlow ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
         <CCol md={6}>
           <CFormLabel
             htmlFor="field-after_subprocesses"

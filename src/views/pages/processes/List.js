@@ -40,6 +40,7 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import { deactivationNotice } from '@/utils/deactivationNotice'
 
 export const List = ({
   data,
@@ -109,6 +110,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el proceso <strong>${process.name}</strong>.<br/>
+          ${deactivationNotice({
+            subprocesses: process.subprocesses,
+            operations: process.subprocesses?.flatMap((subprocess) => subprocess.operations ?? []),
+            previous: process.before_processes,
+          })}
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -223,7 +229,7 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          {process.settings['subprocesses'] && (
+          <ActionSlot show={process.settings['subprocesses'] && !process.deleted_at}>
             <AppTooltip content="Gestionar Subprocesos" placement="top">
               <button
                 className="action-btn permisos-btn"
@@ -235,7 +241,7 @@ export const List = ({
                 <ListTree size={18} strokeWidth={1.5} />
               </button>
             </AppTooltip>
-          )}
+          </ActionSlot>
           <ActionSlot show={process.settings['subprocesses'] && !process.deleted_at}>
             <AppTooltip content="Ver líneas de proceso" placement="top">
               <button
@@ -271,17 +277,19 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Configuraciones" placement="top">
-            <button
-              className="action-btn show-btn"
-              disabled={!hasPermission(user_active, 'workflow.processes.settings')}
-              onClick={() =>
-                onChangeView({ name: 'settings', title: 'Configurar Proceso', process: process })
-              }
-            >
-              <FolderCog size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!process.deleted_at}>
+            <AppTooltip content="Configuraciones" placement="top">
+              <button
+                className="action-btn show-btn"
+                disabled={!hasPermission(user_active, 'workflow.processes.settings')}
+                onClick={() =>
+                  onChangeView({ name: 'settings', title: 'Configurar Proceso', process: process })
+                }
+              >
+                <FolderCog size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           {!process.settings?.subprocesses &&
             !process.subprocesses?.length &&
             !process.deleted_at && (

@@ -151,11 +151,11 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
   ]
   const isInvalidParagraph = !!errorsOf('settings.paragraph')
   const isValidParagraph =
-    !errorsOf('settings.paragraph') && formData.paragraph !== '' && showValid('settings.paragraph')
+    !errorsOf('settings.paragraph') && !!formData.paragraph && showValid('settings.paragraph')
   const isInvalidProductivityMeasurement = !!errorsOf('settings.productivity_measurement')
   const isValidProductivityMeasurement =
     !errorsOf('settings.productivity_measurement') &&
-    formData.productivity_measurement !== '' &&
+    !!formData.productivity_measurement &&
     showValid('settings.productivity_measurement')
   const isInvalidSubprocessFlow = !!errorsOf('settings.subprocess_flow')
   const isValidSubprocessFlow =
@@ -256,7 +256,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               name="in_technical_sheet"
               label={
                 <span className="font-montserrat">
-                  Selecciona si el proceso pertenece a la ficha tecnica
+                  Selecciona si el proceso pertenece a la ficha técnica
                 </span>
               }
               checked={formData.in_technical_sheet}
@@ -332,111 +332,121 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-paragraph"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <ListChecks size={15} /> ¿A que apartado pertenece?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-paragraph"
-              noOptionsMessage={noOptions('opciones')}
-              name="paragraph"
-              value={
-                paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
-                null
-              }
-              onChange={(selected) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  paragraph: selected?.value ?? '',
-                }))
-              }}
-              options={paragraphOptions}
-              isDisabled={!formData.in_production_order}
-              isSearchable
-              isClearable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({ isInvalid: isInvalidParagraph, isValid: isValidParagraph })}
-            />
-            <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.paragraph')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
-                </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-productivity_measurement"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-productivity_measurement"
-              noOptionsMessage={noOptions('medidas de productividad')}
-              name="productivity_measurement"
-              value={
-                productivityMeasurementOptions.find(
-                  (opt) => String(opt.value) === String(formData.productivity_measurement),
-                ) ?? null
-              }
-              onChange={(selected) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  productivity_measurement: selected?.value ?? '',
-                }))
-              }}
-              options={productivityMeasurementOptions}
-              isDisabled={!formData.in_production_order}
-              isSearchable
-              isClearable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidProductivityMeasurement,
-                isValid: isValidProductivityMeasurement,
-              })}
-            />
-            <CFormFeedback
-              invalid
-              className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-paragraph"
+              className="d-flex gap-2 font-inter align-items-center"
             >
-              {errorsOf('settings.productivity_measurement')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
+              <ListChecks size={15} /> ¿A qué apartado pertenece?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-paragraph"
+                noOptionsMessage={noOptions('opciones')}
+                name="paragraph"
+                value={
+                  paragraphOptions.find(
+                    (opt) => String(opt.value) === String(formData.paragraph),
+                  ) ?? null
+                }
+                onChange={(selected) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    paragraph: selected?.value ?? '',
+                  }))
+                }}
+                options={paragraphOptions}
+                isSearchable
+                isClearable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidParagraph,
+                  isValid: isValidParagraph,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.paragraph')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
                 </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-productivity_measurement"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-productivity_measurement"
+                noOptionsMessage={noOptions('medidas de productividad')}
+                name="productivity_measurement"
+                value={
+                  productivityMeasurementOptions.find(
+                    (opt) => String(opt.value) === String(formData.productivity_measurement),
+                  ) ?? null
+                }
+                onChange={(selected) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    productivity_measurement: selected?.value ?? '',
+                  }))
+                }}
+                options={productivityMeasurementOptions}
+                isSearchable
+                isClearable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidProductivityMeasurement,
+                  isValid: isValidProductivityMeasurement,
+                })}
+              />
+              <CFormFeedback
+                invalid
+                className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                {errorsOf('settings.productivity_measurement')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
         <CCol md={6}>
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Shuffle size={15} /> ¿Cualquier puesto trabaja la referencia?
@@ -610,54 +620,56 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-como-trabajan-sus-subprocesos"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <GitBranch size={15} /> ¿Cómo trabajan sus subprocesos?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-como-trabajan-sus-subprocesos"
-              noOptionsMessage={noOptions('opciones')}
-              value={
-                subprocessFlowOptions.find(
-                  (opt) => String(opt.value) === String(formData.subprocess_flow ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({ ...prev, subprocess_flow: selected?.value ?? '' }))
-              }
-              options={subprocessFlowOptions}
-              isDisabled={!formData.subprocesses}
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidSubprocessFlow,
-                isValid: isValidSubprocessFlow,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidSubprocessFlow ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.subprocess_flow')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
+        {formData.subprocesses && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-como-trabajan-sus-subprocesos"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <GitBranch size={15} /> ¿Cómo trabajan sus subprocesos?
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-como-trabajan-sus-subprocesos"
+                noOptionsMessage={noOptions('opciones')}
+                value={
+                  subprocessFlowOptions.find(
+                    (opt) => String(opt.value) === String(formData.subprocess_flow ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, subprocess_flow: selected?.value ?? '' }))
+                }
+                options={subprocessFlowOptions}
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidSubprocessFlow,
+                  isValid: isValidSubprocessFlow,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidSubprocessFlow ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.subprocess_flow')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidSubprocessFlow ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
                 </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidSubprocessFlow ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
