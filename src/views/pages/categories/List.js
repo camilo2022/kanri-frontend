@@ -90,6 +90,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar la categoría <strong>${category.name}</strong>.<br/>
+          ${
+            category.subcategories?.length > 0
+              ? `<div class="mt-2">Se desactivarán también sus ${category.subcategories.length} ${category.subcategories.length === 1 ? 'subcategoría activa' : 'subcategorías activas'}.</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
