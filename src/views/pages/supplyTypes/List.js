@@ -105,6 +105,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tipo de insumo <strong>${supply_type.name}</strong>.<br/>
+          ${
+            supply_type.active_supplies > 0
+              ? `<div class="mt-2">Se desactivarán también sus ${supply_type.active_supplies} ${plural(supply_type.active_supplies, 'insumo activo', 'insumos activos')}.</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -147,6 +152,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el tipo de insumo <strong>${supply_type.name}</strong>.<br/>
+          ${
+            supply_type.restorable_supplies > 0
+              ? `<div class="mt-2">Se activarán también sus ${supply_type.restorable_supplies} ${plural(supply_type.restorable_supplies, 'insumo', 'insumos')}.</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -234,7 +244,7 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          {supply_type.settings['has_supplies'] && (
+          {supply_type.settings['has_supplies'] && !supply_type.deleted_at && (
             <AppTooltip content="Gestionar Insumos" placement="top">
               <button
                 className="action-btn permisos-btn"
@@ -247,21 +257,23 @@ export const List = ({
               </button>
             </AppTooltip>
           )}
-          <AppTooltip content="Configuraciones" placement="top">
-            <button
-              className="action-btn show-btn"
-              disabled={!hasPermission(user_active, 'supply_types.settings')}
-              onClick={() =>
-                onChangeView({
-                  name: 'settings',
-                  title: 'Configurar Tipo de Insumo',
-                  supply_type: supply_type,
-                })
-              }
-            >
-              <FolderCog size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!supply_type.deleted_at}>
+            <AppTooltip content="Configuraciones" placement="top">
+              <button
+                className="action-btn show-btn"
+                disabled={!hasPermission(user_active, 'supply_types.settings')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'settings',
+                    title: 'Configurar Tipo de Insumo',
+                    supply_type: supply_type,
+                  })
+                }
+              >
+                <FolderCog size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={supply_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button

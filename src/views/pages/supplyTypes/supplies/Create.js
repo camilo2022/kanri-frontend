@@ -410,7 +410,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
         <IoMdArrowDropright className="text-kanri-red" size={35} />
-        <span className="fw-bold fs-5 font-montserrat">Crear Insumos</span>
+        <span className="fw-bold fs-5 font-montserrat">Crear Insumo</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
@@ -667,7 +667,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
             <CCol md={6} key={input.id}>
               <CFormLabel className="d-flex gap-2 font-inter align-items-center">
                 <TextInitial size={15} /> {normalize(input.label)}
-                <span className="required-mark">*</span>
+                {input.rules?.includes('required') && <span className="required-mark">*</span>}
               </CFormLabel>
               {input.type !== 'select' && input.type !== 'selectdinamic' ? (
                 input.type === 'textarea' ? (

@@ -200,6 +200,7 @@ export const List = ({
     return getSingleValue(path) ?? defaultValue
   }
 
+  const supplierModel = 'App\\Models\\Supplier'
   const colorSeparator = supply_type?.settings?.paragraph === 'roll' ? '-' : ', '
   const inList = (item) =>
     item.type !== 'selectdinamic' ||
@@ -217,7 +218,7 @@ export const List = ({
                 .map((color) => color.name)
                 .join(colorSeparator)
             : item.cardinality === 'single'
-              ? dataGet(item.path, supply[item.field], '')
+              ? dataGet(item.model === supplierModel ? 'name' : item.path, supply[item.field], '')
               : supply.settings?.values?.[item.field]
 
         acc[item.label] = value || '-'
