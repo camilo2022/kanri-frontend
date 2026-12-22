@@ -218,17 +218,19 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Gestionar Proveedores" placement="top">
-            <button
-              className="action-btn permisos-btn"
-              disabled={!hasPermission(user_active, 'supplier_types.suppliers.all')}
-              onClick={() =>
-                onChangeView({ name: 'show', title: 'Proveedores', supplier_type: supplier_type })
-              }
-            >
-              <ListTree size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!supplier_type.deleted_at}>
+            <AppTooltip content="Gestionar Proveedores" placement="top">
+              <button
+                className="action-btn permisos-btn"
+                disabled={!hasPermission(user_active, 'supplier_types.suppliers.all')}
+                onClick={() =>
+                  onChangeView({ name: 'show', title: 'Proveedores', supplier_type: supplier_type })
+                }
+              >
+                <ListTree size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={supplier_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
