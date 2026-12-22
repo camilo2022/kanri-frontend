@@ -32,6 +32,8 @@ import {
   ArrowDownFromLine,
   Upload,
   Search,
+  BadgeAlert,
+  Download,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import Swal from 'sweetalert2'
@@ -196,23 +198,6 @@ export const List = ({
     })
   }
 
-  const importIssues = (error) => {
-    const form = supplyTypeSeleted?.settings?.form ?? []
-    const labels = { name: 'Nombre', description: 'Descripción', supplies: 'Insumos' }
-    const rows = []
-    Object.entries(error?.errors ?? {}).forEach(([key, messages]) => {
-      const match = key.match(/^supplies\.(\d+)\.(.+)$/)
-      const path = match ? match[2].replace(/^(class|settings\.values)\./, '') : key
-      const field = path.split('.')[0]
-      rows.push({
-        row: match ? Number(match[1]) + 2 : null,
-        field: labels[field] ?? form.find((column) => column.field === field)?.label ?? field,
-        messages: [].concat(messages),
-      })
-    })
-    return rows
-  }
-
   const handleImportExcel = async (file, supply_type) => {
     try {
       await importExcel(file, supply_type.id)
@@ -254,6 +239,8 @@ export const List = ({
 
   const onlyFileError =
     Object.keys(importError?.errors ?? {}).length === 1 && Boolean(importError?.errors?.file)
+
+  const fileError = importError?.errors?.file ? [].concat(importError.errors.file) : null
 
   const closeUpload = () => {
     setModalUpload(false)
@@ -638,7 +625,9 @@ export const List = ({
               Selecciona el archivo con la información que deseas importar. Solo se permiten
               archivos Excel (.xlsx).
             </p>
-            <div className="border rounded-3 p-4 text-center bg-kanri-gray-50">
+            <div
+              className={`border rounded-3 p-4 text-center bg-kanri-gray-50 ${fileError ? 'border-danger' : ''}`}
+            >
               <Upload
                 size={28}
                 style={{
@@ -655,44 +644,42 @@ export const List = ({
               <CFormInput
                 type="file"
                 accept=".xlsx,.xls"
+                invalid={Boolean(fileError)}
                 onChange={(e) => {
                   setFile(e.target.files[0])
                   setImportError(null)
                 }}
               />
+              {fileError && (
+                <div className="invalid-feedback d-block text-start">
+                  {fileError.map((message, index) => (
+                    <div key={index} className="d-flex align-items-center gap-1">
+                      <BadgeAlert size={13} />
+                      <small className="font-inter">{message}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            {importError && (
-              <div className="mt-3 border border-danger rounded-3 p-3">
-                {!onlyFileError && (
-                  <div className="font-inter fw-semibold text-danger mb-2">
-                    {importError.message ?? 'La importación no se pudo realizar.'}
-                  </div>
-                )}
-                {importIssues(importError).map((issue, index) => (
-                  <div key={index} className="font-inter fs-sm mb-2">
-                    {!onlyFileError && (
-                      <div className="fw-semibold">
-                        {issue.row ? `Fila ${issue.row} · ` : ''}
-                        {issue.field}
-                      </div>
-                    )}
-                    {issue.messages.map((message, position) => (
-                      <div key={position} className="text-danger">
-                        {message}
-                      </div>
-                    ))}
-                  </div>
-                ))}
+            {importError && !onlyFileError && (
+              <div className="mt-3 d-flex align-items-center justify-content-between gap-3 rounded-3 px-3 py-2 border border-danger-subtle bg-danger-subtle">
+                <div className="d-flex align-items-center gap-2 text-danger font-inter fs-sm fw-semibold">
+                  <BadgeAlert size={18} className="flex-shrink-0" />
+                  {importError.message ?? 'La importación no se pudo realizar.'}
+                </div>
                 {importError.file && (
-                  <a
-                    className="btn btn-sm btn-outline-danger mt-2"
-                    href={reportUrl(importError.file)}
-                    target="_blank"
-                    rel="noreferrer"
-                    download
-                  >
-                    Descargar reporte
-                  </a>
+                  <AppTooltip content="Descargar reporte" placement="top">
+                    <a
+                      className="btn btn-sm btn-danger text-white d-flex align-items-center px-2 py-1"
+                      href={reportUrl(importError.file)}
+                      target="_blank"
+                      rel="noreferrer"
+                      download
+                      aria-label="Descargar reporte"
+                    >
+                      <Download size={16} />
+                    </a>
+                  </AppTooltip>
                 )}
               </div>
             )}

@@ -14202,3 +14202,32 @@ button.notif-var-card-head {
   background-color: var(--kanri-navy-text);
   border-color: var(--kanri-navy-text);
 }
+
+// Foco de los controles de CoreUI con el azul de los campos del sistema (.custom-input) en lugar del morado de la plantilla
+.form-control:focus:not(.is-invalid):not(.is-valid),
+.form-select:focus:not(.is-invalid):not(.is-valid),
+.form-check-input:focus:not(.is-invalid):not(.is-valid),
+.form-range:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.form-control[type='file']:hover:not(:disabled):not([readonly])::file-selector-button,
+.form-control[type='file']:focus::file-selector-button {
+  background-color: rgba(13, 110, 253, 0.12);
+  color: #0d6efd;
+}
+
+.form-control[type='file']:hover:not(:disabled):not([readonly]):not(.is-invalid) {
+  border-color: #0d6efd;
+}
+
+.btn:focus-visible,
+.btn-check:focus-visible + .btn,
+.page-link:focus,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.accordion-button:focus {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
