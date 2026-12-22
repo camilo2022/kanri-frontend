@@ -330,7 +330,7 @@ export const List = ({
               disabled={!hasPermission(user_active, 'wash_tones.store')}
               onClick={() => onChangeView({ name: 'create', title: 'Crear Tono de Lavado' })}
             >
-              <CirclePlus /> Agregar Tono de Lavado
+              <CirclePlus size={18} /> Agregar Tono de Lavado
             </CButton>
           </div>
         </div>

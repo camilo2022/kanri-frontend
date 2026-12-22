@@ -103,11 +103,12 @@ const plus = (token, productivityDetailId) =>
 const minus = (token, productivityDetailId) =>
   workstationAction(token, 'minus', { productivity_detail_id: productivityDetailId })
 
-const finish = (token, quantities, units = null, productivityDetailId = null) =>
+const finish = (token, quantities, units = null, productivityDetailId = null, rolls = null) =>
   workstationAction(token, 'finish', {
     productivity_detail_id: productivityDetailId,
     ...(quantities ? { quantities } : {}),
     ...(units !== null ? { units } : {}),
+    ...(rolls?.length ? { rolls } : {}),
   })
 
 const request = async (method, url, data) => {

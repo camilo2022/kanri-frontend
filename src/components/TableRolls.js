@@ -129,6 +129,10 @@ const TableRolls = ({
     return !isNaN(val) ? sum + val : sum
   }, 0)
 
+  const withReal = rollsArray.some((item) => item?.real !== null && item?.real !== undefined)
+
+  const totalReales = rollsArray.reduce((sum, item) => sum + Number(item?.real ?? 0), 0)
+
   return (
     <>
       <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
@@ -220,7 +224,11 @@ const TableRolls = ({
                 >
                   TELA
                 </th>
-                <th colSpan={7} className="text-center align-middle" style={{ ...thStyleGroup }}>
+                <th
+                  colSpan={withReal ? 8 : 7}
+                  className="text-center align-middle"
+                  style={{ ...thStyleGroup }}
+                >
                   ROLLO
                 </th>
                 <th
@@ -295,6 +303,17 @@ const TableRolls = ({
                 >
                   UTILIZAR
                 </th>
+                {withReal && (
+                  <th
+                    className="text-center"
+                    style={{
+                      ...thStyleGroup,
+                      minWidth: '100px',
+                    }}
+                  >
+                    UTILIZADO REAL
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -374,6 +393,14 @@ const TableRolls = ({
                           }
                         />
                       </td>
+                      {withReal && (
+                        <td
+                          key={`${index}-real`}
+                          className="py-2 px-2 text-muted text-center border-end border-light align-middle"
+                        >
+                          <span className="table-input font-inter">{value.real ?? '—'}</span>
+                        </td>
+                      )}
                       <td
                         className={`py-2 px-4 border-light align-middle ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
                       >
@@ -410,6 +437,11 @@ const TableRolls = ({
                     <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
                       {totalUtilizados} m
                     </td>
+                    {withReal && (
+                      <td className="py-3 px-2 text-center border-end border-light fw-bold font-inter fs-sm">
+                        {totalReales} m
+                      </td>
+                    )}
                     <td className=""></td>
                   </tr>
                 </>

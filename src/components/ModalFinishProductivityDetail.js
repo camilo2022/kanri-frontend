@@ -8,7 +8,14 @@ import {
   CModalTitle,
   CSpinner,
 } from '@coreui/react'
-import { AlertTriangle, ChartSpline, CheckCircle2, ClipboardList, PauseCircle } from 'lucide-react'
+import {
+  AlertTriangle,
+  ChartSpline,
+  CheckCircle2,
+  ClipboardList,
+  PauseCircle,
+  Shell,
+} from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
 import ModalHeader from '@/components/ModalHeader'
@@ -67,6 +74,26 @@ const initialQuantities = (destinations) =>
     ]),
   )
 
+const initialRolls = (rolls) =>
+  Object.fromEntries(
+    (rolls ?? []).map((roll) => [
+      roll.id,
+      String(roll.settings?.used ?? roll.settings?.quantity ?? 0),
+    ]),
+  )
+
+const rollLimit = (roll) => {
+  const committed = (roll.model?.production_order_details ?? [])
+    .filter((detail) => detail.production_order_id !== roll.production_order_id)
+    .reduce(
+      (total, detail) => total + Number(detail.settings?.used ?? detail.settings?.quantity ?? 0),
+      0,
+    )
+  const free =
+    Math.round((Number(roll.model?.settings?.values?.meters ?? 0) - committed) * 100) / 100
+  return Math.max(Number(roll.settings?.quantity ?? 0), free)
+}
+
 const allSizes = (destinations) => {
   const sizes = new Map()
   ;(destinations ?? []).forEach((destination) =>
@@ -87,6 +114,13 @@ const ModalFinishProductivityDetail = ({
 }) => {
   const [quantities, setQuantities] = useState(() =>
     initialQuantities(productivityDetail?.destinations),
+  )
+
+  const rolls = productivityDetail?.rolls ?? []
+  const [usedRolls, setUsedRolls] = useState(() => initialRolls(productivityDetail?.rolls))
+  const usedOf = (roll) => Number(usedRolls[roll.id]) || 0
+  const rollsReady = rolls.every(
+    (roll) => usedRolls[roll.id] !== '' && usedOf(roll) <= rollLimit(roll),
   )
 
   const totalAtFinish = !!productivityDetail?.total_at_finish
@@ -165,6 +199,7 @@ const ModalFinishProductivityDetail = ({
           )
         : null,
       totalAtFinish ? typedUnits : null,
+      rolls.map((roll) => ({ production_order_detail_id: roll.id, used: usedOf(roll) })),
     )
 
   return (
@@ -483,6 +518,88 @@ const ModalFinishProductivityDetail = ({
           </div>
         )}
 
+        {createsIngress && rolls.length > 0 && (
+          <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
+            <CardHeader icon={Shell} title="TELA UTILIZADA">
+              <span className="status-badge status-badge-empty font-inter fs-sm fw-semibold">
+                Total: {formatNumber(rolls.reduce((sum, roll) => sum + usedOf(roll), 0))} m
+              </span>
+            </CardHeader>
+            <div className="table-responsive">
+              <table
+                className="table align-middle mb-0 w-100"
+                style={{ borderCollapse: 'separate', borderSpacing: 0 }}
+              >
+                <thead className="bg-kanri-gray-50">
+                  <tr className="font-poppins">
+                    {['ROLLO', 'METROS', 'ASIGNADO', 'MÁXIMO', 'UTILIZADO', 'SOBRA'].map(
+                      (label) => (
+                        <th
+                          key={label}
+                          className="text-center align-middle"
+                          style={{ ...thStyle, minWidth: '110px' }}
+                        >
+                          {label}
+                        </th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rolls.map((roll) => {
+                    const limit = rollLimit(roll)
+                    const assigned = Number(roll.settings?.quantity ?? 0)
+                    const over = usedOf(roll) > limit
+                    return (
+                      <tr key={roll.id} className="font-inter fs-sm">
+                        <td className="table-cell py-2 px-2 text-center align-middle">
+                          {roll.model?.name ?? '—'}
+                        </td>
+                        <td className="table-cell py-2 px-2 text-center align-middle">
+                          {formatNumber(roll.model?.settings?.values?.meters)} m
+                        </td>
+                        <td className="table-cell py-2 px-2 text-center align-middle">
+                          {formatNumber(assigned)} m
+                        </td>
+                        <td className="table-cell py-2 px-2 text-center align-middle">
+                          {formatNumber(limit)} m
+                        </td>
+                        <td
+                          className={`table-cell py-2 px-2 text-center align-middle ${over ? 'table-cell-errors' : ''}`}
+                        >
+                          <CFormInput
+                            inputMode="decimal"
+                            value={usedRolls[roll.id] ?? ''}
+                            className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                            aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
+                            onChange={(event) => {
+                              if (/^\d*\.?\d{0,2}$/.test(event.target.value))
+                                setUsedRolls((current) => ({
+                                  ...current,
+                                  [roll.id]: event.target.value,
+                                }))
+                            }}
+                            onBlur={() => {
+                              if (usedRolls[roll.id] === '')
+                                setUsedRolls((current) => ({ ...current, [roll.id]: '0' }))
+                            }}
+                          />
+                        </td>
+                        <td className="table-cell table-input-spc py-2 px-2 text-center align-middle fw-bold">
+                          {formatNumber(
+                            Math.max(0, Math.round((assigned - usedOf(roll)) * 100) / 100),
+                          )}{' '}
+                          m
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {error && (
           <div className="ws-alert mt-3 fs-sm">
             <AlertTriangle size={16} className="flex-shrink-0" />
@@ -497,7 +614,7 @@ const ModalFinishProductivityDetail = ({
         <CButton
           size="sm"
           className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-          disabled={busy || (createsIngress && total < 1)}
+          disabled={busy || (createsIngress && (total < 1 || !rollsReady))}
           onClick={confirm}
         >
           {busy ? <CSpinner size="sm" /> : <CheckCircle2 size={14} />}

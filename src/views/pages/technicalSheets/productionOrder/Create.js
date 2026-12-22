@@ -181,7 +181,7 @@ export const Create = ({
           }, {}) ?? {}
 
       const used_aux = supply.production_order_details.reduce(
-        (acc, item) => acc + item.settings.quantity,
+        (acc, item) => acc + Number(item.settings?.used ?? item.settings?.quantity ?? 0),
         0,
       )
 

@@ -174,7 +174,7 @@ export const Edit = ({
 
       const used_aux =
         supply.production_order_details?.reduce((acc, item) => {
-          return acc + Number(item.settings?.quantity ?? 0)
+          return acc + Number(item.settings?.used ?? item.settings?.quantity ?? 0)
         }, 0) ?? 0
 
       return {
@@ -461,7 +461,7 @@ export const Edit = ({
         row.model?.production_order_details
           ?.filter((item) => item.production_order_id !== production_order.id)
           .reduce((total, item) => {
-            return total + Number(item.settings?.quantity ?? 0)
+            return total + Number(item.settings?.used ?? item.settings?.quantity ?? 0)
           }, 0) ?? 0
 
       acc[row.model_id] = {
@@ -472,6 +472,7 @@ export const Edit = ({
         color_id: row.color_id ?? null,
         meters: row.model?.settings?.values?.meters ?? 0,
         utilized: Number(row.settings?.quantity ?? 0),
+        real: row.settings?.used ?? null,
         available: Number(row.model?.settings?.values?.meters ?? 0) - used_aux,
         name: row.model?.name ?? '',
       }

@@ -1003,7 +1003,12 @@ const Edit = ({
                       placeholder="Todos los tonos"
                       noOptionsMessage={noOptions('tonos')}
                       styles={getSelectStyles({
-                        isInvalid: !!errorsOf('settings.next_conditions'),
+                        isInvalid: Object.keys(errors ?? {}).some(
+                          (key) =>
+                            (key === 'settings.next_conditions' ||
+                              key.startsWith('settings.next_conditions.')) &&
+                            !!errorsOf(key),
+                        ),
                         isMulti: true,
                       })}
                     />
@@ -1022,11 +1027,20 @@ const Edit = ({
                 </div>
               ))}
             </div>
-            {errorsOf('settings.next_conditions') && (
-              <small className="text-danger d-flex align-items-center gap-1 mt-1 font-inter">
-                <BadgeAlert size={13} /> {errorsOf('settings.next_conditions')}
-              </small>
-            )}
+            {Object.keys(errors ?? {})
+              .filter(
+                (key) =>
+                  key === 'settings.next_conditions' || key.startsWith('settings.next_conditions.'),
+              )
+              .flatMap((key) => errorsOf(key) ?? [])
+              .map((error, index) => (
+                <small
+                  key={index}
+                  className="text-danger d-flex align-items-center gap-1 mt-1 font-inter"
+                >
+                  <BadgeAlert size={13} /> {error}
+                </small>
+              ))}
           </CCol>
         )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4">

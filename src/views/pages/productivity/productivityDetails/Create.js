@@ -914,11 +914,11 @@ const Create = ({
     }
   }
 
-  const handleFinish = async (quantities, units = null) => {
+  const handleFinish = async (quantities, units = null, rolls = null) => {
     try {
       setBusy(true)
       setFinishError(null)
-      const response = await finish(token, quantities, units, productivityDetail?.id)
+      const response = await finish(token, quantities, units, productivityDetail?.id, rolls)
       const reference = [
         productivityDetail?.reference?.code,
         productivityDetail?.production_order?.lot,
