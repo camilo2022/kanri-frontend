@@ -96,7 +96,8 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             after_processes: formData.after_processes.map((p) => p.value),
             settings: {
               subprocesses: formData.subprocesses,
-              ...(formData.subprocesses && { subprocess_flow: formData.subprocess_flow }),
+              ...(formData.in_production_order &&
+                formData.subprocesses && { subprocess_flow: formData.subprocess_flow }),
               in_technical_sheet: formData.in_technical_sheet,
               in_production_order: formData.in_production_order,
               color: formData.color || null,
@@ -181,6 +182,10 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
         <span className="fw-bold fs-5 font-montserrat">Crear Proceso</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
+        <CCol xs={12} className="notif-sec-head mb-0">
+          <span className="notif-num font-poppins">1</span>
+          <span className="notif-sec-title font-poppins">Datos generales</span>
+        </CCol>
         <CCol md={6}>
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
@@ -245,279 +250,6 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
               <small className="font-inter">Dato válido</small>
             </div>
           </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-in-technical-sheet"
-              name="in_technical_sheet"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si el proceso pertenece a la ficha técnica
-                </span>
-              }
-              checked={formData.in_technical_sheet}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  in_technical_sheet: e.target.checked,
-                }))
-              }}
-              valid={formData.in_technical_sheet && showValid('in_technical_sheet')}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Workflow size={15} /> ¿Tiene Subprocesos?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-subprocesses"
-              name="subprocesses"
-              label={<span className="font-montserrat">Selecciona si tiene subprocesos</span>}
-              checked={formData.subprocesses}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  subprocesses: e.target.checked,
-                }))
-              }}
-              valid={formData.subprocesses && showValid('subprocesses')}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-in-production-order"
-              name="in_production_order"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si el proceso pertenece a la orden de producción
-                </span>
-              }
-              checked={formData.in_production_order}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  in_production_order: e.target.checked,
-                }))
-              }}
-              valid={formData.in_production_order && showValid('in_production_order')}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        {formData.in_production_order && (
-          <CCol md={6}>
-            <CFormLabel
-              htmlFor="field-paragraph"
-              className="d-flex gap-2 font-inter align-items-center"
-            >
-              <ListChecks size={15} /> ¿A qué apartado pertenece?
-            </CFormLabel>
-            <CInputGroup>
-              <Select
-                inputId="field-paragraph"
-                noOptionsMessage={noOptions('opciones')}
-                name="paragraph"
-                value={
-                  paragraphOptions.find(
-                    (opt) => String(opt.value) === String(formData.paragraph),
-                  ) ?? null
-                }
-                onChange={(selected) => {
-                  setFormData((prev) => ({
-                    ...prev,
-                    paragraph: selected?.value ?? '',
-                  }))
-                }}
-                options={paragraphOptions}
-                isSearchable
-                isClearable
-                filterOption={customFilterOption}
-                className="w-100 font-montserrat"
-                placeholder="Seleccione una opción"
-                menuPortalTarget={document.body}
-                menuPosition="fixed"
-                styles={getSelectStyles({
-                  isInvalid: isInvalidParagraph,
-                  isValid: isValidParagraph,
-                })}
-              />
-              <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-                {errorsOf('settings.paragraph')?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter ws-pre-line">{error}</small>
-                  </div>
-                ))}
-              </CFormFeedback>
-              <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
-                <div className="d-flex align-items-center gap-1">
-                  <BadgeCheck size={13} />
-                  <small className="font-inter">Dato válido</small>
-                </div>
-              </CFormFeedback>
-            </CInputGroup>
-          </CCol>
-        )}
-        {formData.in_production_order && (
-          <CCol md={6}>
-            <CFormLabel
-              htmlFor="field-productivity_measurement"
-              className="d-flex gap-2 font-inter align-items-center"
-            >
-              <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
-              <span className="required-mark">*</span>
-            </CFormLabel>
-            <CInputGroup>
-              <Select
-                inputId="field-productivity_measurement"
-                noOptionsMessage={noOptions('medidas de productividad')}
-                name="productivity_measurement"
-                value={
-                  productivityMeasurementOptions.find(
-                    (opt) => String(opt.value) === String(formData.productivity_measurement),
-                  ) ?? null
-                }
-                onChange={(selected) => {
-                  setFormData((prev) => ({
-                    ...prev,
-                    productivity_measurement: selected?.value ?? '',
-                  }))
-                }}
-                options={productivityMeasurementOptions}
-                isSearchable
-                isClearable
-                filterOption={customFilterOption}
-                className="w-100 font-montserrat"
-                placeholder="Seleccione una opción"
-                menuPortalTarget={document.body}
-                menuPosition="fixed"
-                styles={getSelectStyles({
-                  isInvalid: isInvalidProductivityMeasurement,
-                  isValid: isValidProductivityMeasurement,
-                })}
-              />
-              <CFormFeedback
-                invalid
-                className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
-              >
-                {errorsOf('settings.productivity_measurement')?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter ws-pre-line">{error}</small>
-                  </div>
-                ))}
-              </CFormFeedback>
-              <CFormFeedback
-                valid
-                className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}
-              >
-                <div className="d-flex align-items-center gap-1">
-                  <BadgeCheck size={13} />
-                  <small className="font-inter">Dato válido</small>
-                </div>
-              </CFormFeedback>
-            </CInputGroup>
-          </CCol>
-        )}
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Shuffle size={15} /> ¿Cualquier puesto trabaja la referencia?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-any-workstation"
-              name="any_workstation"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si cualquier puesto del proceso puede trabajar la referencia sin
-                  marcarlo en la ficha técnica (los puestos se reparten el lote, como los módulos)
-                </span>
-              }
-              checked={formData.any_workstation}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  any_workstation: e.target.checked,
-                }))
-              }}
-            />
-          </div>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Undo2 size={15} /> ¿Permite reprocesos?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-reprocesses"
-              name="reprocesses"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si en «Ver registros» se pueden devolver unidades a sus subprocesos y
-                  operaciones para volver a hacerlas
-                </span>
-              }
-              checked={formData.reprocesses}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  reprocesses: e.target.checked,
-                }))
-              }}
-            />
-          </div>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Archive size={15} /> ¿Es proceso de resguardo?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-holding"
-              name="holding"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si guarda unidades fuera de la cadena del lote y cualquier proceso
-                  puede trasladarle unidades
-                </span>
-              }
-              checked={formData.holding}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  holding: e.target.checked,
-                }))
-              }}
-            />
-          </div>
         </CCol>
         <CCol md={6}>
           <CFormLabel
@@ -620,7 +352,247 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        {formData.subprocesses && (
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Workflow size={15} /> ¿Tiene Subprocesos?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-subprocesses"
+              name="subprocesses"
+              label={<span className="font-montserrat">Selecciona si tiene subprocesos</span>}
+              checked={formData.subprocesses}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  subprocesses: e.target.checked,
+                }))
+              }}
+              valid={formData.subprocesses && showValid('subprocesses')}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Archive size={15} /> ¿Es proceso de resguardo?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-holding"
+              name="holding"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si guarda unidades fuera de la cadena del lote y cualquier proceso
+                  puede trasladarle unidades
+                </span>
+              }
+              checked={formData.holding}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  holding: e.target.checked,
+                }))
+              }}
+            />
+          </div>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-in-technical-sheet"
+              name="in_technical_sheet"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el proceso pertenece a la ficha técnica
+                </span>
+              }
+              checked={formData.in_technical_sheet}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  in_technical_sheet: e.target.checked,
+                }))
+              }}
+              valid={formData.in_technical_sheet && showValid('in_technical_sheet')}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6}>
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-in-production-order"
+              name="in_production_order"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el proceso pertenece a la orden de producción
+                </span>
+              }
+              checked={formData.in_production_order}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  in_production_order: e.target.checked,
+                  ...(!e.target.checked && {
+                    paragraph: '',
+                    productivity_measurement: '',
+                    subprocess_flow: '',
+                    any_workstation: false,
+                    reprocesses: false,
+                  }),
+                }))
+              }}
+              valid={formData.in_production_order && showValid('in_production_order')}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        {formData.in_production_order && (
+          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+            <span className="notif-num font-poppins">2</span>
+            <span className="notif-sec-title font-poppins">
+              Orden de producción y productividad
+            </span>
+          </CCol>
+        )}
+        {formData.in_production_order && formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-paragraph"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <ListChecks size={15} /> ¿A qué apartado pertenece?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-paragraph"
+                noOptionsMessage={noOptions('opciones')}
+                name="paragraph"
+                value={
+                  paragraphOptions.find(
+                    (opt) => String(opt.value) === String(formData.paragraph),
+                  ) ?? null
+                }
+                onChange={(selected) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    paragraph: selected?.value ?? '',
+                  }))
+                }}
+                options={paragraphOptions}
+                isSearchable
+                isClearable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidParagraph,
+                  isValid: isValidParagraph,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.paragraph')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-productivity_measurement"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <ListChecks size={15} /> ¿Cómo se mide la productividad del proceso?
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-productivity_measurement"
+                noOptionsMessage={noOptions('medidas de productividad')}
+                name="productivity_measurement"
+                value={
+                  productivityMeasurementOptions.find(
+                    (opt) => String(opt.value) === String(formData.productivity_measurement),
+                  ) ?? null
+                }
+                onChange={(selected) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    productivity_measurement: selected?.value ?? '',
+                  }))
+                }}
+                options={productivityMeasurementOptions}
+                isSearchable
+                isClearable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidProductivityMeasurement,
+                  isValid: isValidProductivityMeasurement,
+                })}
+              />
+              <CFormFeedback
+                invalid
+                className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                {errorsOf('settings.productivity_measurement')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && formData.subprocesses && (
           <CCol md={6}>
             <CFormLabel
               htmlFor="field-como-trabajan-sus-subprocesos"
@@ -668,6 +640,58 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
                 </div>
               </CFormFeedback>
             </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <Shuffle size={15} /> ¿Cualquier puesto trabaja la referencia?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-any-workstation"
+                name="any_workstation"
+                label={
+                  <span className="font-montserrat">
+                    Selecciona si cualquier puesto del proceso puede trabajar la referencia sin
+                    marcarlo en la ficha técnica (los puestos se reparten el lote, como los módulos)
+                  </span>
+                }
+                checked={formData.any_workstation}
+                onChange={(e) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    any_workstation: e.target.checked,
+                  }))
+                }}
+              />
+            </div>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <Undo2 size={15} /> ¿Permite reprocesos?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-reprocesses"
+                name="reprocesses"
+                label={
+                  <span className="font-montserrat">
+                    Selecciona si en «Ver registros» se pueden devolver unidades a sus subprocesos y
+                    operaciones para volver a hacerlas
+                  </span>
+                }
+                checked={formData.reprocesses}
+                onChange={(e) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    reprocesses: e.target.checked,
+                  }))
+                }}
+              />
+            </div>
           </CCol>
         )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">

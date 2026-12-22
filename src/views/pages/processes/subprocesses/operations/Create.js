@@ -114,8 +114,9 @@ const Create = ({
               in_technical_sheet: formData.in_technical_sheet,
               in_production_order: formData.in_production_order,
               color: formData.color || null,
-              productivity_measurement:
-                formData.productivity_measurement || inheritedMeasurement || null,
+              productivity_measurement: formData.in_production_order
+                ? formData.productivity_measurement || inheritedMeasurement || null
+                : null,
               time_multiplier: formData.time_multiplier || null,
               units_entry: formData.units_entry || null,
               schedule_units: formData.schedule_units || null,
@@ -210,6 +211,10 @@ const Create = ({
         <span className="fw-bold fs-5 font-montserrat">Crear Operación</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
+        <CCol xs={12} className="notif-sec-head mb-0">
+          <span className="notif-num font-poppins">1</span>
+          <span className="notif-sec-title font-poppins">Datos generales</span>
+        </CCol>
         <CCol md={6}>
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
@@ -293,6 +298,16 @@ const Create = ({
                 setFormData((prev) => ({
                   ...prev,
                   in_production_order: e.target.checked,
+                  ...(!e.target.checked && {
+                    productivity_measurement: '',
+                    units_entry: '',
+                    schedule_units: '',
+                    time_multiplier: '',
+                    time_multiplier_label: '',
+                    after_operations: [],
+                    before_operations: [],
+                    after_subprocesses: [],
+                  }),
                 }))
               }}
               valid={formData.in_production_order && showValid('in_production_order')}
@@ -305,248 +320,6 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-como-se-mide-la-productividad"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Gauge size={15} /> ¿Cómo se mide la productividad?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-como-se-mide-la-productividad"
-              noOptionsMessage={noOptions('medidas de productividad')}
-              value={
-                productivityMeasurementOptions.find(
-                  (opt) => String(opt.value) === String(formData.productivity_measurement ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  productivity_measurement: selected?.value ?? '',
-                }))
-              }
-              options={productivityMeasurementOptions}
-              isClearable
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidProductivityMeasurement,
-                isValid: isValidProductivityMeasurement,
-              })}
-            />
-            <CFormFeedback
-              invalid
-              className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
-            >
-              {errorsOf('settings.productivity_measurement')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
-                </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-por-unidades-como-registran-lo-que-hicieron"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Gauge size={15} /> Por unidades, ¿cómo registran lo que hicieron?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-por-unidades-como-registran-lo-que-hicieron"
-              noOptionsMessage={noOptions('opciones')}
-              value={
-                unitsEntryOptions.find(
-                  (opt) => String(opt.value) === String(formData.units_entry ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({ ...prev, units_entry: selected?.value ?? '' }))
-              }
-              options={unitsEntryOptions}
-              isClearable
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidUnitsEntry,
-                isValid: isValidUnitsEntry,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidUnitsEntry ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.units_entry')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
-                </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidUnitsEntry ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-por-unidades-como-se-ponen-las-unidades-al-programar"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <Gauge size={15} /> Por unidades, ¿cómo se ponen las unidades al programar?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-por-unidades-como-se-ponen-las-unidades-al-programar"
-              noOptionsMessage={noOptions('opciones')}
-              value={
-                scheduleUnitsOptions.find(
-                  (opt) => String(opt.value) === String(formData.schedule_units ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({ ...prev, schedule_units: selected?.value ?? '' }))
-              }
-              options={scheduleUnitsOptions}
-              isClearable
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidScheduleUnits,
-                isValid: isValidScheduleUnits,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidScheduleUnits ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.schedule_units')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
-                </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidScheduleUnits ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-por-que-se-multiplica-el-tiempo-de-la-regla"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <X size={15} /> ¿Por qué se multiplica el tiempo de la regla?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-por-que-se-multiplica-el-tiempo-de-la-regla"
-              noOptionsMessage={noOptions('opciones')}
-              value={
-                timeMultiplierOptions.find(
-                  (opt) => String(opt.value) === String(formData.time_multiplier ?? ''),
-                ) ?? null
-              }
-              onChange={(selected) =>
-                setFormData((prev) => ({ ...prev, time_multiplier: selected?.value ?? '' }))
-              }
-              options={timeMultiplierOptions}
-              isClearable
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidTimeMultiplier,
-                isValid: isValidTimeMultiplier,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidTimeMultiplier ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.time_multiplier')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
-                </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidTimeMultiplier ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
-        {formData.time_multiplier === 'manual' && (
-          <CCol md={6}>
-            <CFormLabel
-              htmlFor="field-que-cantidad-se-digita"
-              className="d-flex gap-2 font-inter align-items-center"
-            >
-              <Tag size={15} /> ¿Qué cantidad se digita?
-            </CFormLabel>
-            <CInputGroup>
-              <CFormInput
-                id="field-que-cantidad-se-digita"
-                value={formData.time_multiplier_label ?? ''}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    time_multiplier_label: e.target.value.toUpperCase(),
-                  }))
-                }
-                placeholder="Ej.: GOLPES POR PRENDA"
-                maxLength={40}
-                invalid={!!errorsOf('settings.time_multiplier_label')}
-                valid={
-                  !errorsOf('settings.time_multiplier_label') &&
-                  showValid('settings.time_multiplier_label')
-                }
-                className="font-montserrat input-custom rounded"
-              />
-              <CFormFeedback invalid>
-                {errorsOf('settings.time_multiplier_label')?.map((error, index) => (
-                  <div key={index} className="d-flex align-items-center gap-1">
-                    <BadgeAlert size={13} />
-                    <small className="font-inter ws-pre-line">{error}</small>
-                  </div>
-                ))}
-              </CFormFeedback>
-              <CFormFeedback valid>
-                <div className="d-flex align-items-center gap-1">
-                  <BadgeCheck size={13} />
-                  <small className="font-inter">Dato válido</small>
-                </div>
-              </CFormFeedback>
-            </CInputGroup>
-          </CCol>
-        )}
         <CCol md={6}>
           <CFormLabel
             htmlFor="field-color-asociado"
@@ -602,85 +375,358 @@ const Create = ({
             </div>
           ))}
         </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <ListTree size={15} /> {inSequence ? 'Siguientes operaciones' : 'Depende de'}
-          </CFormLabel>
-          <Select
-            isMulti
-            name={chainField}
-            value={formData[chainField]}
-            onChange={(selected) =>
-              setFormData((prev) => ({ ...prev, [chainField]: selected ?? [] }))
-            }
-            options={siblings.map((o) => ({ value: o.id, label: o.name }))}
-            isSearchable
-            filterOption={customFilterOption}
-            className="font-montserrat"
-            placeholder={inSequence ? 'Selecciona uno o varios...' : 'Ninguna: se trabaja libre'}
-            noOptionsMessage={() => 'Sin opciones'}
-            styles={getSelectStyles({ isInvalid: nextInvalid, isValid: nextValid, isMulti: true })}
-          />
-          <CFormFeedback invalid className={nextInvalid ? 'd-block' : 'd-none'}>
-            {nextErrors.map((key) => (
-              <div key={key} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">
-                  {key === chainField ? '' : `Elemento ${+key.split('.')[1] + 1}. `}
-                  {errorsOf(key)}
-                </small>
+        {formData.in_production_order && (
+          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+            <span className="notif-num font-poppins">2</span>
+            <span className="notif-sec-title font-poppins">Productividad</span>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-como-se-mide-la-productividad"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Gauge size={15} /> ¿Cómo se mide la productividad?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-como-se-mide-la-productividad"
+                noOptionsMessage={noOptions('medidas de productividad')}
+                value={
+                  productivityMeasurementOptions.find(
+                    (opt) => String(opt.value) === String(formData.productivity_measurement ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    productivity_measurement: selected?.value ?? '',
+                  }))
+                }
+                options={productivityMeasurementOptions}
+                isClearable
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidProductivityMeasurement,
+                  isValid: isValidProductivityMeasurement,
+                })}
+              />
+              <CFormFeedback
+                invalid
+                className={isInvalidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                {errorsOf('settings.productivity_measurement')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback
+                valid
+                className={isValidProductivityMeasurement ? 'd-block' : 'd-none'}
+              >
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-por-unidades-como-registran-lo-que-hicieron"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Gauge size={15} /> Por unidades, ¿cómo registran lo que hicieron?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-por-unidades-como-registran-lo-que-hicieron"
+                noOptionsMessage={noOptions('opciones')}
+                value={
+                  unitsEntryOptions.find(
+                    (opt) => String(opt.value) === String(formData.units_entry ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, units_entry: selected?.value ?? '' }))
+                }
+                options={unitsEntryOptions}
+                isClearable
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidUnitsEntry,
+                  isValid: isValidUnitsEntry,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidUnitsEntry ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.units_entry')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidUnitsEntry ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-por-unidades-como-se-ponen-las-unidades-al-programar"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Gauge size={15} /> Por unidades, ¿cómo se ponen las unidades al programar?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-por-unidades-como-se-ponen-las-unidades-al-programar"
+                noOptionsMessage={noOptions('opciones')}
+                value={
+                  scheduleUnitsOptions.find(
+                    (opt) => String(opt.value) === String(formData.schedule_units ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, schedule_units: selected?.value ?? '' }))
+                }
+                options={scheduleUnitsOptions}
+                isClearable
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidScheduleUnits,
+                  isValid: isValidScheduleUnits,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidScheduleUnits ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.schedule_units')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidScheduleUnits ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-por-que-se-multiplica-el-tiempo-de-la-regla"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <X size={15} /> ¿Por qué se multiplica el tiempo de la regla?
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-por-que-se-multiplica-el-tiempo-de-la-regla"
+                noOptionsMessage={noOptions('opciones')}
+                value={
+                  timeMultiplierOptions.find(
+                    (opt) => String(opt.value) === String(formData.time_multiplier ?? ''),
+                  ) ?? null
+                }
+                onChange={(selected) =>
+                  setFormData((prev) => ({ ...prev, time_multiplier: selected?.value ?? '' }))
+                }
+                options={timeMultiplierOptions}
+                isClearable
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidTimeMultiplier,
+                  isValid: isValidTimeMultiplier,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidTimeMultiplier ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.time_multiplier')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidTimeMultiplier ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && formData.time_multiplier === 'manual' && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-que-cantidad-se-digita"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <Tag size={15} /> ¿Qué cantidad se digita?
+            </CFormLabel>
+            <CInputGroup>
+              <CFormInput
+                id="field-que-cantidad-se-digita"
+                value={formData.time_multiplier_label ?? ''}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    time_multiplier_label: e.target.value.toUpperCase(),
+                  }))
+                }
+                placeholder="Ej.: GOLPES POR PRENDA"
+                maxLength={40}
+                invalid={!!errorsOf('settings.time_multiplier_label')}
+                valid={
+                  !errorsOf('settings.time_multiplier_label') &&
+                  showValid('settings.time_multiplier_label')
+                }
+                className="font-montserrat input-custom rounded"
+              />
+              <CFormFeedback invalid>
+                {errorsOf('settings.time_multiplier_label')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
+                </div>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+            <span className="notif-num font-poppins">3</span>
+            <span className="notif-sec-title font-poppins">Secuencia</span>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <ListTree size={15} /> {inSequence ? 'Siguientes operaciones' : 'Depende de'}
+            </CFormLabel>
+            <Select
+              isMulti
+              name={chainField}
+              value={formData[chainField]}
+              onChange={(selected) =>
+                setFormData((prev) => ({ ...prev, [chainField]: selected ?? [] }))
+              }
+              options={siblings.map((o) => ({ value: o.id, label: o.name }))}
+              isSearchable
+              filterOption={customFilterOption}
+              className="font-montserrat"
+              placeholder={inSequence ? 'Selecciona uno o varios...' : 'Ninguna: se trabaja libre'}
+              noOptionsMessage={() => 'Sin opciones'}
+              styles={getSelectStyles({
+                isInvalid: nextInvalid,
+                isValid: nextValid,
+                isMulti: true,
+              })}
+            />
+            <CFormFeedback invalid className={nextInvalid ? 'd-block' : 'd-none'}>
+              {nextErrors.map((key) => (
+                <div key={key} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">
+                    {key === chainField ? '' : `Elemento ${+key.split('.')[1] + 1}. `}
+                    {errorsOf(key)}
+                  </small>
+                </div>
+              ))}
+            </CFormFeedback>
+            <CFormFeedback valid className={nextValid ? 'd-block' : 'd-none'}>
+              <div className="d-flex align-items-center gap-1">
+                <BadgeCheck size={13} />
+                <small className="font-inter">Dato válido</small>
               </div>
-            ))}
-          </CFormFeedback>
-          <CFormFeedback valid className={nextValid ? 'd-block' : 'd-none'}>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-after_subprocesses"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <GitBranch size={15} /> Siguientes subprocesos (abre una línea)
-          </CFormLabel>
-          <Select
-            inputId="field-after_subprocesses"
-            isMulti
-            name="after_subprocesses"
-            value={formData.after_subprocesses}
-            onChange={(selected) =>
-              setFormData((prev) => ({ ...prev, after_subprocesses: selected ?? [] }))
-            }
-            options={processSubprocesses
-              .filter((item) => item.id !== subprocess.id)
-              .map((item) => ({ value: item.id, label: item.name }))}
-            isDisabled={!processInSequence}
-            isSearchable
-            filterOption={customFilterOption}
-            className="font-montserrat"
-            placeholder={
-              !processInSequence
-                ? `${parentProcess?.name ?? 'El proceso'} trabaja sus subprocesos en paralelo`
-                : 'Ninguno: va en el lugar de su subproceso'
-            }
-            noOptionsMessage={() => 'Sin opciones'}
-            styles={getSelectStyles({ isInvalid: exitInvalid, isMulti: true })}
-          />
-          <CFormFeedback invalid className={exitInvalid ? 'd-block' : 'd-none'}>
-            {exitErrors.map((key) => (
-              <div key={key} className="d-flex align-items-center gap-1">
-                <BadgeAlert size={13} />
-                <small className="font-inter">
-                  {key === 'after_subprocesses' ? '' : `Elemento ${+key.split('.')[1] + 1}. `}
-                  {errorsOf(key)}
-                </small>
-              </div>
-            ))}
-          </CFormFeedback>
-        </CCol>
+            </CFormFeedback>
+          </CCol>
+        )}
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-after_subprocesses"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <GitBranch size={15} /> Siguientes subprocesos (abre una línea)
+            </CFormLabel>
+            <Select
+              inputId="field-after_subprocesses"
+              isMulti
+              name="after_subprocesses"
+              value={formData.after_subprocesses}
+              onChange={(selected) =>
+                setFormData((prev) => ({ ...prev, after_subprocesses: selected ?? [] }))
+              }
+              options={processSubprocesses
+                .filter((item) => item.id !== subprocess.id)
+                .map((item) => ({ value: item.id, label: item.name }))}
+              isDisabled={!processInSequence}
+              isSearchable
+              filterOption={customFilterOption}
+              className="font-montserrat"
+              placeholder={
+                !processInSequence
+                  ? `${parentProcess?.name ?? 'El proceso'} trabaja sus subprocesos en paralelo`
+                  : 'Ninguno: va en el lugar de su subproceso'
+              }
+              noOptionsMessage={() => 'Sin opciones'}
+              styles={getSelectStyles({ isInvalid: exitInvalid, isMulti: true })}
+            />
+            <CFormFeedback invalid className={exitInvalid ? 'd-block' : 'd-none'}>
+              {exitErrors.map((key) => (
+                <div key={key} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">
+                    {key === 'after_subprocesses' ? '' : `Elemento ${+key.split('.')[1] + 1}. `}
+                    {errorsOf(key)}
+                  </small>
+                </div>
+              ))}
+            </CFormFeedback>
+          </CCol>
+        )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"

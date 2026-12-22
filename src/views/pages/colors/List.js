@@ -22,6 +22,7 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
+  PackageCheck,
   Search,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
@@ -53,6 +54,12 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    finished_only: true,
+  })
+  const [finishedShown, setFinishedShown] = useState(true)
+  const query = ({ finished_only, ...rest }) => ({
+    ...rest,
+    ...(finished_only && { is_finished_product: true }),
   })
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
@@ -64,15 +71,16 @@ export const List = ({
     const handler = setTimeout(() => {
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchColors(currentParams)).finally(() => {
+      Promise.resolve(fetchColors(query(currentParams))).finally(() => {
         if (request !== searchRequest.current) return
         setSearched(currentParams.search)
         endSort(currentParams)
+        setFinishedShown(currentParams.finished_only)
       })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
+  }, [params.page, params.per_page, params.column, params.dir, params.search, params.finished_only])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -108,7 +116,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await deleteColor(color.id)
-          fetchColors(params)
+          fetchColors(query(params))
           Toast.fire({
             icon: 'success',
             title: 'Color desactivado con éxito',
@@ -150,7 +158,7 @@ export const List = ({
       if (result.isConfirmed) {
         try {
           await restore(color.id)
-          fetchColors(params)
+          fetchColors(query(params))
           Toast.fire({
             icon: 'success',
             title: 'Color activado con éxito',
@@ -330,24 +338,53 @@ export const List = ({
           </div>
         </div>
         <div className="list-summary">
-          <div className="list-header-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar color..."
-              value={searchInput}
-              onChange={(e) => {
-                const search = e.target.value.toUpperCase()
-                setSearchInput(search)
-                setParams((prev) => ({ ...prev, search, page: 1 }))
-              }}
-            />
-            {searchInput !== searched && (
-              <CSpinner size="sm" className="list-header-search-spinner" />
-            )}
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar color..."
+                value={searchInput}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
+            </div>
+            <AppTooltip
+              content={
+                params.finished_only
+                  ? 'Mostrando solo los colores de producto terminado'
+                  : 'Mostrando todos los colores'
+              }
+              placement="top"
+            >
+              <button
+                type="button"
+                role="switch"
+                aria-checked={params.finished_only}
+                className={`list-filter-toggle font-inter ${params.finished_only ? 'active' : ''}`}
+                onClick={() =>
+                  setParams((prev) => ({ ...prev, finished_only: !prev.finished_only, page: 1 }))
+                }
+              >
+                <PackageCheck size={15} />
+                Solo producto terminado
+                <span className="list-filter-toggle-track">
+                  <span className="list-filter-toggle-knob" />
+                </span>
+              </button>
+            </AppTooltip>
           </div>
           <small className="text-muted font-inter list-summary-legend">
             {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+            {params.finished_only !== finishedShown && (
+              <CSpinner size="sm" className="list-footer-spinner" />
+            )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

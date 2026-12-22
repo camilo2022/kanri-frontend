@@ -85,23 +85,11 @@ const WashTones = () => {
   }
 
   const deleteWashTone = async (id) => {
-    try {
-      const response = await WashTonesService.destroy(id)
-      return response
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    }
+    return await WashTonesService.destroy(id)
   }
 
   const restore = async (id) => {
-    try {
-      const response = await WashTonesService.restore(id)
-      return response
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    }
+    return await WashTonesService.restore(id)
   }
 
   const fetchTimeline = async (page) => {
