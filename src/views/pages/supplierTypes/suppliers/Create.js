@@ -431,7 +431,7 @@ const Create = ({
             </div>
           </CFormFeedback>
         </CCol>
-        {supplier_type.settings.has_person && (
+        {supplier_type.settings?.has_person && (
           <CCol md={12} className="mb-2 mt-4">
             <div className="position-relative p-3 border rounded-3 border-kanri">
               <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
@@ -562,29 +562,17 @@ const Create = ({
                     menuPortalTarget={document.body}
                     menuPosition="fixed"
                     styles={getSelectStyles({
-                      isInvalid: !!errorsOf('person.document_type_id'),
                       isValid:
                         !errorsOf('person.document_type_id') &&
-                        formData.person?.person_type_id !== '' &&
+                        !!formData.person?.person_type_id &&
                         showValid('person.document_type_id'),
                     })}
                   />
                   <CFormFeedback
-                    invalid
-                    className={errorsOf('person.document_type_id') ? 'd-block' : 'd-none'}
-                  >
-                    {errorsOf('person.document_type_id')?.map((error, index) => (
-                      <div key={index} className="d-flex align-items-center gap-1">
-                        <BadgeAlert size={13} />
-                        <small className="font-inter ws-pre-line">{error}</small>
-                      </div>
-                    ))}
-                  </CFormFeedback>
-                  <CFormFeedback
                     valid
                     className={
                       !errorsOf('person.document_type_id') &&
-                      formData.person?.person_type_id !== '' &&
+                      !!formData.person?.person_type_id &&
                       showValid('person.document_type_id')
                         ? 'd-block'
                         : 'd-none'
@@ -1311,7 +1299,7 @@ const Create = ({
             </div>
           </CCol>
         )}
-        {supplier_type.settings.has_account_bank && (
+        {supplier_type.settings?.has_account_bank && (
           <CCol md={12}>
             <div className="position-relative p-3 border rounded-3 border-kanri">
               <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">

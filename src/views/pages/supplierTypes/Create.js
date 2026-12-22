@@ -111,9 +111,9 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
 
   const paragraphOptions = [{ label: 'LUGAR DE PRODUCCION', value: 'production' }]
 
-  const isInvalidParagraph = !!errorsOf('paragraph')
+  const isInvalidParagraph = !!errorsOf('settings.paragraph')
   const isValidParagraph =
-    !errorsOf('paragraph') && formData.paragraph !== '' && showValid('paragraph')
+    !errorsOf('settings.paragraph') && formData.paragraph !== '' && showValid('paragraph')
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -314,7 +314,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
               })}
             />
             <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('paragraph')?.map((error, index) => (
+              {errorsOf('settings.paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>

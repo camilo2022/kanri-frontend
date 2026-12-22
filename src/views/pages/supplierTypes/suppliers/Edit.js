@@ -631,7 +631,7 @@ const Edit = ({
             </div>
           </CFormFeedback>
         </CCol>
-        {supplier_type.settings.has_person && (
+        {supplier_type.settings?.has_person && (
           <CCol md={12} className="mb-2 mt-4">
             <div className="position-relative p-3 border rounded-3 border-kanri">
               <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">
@@ -1525,7 +1525,7 @@ const Edit = ({
             </div>
           </CCol>
         )}
-        {supplier_type.settings.has_account_bank && (
+        {supplier_type.settings?.has_account_bank && (
           <CCol md={12}>
             <div className="position-relative p-3 border rounded-3 border-kanri">
               <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent">

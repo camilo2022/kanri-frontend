@@ -276,7 +276,12 @@ export const List = ({
     },
     {
       key: 'code',
-      label: <div className="sortable-header text-center">Código</div>,
+      label: (
+        <div className="sortable-header sortable-header-arrows" onClick={() => handleSort('code')}>
+          Código
+          <SortArrows active={params.column === 'code'} dir={params.dir} />
+        </div>
+      ),
     },
     {
       key: 'acciones',

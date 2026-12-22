@@ -129,7 +129,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
-          notifyHiddenError(error.errors, ['paragraph', 'name', 'description'])
+          notifyHiddenError(error.errors, ['settings.paragraph', 'name', 'description'])
           setSentData(formData)
           setValidated(true)
         }
@@ -153,9 +153,9 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
 
   const paragraphOptions = [{ label: 'LUGAR DE PRODUCCION', value: 'production' }]
 
-  const isInvalidParagraph = !!errorsOf('paragraph')
+  const isInvalidParagraph = !!errorsOf('settings.paragraph')
   const isValidParagraph =
-    !errorsOf('paragraph') && formData.paragraph !== '' && showValid('paragraph')
+    !errorsOf('settings.paragraph') && formData.paragraph !== '' && showValid('paragraph')
 
   if (!supplier_type) {
     return (
@@ -367,7 +367,7 @@ const Edit = ({ supplier_type, onChangeView, onSubmit, errors }) => {
               })}
             />
             <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('paragraph')?.map((error, index) => (
+              {errorsOf('settings.paragraph')?.map((error, index) => (
                 <div key={index} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter ws-pre-line">{error}</small>
