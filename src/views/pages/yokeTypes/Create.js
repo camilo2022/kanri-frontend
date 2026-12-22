@@ -41,7 +41,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     Swal.fire({
       title: 'Crear Tipo de Cotilla',
       html: `<div style="font-size:14px">
-              Se guardará la información del tipo de cotilla el sistema.<br/>
+              Se guardará la información del tipo de cotilla en el sistema.<br/>
               <strong>¿Deseas continuar?</strong>
             </div>`,
       icon: 'question',
