@@ -241,12 +241,12 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
         <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Crear Subproceso</span>
       </div>
-      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol xs={12} className="notif-sec-head mb-0">
+      <CForm className="row gx-3 gy-0 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
+        <CCol xs={12} className="notif-sec-head mb-3">
           <span className="notif-num font-poppins">1</span>
           <span className="notif-sec-title font-poppins">Datos generales</span>
         </CCol>
-        <CCol md={4}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
@@ -276,7 +276,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={4}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-description"
             className="d-flex gap-2 font-inter align-items-center"
@@ -311,113 +311,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={4}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <Workflow size={15} /> ¿Tiene Operaciones?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-operations"
-              name="operations"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si el subproceso tiene operaciones
-                </span>
-              }
-              checked={formData.operations}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  operations: e.target.checked,
-                }))
-              }}
-              valid={formData.operations && showValid('operations')}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <FileCheckCorner size={15} /> ¿Cómo pasa la referencia por aquí?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex flex-wrap align-items-center column-gap-3 bg-white input-box">
-            <CFormCheck
-              type="radio"
-              name="in_technical_sheet"
-              id="in_technical_sheet_automatic"
-              label={<span className="font-montserrat">Automático: siempre pasa por aquí</span>}
-              checked={!formData.in_technical_sheet}
-              onChange={() => setFormData((prev) => ({ ...prev, in_technical_sheet: false }))}
-            />
-            <CFormCheck
-              type="radio"
-              name="in_technical_sheet"
-              id="in_technical_sheet_sheet"
-              label={
-                <span className="font-montserrat">
-                  Según la ficha: solo si la ficha técnica lo trae
-                </span>
-              }
-              checked={!!formData.in_technical_sheet}
-              onChange={() => setFormData((prev) => ({ ...prev, in_technical_sheet: true }))}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
-          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
-            <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
-          </CFormLabel>
-          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
-            <CFormCheck
-              id="field-in-production-order"
-              name="in_production_order"
-              label={
-                <span className="font-montserrat">
-                  Selecciona si el subproceso pertenece a la orden de producción
-                </span>
-              }
-              checked={formData.in_production_order}
-              onChange={(e) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  in_production_order: e.target.checked,
-                  ...(!e.target.checked && {
-                    productivity_measurement: '',
-                    units_entry: '',
-                    schedule_units: '',
-                    time_multiplier: '',
-                    time_multiplier_label: '',
-                    operation_flow: '',
-                    only_after_previous: false,
-                    next_conditions: {},
-                    next_except: {},
-                    next_returns: {},
-                    after_subprocesses: [],
-                  }),
-                }))
-              }}
-              valid={formData.in_production_order && showValid('in_production_order')}
-            />
-          </div>
-          <CFormFeedback valid>
-            <div className="d-flex align-items-center gap-1">
-              <BadgeCheck size={13} />
-              <small className="font-inter">Dato válido</small>
-            </div>
-          </CFormFeedback>
-        </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-color-asociado"
             className="d-flex gap-2 font-inter align-items-center"
@@ -472,14 +366,120 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
             </div>
           ))}
         </CCol>
+        <CCol md={6} className="feedback-room">
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Cómo pasa la referencia por aquí?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex flex-wrap align-items-center column-gap-3 bg-white input-box">
+            <CFormCheck
+              type="radio"
+              name="in_technical_sheet"
+              id="in_technical_sheet_automatic"
+              label={<span className="font-montserrat">Automático: siempre pasa por aquí</span>}
+              checked={!formData.in_technical_sheet}
+              onChange={() => setFormData((prev) => ({ ...prev, in_technical_sheet: false }))}
+            />
+            <CFormCheck
+              type="radio"
+              name="in_technical_sheet"
+              id="in_technical_sheet_sheet"
+              label={
+                <span className="font-montserrat">
+                  Según la ficha: solo si la ficha técnica lo trae
+                </span>
+              }
+              checked={!!formData.in_technical_sheet}
+              onChange={() => setFormData((prev) => ({ ...prev, in_technical_sheet: true }))}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6} className="feedback-room">
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <Workflow size={15} /> ¿Tiene Operaciones?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-operations"
+              name="operations"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el subproceso tiene operaciones
+                </span>
+              }
+              checked={formData.operations}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  operations: e.target.checked,
+                }))
+              }}
+              valid={formData.operations && showValid('operations')}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
+        <CCol md={6} className="feedback-room">
+          <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+            <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
+          </CFormLabel>
+          <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+            <CFormCheck
+              id="field-in-production-order"
+              name="in_production_order"
+              label={
+                <span className="font-montserrat">
+                  Selecciona si el subproceso pertenece a la orden de producción
+                </span>
+              }
+              checked={formData.in_production_order}
+              onChange={(e) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  in_production_order: e.target.checked,
+                  ...(!e.target.checked && {
+                    productivity_measurement: '',
+                    units_entry: '',
+                    schedule_units: '',
+                    time_multiplier: '',
+                    time_multiplier_label: '',
+                    operation_flow: '',
+                    only_after_previous: false,
+                    next_conditions: {},
+                    next_except: {},
+                    next_returns: {},
+                    after_subprocesses: [],
+                  }),
+                }))
+              }}
+              valid={formData.in_production_order && showValid('in_production_order')}
+            />
+          </div>
+          <CFormFeedback valid>
+            <div className="d-flex align-items-center gap-1">
+              <BadgeCheck size={13} />
+              <small className="font-inter">Dato válido</small>
+            </div>
+          </CFormFeedback>
+        </CCol>
         {formData.in_production_order && (
-          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+          <CCol xs={12} className="notif-sec-head mb-3 mt-4 pt-4 border-top">
             <span className="notif-num font-poppins">2</span>
             <span className="notif-sec-title font-poppins">Productividad</span>
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-como-se-mide-la-productividad"
               className="d-flex gap-2 font-inter align-items-center"
@@ -538,7 +538,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-unidades-como-registran-lo-que-hicieron"
               className="d-flex gap-2 font-inter align-items-center"
@@ -588,7 +588,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-unidades-como-se-ponen-las-unidades-al-programar"
               className="d-flex gap-2 font-inter align-items-center"
@@ -638,7 +638,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-que-se-multiplica-el-tiempo-de-la-regla"
               className="d-flex gap-2 font-inter align-items-center"
@@ -688,7 +688,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && formData.time_multiplier === 'manual' && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-que-cantidad-se-digita"
               className="d-flex gap-2 font-inter align-items-center"
@@ -732,7 +732,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && formData.operations && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-como-trabajan-sus-operaciones"
               className="d-flex gap-2 font-inter align-items-center"
@@ -782,13 +782,13 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+          <CCol xs={12} className="notif-sec-head mb-3 mt-4 pt-4 border-top">
             <span className="notif-num font-poppins">3</span>
             <span className="notif-sec-title font-poppins">Secuencia</span>
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-after_subprocesses"
               className="d-flex gap-2 font-inter align-items-center"
@@ -840,7 +840,7 @@ const Create = ({ process, onChangeView, onSubmit, errors, siblings = [], tones 
           </CCol>
         )}
         {formData.in_production_order && inSequence && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
               <GitBranch size={15} /> ¿Solo si el lote hace el subproceso anterior?
             </CFormLabel>

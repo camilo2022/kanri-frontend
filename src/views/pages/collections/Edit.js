@@ -17,7 +17,6 @@ import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import LoadingForm from '@/components/LoadingForm'
 import { useSelector } from 'react-redux'
-import nextDay from '@/utils/nextDay'
 import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
@@ -301,7 +300,6 @@ const Edit = ({ collection, onChangeView, onSubmit, errors }) => {
             type="date"
             name="end_date"
             disabled={!formData.start_date}
-            min={formData.start_date ? nextDay(formData.start_date) : ''}
             value={formData.end_date}
             onChange={handleChange}
             invalid={!!errorsOf('settings.end_date')}

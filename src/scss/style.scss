@@ -9558,7 +9558,7 @@ div[data-value]:has(> input[id^='react-select-'])::after {
 // `.feedback-room` reserva igual en columnas cuyo mensaje solo se dibuja cuando hay error (ícono, casillas).
 [class*='col-']:has(> .invalid-feedback, > .valid-feedback),
 .feedback-room {
-  --feedback-room: 1.5625rem;
+  --feedback-room: 1.2rem;
   padding-bottom: var(--feedback-room);
 
   > .invalid-feedback,

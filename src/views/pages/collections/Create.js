@@ -16,7 +16,6 @@ import Swal from 'sweetalert2'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import { useSelector } from 'react-redux'
-import nextDay from '@/utils/nextDay'
 
 const Create = ({ onChangeView, onSubmit, errors }) => {
   const saving = useSelector((state) => state.saving)
@@ -44,7 +43,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
     Swal.fire({
       title: 'Crear Colección',
       html: `<div style="font-size:14px">
-              Se guardará la información de la colecciónen el sistema.<br/>
+              Se guardará la información de la colección en el sistema.<br/>
               <strong>¿Deseas continuar?</strong>
             </div>`,
       icon: 'question',
@@ -251,7 +250,6 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             type="date"
             name="end_date"
             disabled={!formData.start_date}
-            min={formData.start_date ? nextDay(formData.start_date) : ''}
             value={formData.end_date}
             onChange={handleChange}
             invalid={!!errorsOf('settings.end_date')}

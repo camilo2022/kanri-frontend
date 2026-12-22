@@ -246,12 +246,12 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
         <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Proceso</span>
       </div>
-      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol xs={12} className="notif-sec-head mb-0">
+      <CForm className="row gx-3 gy-0 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
+        <CCol xs={12} className="notif-sec-head mb-3">
           <span className="notif-num font-poppins">1</span>
           <span className="notif-sec-title font-poppins">Datos generales</span>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
@@ -281,7 +281,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-description"
             className="d-flex gap-2 font-inter align-items-center"
@@ -316,7 +316,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-color-asociado"
             className="d-flex gap-2 font-inter align-items-center"
@@ -383,7 +383,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           ))}
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-after_processes"
             className="d-flex gap-2 font-inter align-items-center"
@@ -436,7 +436,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Workflow size={15} /> ¿Tiene Subprocesos?
           </CFormLabel>
@@ -483,7 +483,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <Archive size={15} /> ¿Es proceso de resguardo?
           </CFormLabel>
@@ -493,8 +493,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               name="holding"
               label={
                 <span className="font-montserrat">
-                  Selecciona si guarda unidades fuera de la cadena del lote y cualquier proceso
-                  puede trasladarle unidades
+                  Selecciona si guarda unidades fuera de la cadena del lote
                 </span>
               }
               checked={!!formData?.settings?.holding}
@@ -510,7 +509,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             />
           </div>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la ficha técnica?
           </CFormLabel>
@@ -556,7 +555,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
           </CFormLabel>
@@ -602,7 +601,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CFormFeedback>
         </CCol>
         {formData.settings?.in_production_order && (
-          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+          <CCol xs={12} className="notif-sec-head mb-3 mt-4 pt-4 border-top">
             <span className="notif-num font-poppins">2</span>
             <span className="notif-sec-title font-poppins">
               Orden de producción y productividad
@@ -610,7 +609,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CCol>
         )}
         {formData.settings?.in_production_order && formData.settings?.in_production_order && (
-          <CCol md={6}>
+          <CCol md={formData.settings?.subprocesses ? 4 : 6} className="feedback-room">
             <CFormLabel
               htmlFor="field-paragraph"
               className="d-flex gap-2 font-inter align-items-center"
@@ -667,7 +666,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CCol>
         )}
         {formData.settings?.in_production_order && formData.settings?.in_production_order && (
-          <CCol md={6}>
+          <CCol md={formData.settings?.subprocesses ? 4 : 6} className="feedback-room">
             <CFormLabel
               htmlFor="field-productivity_measurement"
               className="d-flex gap-2 font-inter align-items-center"
@@ -732,7 +731,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CCol>
         )}
         {formData.settings?.in_production_order && formData.settings?.subprocesses && (
-          <CCol md={6}>
+          <CCol md={formData.settings?.subprocesses ? 4 : 6} className="feedback-room">
             <CFormLabel
               htmlFor="field-como-trabajan-sus-subprocesos"
               className="d-flex gap-2 font-inter align-items-center"
@@ -785,7 +784,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CCol>
         )}
         {formData.settings?.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
               <Shuffle size={15} /> ¿Cualquier puesto trabaja la referencia?
             </CFormLabel>
@@ -814,7 +813,7 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
           </CCol>
         )}
         {formData.settings?.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
               <Undo2 size={15} /> ¿Permite reprocesos?
             </CFormLabel>

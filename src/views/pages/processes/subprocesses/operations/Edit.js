@@ -289,12 +289,12 @@ const Edit = ({
         <IoMdArrowDropright className="text-kanri-red" size={35} />
         <span className="fw-bold fs-5 font-montserrat">Editar Operación</span>
       </div>
-      <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
-        <CCol xs={12} className="notif-sec-head mb-0">
+      <CForm className="row gx-3 gy-0 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
+        <CCol xs={12} className="notif-sec-head mb-3">
           <span className="notif-num font-poppins">1</span>
           <span className="notif-sec-title font-poppins">Datos generales</span>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel htmlFor="field-name" className="d-flex gap-2 font-inter align-items-center">
             <TextInitial size={15} /> Nombre
             <span className="required-mark">*</span>
@@ -324,7 +324,7 @@ const Edit = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-description"
             className="d-flex gap-2 font-inter align-items-center"
@@ -359,7 +359,7 @@ const Edit = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel className="d-flex gap-2 font-inter align-items-center">
             <FileCheckCorner size={15} /> ¿Pertenece a la orden de producción?
           </CFormLabel>
@@ -399,7 +399,7 @@ const Edit = ({
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
+        <CCol md={6} className="feedback-room">
           <CFormLabel
             htmlFor="field-color-asociado"
             className="d-flex gap-2 font-inter align-items-center"
@@ -455,13 +455,13 @@ const Edit = ({
           ))}
         </CCol>
         {formData.in_production_order && (
-          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+          <CCol xs={12} className="notif-sec-head mb-3 mt-4 pt-4 border-top">
             <span className="notif-num font-poppins">2</span>
             <span className="notif-sec-title font-poppins">Productividad</span>
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-como-se-mide-la-productividad"
               className="d-flex gap-2 font-inter align-items-center"
@@ -520,7 +520,7 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-unidades-como-registran-lo-que-hicieron"
               className="d-flex gap-2 font-inter align-items-center"
@@ -570,7 +570,7 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-unidades-como-se-ponen-las-unidades-al-programar"
               className="d-flex gap-2 font-inter align-items-center"
@@ -620,7 +620,7 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-por-que-se-multiplica-el-tiempo-de-la-regla"
               className="d-flex gap-2 font-inter align-items-center"
@@ -670,7 +670,7 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && formData.time_multiplier === 'manual' && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-que-cantidad-se-digita"
               className="d-flex gap-2 font-inter align-items-center"
@@ -714,13 +714,13 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol xs={12} className="notif-sec-head mb-0 mt-4 pt-4 border-top">
+          <CCol xs={12} className="notif-sec-head mb-3 mt-4 pt-4 border-top">
             <span className="notif-num font-poppins">3</span>
             <span className="notif-sec-title font-poppins">Secuencia</span>
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel className="d-flex gap-2 font-inter align-items-center">
               <ListTree size={15} /> {inSequence ? 'Siguientes operaciones' : 'Depende de'}
             </CFormLabel>
@@ -765,7 +765,7 @@ const Edit = ({
           </CCol>
         )}
         {formData.in_production_order && (
-          <CCol md={6}>
+          <CCol md={6} className="feedback-room">
             <CFormLabel
               htmlFor="field-after_subprocesses"
               className="d-flex gap-2 font-inter align-items-center"
