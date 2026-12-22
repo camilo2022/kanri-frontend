@@ -75,7 +75,7 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
               has_person: formData.has_person,
               has_account_bank: formData.has_account_bank,
               in_production_order: formData.in_production_order,
-              paragraph: formData.paragraph,
+              paragraph: formData.in_production_order ? formData.paragraph : null,
             },
           }
           const response = await onSubmit(inf)
@@ -278,57 +278,60 @@ const Create = ({ onChangeView, onSubmit, errors }) => {
             </div>
           </CFormFeedback>
         </CCol>
-        <CCol md={6}>
-          <CFormLabel
-            htmlFor="field-paragraph"
-            className="d-flex gap-2 font-inter align-items-center"
-          >
-            <ListChecks size={15} /> ¿A qué apartado pertenece?
-          </CFormLabel>
-          <CInputGroup>
-            <Select
-              inputId="field-paragraph"
-              noOptionsMessage={noOptions('opciones')}
-              name="paragraph"
-              value={
-                paragraphOptions.find((opt) => String(opt.value) === String(formData.paragraph)) ??
-                null
-              }
-              onChange={(selected) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  paragraph: selected?.value ?? '',
-                }))
-              }}
-              options={paragraphOptions}
-              isDisabled={!formData.in_production_order}
-              isSearchable
-              filterOption={customFilterOption}
-              className="w-100 font-montserrat"
-              placeholder="Seleccione una opción"
-              menuPortalTarget={document.body}
-              menuPosition="fixed"
-              styles={getSelectStyles({
-                isInvalid: isInvalidParagraph,
-                isValid: isValidParagraph,
-              })}
-            />
-            <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
-              {errorsOf('settings.paragraph')?.map((error, index) => (
-                <div key={index} className="d-flex align-items-center gap-1">
-                  <BadgeAlert size={13} />
-                  <small className="font-inter ws-pre-line">{error}</small>
+        {formData.in_production_order && (
+          <CCol md={6}>
+            <CFormLabel
+              htmlFor="field-paragraph"
+              className="d-flex gap-2 font-inter align-items-center"
+            >
+              <ListChecks size={15} /> ¿A qué apartado pertenece?
+              <span className="required-mark">*</span>
+            </CFormLabel>
+            <CInputGroup>
+              <Select
+                inputId="field-paragraph"
+                noOptionsMessage={noOptions('opciones')}
+                name="paragraph"
+                value={
+                  paragraphOptions.find(
+                    (opt) => String(opt.value) === String(formData.paragraph),
+                  ) ?? null
+                }
+                onChange={(selected) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    paragraph: selected?.value ?? '',
+                  }))
+                }}
+                options={paragraphOptions}
+                isSearchable
+                filterOption={customFilterOption}
+                className="w-100 font-montserrat"
+                placeholder="Seleccione una opción"
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+                styles={getSelectStyles({
+                  isInvalid: isInvalidParagraph,
+                  isValid: isValidParagraph,
+                })}
+              />
+              <CFormFeedback invalid className={isInvalidParagraph ? 'd-block' : 'd-none'}>
+                {errorsOf('settings.paragraph')?.map((error, index) => (
+                  <div key={index} className="d-flex align-items-center gap-1">
+                    <BadgeAlert size={13} />
+                    <small className="font-inter ws-pre-line">{error}</small>
+                  </div>
+                ))}
+              </CFormFeedback>
+              <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeCheck size={13} />
+                  <small className="font-inter">Dato válido</small>
                 </div>
-              ))}
-            </CFormFeedback>
-            <CFormFeedback valid className={isValidParagraph ? 'd-block' : 'd-none'}>
-              <div className="d-flex align-items-center gap-1">
-                <BadgeCheck size={13} />
-                <small className="font-inter">Dato válido</small>
-              </div>
-            </CFormFeedback>
-          </CInputGroup>
-        </CCol>
+              </CFormFeedback>
+            </CInputGroup>
+          </CCol>
+        )}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5">
           <CButton
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"

@@ -49,7 +49,9 @@ import { notifyHiddenError } from '@/utils/notifyHiddenError'
 
 const isLegalPersonType = (person_types, id) =>
   String(
-    (person_types ?? []).find((person_type) => String(person_type.id) === String(id))?.name ?? '',
+    (Array.isArray(person_types) ? person_types : []).find(
+      (person_type) => String(person_type.id) === String(id),
+    )?.name ?? '',
   ).toUpperCase() === 'JURÍDICA'
 
 const legalName = (person) =>
@@ -308,7 +310,7 @@ const Edit = ({
   const setPersonValue = (values) =>
     setFormData((prev) => ({ ...prev, person: { ...prev.person, ...values } }))
 
-  const phoneCountryOptions = (countries ?? [])
+  const phoneCountryOptions = (Array.isArray(countries) ? countries : [])
     .filter((country) => country.phoneCode)
     .map((country) => ({
       label: country.label,
@@ -432,12 +434,14 @@ const Edit = ({
     )
   }
 
-  const personTypeOptions = (person_types ?? []).map((person_type) => ({
-    label: person_type.name,
-    value: person_type.id,
-  }))
+  const personTypeOptions = (Array.isArray(person_types) ? person_types : []).map(
+    (person_type) => ({
+      label: person_type.name,
+      value: person_type.id,
+    }),
+  )
 
-  const documentTypeOptions = (document_types ?? [])
+  const documentTypeOptions = (Array.isArray(document_types) ? document_types : [])
     .filter((document_type) =>
       (document_type.settings?.validations ?? []).some(
         (validation) => !validation.deleted_at && validation.regex,
@@ -448,39 +452,42 @@ const Edit = ({
       value: document_type.id,
     }))
 
-  const countryOptions = (countries ?? []).map((country) => ({
+  const countryOptions = (Array.isArray(countries) ? countries : []).map((country) => ({
     label: country.label,
     value: country.value,
   }))
 
-  const departmentOptions = (departments ?? []).map((department) => ({
+  const departmentOptions = (Array.isArray(departments) ? departments : []).map((department) => ({
     label: department.label,
     value: department.value,
   }))
 
-  const cityOptions = (cities ?? []).map((city) => ({ label: city.label, value: city.value }))
+  const cityOptions = (Array.isArray(cities) ? cities : []).map((city) => ({
+    label: city.label,
+    value: city.value,
+  }))
 
-  const bloodTypeOptions = (blood_types ?? []).map((blood_type) => ({
+  const bloodTypeOptions = (Array.isArray(blood_types) ? blood_types : []).map((blood_type) => ({
     label: blood_type.name,
     value: blood_type.id,
   }))
 
-  const genderOptions = (genders ?? []).map((gender) => ({
+  const genderOptions = (Array.isArray(genders) ? genders : []).map((gender) => ({
     label: gender.description,
     value: gender.id,
   }))
 
-  const bankOptions = (banks ?? []).map((bank) => ({
+  const bankOptions = (Array.isArray(banks) ? banks : []).map((bank) => ({
     label: bank.name,
     value: bank.id,
   }))
 
   const bankAccountTypeIds = (bankId) =>
-    (banks ?? [])
+    (Array.isArray(banks) ? banks : [])
       .find((bank) => String(bank.id) === String(bankId))
       ?.settings?.validations?.map((validation) => String(validation.account_type_id)) ?? []
 
-  const accountTypeOptions = (account_types ?? [])
+  const accountTypeOptions = (Array.isArray(account_types) ? account_types : [])
     .filter((account_type) =>
       bankAccountTypeIds(formData.account_bank?.bank_id).includes(String(account_type.id)),
     )
@@ -1148,7 +1155,9 @@ const Edit = ({
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
                   >
                     <Map size={15} /> Departamento
-                    {(departments ?? []).length > 0 && <span className="required-mark">*</span>}
+                    {(Array.isArray(departments) ? departments : []).length > 0 && (
+                      <span className="required-mark">*</span>
+                    )}
                   </CFormLabel>
                   <Select
                     inputId="field-department_id"
@@ -1221,7 +1230,9 @@ const Edit = ({
                     className="d-flex gap-2 font-inter align-items-center text-nowrap"
                   >
                     <Building2 size={15} /> Ciudad
-                    {(cities ?? []).length > 0 && <span className="required-mark">*</span>}
+                    {(Array.isArray(cities) ? cities : []).length > 0 && (
+                      <span className="required-mark">*</span>
+                    )}
                   </CFormLabel>
                   <Select
                     inputId="field-city_id"
