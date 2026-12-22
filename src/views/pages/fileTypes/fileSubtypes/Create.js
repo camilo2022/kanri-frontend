@@ -64,7 +64,7 @@ const Create = ({ file_type, onChangeView, onSubmit, errors }) => {
             description: '',
             file_type_id: file_type.id,
           })
-          onChangeView({ name: 'list', title: 'Listar Subtipo de Archivos' })
+          onChangeView({ name: 'list', title: 'Listar Subtipos de Archivo' })
         } catch (error) {
           if (error?.offline) return
           setSentData(formData)
@@ -91,7 +91,7 @@ const Create = ({ file_type, onChangeView, onSubmit, errors }) => {
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
       <div className="d-flex align-items-center mb-3">
         <IoMdArrowDropright className="text-kanri-red" size={35} />
-        <span className="fw-bold fs-5 font-montserrat">Crear Subtipo de Archivos</span>
+        <span className="fw-bold fs-5 font-montserrat">Crear Subtipo de Archivo</span>
       </div>
       <CForm className="row g-3 needs-validation px-0 py-3 p-md-4" onSubmit={handleSubmit}>
         <CCol md={6}>
@@ -164,7 +164,7 @@ const Create = ({ file_type, onChangeView, onSubmit, errors }) => {
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
             onClick={() =>
               confirmLeave(hasChanges, () =>
-                onChangeView({ name: 'list', title: 'Listar Subtipo de Archivos' }),
+                onChangeView({ name: 'list', title: 'Listar Subtipos de Archivo' }),
               )
             }
           >

@@ -91,6 +91,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tipo de archivo <strong>${file_type.name}</strong>.<br/>
+          ${
+            file_type.active_file_subtypes > 0
+              ? `<div class="mt-2">${file_type.active_file_subtypes === 1 ? 'Se desactivará también su subtipo activo.' : `Se desactivarán también sus ${file_type.active_file_subtypes} subtipos activos.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -116,7 +121,11 @@ export const List = ({
             title: 'Tipo de Archivo desactivado con éxito',
           })
         } catch (error) {
-          console.error(error)
+          if (error?.offline) return
+          Toast.fire({
+            icon: 'error',
+            title: error?.errors?.id?.[0] ?? error?.message ?? 'La acción no se pudo realizar',
+          })
         }
       } else {
         Toast.fire({
@@ -133,6 +142,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el tipo de archivo <strong>${file_type.name}</strong>.<br/>
+          ${
+            file_type.restorable_file_subtypes > 0
+              ? `<div class="mt-2">${file_type.restorable_file_subtypes === 1 ? 'Se activará también su subtipo.' : `Se activarán también sus ${file_type.restorable_file_subtypes} subtipos.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -206,21 +220,23 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Gestionar Subtipos de Archivos" placement="top">
-            <button
-              className="action-btn permisos-btn"
-              disabled={!hasPermission(user_active, 'file_types.file_subtypes.all')}
-              onClick={() =>
-                onChangeView({
-                  name: 'show',
-                  title: 'Subtipos de Archivos',
-                  file_type: file_type,
-                })
-              }
-            >
-              <ListTree size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!file_type.deleted_at}>
+            <AppTooltip content="Gestionar Subtipos de Archivo" placement="top">
+              <button
+                className="action-btn permisos-btn"
+                disabled={!hasPermission(user_active, 'file_types.file_subtypes.all')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'show',
+                    title: 'Subtipos de Archivo',
+                    file_type: file_type,
+                  })
+                }
+              >
+                <ListTree size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={file_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button

@@ -11,7 +11,7 @@ import AuditTimeline from '@/components/AuditTimeline'
 
 const FileSubtypes = ({ file_type_id }) => {
   const dispatch = useDispatch()
-  const [view, setView] = useState({ name: 'list', title: 'Listar Subtipos de Archivos' })
+  const [view, setView] = useState({ name: 'list', title: 'Listar Subtipos de Archivo' })
   const [data, setData] = useState({})
   const [fileSubtype, setFileSubtype] = useState({})
   const [fileType, SetFileType] = useState(null)
@@ -28,7 +28,7 @@ const FileSubtypes = ({ file_type_id }) => {
     setLoading(true)
     setFileSubtype('')
     if (view.name === 'list') {
-      dispatch({ type: 'set', action: 'Listar Subtipos de Archivos' })
+      dispatch({ type: 'set', action: 'Listar Subtipos de Archivo' })
     }
   }, [view, file_type_id])
 
@@ -99,7 +99,6 @@ const FileSubtypes = ({ file_type_id }) => {
       const response = await FileSubtypesService.destroy(id)
       return response
     } catch (error) {
-      setErrors(error.error)
       throw error
     }
   }
@@ -146,7 +145,7 @@ const FileSubtypes = ({ file_type_id }) => {
             loading={loading}
             errors={errors}
             fetchTimeline={fetchTimeline}
-            onBack={() => changeView({ name: 'list', title: 'Listar Subtipos de Archivos' })}
+            onBack={() => changeView({ name: 'list', title: 'Listar Subtipos de Archivo' })}
           />
         )
       case 'create':

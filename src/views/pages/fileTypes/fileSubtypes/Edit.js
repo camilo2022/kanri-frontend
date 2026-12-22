@@ -83,7 +83,7 @@ const Edit = ({ file_type, file_subtype, onChangeView, onSubmit, errors }) => {
             description: '',
             file_type_id: file_type.id,
           })
-          onChangeView({ name: 'list', title: 'Listar Subtipos de Archivos' })
+          onChangeView({ name: 'list', title: 'Listar Subtipos de Archivo' })
         } catch (error) {
           if (error?.offline) return
           if (error.errors?.fields) {
@@ -201,7 +201,7 @@ const Edit = ({ file_type, file_subtype, onChangeView, onSubmit, errors }) => {
             className="d-flex align-items-center gap-2 font-poppins  btn-primary-revolve me-2"
             onClick={() =>
               confirmLeave(hasChanges, () =>
-                onChangeView({ name: 'list', title: 'Listar Subtipos de Archivos' }),
+                onChangeView({ name: 'list', title: 'Listar Subtipos de Archivo' }),
               )
             }
           >

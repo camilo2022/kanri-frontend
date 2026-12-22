@@ -92,6 +92,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tipo de persona <strong>${person_type.name}</strong>.<br/>
+          ${
+            person_type.active_document_types > 0
+              ? `<div class="mt-2">${person_type.active_document_types === 1 ? 'Se desactivará también su tipo de documento activo.' : `Se desactivarán también sus ${person_type.active_document_types} tipos de documento activos.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -134,6 +139,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el tipo de persona <strong>${person_type.name}</strong>.<br/>
+          ${
+            person_type.restorable_document_types > 0
+              ? `<div class="mt-2">${person_type.restorable_document_types === 1 ? 'Se activará también su tipo de documento.' : `Se activarán también sus ${person_type.restorable_document_types} tipos de documento.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -207,21 +217,23 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Gestionar Tipos de Documentos" placement="top">
-            <button
-              className="action-btn permisos-btn"
-              disabled={!hasPermission(user_active, 'person_types.document_types.all')}
-              onClick={() =>
-                onChangeView({
-                  name: 'show',
-                  title: 'Tipos de Documentos',
-                  person_type: person_type,
-                })
-              }
-            >
-              <ListTree size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!person_type.deleted_at}>
+            <AppTooltip content="Gestionar Tipos de Documentos" placement="top">
+              <button
+                className="action-btn permisos-btn"
+                disabled={!hasPermission(user_active, 'person_types.document_types.all')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'show',
+                    title: 'Tipos de Documentos',
+                    person_type: person_type,
+                  })
+                }
+              >
+                <ListTree size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={person_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button

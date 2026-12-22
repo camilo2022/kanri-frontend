@@ -93,7 +93,6 @@ const FileTypes = () => {
       const response = await FileTypesService.destroy(id)
       return response
     } catch (error) {
-      setErrors(error.error)
       throw error
     }
   }

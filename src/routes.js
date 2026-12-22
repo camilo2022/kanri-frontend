@@ -94,7 +94,7 @@ const routes = [
   { path: '/compensation_funds', name: 'Cajas de Compensación', element: CompensationFunds },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
   { path: '/employees', name: 'Empleados', element: Employees },
-  { path: '/file_types', name: 'Tipos de Archivos', element: FileTypes },
+  { path: '/file_types', name: 'Tipos de Archivo', element: FileTypes },
   { path: '/garment_types', name: 'Tipos de Prenda', element: GarmentTypes },
   { path: '/genders', name: 'Géneros', element: Genders },
   { path: '/groups', name: 'Grupos', element: Groups },

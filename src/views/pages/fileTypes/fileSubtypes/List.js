@@ -121,7 +121,11 @@ export const List = ({
             title: 'Subtipo de Archivo desactivado con éxito',
           })
         } catch (error) {
-          console.error(error)
+          if (error?.offline) return
+          Toast.fire({
+            icon: 'error',
+            title: error?.errors?.id?.[0] ?? error?.message ?? 'La acción no se pudo realizar',
+          })
         }
       } else {
         Toast.fire({
@@ -324,7 +328,7 @@ export const List = ({
           <div className="d-flex align-items-center">
             <IoMdArrowDropright className="text-kanri-red" size={35} />
             <div className="font-montserrat d-flex flex-column lh-1">
-              <span className="fw-bold fs-5 font-montserrat">Subtipo de Archivos</span>
+              <span className="fw-bold fs-5 font-montserrat">Subtipos de Archivo</span>
               <span className="list-parent-label">
                 <FolderOpen size={13} />
                 Tipo de archivo: <strong>{file_type?.name}</strong>

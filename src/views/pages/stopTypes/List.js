@@ -91,6 +91,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de desactivar el tipo de parada <strong>${stop_type.name}</strong>.<br/>
+          ${
+            stop_type.active_stops > 0
+              ? `<div class="mt-2">${stop_type.active_stops === 1 ? 'Se desactivará también su parada activa.' : `Se desactivarán también sus ${stop_type.active_stops} paradas activas.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -133,6 +138,11 @@ export const List = ({
       html: `
         <div class="font-inter swal-body-text">
           Estás a punto de activar el tipo de parada <strong>${stop_type.name}</strong>.<br/>
+          ${
+            stop_type.restorable_stops > 0
+              ? `<div class="mt-2">${stop_type.restorable_stops === 1 ? 'Se activará también su parada.' : `Se activarán también sus ${stop_type.restorable_stops} paradas.`}</div>`
+              : ''
+          }
           <div class="mt-2 swal-emphasis">¿Deseas continuar?</div>
         </div>`,
       icon: 'warning',
@@ -207,21 +217,23 @@ export const List = ({
               </button>
             </AppTooltip>
           </ActionSlot>
-          <AppTooltip content="Gestionar Paradas" placement="top">
-            <button
-              className="action-btn permisos-btn"
-              disabled={!hasPermission(user_active, 'stop_types.stops.all')}
-              onClick={() =>
-                onChangeView({
-                  name: 'show',
-                  title: 'Paradas',
-                  stop_type: stop_type,
-                })
-              }
-            >
-              <ListTree size={18} strokeWidth={1.5} />
-            </button>
-          </AppTooltip>
+          <ActionSlot show={!stop_type.deleted_at}>
+            <AppTooltip content="Gestionar Paradas" placement="top">
+              <button
+                className="action-btn permisos-btn"
+                disabled={!hasPermission(user_active, 'stop_types.stops.all')}
+                onClick={() =>
+                  onChangeView({
+                    name: 'show',
+                    title: 'Paradas',
+                    stop_type: stop_type,
+                  })
+                }
+              >
+                <ListTree size={18} strokeWidth={1.5} />
+              </button>
+            </AppTooltip>
+          </ActionSlot>
           <ActionSlot show={stop_type.deleted_at === null}>
             <AppTooltip content="Desactivar" placement="top">
               <button
