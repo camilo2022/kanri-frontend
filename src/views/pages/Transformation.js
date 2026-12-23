@@ -24,6 +24,7 @@ import Products from './Products'
 import Create from './technicalSheets/productionOrder/transformations/Create'
 import TransformationsService from '../../services/transformations.service'
 import CatalogsService from '../../services/catalogs.service'
+import { SHEET_STATUSES_WITH_LOTS } from '@/utils/technicalSheetStatus'
 
 const Transformation = ({ product_id, action, production_order_id }) => {
   const dispatch = useDispatch()
@@ -562,7 +563,9 @@ const Transformation = ({ product_id, action, production_order_id }) => {
             errors={errors}
             models={models}
             statusCollection={statusCollection}
-            statusTechnical={statusTechnical}
+            statusTechnical={statusTechnical?.filter((option) =>
+              SHEET_STATUSES_WITH_LOTS.includes(option.value),
+            )}
             trademarks={trademarks}
             categories={categories}
             fetchCategories={fetchCategories}

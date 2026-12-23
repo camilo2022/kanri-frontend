@@ -591,6 +591,13 @@ export const Create = ({
         } catch (error) {
           if (error?.offline) return
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title:
+              error?.message === 'Error de validación.'
+                ? 'Error al guardar: revisa los campos y tablas marcados en rojo.'
+                : error?.message || 'Error al guardar la transformación.',
+          })
         }
       } else {
         Toast.fire({
@@ -890,8 +897,12 @@ export const Create = ({
                     key.startsWith('production_order_details.App\\Models\\Product'),
                   )
                   .reduce((acc, [key, value]) => {
-                    acc[key.split('.')[2]] = value
-                    return acc
+                    const location = key.split('.')[2]
+                    if (location) return { ...acc, [location]: value }
+                    return data.reduce(
+                      (rows, row) => ({ ...rows, [row.location]: rows[row.location] ?? value }),
+                      acc,
+                    )
                   }, {})
               : null
           }

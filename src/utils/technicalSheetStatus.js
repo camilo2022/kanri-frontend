@@ -162,6 +162,8 @@ const NEXT_SHEET_STATUSES = {
   Cancelado: ['Pendiente'],
 }
 
+export const SHEET_STATUSES_WITH_LOTS = ['En revision', 'Aprobado']
+
 export const nextSheetStatuses = (statuses, current) =>
   (statuses ?? []).filter(
     (status) => status === current || (NEXT_SHEET_STATUSES[current] ?? statuses).includes(status),

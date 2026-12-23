@@ -19,6 +19,8 @@ import { getSelectStyles } from '@/components/StyleManagementCollection'
 import LoadingImage from '@/components/LoadingImage'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import { SHEET_STATUSES_WITH_LOTS } from '@/utils/technicalSheetStatus'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 
@@ -108,6 +110,7 @@ const InformationTransformation = ({
 }) => {
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
+  const originSubcategory = technical_sheet?.product?.subcategory
 
   const [photoDPreview, setPhotoDPreview] = useState(null)
   const [photoTPreview, setPhotoTPreview] = useState(null)
@@ -119,33 +122,34 @@ const InformationTransformation = ({
 
   const isInvalidSubcategory = !!errors?.['product.subcategory_id']
   const isValidSubcategory =
-    !errors?.['product.subcategory_id'] && formData?.subcategory_id !== '' && validated
+    !errors?.['product.subcategory_id'] && hasValue(formData?.subcategory_id) && validated
   const isInvalidCollection = !!errors?.['technical_sheet.collection_id']
   const isValidCollection =
-    !errors?.['technical_sheet.collection_id'] && formData?.collection_id !== '' && validated
+    !errors?.['technical_sheet.collection_id'] && hasValue(formData?.collection_id) && validated
   const isInvalidStatus = !!errors?.['technical_sheet.status']
-  const isValidStatus = !errors?.['technical_sheet.status'] && formData?.status !== '' && validated
+  const isValidStatus =
+    !errors?.['technical_sheet.status'] && hasValue(formData?.status) && validated
   const isInvalidSubgroup = !!errors?.['technical_sheet.subgroup_id']
   const isValidSubgroup =
-    !errors?.['technical_sheet.subgroup_id'] && formData?.subgroup_id !== '' && validated
+    !errors?.['technical_sheet.subgroup_id'] && hasValue(formData?.subgroup_id) && validated
   const isInvalidGarmentType = !!errors?.['technical_sheet.garment_type_id']
   const isValidGarmentType =
-    !errors?.garment_type_id && formData?.['technical_sheet.garment_type_id'] !== '' && validated
+    !errors?.garment_type_id && hasValue(formData?.['technical_sheet.garment_type_id']) && validated
   const isInvalidWashTone = !!errors?.['technical_sheet.wash_tone_id']
   const isValidWashTone =
-    !errors?.['technical_sheet.wash_tone_id'] && formData?.wash_tone_id !== '' && validated
+    !errors?.['technical_sheet.wash_tone_id'] && hasValue(formData?.wash_tone_id) && validated
   const isInvalidColor = !!errors?.['technical_sheet.color_id']
   const isValidColor =
-    !errors?.['technical_sheet.color_id'] && formData?.color_id !== '' && validated
+    !errors?.['technical_sheet.color_id'] && hasValue(formData?.color_id) && validated
   const isInvalidBackType = !!errors?.['technical_sheet.back_type_id']
   const isValidBackType =
-    !errors?.['technical_sheet.back_type_id'] && formData?.back_type_id !== '' && validated
+    !errors?.['technical_sheet.back_type_id'] && hasValue(formData?.back_type_id) && validated
   const isInvalidBootType = !!errors?.['technical_sheet.boot_type_id']
   const isValidBootType =
-    !errors?.['technical_sheet.boot_type_id'] && formData?.boot_type_id !== '' && validated
+    !errors?.['technical_sheet.boot_type_id'] && hasValue(formData?.boot_type_id) && validated
   const isInvalidYokeType = !!errors?.['technical_sheet.yoke_type_id']
   const isValidYokeType =
-    !errors?.['technical_sheet.yoke_type_id'] && formData?.yoke_type_id !== '' && validated
+    !errors?.['technical_sheet.yoke_type_id'] && hasValue(formData?.yoke_type_id) && validated
   const isInvalidWaistbandType = !!errors?.['technical_sheet.waistband_type_id']
   const isValidWaistbandType =
     !errors?.['technical_sheet.waistband_type_id'] &&
@@ -153,13 +157,15 @@ const InformationTransformation = ({
     validated
   const isInvalidEmployee = !!errors?.['technical_sheet.pattern_maker_id']
   const isValidEmployee =
-    !errors?.['technical_sheet.pattern_maker_id'] && formData?.pattern_maker_id !== '' && validated
+    !errors?.['technical_sheet.pattern_maker_id'] &&
+    hasValue(formData?.pattern_maker_id) &&
+    validated
   const isInvalidPhotoD = !!errors?.['technical_sheet.photo_d.file']
   const isValidPhotoD =
-    !errors?.['technical_sheet.photo_d.file'] && photoDPreview !== '' && validated
+    !errors?.['technical_sheet.photo_d.file'] && hasValue(photoDPreview) && validated
   const isInvalidPhotoT = !!errors?.['technical_sheet.photo_t.file']
   const isValidPhotoT =
-    !errors?.['technical_sheet.photo_t.file'] && photoTPreview !== '' && validated
+    !errors?.['technical_sheet.photo_t.file'] && hasValue(photoTPreview) && validated
 
   const STATUS_BADGE_STYLES = {
     Pendiente: 'badge-status-pending',
@@ -219,7 +225,11 @@ const InformationTransformation = ({
         description: technical_sheet.description,
         photo_d: technical_sheet.photo_d,
         photo_t: technical_sheet.photo_t,
-        status: technical_sheet.status,
+        category_id: technical_sheet.product?.subcategory?.category?.[0]?.id,
+        subcategory_id: technical_sheet.product?.subcategory_id,
+        status: SHEET_STATUSES_WITH_LOTS.includes(technical_sheet.status)
+          ? technical_sheet.status
+          : '',
       }))
       setPhotoDPreview(technical_sheet.photo_d)
       setPhotoTPreview(technical_sheet.photo_t)
@@ -614,7 +624,7 @@ const InformationTransformation = ({
                 label={'Código'}
                 editing={editingField === 'code'}
                 error={errors?.['technical_sheet.code']}
-                valid={formData?.code !== '' && validated}
+                valid={hasValue(formData?.code) && validated}
                 validated={validated}
                 editor={
                   <CFormInput
@@ -625,7 +635,9 @@ const InformationTransformation = ({
                     value={formData?.code}
                     onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
                     invalid={!!errors?.['technical_sheet.code']}
-                    valid={!errors?.['technical_sheet.code'] && formData?.code !== '' && validated}
+                    valid={
+                      !errors?.['technical_sheet.code'] && hasValue(formData?.code) && validated
+                    }
                     className="font-montserrat input-custom"
                     placeholder="Ingrese un código"
                     onBlur={() => setEditingField(null)}
@@ -635,12 +647,10 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.code ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.code'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.code'] ? 'is-invalid' : hasValue(formData?.code) ? 'is-valid' : '') : ''}`}
                     onClick={() => setEditingField('code')}
                   >
-                    {!!formData?.code
-                      ? formData?.code
-                      : technical_sheet?.code || 'Ingrese un código'}
+                    {formData?.code || 'Ingrese un código'}
                   </span>
                 }
               />
@@ -650,7 +660,7 @@ const InformationTransformation = ({
                 label={'Referencia'}
                 editing={editingField === 'reference'}
                 error={errors?.['product.code']}
-                valid={formData?.reference !== '' && validated}
+                valid={hasValue(formData?.reference) && validated}
                 validated={validated}
                 editor={
                   <CFormInput
@@ -660,7 +670,7 @@ const InformationTransformation = ({
                     value={formData?.reference}
                     onChange={(e) => handleChange('reference', e.target.value)}
                     invalid={!!errors?.['product.code']}
-                    valid={!errors?.['product.code'] && formData?.reference !== '' && validated}
+                    valid={!errors?.['product.code'] && hasValue(formData?.reference) && validated}
                     className="font-montserrat input-custom"
                     placeholder="Ingrese la referencia"
                     onBlur={() => setEditingField(null)}
@@ -670,7 +680,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.reference ? 'placeholder' : ''
-                    } ${validated ? (errors?.['product.code'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['product.code'] ? 'is-invalid' : hasValue(formData?.reference) ? 'is-valid' : '') : ''}`}
                     onClick={() => setEditingField('reference')}
                   >
                     {formData?.reference || 'Ingrese la referencia'}
@@ -690,7 +700,9 @@ const InformationTransformation = ({
                   value={formData.trademark ?? ''}
                   invalid={!!errors?.['product.trademark_id']}
                   valid={
-                    !errors?.['product.trademark_id'] && formData?.trademark_id !== '' && validated
+                    !errors?.['product.trademark_id'] &&
+                    hasValue(formData?.trademark_id) &&
+                    validated
                   }
                   className="font-montserrat input-custom"
                   placeholder="Ingrese la marca"
@@ -705,14 +717,16 @@ const InformationTransformation = ({
                     ))}
                   </div>
                 )}
-                {!errors?.['product.trademark_id'] && validated && (
-                  <div className="valid-feedback d-block" style={{ marginTop: '0.1rem' }}>
-                    <div className="d-flex align-items-center gap-1">
-                      <BadgeCheck size={13} />
-                      <small className="font-inter">Dato válido</small>
+                {!errors?.['product.trademark_id'] &&
+                  hasValue(formData?.trademark_id) &&
+                  validated && (
+                    <div className="valid-feedback d-block" style={{ marginTop: '0.1rem' }}>
+                      <div className="d-flex align-items-center gap-1">
+                        <BadgeCheck size={13} />
+                        <small className="font-inter">Dato válido</small>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             </CCol>
             <CCol md={4}>
@@ -725,11 +739,11 @@ const InformationTransformation = ({
                   type="text"
                   name="trademark_id"
                   value={formData.group ?? ''}
-                  valid={formData?.group_id !== '' && validated}
+                  valid={hasValue(formData?.group_id) && validated}
                   className="font-montserrat input-custom"
-                  placeholder="Ingrese la marca"
+                  placeholder="Se asigna según la referencia"
                 />
-                {formData?.group_id !== '' && validated && (
+                {hasValue(formData?.group_id) && validated && (
                   <div className="valid-feedback d-block" style={{ marginTop: '0.1rem' }}>
                     <div className="d-flex align-items-center gap-1">
                       <BadgeCheck size={13} />
@@ -744,7 +758,7 @@ const InformationTransformation = ({
                 label={'Categoría'}
                 editing={editingField === 'category'}
                 error={errors?.['product.category_id']}
-                valid={formData?.category_id !== '' && validated}
+                valid={hasValue(formData?.category_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -753,8 +767,11 @@ const InformationTransformation = ({
                     name="category_id"
                     value={categories?.[formData?.category_id] ?? null}
                     onChange={(selected) => {
+                      if (selected?.value === formData?.category_id) return
                       handleChange('category_id', selected?.value)
                       handleChange('category', selected?.label)
+                      handleChange('subcategory_id', '')
+                      fetchSubcategories(selected?.value).catch(() => {})
                     }}
                     options={categories ? Object.values(categories) : []}
                     isDisabled={!categories}
@@ -772,15 +789,16 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.category_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.category_id ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.category_id ? 'is-invalid' : hasValue(formData?.category_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadCategories()
                       setEditingField('category')
                     }}
                   >
-                    {!!categories && formData?.category_id
-                      ? categories?.[formData?.category_id]?.label
-                      : product?.subcategory.category[0]?.name || 'Seleccione una categoría'}
+                    {categories?.[formData?.category_id]?.label ||
+                      (formData?.category_id === originSubcategory?.category?.[0]?.id &&
+                        nameWithDescription(originSubcategory?.category?.[0])) ||
+                      'Seleccione una categoría'}
                   </span>
                 }
               />
@@ -790,7 +808,7 @@ const InformationTransformation = ({
                 label={'Subcategoría'}
                 editing={editingField === 'subcategory'}
                 error={errors?.['product.subcategory_id']}
-                valid={formData?.subcategory_id !== '' && validated}
+                valid={hasValue(formData?.subcategory_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -821,15 +839,16 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.subcategory_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['product.subcategory_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['product.subcategory_id'] ? 'is-invalid' : hasValue(formData?.subcategory_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadSubcategories()
                       setEditingField('subcategory')
                     }}
                   >
-                    {!!subcategories && formData?.subcategory_id
-                      ? subcategories?.[formData?.subcategory_id]?.label
-                      : product?.subcategory?.name || 'Seleccione una subcategoría'}
+                    {subcategories?.[formData?.subcategory_id]?.label ||
+                      (formData?.subcategory_id === originSubcategory?.id &&
+                        nameWithDescription(originSubcategory)) ||
+                      'Seleccione una subcategoría'}
                   </span>
                 }
               />
@@ -839,7 +858,7 @@ const InformationTransformation = ({
                 label={'Subgrupo'}
                 editing={editingField === 'subgroup'}
                 error={errors?.['technical_sheet.subgroup_id']}
-                valid={formData?.subgroup_id !== '' && validated}
+                valid={hasValue(formData?.subgroup_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -867,7 +886,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.subgroup_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.subgroup_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.subgroup_id'] ? 'is-invalid' : hasValue(formData?.subgroup_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadSubgroups()
                       setEditingField('subgroup')
@@ -885,7 +904,7 @@ const InformationTransformation = ({
                 label={'Fecha'}
                 editing={editingField === 'date'}
                 error={errors?.['technical_sheet.date']}
-                valid={formData?.date !== '' && validated}
+                valid={hasValue(formData?.date) && validated}
                 validated={validated}
                 editor={
                   <CFormInput
@@ -895,7 +914,9 @@ const InformationTransformation = ({
                     value={formData?.date}
                     onChange={(e) => handleChange('date', e.target.value)}
                     invalid={!!errors?.['technical_sheet.date']}
-                    valid={!errors?.['technical_sheet.date'] && formData?.date !== '' && validated}
+                    valid={
+                      !errors?.['technical_sheet.date'] && hasValue(formData?.date) && validated
+                    }
                     className="font-montserrat input-custom"
                     placeholder="Seleccione una fecha"
                     onBlur={() => setEditingField(null)}
@@ -905,7 +926,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.date ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.date'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.date'] ? 'is-invalid' : hasValue(formData?.date) ? 'is-valid' : '') : ''}`}
                     onClick={() => setEditingField('date')}
                   >
                     {!!formData?.date
@@ -920,7 +941,7 @@ const InformationTransformation = ({
                 label={'Estado'}
                 editing={editingField === 'status'}
                 error={errors?.['technical_sheet.status']}
-                valid={formData?.status !== '' && validated}
+                valid={hasValue(formData?.status) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -945,22 +966,20 @@ const InformationTransformation = ({
                   />
                 }
                 display={(() => {
-                  const currentStatus = formData?.status || technical_sheet?.status
+                  const currentStatus = formData?.status
                   const badgeClass = STATUS_BADGE_STYLES[currentStatus] || ''
 
                   return (
                     <span
                       className={`editable-field input-custom ${badgeClass} ${
                         !currentStatus ? 'placeholder' : ''
-                      } ${validated ? (errors?.['technical_sheet.status'] ? 'is-invalid' : 'is-valid') : ''}`}
+                      } ${validated ? (errors?.['technical_sheet.status'] ? 'is-invalid' : hasValue(currentStatus) ? 'is-valid' : '') : ''}`}
                       onClick={async () => {
                         await loadSubgroups()
                         setEditingField('status')
                       }}
                     >
-                      {!!statusTechnical && formData?.status
-                        ? statusTechnical?.find((stat) => stat.value === formData?.status).label
-                        : technical_sheet?.status || 'Seleccione un estado'}
+                      {currentStatus || 'Seleccione un estado'}
                     </span>
                   )
                 })()}
@@ -971,7 +990,7 @@ const InformationTransformation = ({
                 label={'Colección'}
                 editing={editingField === 'collection'}
                 error={errors?.['technical_sheet.collection_id']}
-                valid={formData?.collection_id !== '' && validated}
+                valid={hasValue(formData?.collection_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -999,7 +1018,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.collection_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.collection_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.collection_id'] ? 'is-invalid' : hasValue(formData?.collection_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadCollections()
                       setEditingField('collection')
@@ -1019,7 +1038,7 @@ const InformationTransformation = ({
                 label={'Medida de Pretina'}
                 editing={editingField === 'measure_of_waistband'}
                 error={errors?.['technical_sheet.measure_of_waistband']}
-                valid={formData?.measure_of_waistband !== '' && validated}
+                valid={hasValue(formData?.measure_of_waistband) && validated}
                 validated={validated}
                 editor={
                   <CFormInput
@@ -1043,7 +1062,7 @@ const InformationTransformation = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${!hasValue(formData?.measure_of_waistband) && 'placeholder'} ${validated ? (errors?.['technical_sheet.measure_of_waistband'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    className={`editable-field input-custom ${!hasValue(formData?.measure_of_waistband) && 'placeholder'} ${validated ? (errors?.['technical_sheet.measure_of_waistband'] ? 'is-invalid' : hasValue(formData?.measure_of_waistband) ? 'is-valid' : '') : ''}`}
                     onClick={() => setEditingField('measure_of_waistband')}
                   >
                     {hasValue(formData?.measure_of_waistband)
@@ -1058,7 +1077,7 @@ const InformationTransformation = ({
                 label={'N° de Botones'}
                 editing={editingField === 'number_of_buttons'}
                 error={errors?.['technical_sheet.number_of_buttons']}
-                valid={formData?.number_of_buttons !== '' && validated}
+                valid={hasValue(formData?.number_of_buttons) && validated}
                 validated={validated}
                 editor={
                   <CFormInput
@@ -1082,7 +1101,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !hasValue(formData?.number_of_buttons) ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.number_of_buttons'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.number_of_buttons'] ? 'is-invalid' : hasValue(formData?.number_of_buttons) ? 'is-valid' : '') : ''}`}
                     onClick={() => setEditingField('number_of_buttons')}
                   >
                     {hasValue(formData?.number_of_buttons)
@@ -1136,7 +1155,7 @@ const InformationTransformation = ({
                 label={'Color'}
                 editing={editingField === 'color'}
                 error={errors?.['technical_sheet.color_id']}
-                valid={formData?.color_id !== '' && validated}
+                valid={hasValue(formData?.color_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1164,7 +1183,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.color_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.color_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.color_id'] ? 'is-invalid' : hasValue(formData?.color_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadColors()
                       setEditingField('color')
@@ -1182,7 +1201,7 @@ const InformationTransformation = ({
                 label={'Tipo de Prenda'}
                 editing={editingField === 'garment_type'}
                 error={errors?.['technical_sheet.garment_type_id']}
-                valid={formData?.garment_type_id !== '' && validated}
+                valid={hasValue(formData?.garment_type_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1210,7 +1229,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.garment_type_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.garment_type_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.garment_type_id'] ? 'is-invalid' : hasValue(formData?.garment_type_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadGarmentTypes()
                       setEditingField('garment_type')
@@ -1228,7 +1247,7 @@ const InformationTransformation = ({
                 label={'Tono de Lavado'}
                 editing={editingField === 'wash_tone'}
                 error={errors?.['technical_sheet.wash_tone_id']}
-                valid={formData?.wash_tone_id !== '' && validated}
+                valid={hasValue(formData?.wash_tone_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1256,7 +1275,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.wash_tone_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.wash_tone_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.wash_tone_id'] ? 'is-invalid' : hasValue(formData?.wash_tone_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadWashTones()
                       setEditingField('wash_tone')
@@ -1274,7 +1293,7 @@ const InformationTransformation = ({
                 label={'Tipo de Trasero'}
                 editing={editingField === 'back_type'}
                 error={errors?.['technical_sheet.back_type_id']}
-                valid={formData?.back_type_id !== '' && validated}
+                valid={hasValue(formData?.back_type_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1302,7 +1321,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.back_type_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.back_type_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.back_type_id'] ? 'is-invalid' : hasValue(formData?.back_type_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadBackTypes()
                       setEditingField('back_type')
@@ -1320,7 +1339,7 @@ const InformationTransformation = ({
                 label={'Tipo de Bota'}
                 editing={editingField === 'boot_type'}
                 error={errors?.['technical_sheet.boot_type_id']}
-                valid={formData?.boot_type_id !== '' && validated}
+                valid={hasValue(formData?.boot_type_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1348,7 +1367,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.boot_type_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.boot_type_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.boot_type_id'] ? 'is-invalid' : hasValue(formData?.boot_type_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadBootTypes()
                       setEditingField('boot_type')
@@ -1366,7 +1385,7 @@ const InformationTransformation = ({
                 label={'Tipo de Cotilla'}
                 editing={editingField === 'yoke_type'}
                 error={errors?.['technical_sheet.yoke_type_id']}
-                valid={formData?.yoke_type_id !== '' && validated}
+                valid={hasValue(formData?.yoke_type_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1394,7 +1413,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.yoke_type_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.yoke_type_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.yoke_type_id'] ? 'is-invalid' : hasValue(formData?.yoke_type_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadYokeTypes()
                       setEditingField('yoke_type')
@@ -1412,7 +1431,7 @@ const InformationTransformation = ({
                 label={'Tipo de Pretina'}
                 editing={editingField === 'waistband_type'}
                 error={errors?.['technical_sheet.waistband_type_id']}
-                valid={formData?.waistband_type_id !== '' && validated}
+                valid={hasValue(formData?.waistband_type_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1440,7 +1459,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.waistband_type_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.waistband_type_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.waistband_type_id'] ? 'is-invalid' : hasValue(formData?.waistband_type_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadWaistbandTypes()
                       setEditingField('waistband_type')
@@ -1458,7 +1477,7 @@ const InformationTransformation = ({
                 label={'Patronista'}
                 editing={editingField === 'pattern_maker'}
                 error={errors?.['technical_sheet.pattern_maker_id']}
-                valid={formData?.pattern_maker_id !== '' && validated}
+                valid={hasValue(formData?.pattern_maker_id) && validated}
                 validated={validated}
                 editor={
                   <Select
@@ -1486,7 +1505,7 @@ const InformationTransformation = ({
                   <span
                     className={`editable-field input-custom ${
                       !formData?.pattern_maker_id ? 'placeholder' : ''
-                    } ${validated ? (errors?.['technical_sheet.pattern_maker_id'] ? 'is-invalid' : 'is-valid') : ''}`}
+                    } ${validated ? (errors?.['technical_sheet.pattern_maker_id'] ? 'is-invalid' : hasValue(formData?.pattern_maker_id) ? 'is-valid' : '') : ''}`}
                     onClick={async () => {
                       await loadEmployees()
                       setEditingField('pattern_maker')

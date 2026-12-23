@@ -480,6 +480,13 @@ export const EditProcess = ({
             return
           }
           setValidated(true)
+          Toast.fire({
+            icon: 'error',
+            title:
+              error?.message === 'Error de validación.'
+                ? 'Error al guardar: revisa los campos y tablas marcados en rojo.'
+                : error?.message || 'Error al guardar los procesos.',
+          })
         }
       } else {
         Toast.fire({
