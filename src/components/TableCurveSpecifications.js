@@ -809,6 +809,7 @@ const TableCurveSpecifications = ({
           setSelectedReferences={setSelectedReferences}
           hasReassignment={hasReassignment}
           setHasReassignment={setHasReassignment}
+          excluded_production_order_id={production_order?.id}
         />
       )}
     </>

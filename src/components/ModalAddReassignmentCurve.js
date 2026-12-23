@@ -29,7 +29,12 @@ export const reassignableProductsParams = (product, includeProductId = product?.
   include_product_id: includeProductId,
 })
 
-export const getReassignableOrders = (products, product, origin_production_order_id) => {
+export const getReassignableOrders = (
+  products,
+  product,
+  origin_production_order_id,
+  excluded_production_order_id,
+) => {
   const aux = new Map()
 
   products?.forEach((item) => {
@@ -51,14 +56,16 @@ export const getReassignableOrders = (products, product, origin_production_order
     item.technical_sheet.production_orders
       .filter(
         (production_order) =>
-          !production_order.in_traceability && production_order.status !== 'Cancelado',
+          !production_order.in_traceability &&
+          production_order.status !== 'Cancelado' &&
+          production_order.id !== excluded_production_order_id,
       )
       .forEach((production_order) => {
         aux.set(production_order.id, {
           label: `${item.code}-${production_order.cut}`,
           value: production_order.id,
           specification_curve: production_order.production_order_details.filter(
-            (detail) => detail.model_type === 'App\Models\Product',
+            (detail) => detail.model_type === 'App\\Models\\Product',
           ),
           sizes: item.trademark?.sizes || [],
         })
@@ -87,6 +94,7 @@ const ModalAddReassignmentCurve = ({
   hasReassignment,
   setHasReassignment,
   origin_production_order_id,
+  excluded_production_order_id,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
@@ -126,8 +134,15 @@ const ModalAddReassignmentCurve = ({
   useEffect(() => {
     if (!products || !product) return
 
-    setOptReasigned(getReassignableOrders(products, product, origin_production_order_id))
-  }, [products, product, origin_production_order_id])
+    setOptReasigned(
+      getReassignableOrders(
+        products,
+        product,
+        origin_production_order_id,
+        excluded_production_order_id,
+      ),
+    )
+  }, [products, product, origin_production_order_id, excluded_production_order_id])
 
   useEffect(() => {
     if (!modalAddSpecification) return

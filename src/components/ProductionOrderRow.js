@@ -562,11 +562,6 @@ const ProductionOrderRow = ({
 
     setOpenModalReasigned(false)
     setSelectedReferences([])
-
-    Toast.fire({
-      icon: 'success',
-      title: 'Reasignación eliminada correctamente',
-    })
   }
 
   const destinationStyles = {
@@ -819,11 +814,6 @@ const ProductionOrderRow = ({
     handleChange('production_place', changePlaceData.production_place)
 
     handleChange('supplier_id', changePlaceData.supplier_id)
-
-    Toast.fire({
-      icon: 'success',
-      title: 'Lugar de producción cambiado correctamente',
-    })
 
     setOpenModalChangePlace(false)
   }
