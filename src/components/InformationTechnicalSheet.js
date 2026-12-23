@@ -546,7 +546,7 @@ const InformationTechnicalSheet = ({
                     name="code"
                     maxLength={11}
                     value={formData?.code}
-                    onChange={(e) => handleChange('code', e.target.value)}
+                    onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
                     invalid={!!errors?.code}
                     valid={!errors?.code && formData?.code !== '' && validated}
                     className="font-montserrat input-custom"

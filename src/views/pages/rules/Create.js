@@ -3,7 +3,7 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import {
   CCard,
-  CFormInput,
+  CFormTextarea,
   CCol,
   CButton,
   CForm,
@@ -341,7 +341,9 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
 
   const handleNameChange = (e) => {
     setNameTouched(true)
-    handleChange(e)
+    handleChange({
+      target: { name: e.target.name, value: e.target.value.replace(/\s*[\r\n]+\s*/g, ' ') },
+    })
   }
 
   const handleChange = (e) => {
@@ -607,14 +609,21 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
                   </div>
                   <div className="p-3">
                     <div className="d-flex gap-2">
-                      <CFormInput
+                      <CFormTextarea
                         name="name"
+                        rows={1}
                         value={formData.name}
                         onChange={handleNameChange}
+                        ref={(element) => {
+                          if (!element) return
+                          element.style.height = 'auto'
+                          element.style.height = `${element.scrollHeight}px`
+                        }}
                         placeholder="-"
                         invalid={!!errorsOf('name')}
                         valid={!errorsOf('name') && showValid('name')}
-                        className="font-montserrat input-custom border-1 text-uppercase rounded-3"
+                        className="font-montserrat input-custom border-1 text-uppercase rounded-3 overflow-hidden"
+                        style={{ resize: 'none' }}
                       />
 
                       {nameTouched && (

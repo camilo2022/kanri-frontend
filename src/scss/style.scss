@@ -89,6 +89,10 @@
   --kanri-field-border: var(--cui-border-color); // borde de inputs y selectores
   --kanri-navy-text: #24247f; // navy usado como color de texto
   --kanri-info-soft: #eef2ff; // fondo suave azulado
+  // Campos que se muestran como texto: letra, borde y fondo de solo lectura
+  --kanri-field-text: rgba(37, 42.92, 54.02, 0.95);
+  --kanri-field-line: rgb(204, 204, 204);
+  --kanri-field-disabled-bg: #e7eaee;
 
   // Escala de letra
   --kanri-fs-2xs: 0.65rem;
@@ -120,6 +124,9 @@
   --kanri-gray-50: #262b37;
   --kanri-surface: #212631;
   --kanri-field-border: var(--kanri-navy-text);
+  --kanri-field-text: rgba(255, 255, 255, 0.92);
+  --kanri-field-line: #4a5468;
+  --kanri-field-disabled-bg: #2a303d;
 
   --kanri-danger-soft: rgba(220, 38, 38, 0.16);
   --kanri-success-soft: rgba(22, 163, 74, 0.16);
@@ -3281,13 +3288,13 @@ th.sticky-actions {
   min-height: 38px;
   width: 100%;
   padding: 0.375rem 0.75rem;
-  border: 1px solid rgb(204, 204, 204);
+  border: 1px solid var(--kanri-field-line);
   border-radius: 0.375rem;
   background: var(--kanri-surface);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Montserrat', sans-serif;
-  color: rgba(37, 42.92, 54.02, 0.95);
+  color: var(--kanri-field-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3299,13 +3306,13 @@ th.sticky-actions {
   min-height: 38px;
   width: 100%;
   padding: 0.375rem 0.75rem;
-  border: 1px solid rgb(204, 204, 204);
+  border: 1px solid var(--kanri-field-line);
   border-radius: 0.375rem;
   background: var(--kanri-surface);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Montserrat', sans-serif;
-  color: rgba(37, 42.92, 54.02, 0.95);
+  color: var(--kanri-field-text);
 }
 
 .editable-field-disabled {
@@ -3316,11 +3323,11 @@ th.sticky-actions {
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--kanri-gray-200);
   border-radius: 0.375rem;
-  background: #e7eaee;
+  background: var(--kanri-field-disabled-bg);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Montserrat', sans-serif;
-  color: rgba(37, 42.92, 54.02, 0.95);
+  color: var(--kanri-field-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3718,6 +3725,10 @@ th.sticky-actions {
 
 .header-switch-container-error {
   background-color: #fff5f5 !important;
+}
+
+[data-coreui-theme='dark'] .header-switch-container-error {
+  background-color: var(--kanri-danger-soft) !important;
 }
 
 .header-switch-container-error-border {

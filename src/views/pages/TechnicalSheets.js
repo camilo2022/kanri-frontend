@@ -22,6 +22,7 @@ import Create from './technicalSheets/Create'
 import Edit from './technicalSheets/Edit'
 import EditProcess from './technicalSheets/processes/Edit'
 import Products from './Products'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const TechnicalSheet = ({ product_id, action, process_id = null }) => {
   const dispatch = useDispatch()
@@ -398,7 +399,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
         [supply_type_id]: Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {
               acc[supply.id] = {
-                label: `${supply.name} - ${supply.description}`,
+                label: nameWithDescription(supply),
                 value: supply.id,
                 data: supply,
               }

@@ -1,4 +1,5 @@
 import { changedFields } from './changedFields.js'
+import traceLines from './traceLines.js'
 
 const SUPPLY = 'App\\Models\\Supply'
 const PRODUCT = 'App\\Models\\Product'
@@ -149,7 +150,7 @@ export const detailElements = ({
 }
 
 const lines = (settings) =>
-  sorted((settings ?? []).map((item) => `${number(item.large)}|${number(item.quantity)}`))
+  sorted(traceLines(settings).map((item) => `${number(item.large)}|${number(item.quantity)}`))
 
 const sameNumber = (a, b) => number(a) === number(b)
 

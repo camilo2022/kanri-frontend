@@ -336,7 +336,7 @@ export const List = ({
             >
               <ArrowLeftCircle size={16} /> Volver
             </CButton>
-            {technical_sheet.status !== 'Pendiente' && (
+            {['En revision', 'Aprobado'].includes(technical_sheet.status) && (
               <CButton
                 variant="outline"
                 className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action"

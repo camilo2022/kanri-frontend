@@ -513,10 +513,17 @@ export const Edit = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const supplies = Object.values(tecSupplies)
+            .map((item) => item?.id)
+            .filter(Boolean)
           const response = await edit(technical_sheet.id, {
-            ...formData,
-            photo_d: { ...photoDPreview },
-            photo_t: { ...photoTPreview },
+            ...changedFields(headerData, technical_sheet),
+            ...(Boolean(physicalSample) !== Boolean(technical_sheet.physical_sample)
+              ? { physical_sample: physicalSample }
+              : {}),
+            ...(photoDPreview?.file ? { photo_d: { ...photoDPreview } } : {}),
+            ...(photoTPreview?.file ? { photo_t: { ...photoTPreview } } : {}),
+            ...changedFields({ supplies }, { supplies: savedSupplies }),
             technical_sheet_details: Object.values(details).map((detail) => {
               const settings = {
                 ...detail.settings,
@@ -539,9 +546,6 @@ export const Edit = ({
                 settings,
               }
             }),
-            supplies: Object.values(tecSupplies)
-              .map((item) => item?.id)
-              .filter(Boolean),
             removed_details: removedDetails
               .filter((item) => !details[item.model_id])
               .map(({ model_type, model_id }) => ({ model_type, model_id })),
@@ -552,7 +556,11 @@ export const Edit = ({
             title: response.message,
           })
           onChangeView({ name: 'back', title: 'Listar Productos' })
-        } catch {
+        } catch (error) {
+          if (error?.errors?.fields) {
+            Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+            return
+          }
           setValidated(true)
           Toast.fire({
             icon: 'error',

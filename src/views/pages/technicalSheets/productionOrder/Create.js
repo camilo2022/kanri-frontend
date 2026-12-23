@@ -55,6 +55,8 @@ import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import { plural } from '@/utils/plural'
 import ModalHeader from '@/components/ModalHeader'
+import rollCommitted from '@/utils/rollCommitted'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 export const Create = ({
   technical_sheet,
@@ -180,16 +182,13 @@ export const Create = ({
             return acc
           }, {}) ?? {}
 
-      const used_aux = supply.production_order_details.reduce(
-        (acc, item) => acc + Number(item.settings?.used ?? item.settings?.quantity ?? 0),
-        0,
-      )
+      const used_aux = rollCommitted(supply.production_order_details)
 
       return {
         ...supply,
         available: dynamicFields.meters - used_aux,
         used: used_aux,
-        roll: supply.name && supply.description ? `${supply.name} - ${supply.description}` : '-',
+        roll: supply.name ? nameWithDescription(supply) : '-',
         ...dynamicFields,
       }
     })
@@ -463,7 +462,7 @@ export const Create = ({
 
       if (value === 'supply_id') {
         if (value.name && value.description) {
-          return `${value.name} - ${value.description}`
+          return nameWithDescription(value)
         }
       }
 
@@ -557,7 +556,7 @@ export const Create = ({
                 .filter((item) => item.product_id !== null)
                 .map((item) => ({
                   destination: item.location,
-                  model_id: product.id,
+                  model_id: item.product_id,
                   model_type: 'App\\Models\\Product',
                   sizes: Object.values(item.sizes)
                     .filter((size) => size.quantity !== 0)
@@ -605,13 +604,10 @@ export const Create = ({
             icon: 'success',
             title: response.message,
           })
-          /*
-          setTimeout(() => {
-            onChangeView({
-              name: 'list_production_orders',
-              title: 'Listar Ordenes de Producción',
-            })
-          }, 2510)*/
+          onChangeView({
+            name: 'list_production_orders',
+            title: 'Listar Ordenes de Producción',
+          })
         } catch (error) {
           if (error?.offline) return
           setValidated(true)
@@ -755,7 +751,7 @@ export const Create = ({
         data={data}
         fabric={
           !fabrics && formData?.fabric
-            ? `${formData.fabric.name} - ${formData.fabric.description}`
+            ? nameWithDescription(formData.fabric)
             : fabrics?.[formData?.fabric_id]?.label
         }
         rows={rows}

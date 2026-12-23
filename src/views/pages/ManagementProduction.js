@@ -14,6 +14,7 @@ import BuildersService from '../../services/builders.service'
 import ProcessesService from '../../services/processes.service'
 import ErrorScreen from '@/components/ErrorScreen'
 import { useSearchParams } from 'react-router-dom'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const ManagementProduction = () => {
   const [errorsCreate, setErrorsCreate] = useState({})
@@ -177,7 +178,7 @@ const ManagementProduction = () => {
         Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {
               acc[supply.id] = {
-                label: `${supply.name} - ${supply.description}`,
+                label: nameWithDescription(supply),
                 value: supply.id,
                 data: supply,
               }

@@ -500,7 +500,7 @@ export const Create = ({
     Swal.fire({
       title: 'Crear Transformación',
       html: `<div style="font-size:14px">
-                Se guardará la información de la trasnformación de la referencia en el sistema.<br/>
+                Se guardará la información de la transformación de la referencia en el sistema.<br/>
                 <strong>¿Deseas continuar?</strong>
               </div>`,
       icon: 'question',
@@ -587,9 +587,7 @@ export const Create = ({
             icon: 'success',
             title: response.message,
           })
-          /*setTimeout(() => {
-            onChangeView({ name: 'back', title: 'Listar Productos' })
-          }, 2510)*/
+          onChangeView({ name: 'back', title: 'Listar Productos' })
         } catch (error) {
           if (error?.offline) return
           setValidated(true)

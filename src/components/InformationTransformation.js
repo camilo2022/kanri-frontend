@@ -178,6 +178,10 @@ const InformationTransformation = ({
     } else {
       setPhotoTPreview({ preview, file, photo_type_id: 3, photo_subtype_id: 11 })
     }
+    setFormData((prev) => ({
+      ...prev,
+      [field]: { file, photo_type_id: 3, photo_subtype_id: 11 },
+    }))
   }
 
   useEffect(() => {
@@ -417,6 +421,10 @@ const InformationTransformation = ({
                               e.preventDefault()
                               e.stopPropagation()
                               setPhotoDPreview(technical_sheet.photo_d)
+                              setFormData((prev) => ({
+                                ...prev,
+                                photo_d: technical_sheet.photo_d,
+                              }))
                             }}
                             style={{
                               width: '34px',
@@ -525,7 +533,11 @@ const InformationTransformation = ({
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
-                              setPhotoTPreview(technical_sheet.photo_d)
+                              setPhotoTPreview(technical_sheet.photo_t)
+                              setFormData((prev) => ({
+                                ...prev,
+                                photo_t: technical_sheet.photo_t,
+                              }))
                             }}
                             style={{
                               width: '34px',
@@ -611,7 +623,7 @@ const InformationTransformation = ({
                     name="code"
                     maxLength={11}
                     value={formData?.code}
-                    onChange={(e) => handleChange('code', e.target.value)}
+                    onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
                     invalid={!!errors?.['technical_sheet.code']}
                     valid={!errors?.['technical_sheet.code'] && formData?.code !== '' && validated}
                     className="font-montserrat input-custom"

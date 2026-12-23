@@ -482,7 +482,7 @@ const ManagementCollectionTechnicalSheet = ({
           </div>
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
-              Categoria asociada:
+              Categoría asociada:
             </label>
             <Select
               noOptionsMessage={noOptions('categorías')}

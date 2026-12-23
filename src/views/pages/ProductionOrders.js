@@ -18,6 +18,7 @@ import AuditTimeline from '@/components/AuditTimeline'
 import Productivity from './products/Productivity'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import { openPdf } from '../../utils/openPdf'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const ProductionOrders = ({ technical_sheet_id, action }) => {
   const dispatch = useDispatch()
@@ -141,7 +142,7 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
         Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {
               acc[supply.id] = {
-                label: `${supply.name} - ${supply.description}`,
+                label: nameWithDescription(supply),
                 value: supply.id,
                 data: supply,
               }

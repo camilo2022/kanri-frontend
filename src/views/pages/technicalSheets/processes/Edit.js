@@ -444,9 +444,6 @@ export const EditProcess = ({
       if (result.isConfirmed) {
         try {
           const response = await edit(technical_sheet.id, {
-            ...formData,
-            photo_d: { ...photoDPreview },
-            photo_t: { ...photoTPreview },
             technical_sheet_details: Object.values(details).map((detail) => {
               const settings = {
                 ...detail.settings,
@@ -469,9 +466,6 @@ export const EditProcess = ({
                 settings,
               }
             }),
-            supplies: Object.values(tecSupplies)
-              .map((item) => item?.id)
-              .filter(Boolean),
           })
           setValidated(true)
           Toast.fire({
@@ -481,6 +475,10 @@ export const EditProcess = ({
           onChangeView({ name: 'back', title: 'Listar Productos' })
         } catch (error) {
           if (error?.offline) return
+          if (error?.errors?.fields) {
+            Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+            return
+          }
           setValidated(true)
         }
       } else {

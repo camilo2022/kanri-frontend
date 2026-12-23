@@ -32,6 +32,7 @@ import {
   Recycle,
   ChartNetwork,
   History,
+  BadgeAlert,
 } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
@@ -51,6 +52,7 @@ import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
 import ModalHeader from '@/components/ModalHeader'
+import { nextSheetStatuses } from '@/utils/technicalSheetStatus'
 
 export const List = ({
   data,
@@ -116,7 +118,7 @@ export const List = ({
   }, [params.page, params.per_page, params.column, params.dir, params.search])
 
   useEffect(() => {
-    if (Object.keys(errors).length !== 0) {
+    if (Object.keys(errors).length !== 0 && !errors.errors?.fields && !errors.errors?.status) {
       Toast.fire({
         icon: 'error',
         title: errors.message,
@@ -126,14 +128,7 @@ export const List = ({
 
   const handleChangeStatus = async () => {
     try {
-      await updateTechnicalSheet(selectedProduct.technical_sheet.id, {
-        ...selectedProduct.technical_sheet,
-        date: selectedProduct.technical_sheet.date?.slice(0, 10),
-        status: selectedStatus,
-        supplies: Object.values(selectedProduct.technical_sheet.supplies ?? {})
-          .map((item) => item?.id)
-          .filter(Boolean),
-      })
+      await updateTechnicalSheet(selectedProduct.technical_sheet.id, { status: selectedStatus })
       setChangeStatus(false)
       setSelectedProduct(null)
       setSelectedStatus(null)
@@ -142,8 +137,10 @@ export const List = ({
         title: 'Estado de la ficha técnica actualizado',
       })
       fetchProducts({ ...params, search: searchInput })
-    } catch {
-      return
+    } catch (error) {
+      if (error?.errors?.fields) {
+        Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      }
     }
   }
 
@@ -422,11 +419,10 @@ export const List = ({
               </FloatingMenu>
             )}
           </div>
-          {!product.deleted_at && (
+          {!product.deleted_at && !product.technical_sheet && (
             <AppTooltip content="Agregar Ficha Técnica" placement="top">
               <button
                 className="action-btn show-btn"
-                hidden={product.technical_sheet}
                 disabled={
                   !hasPermission(user_active, 'products.find') ||
                   !hasPermission(user_active, 'products.update')
@@ -444,11 +440,10 @@ export const List = ({
               </button>
             </AppTooltip>
           )}
-          {!product.deleted_at && product.original && (
+          {!product.deleted_at && product.original && !!product.technical_sheet && (
             <AppTooltip content="Cambiar Estado de Ficha Técnica" placement="top">
               <button
                 className="action-btn gestion-btn"
-                hidden={!product.technical_sheet}
                 disabled={
                   !hasPermission(user_active, 'products.find') ||
                   !hasPermission(user_active, 'products.update')
@@ -463,66 +458,70 @@ export const List = ({
               </button>
             </AppTooltip>
           )}
-          {!!product.technical_sheet && product.technical_sheet.production_orders?.length > 0 && (
-            <div className="position-relative">
-              {!product.deleted_at && product.original && (
-                <AppTooltip content="Transformar" placement="top">
-                  <button
-                    className="action-btn btn-teal"
-                    disabled={
-                      !hasPermission(user_active, 'products.find') ||
-                      !hasPermission(user_active, 'products.update')
-                    }
-                    onClick={(event) =>
-                      toggleMenu(
-                        showTransforMenu,
-                        setShowTransforMenu,
-                        setTransforAnchor,
-                        product.id,
-                        event,
-                      )
-                    }
+          {!!product.technical_sheet &&
+            product.technical_sheet.production_orders?.some(
+              (production_order) => production_order.status !== 'Cancelado',
+            ) && (
+              <div className="position-relative">
+                {!product.deleted_at && product.original && (
+                  <AppTooltip content="Transformar" placement="top">
+                    <button
+                      className="action-btn btn-teal"
+                      disabled={
+                        !hasPermission(user_active, 'products.find') ||
+                        !hasPermission(user_active, 'products.update')
+                      }
+                      onClick={(event) =>
+                        toggleMenu(
+                          showTransforMenu,
+                          setShowTransforMenu,
+                          setTransforAnchor,
+                          product.id,
+                          event,
+                        )
+                      }
+                    >
+                      <Recycle size={18} strokeWidth={1.5} />
+                    </button>
+                  </AppTooltip>
+                )}
+                {showTransforMenu === product.id && (
+                  <FloatingMenu
+                    anchor={transforAnchor}
+                    onClose={() => setShowTransforMenu(null)}
+                    className="floating-menu-panel"
                   >
-                    <Recycle size={18} strokeWidth={1.5} />
-                  </button>
-                </AppTooltip>
-              )}
-              {showTransforMenu === product.id && (
-                <FloatingMenu
-                  anchor={transforAnchor}
-                  onClose={() => setShowTransforMenu(null)}
-                  className="floating-menu-panel"
-                >
-                  {product.technical_sheet.production_orders.map((production_order) => {
-                    return (
-                      <button
-                        key={production_order.id}
-                        className="transfor-menu-item"
-                        onClick={() => {
-                          setShowTransforMenu(null)
-                          onChangeView({
-                            name: 'transformation',
-                            title: 'Crear Transformación',
-                            product: product,
-                            production_order: production_order.id,
-                            action: 'create',
-                          })
-                        }}
-                      >
-                        <Recycle size={16} />
-                        <span>{`Lote ${production_order.cut}`} </span>
-                      </button>
-                    )
-                  })}
-                </FloatingMenu>
-              )}
-            </div>
-          )}
-          {!product.deleted_at && product.original && (
+                    {product.technical_sheet.production_orders
+                      .filter((production_order) => production_order.status !== 'Cancelado')
+                      .map((production_order) => {
+                        return (
+                          <button
+                            key={production_order.id}
+                            className="transfor-menu-item"
+                            onClick={() => {
+                              setShowTransforMenu(null)
+                              onChangeView({
+                                name: 'transformation',
+                                title: 'Crear Transformación',
+                                product: product,
+                                production_order: production_order.id,
+                                action: 'create',
+                              })
+                            }}
+                          >
+                            <Recycle size={16} />
+                            <span>{`Lote ${production_order.cut}`} </span>
+                          </button>
+                        )
+                      })}
+                  </FloatingMenu>
+                )}
+              </div>
+            )}
+          {!product.deleted_at && product.original && !!product.technical_sheet && (
             <AppTooltip content="Listar ordenes de producción" placement="top">
               <button
                 className="action-btn restore-btn"
-                hidden={!product.technical_sheet}
                 disabled={
                   !hasPermission(user_active, 'products.find') ||
                   !hasPermission(user_active, 'products.update')
@@ -897,10 +896,12 @@ export const List = ({
               noOptionsMessage={noOptions('estados')}
               options={
                 Array.isArray(status)
-                  ? status.map((item) => ({
-                      value: item,
-                      label: item,
-                    }))
+                  ? nextSheetStatuses(status, selectedProduct?.technical_sheet?.status).map(
+                      (item) => ({
+                        value: item,
+                        label: item,
+                      }),
+                    )
                   : []
               }
               value={
@@ -929,6 +930,14 @@ export const List = ({
                 indicatorsContainer: (provided) => ({ ...provided, opacity: 1 }),
               }}
             />
+            {errors?.errors?.status?.map((error) => (
+              <div key={error} className="invalid-feedback d-block">
+                <div className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} className="flex-shrink-0" />
+                  <small className="font-inter">{error}</small>
+                </div>
+              </div>
+            ))}
           </div>
         </CModalBody>
         <CModalFooter className="modal-footer-soft">

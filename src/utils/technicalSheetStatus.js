@@ -154,3 +154,15 @@ export const syncAutomaticDetails = (details, processes, technicalSheetId, washT
 
   return { details: next, removed }
 }
+
+const NEXT_SHEET_STATUSES = {
+  Pendiente: ['En revision', 'Cancelado'],
+  'En revision': ['Aprobado', 'Cancelado'],
+  Aprobado: ['En revision', 'Cancelado'],
+  Cancelado: ['Pendiente'],
+}
+
+export const nextSheetStatuses = (statuses, current) =>
+  (statuses ?? []).filter(
+    (status) => status === current || (NEXT_SHEET_STATUSES[current] ?? statuses).includes(status),
+  )

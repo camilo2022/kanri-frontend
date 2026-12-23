@@ -1,11 +1,12 @@
 import { CFormInput, CButton, CPopover } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
-import { Plus, Trash2, Shell, BadgeAlert } from 'lucide-react'
+import { Plus, Trash2, Shell, BadgeAlert, CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import LoadingForm from '@/components/LoadingForm'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const RollUsedInput = ({ value, available, onCommit }) => {
   const [draft, setDraft] = useState(value ? String(value) : '')
@@ -327,7 +328,7 @@ const TableRolls = ({
                         style={{ minWidth: '350px' }}
                       >
                         <span className="table-input font-inter">
-                          {`${value.supply_id.name} - ${value.supply_id.description}`}{' '}
+                          {nameWithDescription(value.supply_id)}{' '}
                         </span>
                       </td>
                       <td
@@ -404,7 +405,35 @@ const TableRolls = ({
                       <td
                         className={`py-2 px-4 border-light align-middle ${rows.includes(index) ? 'table-cell-row-modified' : ''}`}
                       >
-                        <div className="d-flex justify-content-center align-items-center h-100">
+                        <div className="d-flex justify-content-center align-items-center gap-2 h-100">
+                          {value.from?.length > 0 && (
+                            <CPopover
+                              placement="top"
+                              trigger="click"
+                              title={
+                                <span className="font-montserrat fw-bold fs-sm">
+                                  Tela redistribuida
+                                </span>
+                              }
+                              content={
+                                <div className="font-inter fs-sm">
+                                  {value.from.map((item, position) => (
+                                    <div key={position}>
+                                      {item.quantity} m vienen de la referencia {item.reference}
+                                    </div>
+                                  ))}
+                                </div>
+                              }
+                            >
+                              <button
+                                type="button"
+                                className="td-button-reasigned-edit"
+                                aria-label="Ver de dónde viene la tela"
+                              >
+                                <CircleAlert size={16} />
+                              </button>
+                            </CPopover>
+                          )}
                           <AppTooltip content="Eliminar" placement="top" className="font-inter">
                             <button
                               className="td-button-delete"

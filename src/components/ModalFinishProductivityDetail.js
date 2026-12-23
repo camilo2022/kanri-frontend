@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import {
   CButton,
   CFormInput,
+  CFormSelect,
   CModal,
   CModalBody,
   CModalFooter,
@@ -15,10 +16,14 @@ import {
   ClipboardList,
   PauseCircle,
   Shell,
+  Shuffle,
+  Trash2,
 } from 'lucide-react'
 import { thStyle, thStyleGroup } from '@/components/StyleManagementCollection'
 import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/components/EfficiencyFace'
 import ModalHeader from '@/components/ModalHeader'
+import rollCommitted from '@/utils/rollCommitted'
+import AppTooltip from '@/components/AppTooltip'
 
 const CardHeader = ({ icon: Icon, title, children }) => (
   <div
@@ -74,6 +79,8 @@ const initialQuantities = (destinations) =>
     ]),
   )
 
+const DECIMAL = /^[0-9]*[.]?[0-9]{0,2}$/
+
 const initialRolls = (rolls) =>
   Object.fromEntries(
     (rolls ?? []).map((roll) => [
@@ -83,12 +90,7 @@ const initialRolls = (rolls) =>
   )
 
 const rollLimit = (roll) => {
-  const committed = (roll.model?.production_order_details ?? [])
-    .filter((detail) => detail.production_order_id !== roll.production_order_id)
-    .reduce(
-      (total, detail) => total + Number(detail.settings?.used ?? detail.settings?.quantity ?? 0),
-      0,
-    )
+  const committed = rollCommitted(roll.model?.production_order_details, roll.production_order_id)
   const free =
     Math.round((Number(roll.model?.settings?.values?.meters ?? 0) - committed) * 100) / 100
   return Math.max(Number(roll.settings?.quantity ?? 0), free)
@@ -122,6 +124,19 @@ const ModalFinishProductivityDetail = ({
   const rollsReady = rolls.every(
     (roll) => usedRolls[roll.id] !== '' && usedOf(roll) <= rollLimit(roll),
   )
+  const [redistributed, setRedistributed] = useState({})
+  const targetsOf = (roll) => productivityDetail?.roll_targets?.[roll.id] ?? []
+  const leftoverOf = (roll) =>
+    Math.max(0, Math.round((Number(roll.settings?.quantity ?? 0) - usedOf(roll)) * 100) / 100)
+  const redistributedOf = (roll) =>
+    (redistributed[roll.id] ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  const changeRedistributed = (roll, position, values) =>
+    setRedistributed((current) => ({
+      ...current,
+      [roll.id]: (current[roll.id] ?? []).map((item, index) =>
+        index === position ? { ...item, ...values } : item,
+      ),
+    }))
 
   const totalAtFinish = !!productivityDetail?.total_at_finish
   const cap = Number(productivityDetail?.finish_cap ?? 0)
@@ -199,7 +214,18 @@ const ModalFinishProductivityDetail = ({
           )
         : null,
       totalAtFinish ? typedUnits : null,
-      rolls.map((roll) => ({ production_order_detail_id: roll.id, used: usedOf(roll) })),
+      rolls.map((roll) => ({
+        production_order_detail_id: roll.id,
+        used: usedOf(roll),
+        ...((redistributed[roll.id] ?? []).length
+          ? {
+              redistribute: redistributed[roll.id].map((item) => ({
+                production_order_id: item.production_order_id || null,
+                quantity: Number(item.quantity) || 0,
+              })),
+            }
+          : {}),
+      })),
     )
 
   return (
@@ -532,17 +558,23 @@ const ModalFinishProductivityDetail = ({
               >
                 <thead className="bg-kanri-gray-50">
                   <tr className="font-poppins">
-                    {['ROLLO', 'METROS', 'ASIGNADO', 'MÁXIMO', 'UTILIZADO', 'SOBRA'].map(
-                      (label) => (
-                        <th
-                          key={label}
-                          className="text-center align-middle"
-                          style={{ ...thStyle, minWidth: '110px' }}
-                        >
-                          {label}
-                        </th>
-                      ),
-                    )}
+                    {[
+                      'ROLLO',
+                      'METROS',
+                      'ASIGNADO',
+                      'MÁXIMO',
+                      'UTILIZADO',
+                      'SOBRA',
+                      'ACCIONES',
+                    ].map((label) => (
+                      <th
+                        key={label}
+                        className="text-center align-middle"
+                        style={{ ...thStyle, minWidth: '110px' }}
+                      >
+                        {label}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -550,48 +582,149 @@ const ModalFinishProductivityDetail = ({
                     const limit = rollLimit(roll)
                     const assigned = Number(roll.settings?.quantity ?? 0)
                     const over = usedOf(roll) > limit
+                    const entries = redistributed[roll.id] ?? []
+                    const leftover = leftoverOf(roll)
                     return (
-                      <tr key={roll.id} className="font-inter fs-sm">
-                        <td className="table-cell py-2 px-2 text-center align-middle">
-                          {roll.model?.name ?? '—'}
-                        </td>
-                        <td className="table-cell py-2 px-2 text-center align-middle">
-                          {formatNumber(roll.model?.settings?.values?.meters)} m
-                        </td>
-                        <td className="table-cell py-2 px-2 text-center align-middle">
-                          {formatNumber(assigned)} m
-                        </td>
-                        <td className="table-cell py-2 px-2 text-center align-middle">
-                          {formatNumber(limit)} m
-                        </td>
-                        <td
-                          className={`table-cell py-2 px-2 text-center align-middle ${over ? 'table-cell-errors' : ''}`}
-                        >
-                          <CFormInput
-                            inputMode="decimal"
-                            value={usedRolls[roll.id] ?? ''}
-                            className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
-                            aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
-                            onChange={(event) => {
-                              if (/^\d*\.?\d{0,2}$/.test(event.target.value))
-                                setUsedRolls((current) => ({
-                                  ...current,
-                                  [roll.id]: event.target.value,
-                                }))
-                            }}
-                            onBlur={() => {
-                              if (usedRolls[roll.id] === '')
-                                setUsedRolls((current) => ({ ...current, [roll.id]: '0' }))
-                            }}
-                          />
-                        </td>
-                        <td className="table-cell table-input-spc py-2 px-2 text-center align-middle fw-bold">
-                          {formatNumber(
-                            Math.max(0, Math.round((assigned - usedOf(roll)) * 100) / 100),
-                          )}{' '}
-                          m
-                        </td>
-                      </tr>
+                      <Fragment key={roll.id}>
+                        <tr className="font-inter fs-sm">
+                          <td className="table-cell py-2 px-2 text-center align-middle">
+                            {roll.model?.name ?? '—'}
+                          </td>
+                          <td className="table-cell py-2 px-2 text-center align-middle">
+                            {formatNumber(roll.model?.settings?.values?.meters)} m
+                          </td>
+                          <td className="table-cell py-2 px-2 text-center align-middle">
+                            {formatNumber(assigned)} m
+                          </td>
+                          <td className="table-cell py-2 px-2 text-center align-middle">
+                            {formatNumber(limit)} m
+                          </td>
+                          <td
+                            className={`table-cell py-2 px-2 text-center align-middle ${over ? 'table-cell-errors' : ''}`}
+                          >
+                            <CFormInput
+                              inputMode="decimal"
+                              value={usedRolls[roll.id] ?? ''}
+                              className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                              aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
+                              onChange={(event) => {
+                                if (/^\d*\.?\d{0,2}$/.test(event.target.value))
+                                  setUsedRolls((current) => ({
+                                    ...current,
+                                    [roll.id]: event.target.value,
+                                  }))
+                              }}
+                              onBlur={() => {
+                                if (usedRolls[roll.id] === '')
+                                  setUsedRolls((current) => ({ ...current, [roll.id]: '0' }))
+                              }}
+                            />
+                          </td>
+                          <td className="table-cell table-input-spc py-2 px-2 text-center align-middle fw-bold">
+                            {formatNumber(leftover)} m
+                          </td>
+                          <td className="table-cell py-2 px-2 text-center align-middle">
+                            {leftover > 0 && targetsOf(roll).length > 0 && (
+                              <div className="d-flex justify-content-center">
+                                <AppTooltip content="Redistribuir lo que sobra" placement="top">
+                                  <button
+                                    type="button"
+                                    className="td-button-reasigned-edit"
+                                    aria-label={`Redistribuir lo que sobra del rollo ${roll.model?.name ?? ''}`}
+                                    onClick={() =>
+                                      setRedistributed((current) => ({
+                                        ...current,
+                                        [roll.id]: [
+                                          ...(current[roll.id] ?? []),
+                                          { production_order_id: '', quantity: '' },
+                                        ],
+                                      }))
+                                    }
+                                  >
+                                    <Shuffle size={16} />
+                                  </button>
+                                </AppTooltip>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                        {entries.map((entry, position) => (
+                          <tr key={`${roll.id}-${position}`} className="font-inter fs-sm">
+                            <td
+                              colSpan={4}
+                              className="table-cell py-2 px-2 text-end align-middle text-muted"
+                            >
+                              Pasar a la referencia
+                            </td>
+                            <td className="table-cell py-2 px-2 align-middle">
+                              <CFormSelect
+                                size="sm"
+                                className="font-inter"
+                                aria-label="Referencia que recibe la tela"
+                                value={entry.production_order_id}
+                                onChange={(event) =>
+                                  changeRedistributed(roll, position, {
+                                    production_order_id: Number(event.target.value) || '',
+                                  })
+                                }
+                              >
+                                <option value="">Selecciona...</option>
+                                {targetsOf(roll)
+                                  .filter(
+                                    (order) =>
+                                      order.id === entry.production_order_id ||
+                                      !entries.some(
+                                        (other) => other.production_order_id === order.id,
+                                      ),
+                                  )
+                                  .map((order) => (
+                                    <option key={order.id} value={order.id}>
+                                      {order.technical_sheet?.product?.code ?? ''}-{order.cut}
+                                    </option>
+                                  ))}
+                              </CFormSelect>
+                            </td>
+                            <td
+                              className={`table-cell py-2 px-2 text-center align-middle ${redistributedOf(roll) > leftover ? 'table-cell-errors' : ''}`}
+                            >
+                              <CFormInput
+                                inputMode="decimal"
+                                value={entry.quantity}
+                                placeholder="m"
+                                className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                                aria-label="Metros que se pasan"
+                                onChange={(event) => {
+                                  if (DECIMAL.test(event.target.value))
+                                    changeRedistributed(roll, position, {
+                                      quantity: event.target.value,
+                                    })
+                                }}
+                              />
+                            </td>
+                            <td className="table-cell py-2 px-2 text-center align-middle">
+                              <div className="d-flex justify-content-center">
+                                <AppTooltip content="Quitar" placement="top">
+                                  <button
+                                    type="button"
+                                    className="td-button-delete"
+                                    aria-label="Quitar esta redistribución"
+                                    onClick={() =>
+                                      setRedistributed((current) => ({
+                                        ...current,
+                                        [roll.id]: (current[roll.id] ?? []).filter(
+                                          (item, index) => index !== position,
+                                        ),
+                                      }))
+                                    }
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                </AppTooltip>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
                     )
                   })}
                 </tbody>

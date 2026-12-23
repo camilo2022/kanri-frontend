@@ -9,6 +9,7 @@ import LoadingImage from '@/components/LoadingImage'
 import NoPhoto from '@/components/NoPhoto'
 import noOptions from '@/utils/noOptions'
 import { customFilterOption } from '@/utils/filterOption'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 const EditableField = ({ label, is_required = true, editing, display, editor, error, valid }) => {
   return (
@@ -757,7 +758,7 @@ const InformationProductionOrder = ({
                     }}
                   >
                     {!fabrics && formData?.fabric
-                      ? `${formData.fabric.name} - ${formData.fabric.description}`
+                      ? nameWithDescription(formData.fabric)
                       : fabrics?.[formData?.fabric_id]?.label || 'Seleccione una tela'}
                   </span>
                 }

@@ -288,7 +288,7 @@ const Create = ({
             htmlFor="field-category"
             className="d-flex gap-2 font-inter align-items-center"
           >
-            <TextInitial size={15} /> Categoria
+            <TextInitial size={15} /> Categoría
             <span className="required-mark">*</span>
           </CFormLabel>
           <Select

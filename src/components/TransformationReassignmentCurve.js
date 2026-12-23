@@ -646,7 +646,7 @@ const TransformationReassignmentCurve = ({
                 htmlFor="field-category_id"
                 className="d-flex gap-2 font-inter align-items-center"
               >
-                <TextInitial size={15} /> Categoria
+                <TextInitial size={15} /> Categoría
                 <span className="required-mark">*</span>
               </CFormLabel>
               <CFormInput

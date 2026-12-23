@@ -55,6 +55,9 @@ import { thStyle } from '@/components/StyleManagementCollection'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import { plural } from '@/utils/plural'
 import ModalHeader from '@/components/ModalHeader'
+import rollCommitted from '@/utils/rollCommitted'
+import traceLines from '@/utils/traceLines'
+import nameWithDescription from '@/utils/nameWithDescription'
 
 export const Edit = ({
   production_order,
@@ -172,16 +175,13 @@ export const Edit = ({
             return acc
           }, {}) ?? {}
 
-      const used_aux =
-        supply.production_order_details?.reduce((acc, item) => {
-          return acc + Number(item.settings?.used ?? item.settings?.quantity ?? 0)
-        }, 0) ?? 0
+      const used_aux = rollCommitted(supply.production_order_details)
 
       return {
         ...supply,
         available: Number(dynamicFields.meters ?? 0) - used_aux,
         used: used_aux,
-        roll: supply.name && supply.description ? `${supply.name} - ${supply.description}` : '-',
+        roll: supply.name ? nameWithDescription(supply) : '-',
         ...dynamicFields,
       }
     })
@@ -325,7 +325,7 @@ export const Edit = ({
   }
 
   const larges = useMemo(() => {
-    const settings = Array.isArray(production_order?.settings) ? production_order.settings : []
+    const settings = traceLines(production_order?.settings)
 
     return settings.reduce((acc, item) => {
       acc[item.quantity] = {
@@ -457,12 +457,7 @@ export const Edit = ({
     if (!production_order?.rolls) return
 
     const aux = production_order.rolls.reduce((acc, row) => {
-      const used_aux =
-        row.model?.production_order_details
-          ?.filter((item) => item.production_order_id !== production_order.id)
-          .reduce((total, item) => {
-            return total + Number(item.settings?.used ?? item.settings?.quantity ?? 0)
-          }, 0) ?? 0
+      const used_aux = rollCommitted(row.model?.production_order_details, production_order.id)
 
       acc[row.model_id] = {
         id: row.model_id,
@@ -473,6 +468,17 @@ export const Edit = ({
         meters: row.model?.settings?.values?.meters ?? 0,
         utilized: Number(row.settings?.quantity ?? 0),
         real: row.settings?.used ?? null,
+        from: (row.settings?.from ?? []).map((item) => {
+          const origin = (production_order.roll_origins ?? []).find(
+            (order) => order.id === item.production_order_id,
+          )
+          return {
+            quantity: item.quantity,
+            reference: origin
+              ? `${origin.technical_sheet?.product?.code ?? ''}-${origin.cut ?? ''}`
+              : 'otra referencia',
+          }
+        }),
         available: Number(row.model?.settings?.values?.meters ?? 0) - used_aux,
         name: row.model?.name ?? '',
       }
@@ -690,7 +696,7 @@ export const Edit = ({
 
       if (value === 'supply_id') {
         if (value.name && value.description) {
-          return `${value.name} - ${value.description}`
+          return nameWithDescription(value)
         }
       }
 
@@ -828,7 +834,7 @@ export const Edit = ({
         data={data}
         fabric={
           !fabrics && formData?.fabric
-            ? `${formData.fabric.name} - ${formData.fabric.description}`
+            ? nameWithDescription(formData.fabric)
             : fabrics?.[formData?.fabric_id]?.label
         }
         rows={rows}
