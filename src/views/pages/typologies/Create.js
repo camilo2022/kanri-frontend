@@ -225,6 +225,7 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
             className="d-flex gap-2 font-inter align-items-center"
           >
             <ListTree size={15} /> Procesos Asociados
+            <span className="required-mark">*</span>
           </CFormLabel>
           <Select
             inputId="field-processes"
@@ -248,12 +249,13 @@ const Create = ({ onChangeView, onSubmit, errors, processes }) => {
           />
           <CFormFeedback invalid className={isInvalid ? 'd-block' : 'd-none'}>
             {Object.keys(errors)
-              .filter((key) => key.startsWith('after_processes'))
+              .filter((key) => key.startsWith('processes'))
               .map((e) => (
-                <div className="d-flex align-items-center gap-1">
+                <div key={e} className="d-flex align-items-center gap-1">
                   <BadgeAlert size={13} />
                   <small className="font-inter">
-                    Elemento {+e.split('.')[1] + 1}. {errorsOf(e)}
+                    {e.includes('.') ? `Elemento ${+e.split('.')[1] + 1}. ` : ''}
+                    {errorsOf(e)}
                   </small>
                 </div>
               ))}

@@ -10,7 +10,7 @@ import AuditTimeline from '@/components/AuditTimeline'
 
 const Typologies = () => {
   const dispatch = useDispatch()
-  const [view, setView] = useState({ name: 'list', title: 'Listar Tipologias' })
+  const [view, setView] = useState({ name: 'list', title: 'Listar Tipologías' })
   const [data, setData] = useState()
   const [typology, setTypology] = useState({})
   const [loading, setLoading] = useState(false)
@@ -24,7 +24,7 @@ const Typologies = () => {
     setProcesses(null)
     fetchProcesses()
     if (view.name === 'list') {
-      dispatch({ type: 'set', action: 'Listar Tipologias' })
+      dispatch({ type: 'set', action: 'Listar Tipologías' })
     }
     if (view.name === 'edit' && view.typology?.id) {
       findTypology(view.typology.id)
@@ -146,7 +146,7 @@ const Typologies = () => {
             loading={loading}
             errors={errors}
             fetchTimeline={fetchTimeline}
-            onBack={() => changeView({ name: 'list', title: 'Listar Tipologias' })}
+            onBack={() => changeView({ name: 'list', title: 'Listar Tipologías' })}
           />
         )
       case 'create':
