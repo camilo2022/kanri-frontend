@@ -33,7 +33,7 @@ import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import DataLoader from '@/components/DataLoader'
-import ModalDocumentRule from '@/components/ModalDocumentRule'
+import ModalRegexRule from '@/components/ModalRegexRule'
 
 const Setting = ({ document_type, onChangeView, errors, loading, settings }) => {
   const saving = useSelector((state) => state.saving)
@@ -384,7 +384,9 @@ const Setting = ({ document_type, onChangeView, errors, loading, settings }) => 
 
   return (
     <div className="animate-fade-in">
-      <ModalDocumentRule
+      <ModalRegexRule
+        regexExample="Ej: /^[0-9]{6,10}$/"
+        messageExample="Ej: Debe tener entre 6 y 10 números"
         visible={showForm}
         rule={rule}
         errors={aux?.errors}

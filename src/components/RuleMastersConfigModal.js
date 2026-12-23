@@ -31,9 +31,7 @@ const PRIMARY = '#24247F'
 
 const getDragId = (zone, key) => `${zone}:${key}`
 
-const getWeight = (index) => index + 1
-
-const SortableMaster = ({ item, index, zone, onAdd, onRemove }) => {
+const SortableMaster = ({ item, index, weight, zone, onAdd, onRemove }) => {
   const dragId = getDragId(zone, item.id)
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -102,7 +100,7 @@ const SortableMaster = ({ item, index, zone, onAdd, onRemove }) => {
       {isConfigured ? (
         <div className="d-flex align-items-center gap-1" style={{ flexShrink: 0 }}>
           <span
-            title={`Peso: ${getWeight(index)}`}
+            title={`Peso: ${weight}`}
             style={{
               padding: '3px 9px',
               color: 'var(--kanri-success)',
@@ -111,7 +109,7 @@ const SortableMaster = ({ item, index, zone, onAdd, onRemove }) => {
               whiteSpace: 'nowrap',
             }}
           >
-            +{getWeight(index)} pts
+            +{weight} pts
           </span>
 
           <button
@@ -202,6 +200,9 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
   const saving = useSelector((state) => state.saving)
   const [configItems, setConfigItems] = useState([])
   const [search, setSearch] = useState('')
+  const [reordered, setReordered] = useState(false)
+
+  const weightOf = (item, index) => (reordered ? index + 1 : (item.weight ?? index + 1))
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -236,6 +237,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
       .filter(Boolean)
 
     setConfigItems(restoredItems)
+    setReordered(false)
     setSearch('')
   }, [visible])
 
@@ -256,13 +258,14 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
   const points = useMemo(
     () =>
       configItems.reduce((acc, item, index) => {
-        acc += getWeight(index)
+        acc += weightOf(item, index)
         return acc
       }, 0),
     [configItems],
   )
 
   const handleAdd = (item, targetIndex = configItems.length) => {
+    setReordered(true)
     setConfigItems((previous) => {
       if (previous.some((current) => current.id === item.id)) {
         return previous
@@ -282,6 +285,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
   }
 
   const handleRemove = (id) => {
+    setReordered(true)
     setConfigItems((previous) => previous.filter((item) => item.id !== id))
   }
 
@@ -319,6 +323,8 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
 
         if (oldIndex < 0 || newIndex < 0) return previous
 
+        setReordered(true)
+
         return arrayMove(previous, oldIndex, newIndex)
       })
     }
@@ -334,7 +340,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
       referenceField: item.referenceField,
       depends_on: item.depends_on,
       position: index + 1,
-      weight: getWeight(index),
+      weight: weightOf(item, index),
     }))
 
     onSave?.(payload)
@@ -495,6 +501,7 @@ const RuleMastersConfigModal = ({ visible, models = {}, initialConfig = [], onCl
                       <SortableMaster
                         item={item}
                         index={index}
+                        weight={weightOf(item, index)}
                         zone="configured"
                         onRemove={handleRemove}
                       />

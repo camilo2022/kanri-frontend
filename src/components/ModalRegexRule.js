@@ -14,32 +14,26 @@ import {
   CCol,
   CSpinner,
 } from '@coreui/react'
-import { ShieldCheck, Hash, BadgeAlert, Save } from 'lucide-react'
+import { ShieldCheck, Terminal, MessageSquare, BadgeAlert, Save } from 'lucide-react'
 
-const parseRule = (regex) => {
-  const match = String(regex ?? '').match(/^\/\^(?:\[0-9\]|\\d)\{(\d+)(?:,(\d+))?\}\$\/$/)
-  return match ? { min: match[1], max: match[2] ?? match[1] } : null
-}
-
-const initialState = (rule) => {
-  const parsed = rule?.regex ? parseRule(rule.regex) : null
-  return { min: parsed?.min ?? '', max: parsed?.max ?? '' }
-}
-
-const ModalDocumentRule = ({ visible, rule, errors, saving, onClose, onSubmit }) => {
-  const [form, setForm] = useState(() => initialState(rule))
+const ModalRegexRule = ({
+  visible,
+  rule,
+  errors,
+  saving,
+  onClose,
+  onSubmit,
+  regexExample = 'Ej: /^[0-9]{11}$/',
+  messageExample = 'Ej: Debe tener 11 números',
+}) => {
+  const [form, setForm] = useState({ regex: rule?.regex ?? '', message: rule?.message ?? '' })
   const [openedFor, setOpenedFor] = useState(null)
 
   const key = visible ? rule?.id || 'new' : null
   if (key !== openedFor) {
     setOpenedFor(key)
-    if (visible) setForm(initialState(rule))
+    if (visible) setForm({ regex: rule?.regex ?? '', message: rule?.message ?? '' })
   }
-
-  const range = form.min === form.max ? form.min : `${form.min},${form.max}`
-  const regex = form.min && form.max ? `/^[0-9]{${range}}$/` : ''
-  const count = form.min === form.max ? form.min : `entre ${form.min} y ${form.max}`
-  const message = regex ? `Debe tener ${count} dígitos.` : ''
 
   const fieldErrors = (serverField) =>
     Object.entries(errors ?? {})
@@ -58,20 +52,21 @@ const ModalDocumentRule = ({ visible, rule, errors, saving, onClose, onSubmit })
       </CFormFeedback>
     )
 
-  const digits = (name, label, htmlFor) => (
-    <CCol xs={12} sm={6}>
-      <CFormLabel htmlFor={htmlFor} className="d-flex gap-2 font-inter align-items-center">
-        <Hash size={15} /> {label}
+  const field = (name, label, Icon, placeholder, className = '') => (
+    <CCol xs={12}>
+      <CFormLabel htmlFor={`field-${name}`} className="d-flex gap-2 font-inter align-items-center">
+        <Icon size={15} /> {label}
+        <span className="required-mark">*</span>
       </CFormLabel>
       <CFormInput
-        id={htmlFor}
-        type="number"
-        min={1}
-        className="font-montserrat custom-input"
+        id={`field-${name}`}
+        className={`font-montserrat custom-input ${className}`}
+        placeholder={placeholder}
         value={form[name]}
-        invalid={fieldErrors('regex').length > 0}
+        invalid={fieldErrors(name).length > 0}
         onChange={(e) => setForm((prev) => ({ ...prev, [name]: e.target.value }))}
       />
+      {feedback(fieldErrors(name))}
     </CCol>
   )
 
@@ -85,21 +80,9 @@ const ModalDocumentRule = ({ visible, rule, errors, saving, onClose, onSubmit })
       </CModalHeader>
       <CModalBody>
         <CRow className="g-3">
-          {digits('min', 'Mínimo de números', 'field-minimo')}
-          {digits('max', 'Máximo de números', 'field-maximo')}
+          {field('regex', 'Expresión regular', Terminal, regexExample, 'font-monospace')}
+          {field('message', 'Mensaje de error', MessageSquare, messageExample)}
         </CRow>
-        {feedback(fieldErrors('regex'))}
-        <div className="validation-summary font-inter mt-3">
-          <div>
-            <span className="text-muted">Regla</span>
-            <code>{regex || '—'}</code>
-          </div>
-          <div>
-            <span className="text-muted">Mensaje</span>
-            <span>{message || '—'}</span>
-          </div>
-        </div>
-        {feedback(fieldErrors('message'))}
       </CModalBody>
       <CModalFooter>
         <CButton className="font-poppins btn-primary-revolve" onClick={onClose}>
@@ -107,7 +90,7 @@ const ModalDocumentRule = ({ visible, rule, errors, saving, onClose, onSubmit })
         </CButton>
         <CButton
           className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
-          onClick={() => onSubmit({ regex, message })}
+          onClick={() => onSubmit({ regex: form.regex, message: form.message })}
           disabled={saving}
         >
           {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
@@ -117,4 +100,4 @@ const ModalDocumentRule = ({ visible, rule, errors, saving, onClose, onSubmit })
   )
 }
 
-export default ModalDocumentRule
+export default ModalRegexRule

@@ -34,7 +34,7 @@ import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import { thStyle } from '@/components/StyleManagementCollection'
-import ModalValidationRule from '@/components/ModalValidationRule'
+import ModalRegexRule from '@/components/ModalRegexRule'
 import DataLoader from '@/components/DataLoader'
 import { hasPermission } from '@/utils/permissions'
 
@@ -385,7 +385,9 @@ const Show = ({
 
   return (
     <div className="animate-fade-in">
-      <ModalValidationRule
+      <ModalRegexRule
+        regexExample="Ej: /^BO[0-9]{6}$/"
+        messageExample="Ej: Debe iniciar con BO y tener 6 números"
         visible={showForm}
         rule={rule}
         errors={aux?.errors}

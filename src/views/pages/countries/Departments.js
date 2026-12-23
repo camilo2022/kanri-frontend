@@ -29,6 +29,7 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { plural } from '@/utils/plural'
+import departmentType from '@/utils/departmentType'
 
 export const Departments = ({ country, data, loading, fetchDepartments, onChangeView, errors }) => {
   const [params, setParams] = useState({
@@ -45,6 +46,7 @@ export const Departments = ({ country, data, loading, fetchDepartments, onChange
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
+    const request = ++searchRequest.current
     Promise.resolve(fetchDepartments(params)).finally(() => {
       if (request !== searchRequest.current) return
       setSearched(params.search)
@@ -54,7 +56,6 @@ export const Departments = ({ country, data, loading, fetchDepartments, onChange
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const request = ++searchRequest.current
       setParams((prev) => ({ ...prev, search: searchInput, page: 1 }))
     }, 500)
 
@@ -69,6 +70,7 @@ export const Departments = ({ country, data, loading, fetchDepartments, onChange
 
   const formattedData = data?.departments?.map((department) => ({
     ...department,
+    type: departmentType(department.type),
     cities_count: department.cities_count ? (
       <span className="badge bg-success-subtle text-success">{department.cities_count}</span>
     ) : (

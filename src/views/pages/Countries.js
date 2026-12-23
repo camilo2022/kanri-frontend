@@ -32,7 +32,7 @@ const Countries = () => {
     if (newView.name === 'cities') setCities({})
     setErrors({})
     dispatch({ type: 'set', action: newView.title })
-    setLoading(true)
+    setLoading(newView.name !== 'settings')
     setView(newView)
   }
 

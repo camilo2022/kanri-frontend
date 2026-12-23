@@ -47,6 +47,7 @@ const SelectField = ({
   disabled,
   placeholder,
   rightElement,
+  required,
 }) => {
   const selectOptions = options.map((o) => ({ value: o.id, label: o.name }))
   const isInvalid = !!error
@@ -57,6 +58,7 @@ const SelectField = ({
       <div className="d-flex align-items-center justify-content-between mb-1">
         <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-0">
           {Icon && <Icon size={15} />} {label}
+          {required && <span className="required-mark">*</span>}
         </CFormLabel>
         {rightElement}
       </div>
@@ -114,6 +116,7 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
   const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
   const [sentData, setSentData] = useState(null)
+  const [submitCount, setSubmitCount] = useState(0)
   const isChanged = (key) =>
     !!sentData &&
     String(key)
@@ -351,10 +354,11 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    setSubmitCount((count) => count + 1)
     Swal.fire({
-      title: 'Crear Tipo de Trasero',
+      title: 'Crear Regla',
       html: `<div style="font-size:14px">
-              Se guardará la información del tipo de trasero en el sistema.<br/>
+              Se guardará la información de la regla en el sistema.<br/>
               <strong>¿Deseas continuar?</strong>
             </div>`,
       icon: 'question',
@@ -397,7 +401,7 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
             description: '',
             code: '',
           })
-          onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
+          onChangeView({ name: 'list', title: 'Listar Reglas' })
         } catch (error) {
           if (error?.offline) return
           setSentData(formData)
@@ -407,10 +411,11 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
           const error_keys = Object.keys(errors_data)
           const only_signature = error_keys.length === 1 && error_keys[0] === 'signature'
 
-          Toast.fire({
-            icon: only_signature ? 'error' : 'info',
-            title: only_signature ? errors_data.signature[0] : 'Acción cancelada',
-          })
+          if (only_signature) {
+            Toast.fire({ icon: 'error', title: errors_data.signature[0] })
+          } else if (error_keys.length === 0) {
+            Toast.fire({ icon: 'error', title: error?.message ?? 'No se pudo guardar la regla' })
+          }
         }
       } else {
         Toast.fire({
@@ -481,6 +486,7 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
                             : undefined
                       }
                       error={errorsOf(`relations.${field.key}`)}
+                      required={!!field.required}
                       validated={validated}
                       rightElement={
                         !field.required && (
@@ -572,15 +578,16 @@ const Create = ({ fetchCatalog, onChangeView, onSubmit, errors, processes, item,
               <Settings2 size={14} /> ¿CUÁNTO SE NECESITA?
             </div>
             <CRow className="gx-3 gy-3">
-              <CCol lg={9}>
+              <CCol lg={8}>
                 <RuleCapacitiesField
+                  key={submitCount}
                   capacities={formData.capacities}
                   onChange={(capacities) => setFormData((prev) => ({ ...prev, capacities }))}
                   errors={errors}
                   byLots={byLots}
                 />
               </CCol>
-              <CCol lg={3}>
+              <CCol lg={4}>
                 <div className="bg-white border rounded-3 overflow-hidden border-kanri h-100">
                   <div
                     className="table-card-header px-3 py-2"

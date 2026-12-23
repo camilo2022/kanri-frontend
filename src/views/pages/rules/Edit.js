@@ -50,6 +50,7 @@ const SelectField = ({
   disabled,
   placeholder,
   rightElement,
+  required,
 }) => {
   const selectOptions = options.map((o) => ({ value: o.id, label: o.name }))
   const isInvalid = !!error
@@ -60,6 +61,7 @@ const SelectField = ({
       <div className="d-flex align-items-center justify-content-between mb-1">
         <CFormLabel className="d-flex gap-2 font-inter align-items-center mb-0">
           {Icon && <Icon size={15} />} {label}
+          {required && <span className="required-mark">*</span>}
         </CFormLabel>
         {rightElement}
       </div>
@@ -116,6 +118,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
   const saving = useSelector((state) => state.saving)
   const [validated, setValidated] = useState(false)
   const [sentData, setSentData] = useState(null)
+  const [submitCount, setSubmitCount] = useState(0)
   const isChanged = (key) =>
     !!sentData &&
     String(key)
@@ -141,20 +144,34 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
   const byLots = measurementOf(processes, formData) === 'lots'
 
   const productFields = useMemo(() => {
-    return Object.entries(item?.settings?.weights ?? {})
+    const weights = item?.settings?.weights ?? {}
+    const scope_keys = (item?.settings?.scope ?? []).map((s) => s.key)
+
+    const weighted = Object.entries(weights)
       .filter(([key]) => models?.[key])
       .sort(([, a], [, b]) => a - b)
-      .map(([key]) => ({
-        key,
-        weight: (item?.settings?.weights ?? {})?.[key] ?? 1,
-        ...models[key],
-      }))
-  }, [item?.settings?.weights, models])
+      .map(([key]) => ({ key, weight: weights[key] ?? 1, ...models[key] }))
+
+    const unweighted = Object.keys(models ?? {})
+      .filter((key) => !(key in weights) && !scope_keys.includes(key) && rule?.[key]?.id != null)
+      .map((key) => ({ key, weight: 0, ...models[key] }))
+
+    return [...weighted, ...unweighted]
+  }, [item?.settings?.weights, item?.settings?.scope, models, rule])
+
+  const optionsOf = (field) => {
+    const list = catalogs[field.key] ?? []
+    const saved = rule?.[field.key]
+
+    return saved?.id != null && !list.some((o) => String(o.id) === String(saved.id))
+      ? [...list, { id: saved.id, name: dataGet(field.option ?? 'name', saved, '', ' - ') }]
+      : list
+  }
 
   const pointsCalculated = useMemo(() => {
-    const totalPossiblePoints = productFields.reduce((acc, f) => acc + (f.weight || 1), 0)
+    const totalPossiblePoints = productFields.reduce((acc, f) => acc + (f.weight ?? 1), 0)
     const currentPoints = productFields.reduce((acc, f) => {
-      return productData[f.key] ? acc + (f.weight || 1) : acc
+      return productData[f.key] ? acc + (f.weight ?? 1) : acc
     }, 0)
     const percentage =
       totalPossiblePoints > 0 ? Math.round((currentPoints / totalPossiblePoints) * 100) : 0
@@ -391,6 +408,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    setSubmitCount((count) => count + 1)
     if (!hasChanges) {
       Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
       return
@@ -460,7 +478,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
             description: '',
             code: '',
           })
-          onChangeView({ name: 'list', title: 'Listar Tipos de Trasero' })
+          onChangeView({ name: 'list', title: 'Listar Reglas' })
         } catch (error) {
           if (error?.offline) return
           if (error.errors?.fields) {
@@ -478,10 +496,11 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
           const error_keys = Object.keys(errors_data)
           const only_signature = error_keys.length === 1 && error_keys[0] === 'signature'
 
-          Toast.fire({
-            icon: only_signature ? 'error' : 'info',
-            title: only_signature ? errors_data.signature[0] : 'Acción cancelada',
-          })
+          if (only_signature) {
+            Toast.fire({ icon: 'error', title: errors_data.signature[0] })
+          } else if (error_keys.length === 0) {
+            Toast.fire({ icon: 'error', title: error?.message ?? 'No se pudo guardar la regla' })
+          }
         }
       } else {
         Toast.fire({
@@ -578,6 +597,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
                             : undefined
                       }
                       error={errorsOf(`relations.${field.key}`)}
+                      required={!!field.required}
                       validated={validated}
                       rightElement={
                         !field.required && (
@@ -626,7 +646,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
             <CRow className="gx-3 gy-3">
               {productFields.map((f) => {
                 const lockedFrom = lockedBy[f.key]
-                const waiting = f.param && !productData[f.param]
+                const waiting = f.param && !productData[f.param] && !productData[f.key]
                 const isSelected = !!productData[f.key]
 
                 return (
@@ -637,7 +657,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
                       name={f.key}
                       value={productData[f.key] ?? ''}
                       onChange={handleProductChange(f.key)}
-                      options={catalogs[f.key] ?? []}
+                      options={optionsOf(f)}
                       disabled={waiting || !!lockedFrom}
                       placeholder={waiting ? `Primero elige ${models[f.param]?.label}` : undefined}
                       error={errorsOf(`relations.${f.key}`)}
@@ -651,7 +671,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
                                 : 'bg-secondary bg-opacity-10 text-dark'
                             }`}
                           >
-                            +{f.weight || 1} {f.weight === 1 ? 'punto' : 'puntos'}
+                            +{f.weight ?? 1} {f.weight === 1 ? 'punto' : 'puntos'}
                           </span>
                         </div>
                       }
@@ -669,15 +689,16 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
               <Settings2 size={14} /> ¿CUÁNTO SE NECESITA?
             </div>
             <CRow className="gx-3 gy-3">
-              <CCol lg={9}>
+              <CCol lg={8}>
                 <RuleCapacitiesField
+                  key={submitCount}
                   capacities={formData.capacities}
                   onChange={(capacities) => setFormData((prev) => ({ ...prev, capacities }))}
                   errors={errors}
                   byLots={byLots}
                 />
               </CCol>
-              <CCol lg={3}>
+              <CCol lg={4}>
                 <div className="bg-white border rounded-3 overflow-hidden border-kanri h-100">
                   <div
                     className="table-card-header px-3 py-2"

@@ -36,10 +36,9 @@ const Rules = () => {
       find(view.rule.id)
       fetchProcesses({ in_production_order: true })
     }
-    /*
-      if (view.name === 'list') {
-      dispatch({ type: 'set', action: 'Listar Tipos de Trasero' })
-    }*/
+    if (view.name === 'list') {
+      dispatch({ type: 'set', action: 'Listar Reglas' })
+    }
   }, [view])
 
   const changeView = (newView) => {

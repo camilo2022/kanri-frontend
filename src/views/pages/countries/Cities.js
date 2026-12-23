@@ -51,6 +51,7 @@ export const Cities = ({
   const { sorting, startSort, endSort } = useSortLock(params)
 
   useEffect(() => {
+    const request = ++searchRequest.current
     Promise.resolve(fetchCities(params)).finally(() => {
       if (request !== searchRequest.current) return
       setSearched(params.search)
@@ -60,7 +61,6 @@ export const Cities = ({
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const request = ++searchRequest.current
       setParams((prev) => ({ ...prev, search: searchInput, page: 1 }))
     }, 500)
 

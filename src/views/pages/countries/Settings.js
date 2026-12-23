@@ -6,11 +6,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import no_data from '../../../assets/images/no-data.png'
 import {
   Settings,
-  Save,
   Trash2,
-  X,
-  Terminal,
-  MessageSquare,
   ArrowLeftCircle,
   TextInitial,
   CirclePlus,
@@ -20,8 +16,6 @@ import {
   ChevronsRight,
   ChevronLeft,
   ChevronRight,
-  BadgeCheck,
-  BadgeAlert,
 } from 'lucide-react'
 import {
   CCol,
@@ -34,17 +28,15 @@ import {
   CFormSelect,
   CPagination,
   CPaginationItem,
-  CFormFeedback,
-  CSpinner,
 } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import LoadingForm from '@/components/LoadingForm'
 import DataLoader from '@/components/DataLoader'
+import ModalRegexRule from '@/components/ModalRegexRule'
 
 const Setting = ({ country, onChangeView, errors, loading, settings }) => {
   const saving = useSelector((state) => state.saving)
-  const [validated, setValidated] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [aux, setAux] = useState({})
   const [edit, setEdit] = useState(false)
@@ -99,26 +91,21 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
             },
           }
           const response = await settings(country.id, updatedCountry)
-          setValidated(true)
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setRule({
-              id: '',
-              regex: '',
-              message: '',
-              created_at: '',
-              updated_at: '',
-              deleted_at: '',
-            })
-            setShowForm(false)
-            setValidated(false)
-          }, 2510)
+          setRule({
+            id: '',
+            regex: '',
+            message: '',
+            created_at: '',
+            updated_at: '',
+            deleted_at: '',
+          })
+          setShowForm(false)
         } catch (error) {
           if (error?.offline) return
-          setValidated(true)
         }
       } else {
         Toast.fire({
@@ -130,6 +117,11 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
   }
 
   const handleSubmitEdit = async (rule) => {
+    const stored = country.settings?.validations?.find((v) => v.id === rule.id)
+    if (stored && stored.regex === rule.regex && stored.message === rule.message) {
+      Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+      return
+    }
     Swal.fire({
       title: 'Editar Validación',
       html: `<div style="font-size:14px">
@@ -162,27 +154,23 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
             },
           }
           const response = await settings(country.id, updatedCountry)
-          setValidated(true)
           country.settings.validations.find((v) => v.id === rule.id).regex = rule.regex
           Toast.fire({
             icon: 'success',
             title: response.message,
           })
-          setTimeout(() => {
-            setRule({
-              id: '',
-              regex: '',
-              message: '',
-              created_at: '',
-              updated_at: '',
-              deleted_at: '',
-            })
-            setEdit(false)
-            setShowForm(false)
-          }, 2510)
+          setRule({
+            id: '',
+            regex: '',
+            message: '',
+            created_at: '',
+            updated_at: '',
+            deleted_at: '',
+          })
+          setEdit(false)
+          setShowForm(false)
         } catch (error) {
           if (error?.offline) return
-          setValidated(true)
         }
       } else {
         Toast.fire({
@@ -233,7 +221,6 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
           })
         } catch (error) {
           if (error?.offline) return
-          setValidated(true)
         }
       } else {
         Toast.fire({
@@ -284,7 +271,6 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
           })
         } catch (error) {
           if (error?.offline) return
-          setValidated(true)
         }
       } else {
         Toast.fire({
@@ -305,7 +291,6 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
               <button
                 className="action-btn edit-btn"
                 onClick={() => {
-                  setValidated(false)
                   setAux({})
                   setEdit(true)
                   setRule({
@@ -399,6 +384,23 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
 
   return (
     <div className="animate-fade-in">
+      <ModalRegexRule
+        regexExample="Ej: /^3[0-9]{9}$/"
+        messageExample="Ej: El teléfono debe tener 10 dígitos y empezar por 3."
+        visible={showForm}
+        rule={rule}
+        errors={aux?.errors}
+        saving={saving}
+        onClose={() => {
+          setShowForm(false)
+          setAux({})
+        }}
+        onSubmit={({ regex, message }) => {
+          const next = { ...rule, regex, message }
+          setRule(next)
+          return edit ? handleSubmitEdit(next) : handleSubmit(next)
+        }}
+      />
       <CCard className="mb-4 p-3 shadow-sm border-0">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center">
@@ -464,156 +466,26 @@ const Setting = ({ country, onChangeView, errors, loading, settings }) => {
                   </span>
                   Configuración de Validaciones
                 </h6>
-                {!showForm && (
-                  <CButton
-                    variant="outline"
-                    className="me-2 font-poppins btn-primary-dark btn-sm rounded-2"
-                    onClick={() => {
-                      setShowForm(true)
-                      setValidated(false)
-                      setRule({
-                        id: '',
-                        regex: '',
-                        message: '',
-                        created_at: '',
-                        updated_at: '',
-                        deleted_at: '',
-                      })
-                    }}
-                  >
-                    <CirclePlus size={16} /> Agregar Validación
-                  </CButton>
-                )}
+                <CButton
+                  variant="outline"
+                  className="me-2 font-poppins btn-primary-dark btn-sm rounded-2"
+                  onClick={() => {
+                    setAux({})
+                    setEdit(false)
+                    setRule({
+                      id: '',
+                      regex: '',
+                      message: '',
+                      created_at: '',
+                      updated_at: '',
+                      deleted_at: '',
+                    })
+                    setShowForm(true)
+                  }}
+                >
+                  <CirclePlus size={16} /> Agregar Validación
+                </CButton>
               </div>
-              {showForm && (
-                <div className="position-relative p-3 border rounded-3 mb-5 mt-3 animate-fade-in">
-                  <div className="position-absolute bg-white px-2 d-flex align-items-center gap-2 fw-bold font-montserrat section-legend-pos fs-xs tracking-wide text-kanri-accent z-1">
-                    DATOS REGLA DE VALIDACIÓN
-                  </div>
-                  <CButton
-                    size="sm"
-                    color="light"
-                    onClick={() => {
-                      setShowForm(false)
-                      setValidated(false)
-                      setAux({})
-                    }}
-                    className="position-absolute d-flex align-items-center justify-content-center p-1 size-24 rounded-circle border border-kanri bg-kanri-surface"
-                    style={{ top: '-12px', right: '10px' }}
-                  >
-                    <X size={14} color="#64748b" />
-                  </CButton>
-                  <CCol md={12} className="row g-3 justify-content-center">
-                    <CCol md={4} sm={12}>
-                      <CFormLabel
-                        htmlFor="field-name-2"
-                        className="d-flex gap-2 small font-inter align-items-center"
-                      >
-                        <Terminal size={15} /> Expresión Regular (Regex)
-                      </CFormLabel>
-                      <CFormInput
-                        id="field-name-2"
-                        type="text"
-                        name="name"
-                        size="sm"
-                        placeholder="Ej: ^[a-zA-Z]+$"
-                        value={rule.regex}
-                        onChange={(e) => setRule({ ...rule, regex: e.target.value })}
-                        invalid={Object.keys(aux.errors || {}).some((key) =>
-                          key.endsWith('.regex'),
-                        )}
-                        valid={
-                          !Object.keys(aux.errors || {}).some((key) => key.endsWith('.regex')) &&
-                          rule.regex !== '' &&
-                          validated
-                        }
-                        className="font-montserrat custom-input"
-                      />
-                      <CFormFeedback invalid>
-                        {Object.entries(aux?.errors || {})
-                          .filter(([key]) => key.endsWith('.regex'))
-                          .map(([key, values]) =>
-                            values.map((error, i) => (
-                              <div className="d-flex align-items-center gap-1">
-                                <BadgeAlert size={13} />
-                                <small key={key + i} className="font-inter">
-                                  {error}
-                                </small>
-                              </div>
-                            )),
-                          )}
-                      </CFormFeedback>
-                      <CFormFeedback valid>
-                        <div className="d-flex align-items-center gap-1">
-                          <BadgeCheck size={13} />
-                          <small className="font-inter">Dato válido</small>
-                        </div>
-                      </CFormFeedback>
-                    </CCol>
-                    <CCol md={6} sm={12}>
-                      <CFormLabel
-                        htmlFor="field-name-3"
-                        className="d-flex gap-2 small font-inter align-items-center"
-                      >
-                        <MessageSquare size={14} /> Mensaje de Error
-                      </CFormLabel>
-                      <CFormInput
-                        id="field-name-3"
-                        type="text"
-                        name="name"
-                        size="sm"
-                        placeholder="Ej: Formato inválido"
-                        value={rule.message}
-                        onChange={(e) => setRule({ ...rule, message: e.target.value })}
-                        invalid={Object.keys(aux.errors || {}).some((key) =>
-                          key.endsWith('.message'),
-                        )}
-                        valid={
-                          !Object.keys(aux.errors || {}).some((key) => key.endsWith('.message')) &&
-                          rule.message !== '' &&
-                          validated
-                        }
-                        className="font-montserrat custom-input"
-                      />
-                      <CFormFeedback invalid>
-                        {Object.entries(aux?.errors || {})
-                          .filter(([key]) => key.endsWith('.message'))
-                          .map(([key, values]) =>
-                            values.map((error, i) => (
-                              <div className="d-flex align-items-center gap-1">
-                                <BadgeAlert size={13} />
-                                <small key={key + i} className="font-inter">
-                                  {error}
-                                </small>
-                              </div>
-                            )),
-                          )}
-                      </CFormFeedback>
-                      <CFormFeedback valid>
-                        <div className="d-flex align-items-center gap-1">
-                          <BadgeCheck size={13} />
-                          <small className="font-inter">Dato válido</small>
-                        </div>
-                      </CFormFeedback>
-                    </CCol>
-                    <CCol
-                      md={1}
-                      sm={6}
-                      className="d-flex align-items-end"
-                      style={{ marginTop: '0px', height: '75px' }}
-                    >
-                      <CButton
-                        className="d-flex btn-sm align-items-center gap-2 font-poppins  btn-primary-add"
-                        type="submit"
-                        onClick={() => (edit ? handleSubmitEdit(rule) : handleSubmit(rule))}
-                        disabled={saving}
-                      >
-                        {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
-                      </CButton>
-                    </CCol>
-                  </CCol>
-                </div>
-              )}
               <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
                 <div className="table-responsive">
                   <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
