@@ -1384,6 +1384,11 @@ export const ProductionManagement = ({
         ...normalOrders.filter((order) => order.edit_payload !== null),
       ]
 
+      if (ordersToSave.length === 0) {
+        Toast.fire({ icon: 'info', title: 'No hay cambios para guardar' })
+        return
+      }
+
       for (const production_order of ordersToSave) {
         const reassignmentData =
           productionReassignments?.[production_order.technical_sheet_id]?.orders?.[

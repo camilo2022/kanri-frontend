@@ -744,6 +744,7 @@ export const Create = ({
         dataNew={dataNew}
         setDataNew={setDataNew}
         hasReassignment={hasReassignment}
+        cancelled={formData.status === 'Cancelado'}
         setHasReassignment={setHasReassignment}
       />
       <TableCurveGroupings

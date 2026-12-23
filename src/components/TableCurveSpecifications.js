@@ -58,6 +58,7 @@ const TableCurveSpecifications = ({
   is_reasigned,
   hasReassignment,
   setHasReassignment,
+  cancelled,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [focusedInput, setFocusedInput] = useState(null)
@@ -322,28 +323,30 @@ const TableCurveSpecifications = ({
             </span>
           </div>
           <div className="table-card-actions font-inter">
-            {!is_reasigned && !production_order?.in_traceability && (
-              <CButton
-                size="sm"
-                className="d-flex align-items-center gap-2 px-3 shadow-sm text-white fw-normal btn-reasignar-lote smooth-transition"
-                onClick={async () => {
-                  await loadReferences()
-                  setModalAddSpecification(true)
-                }}
-              >
-                {hasReassignment ? (
-                  <>
-                    <Edit size={14} style={{ color: '#FFFFFF' }} />
-                    Editar Reasignación
-                  </>
-                ) : (
-                  <>
-                    <ArrowRightLeft size={14} style={{ color: '#FFFFFF' }} />
-                    Reasignar Lote
-                  </>
-                )}
-              </CButton>
-            )}
+            {!is_reasigned &&
+              !production_order?.in_traceability &&
+              (!cancelled || hasReassignment) && (
+                <CButton
+                  size="sm"
+                  className="d-flex align-items-center gap-2 px-3 shadow-sm text-white fw-normal btn-reasignar-lote smooth-transition"
+                  onClick={async () => {
+                    await loadReferences()
+                    setModalAddSpecification(true)
+                  }}
+                >
+                  {hasReassignment ? (
+                    <>
+                      <Edit size={14} style={{ color: '#FFFFFF' }} />
+                      Editar Reasignación
+                    </>
+                  ) : (
+                    <>
+                      <ArrowRightLeft size={14} style={{ color: '#FFFFFF' }} />
+                      Reasignar Lote
+                    </>
+                  )}
+                </CButton>
+              )}
           </div>
         </div>
         <div className="table-responsive">

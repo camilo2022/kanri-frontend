@@ -828,6 +828,7 @@ export const Edit = ({
         hasReassignment={hasReassignment}
         setHasReassignment={setHasReassignment}
         is_reasigned={production_order.reassignments.length > 0}
+        cancelled={formData.status === 'Cancelado'}
       />
       <TableCurveGroupings
         sizes={sizes}
