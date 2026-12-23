@@ -689,7 +689,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
               <Settings2 size={14} /> ¿CUÁNTO SE NECESITA?
             </div>
             <CRow className="gx-3 gy-3">
-              <CCol lg={8}>
+              <CCol lg={12}>
                 <RuleCapacitiesField
                   key={submitCount}
                   capacities={formData.capacities}
@@ -698,7 +698,7 @@ const Edit = ({ fetchCatalog, rule, onChangeView, onSubmit, errors, processes, i
                   byLots={byLots}
                 />
               </CCol>
-              <CCol lg={4}>
+              <CCol lg={12}>
                 <div className="bg-white border rounded-3 overflow-hidden border-kanri h-100">
                   <div
                     className="table-card-header px-3 py-2"
