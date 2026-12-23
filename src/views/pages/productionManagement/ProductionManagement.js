@@ -33,7 +33,15 @@ import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCu
 import noOptions from '@/utils/noOptions'
 import { buildOrderPayload } from '@/utils/managementOrderChanges'
 
-const ORDER_CELL_ERRORS = ['fabric_id', 'color_id', 'cut', 'production_place', 'priority', 'curve']
+const ORDER_CELL_ERRORS = [
+  'fabric_id',
+  'color_id',
+  'cut',
+  'production_place',
+  'supplier_id',
+  'priority',
+  'curve',
+]
 
 const hasOrderCell = (key) =>
   ORDER_CELL_ERRORS.includes(key) ||

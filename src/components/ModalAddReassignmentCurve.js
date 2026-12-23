@@ -49,7 +49,10 @@ export const getReassignableOrders = (products, product, origin_production_order
     }
 
     item.technical_sheet.production_orders
-      .filter((production_order) => !production_order.in_traceability)
+      .filter(
+        (production_order) =>
+          !production_order.in_traceability && production_order.status !== 'Cancelado',
+      )
       .forEach((production_order) => {
         aux.set(production_order.id, {
           label: `${item.code}-${production_order.cut}`,
@@ -241,7 +244,8 @@ const ModalAddReassignmentCurve = ({
     Swal.fire({
       title: 'Reasignar Curva',
       html: `<div style="font-size:14px">
-                Se guardará la información de la reasignacion de la curva de la referencia ${selectedReference.label}.<br/>
+                Se guardará la información de la reasignación de la curva de la referencia ${selectedReference.label}.<br/>
+                La curva actual de este lote se reemplazará.<br/>
                 <strong>¿Deseas continuar?</strong>
               </div>`,
       icon: 'question',

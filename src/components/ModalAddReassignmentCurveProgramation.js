@@ -96,6 +96,7 @@ const ModalAddReassignmentCurveProgramation = ({
         item.technical_sheet?.production_orders
           ?.filter((production_order) => {
             if (production_order.in_traceability) return false
+            if (production_order.status === 'Cancelado') return false
 
             const hasCurve =
               production_changes?.[item.technical_sheet.id]?.orders?.[production_order.id]?.curve
@@ -201,7 +202,8 @@ const ModalAddReassignmentCurveProgramation = ({
     Swal.fire({
       title: 'Reasignar Curva',
       html: `<div style="font-size:14px">
-                Se guardará la información de la reasignacion de la curva a la referencia.<br/>
+                Se guardará la información de la reasignación de la curva a la referencia.<br/>
+                La curva actual de este lote se reemplazará.<br/>
                 <strong>¿Deseas continuar?</strong>
               </div>`,
       icon: 'question',

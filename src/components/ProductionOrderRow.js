@@ -854,6 +854,7 @@ const ProductionOrderRow = ({
 
   const orderCancelled = formData.status === 'Cancelado'
   const curveLocked = !!production_order.in_traceability
+  const placeErrors = [...(errors?.production_place ?? []), ...(errors?.supplier_id ?? [])]
   const curveLockedMessage = 'Esta referencia ya tiene trabajo: sus unidades no se pueden cambiar.'
   const cancelledMessage = 'Una orden cancelada no admite este cambio.'
 
@@ -1512,7 +1513,7 @@ const ProductionOrderRow = ({
 
                 <td
                   rowSpan={4}
-                  className={`table-cell ${errors?.['production_place'] ? 'table-cell-error' : ''}`}
+                  className={`table-cell ${placeErrors.length > 0 ? 'table-cell-error' : ''}`}
                 >
                   <div className="d-flex align-items-center justify-content-center h-100 w-100">
                     <span className="font-inter fw-semibold text-center px-2 fs-base text-kanri-body cursor-pointer">
@@ -1522,7 +1523,7 @@ const ProductionOrderRow = ({
                           ? suppliers[formData?.supplier_id]?.label || 'SATÉLITE'
                           : '-'}
                     </span>
-                    {errors?.['production_place']?.length > 0 && (
+                    {placeErrors.length > 0 && (
                       <div style={{ position: 'relative' }}>
                         <span
                           className="cursor-pointer"
@@ -1554,7 +1555,7 @@ const ProductionOrderRow = ({
                               className="font-inter custom-popover-error fs-sm"
                               style={{ maxWidth: '260px' }}
                             >
-                              {errors?.['production_place'].map((err, i) => (
+                              {placeErrors.map((err, i) => (
                                 <div
                                   key={i}
                                   className="d-flex align-items-start gap-2 p-1 rounded-2"
@@ -2589,6 +2590,7 @@ const ProductionOrderRow = ({
                   <Select
                     inputId="field-lugar-de-produccion"
                     noOptionsMessage={noOptions('lugares de producción')}
+                    placeholder="Seleccione..."
                     options={[
                       {
                         label: 'BLESS',
@@ -2655,12 +2657,13 @@ const ProductionOrderRow = ({
                       htmlFor="field-satelite"
                       className="d-flex gap-2 font-inter align-items-center"
                     >
-                      <TextInitial size={15} /> Satelite
+                      <TextInitial size={15} /> Satélite
                       <span className="required-mark">*</span>
                     </CFormLabel>
                     <Select
                       inputId="field-satelite"
                       noOptionsMessage={noOptions('satélites')}
+                      placeholder="Seleccione..."
                       options={Object.values(suppliers)}
                       isDisabled={!Object.keys(suppliers).length}
                       value={suppliers[changePlaceData.supplier_id] ?? null}
