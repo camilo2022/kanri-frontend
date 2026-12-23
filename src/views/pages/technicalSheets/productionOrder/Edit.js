@@ -824,6 +824,7 @@ export const Edit = ({
         selectedReference={selectedReference}
         setSelectedReference={setSelectedReference}
         production_order={production_order}
+        dataNew={dataNew}
         setDataNew={setDataNew}
         hasReassignment={hasReassignment}
         setHasReassignment={setHasReassignment}

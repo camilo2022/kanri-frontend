@@ -259,7 +259,7 @@ const ModalAddReassignmentCurve = ({
     Swal.fire({
       title: 'Reasignar Curva',
       html: `<div style="font-size:14px">
-                Se guardará la información de la reasignación de la curva de la referencia ${selectedReference.label}.<br/>
+                Se guardará la reasignación de curva desde: ${selectedReferences.map((reference) => reference.label).join(', ')}.<br/>
                 La curva actual de este lote se reemplazará.<br/>
                 <strong>¿Deseas continuar?</strong>
               </div>`,
