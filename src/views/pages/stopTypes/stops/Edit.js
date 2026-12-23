@@ -115,7 +115,7 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
             })
             return
           }
-          notifyHiddenError(error.errors, ['name', 'description', 'range_time'])
+          notifyHiddenError(error.errors, ['name', 'description', 'settings.range_time'])
           setSentData(formData)
           setValidated(true)
         }
@@ -234,12 +234,22 @@ const Edit = ({ stop_type, stop, onChangeView, onSubmit, errors }) => {
               name="range_time"
               value={formData.range_time}
               onChange={handleChange}
-              invalid={!!errorsOf('range_time')}
+              invalid={!!errorsOf('settings.range_time')}
               valid={
-                !errorsOf('range_time') && formData.range_time !== '' && showValid('range_time')
+                !errorsOf('settings.range_time') &&
+                formData.range_time !== '' &&
+                showValid('settings.range_time')
               }
               className="font-montserrat custom-input"
             />
+            <CFormFeedback invalid>
+              {errorsOf('settings.range_time')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />

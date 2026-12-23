@@ -95,13 +95,7 @@ const Stops = ({ stop_type_id }) => {
   }
 
   const deleteStop = async (id) => {
-    try {
-      const response = await StopsService.destroy(id)
-      return response
-    } catch (error) {
-      setErrors(error.error)
-      throw error
-    }
+    return await StopsService.destroy(id)
   }
 
   const restore = async (id) => {

@@ -49,7 +49,7 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
     Swal.fire({
       title: 'Crear Parada',
       html: `<div style="font-size:14px">
-              Se guardará la información dela parada en el sistema.<br/>
+              Se guardará la información de la parada en el sistema.<br/>
               <strong>¿Deseas continuar?</strong>
             </div>`,
       icon: 'question',
@@ -191,12 +191,22 @@ const Create = ({ stop_type, onChangeView, onSubmit, errors }) => {
               name="range_time"
               value={formData.range_time}
               onChange={handleChange}
-              invalid={!!errorsOf('range_time')}
+              invalid={!!errorsOf('settings.range_time')}
               valid={
-                !errorsOf('range_time') && formData.range_time !== '' && showValid('range_time')
+                !errorsOf('settings.range_time') &&
+                formData.range_time !== '' &&
+                showValid('settings.range_time')
               }
               className="font-montserrat custom-input"
             />
+            <CFormFeedback invalid>
+              {errorsOf('settings.range_time')?.map((error, index) => (
+                <div key={index} className="d-flex align-items-center gap-1">
+                  <BadgeAlert size={13} />
+                  <small className="font-inter">{error}</small>
+                </div>
+              ))}
+            </CFormFeedback>
             <CFormFeedback valid>
               <div className="d-flex align-items-center gap-1">
                 <BadgeCheck size={13} />

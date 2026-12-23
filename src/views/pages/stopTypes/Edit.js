@@ -111,7 +111,11 @@ const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
             })
             return
           }
-          notifyHiddenError(error.errors, ['name', 'description'])
+          notifyHiddenError(error.errors, [
+            'name',
+            'description',
+            'settings.has_defined_time_range',
+          ])
           setSentData(formData)
           setValidated(true)
         }
@@ -235,9 +239,21 @@ const Edit = ({ stop_type, onChangeView, onSubmit, errors }) => {
                   has_defined_time_range: e.target.checked,
                 }))
               }}
+              invalid={!!errorsOf('settings.has_defined_time_range')}
               valid={formData.has_defined_time_range && showValid('has_defined_time_range')}
             />
           </div>
+          <CFormFeedback
+            invalid
+            className={errorsOf('settings.has_defined_time_range') ? 'd-block' : 'd-none'}
+          >
+            {errorsOf('settings.has_defined_time_range')?.map((error, index) => (
+              <div key={index} className="d-flex align-items-center gap-1">
+                <BadgeAlert size={13} />
+                <small className="font-inter">{error}</small>
+              </div>
+            ))}
+          </CFormFeedback>
           <CFormFeedback valid>
             <div className="d-flex align-items-center gap-1">
               <BadgeCheck size={13} />

@@ -120,7 +120,11 @@ export const List = ({
             title: 'Parada desactivada con éxito',
           })
         } catch (error) {
-          console.error(error)
+          if (error?.offline) return
+          Toast.fire({
+            icon: 'error',
+            title: error?.errors?.id?.[0] || error?.message || 'No se pudo completar la acción',
+          })
         }
       } else {
         Toast.fire({
