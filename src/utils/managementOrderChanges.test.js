@@ -55,6 +55,25 @@ test('manda solo el campo de cabecera que cambió', () => {
   })
 })
 
+test('de settings manda solo la prioridad y solo si cambió, sin las líneas del trazo', () => {
+  const lines = { 0: { large: '4.64', quantity: '8' }, 1: { large: '3.47', quantity: '21' } }
+  const saved = { ...original(), settings: { ...lines, priority_checks: { sale: true } } }
+
+  assert.equal(buildOrderPayload({ ...saved }, saved), null)
+  assert.equal(buildOrderPayload({ ...saved, settings: { ...lines } }, saved), null)
+  assert.deepEqual(
+    buildOrderPayload(
+      { ...saved, settings: { ...lines, priority_checks: { sale: false, urgent: true } } },
+      saved,
+    ),
+    { settings: { priority_checks: { sale: false, urgent: true } } },
+  )
+  assert.deepEqual(
+    buildOrderPayload({ ...original(), settings: { priority_checks: { sale: true } } }, original()),
+    { settings: { priority_checks: { sale: true } } },
+  )
+})
+
 test('el color sale de color_id o de la relación y solo si cambió', () => {
   assert.equal(buildOrderPayload({ ...original(), color_id: 5 }, original()), null)
   assert.deepEqual(buildOrderPayload({ ...original(), color_id: 6 }, original()), { color_id: 6 })

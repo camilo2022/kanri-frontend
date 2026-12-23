@@ -54,8 +54,13 @@ const headerChanges = (draft, original) => {
     changes.color_id = color_id
   }
 
-  if (draft.settings !== undefined && !sameJson(draft.settings, original.settings)) {
-    changes.settings = draft.settings
+  const priority_checks = draft.settings?.priority_checks
+
+  if (
+    priority_checks !== undefined &&
+    !sameJson(priority_checks, original.settings?.priority_checks)
+  ) {
+    changes.settings = { priority_checks }
   }
 
   return changes

@@ -33,6 +33,18 @@ import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCu
 import noOptions from '@/utils/noOptions'
 import { buildOrderPayload } from '@/utils/managementOrderChanges'
 
+const ORDER_CELL_ERRORS = ['fabric_id', 'color_id', 'cut', 'production_place', 'priority', 'curve']
+
+const hasOrderCell = (key) =>
+  ORDER_CELL_ERRORS.includes(key) ||
+  key.startsWith('curve.') ||
+  /^production_order_details\.[^.]+\.settings\.date$/.test(key)
+
+const errorsWithoutCell = (errors) =>
+  Object.entries(errors ?? {})
+    .filter(([key]) => !hasOrderCell(key))
+    .flatMap(([, messages]) => messages)
+
 const ReferencesPanel = memo(
   ({ icon: Icon, label, title, tone, groups, open, onToggle, search, onPick }) => {
     const [openProcess, setOpenProcess] = useState(null)
@@ -1260,6 +1272,7 @@ export const ProductionManagement = ({
       }
 
       let savedCount = 0
+      const messagesWithoutCell = new Set()
 
       const saveProductionOrder = async (production_order) => {
         try {
@@ -1335,6 +1348,10 @@ export const ProductionManagement = ({
             [production_order.id]: result.error.errors,
           }))
 
+          errorsWithoutCell(result.error.errors).forEach((message) =>
+            messagesWithoutCell.add(message),
+          )
+
           setValidated((prev) => ({
             ...prev,
             [production_order.id]: true,
@@ -1394,6 +1411,9 @@ export const ProductionManagement = ({
       Toast.fire({
         icon: savedCount === ordersToSave.length ? 'success' : 'warning',
         title: `Se guardaron ${savedCount} de ${ordersToSave.length} órdenes de producción`,
+        ...(messagesWithoutCell.size > 0
+          ? { text: [...messagesWithoutCell].join(' '), timer: 8000 }
+          : {}),
       })
     } else {
       Toast.fire({
