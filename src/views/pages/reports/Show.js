@@ -2387,7 +2387,7 @@ const Show = ({
                         }}
                       >
                         {pagination
-                          ? `${pagination.total} ${report?.settings?.source ? (pagination.total === 1 ? 'referencia' : 'referencias') : pagination.total === 1 ? 'registro' : 'registros'}`
+                          ? `${pagination.total} ${report?.settings?.service ? (pagination.total === 1 ? 'referencia' : 'referencias') : pagination.total === 1 ? 'registro' : 'registros'}`
                           : `${data.length} ${data.length === 1 ? 'registro' : 'registros'}`}
                       </CBadge>
                     </div>
@@ -2547,7 +2547,7 @@ const Show = ({
                     pagination={pagination}
                     onChange={(page) => !loading && changePage(page)}
                     loading={pageLoading}
-                    unit={report?.settings?.source ? 'referencias' : 'registros'}
+                    unit={report?.settings?.service ? 'referencias' : 'registros'}
                   />
                 </div>
               )}
