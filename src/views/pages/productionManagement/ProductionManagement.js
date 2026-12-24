@@ -1358,6 +1358,11 @@ export const ProductionManagement = ({
 
             removeProductionOrderChange(production_order)
 
+            setErrors(({ [production_order.id]: _, ...remainingErrors }) => remainingErrors)
+            setValidated(
+              ({ [production_order.id]: _, ...remainingValidated }) => remainingValidated,
+            )
+
             for (const origin of production_order.reassigned_origins ?? []) {
               const originOrder = production_orders.find(
                 (order) => Number(order.id) === Number(origin.production_order_id),
