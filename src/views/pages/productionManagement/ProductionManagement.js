@@ -1256,6 +1256,9 @@ export const ProductionManagement = ({
       )
 
       const removeProductionOrderChange = (production_order) => {
+        setErrors(({ [production_order.id]: _, ...remainingErrors }) => remainingErrors)
+        setValidated(({ [production_order.id]: _, ...remainingValidated }) => remainingValidated)
+
         setProductionChanges((prev) => {
           const technicalSheetId = production_order.technical_sheet_id
           const technicalSheetChanges = prev[technicalSheetId]
@@ -1357,11 +1360,6 @@ export const ProductionManagement = ({
             }
 
             removeProductionOrderChange(production_order)
-
-            setErrors(({ [production_order.id]: _, ...remainingErrors }) => remainingErrors)
-            setValidated(
-              ({ [production_order.id]: _, ...remainingValidated }) => remainingValidated,
-            )
 
             for (const origin of production_order.reassigned_origins ?? []) {
               const originOrder = production_orders.find(

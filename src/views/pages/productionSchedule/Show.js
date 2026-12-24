@@ -30,6 +30,20 @@ const calculateItemsUnits = (items) => {
   }, 0)
 }
 
+const uniqueOrderItems = (items) => {
+  const orders = new Set()
+
+  return items.filter((item) => {
+    const id = item.production_order?.id
+
+    if (id === undefined || orders.has(id)) return false
+
+    orders.add(id)
+
+    return true
+  })
+}
+
 const NO_TYPOLOGY = 'Sin tipología'
 
 const TYPOLOGY_COLORS = [
@@ -170,7 +184,7 @@ const ProductionSchedule = ({ schedule, processes, grouped }) => {
       garmentType.items.forEach((item) => {
         const productionOrder = item.production_order
 
-        if (!productionOrder) return
+        if (!productionOrder || orders.has(productionOrder.id)) return
 
         orders.add(productionOrder.id)
 
@@ -308,7 +322,9 @@ const ProductionSchedule = ({ schedule, processes, grouped }) => {
                 </thead>
                 <tbody>
                   {day.garmentTypes.map((garmentType) => {
-                    const garmentTotalUnits = calculateItemsUnits(garmentType.items)
+                    const garmentTotalUnits = calculateItemsUnits(
+                      uniqueOrderItems(garmentType.items),
+                    )
 
                     return (
                       <tr key={garmentType.garment_type_id}>
@@ -502,6 +518,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
   const [appliedStartDate, setAppliedStartDate] = useState('')
   const [appliedEndDate, setAppliedEndDate] = useState('')
   const [appliedProcess, setAppliedProcess] = useState([])
+  const [appliedTypologies, setAppliedTypologies] = useState([])
 
   const scheduleDetails = useMemo(() => {
     if (!data?.length) {
@@ -544,8 +561,8 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
             ?.typologies.find((item) => item.id === typologyId) ?? null
 
         if (
-          selectedTypologies.length > 0 &&
-          !selectedTypologies.some(
+          appliedTypologies.length > 0 &&
+          !appliedTypologies.some(
             (option) => option.process_id === process_id && option.id === typology?.id,
           )
         ) {
@@ -566,7 +583,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
     return result.sort((a, b) => {
       return a.date.localeCompare(b.date)
     })
-  }, [data, processes, appliedProcess, selectedTypologies, appliedStartDate, appliedEndDate])
+  }, [data, processes, appliedProcess, appliedTypologies, appliedStartDate, appliedEndDate])
 
   const schedule = useMemo(() => {
     const grouped = {}
@@ -601,15 +618,12 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
       }))
   }, [scheduleDetails])
 
-  const handleFilter = () => {
+  const handleFilter = async () => {
     const [from, to] =
       startDate && endDate && startDate > endDate ? [endDate, startDate] : [startDate, endDate]
 
     setStartDate(from)
     setEndDate(to)
-    setAppliedProcess(selectedProcess)
-    setAppliedStartDate(from)
-    setAppliedEndDate(to)
 
     const params = {
       processes_id:
@@ -620,8 +634,26 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
       with_typologies: 1,
     }
 
-    fetchProductionOrders(null, params)
+    const loaded = await fetchProductionOrders(null, params)
+
+    if (!loaded) return
+
+    setAppliedProcess(selectedProcess)
+    setAppliedTypologies(selectedTypologies)
+    setAppliedStartDate(from)
+    setAppliedEndDate(to)
   }
+
+  const queryError =
+    errors && !errors.start_date && !errors.end_date
+      ? typeof errors === 'string'
+        ? errors
+        : (errors.message ??
+          Object.values(errors)
+            .flat()
+            .find((message) => typeof message === 'string') ??
+          'No se pudo consultar la programación.')
+      : null
 
   if (!processes) {
     return <PageSkeleton />
@@ -879,6 +911,17 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
             <CSpinner />
             <div className="mt-3 font-inter fs-sm">Consultando órdenes de producción...</div>
           </div>
+        ) : queryError ? (
+          <div
+            className="d-flex flex-column align-items-center text-center p-4"
+            style={{
+              color: 'var(--kanri-danger)',
+            }}
+          >
+            <BadgeAlert size={60} strokeWidth={1.5} className="d-none d-md-block" />
+
+            <div className="mt-2 font-inter">{queryError}</div>
+          </div>
         ) : !data ? (
           <div
             className="d-flex flex-column align-items-center text-center p-4"
@@ -912,7 +955,13 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           >
             <ProductionSchedule
               schedule={schedule}
-              processes={appliedProcess.length === 0 ? processes : appliedProcess}
+              processes={
+                appliedProcess.length === 0
+                  ? processes
+                  : processes.filter((process) =>
+                      appliedProcess.some((applied) => applied.value === process.value),
+                    )
+              }
               grouped={grouped}
             />
           </div>

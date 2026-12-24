@@ -21,8 +21,11 @@ const ProductionSchedules = () => {
       setErrors(null)
       const response = await ProductionOrdersService.all(technical_sheet_id, params)
       setData(response.data.production_orders)
+      return true
     } catch (error) {
+      setData(undefined)
       setErrors(error?.errors || error)
+      return false
     } finally {
       setLoading(false)
     }
