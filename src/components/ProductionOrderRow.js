@@ -420,7 +420,7 @@ const ProductionOrderRow = ({
     const result = await Swal.fire({
       title: 'Eliminar Reasignacion',
       html: `<div style="font-size:14px">
-                 Se eliminará reasigncación de la orden de producción. La información ingresada sera eliminada.<br/>
+                 Se eliminará la reasignación de la orden de producción. La información ingresada será eliminada.<br/>
                  <strong>¿Deseas continuar?</strong>
                </div>`,
       icon: 'warning',

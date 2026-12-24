@@ -188,11 +188,12 @@ const programationChanges = (draft, original) => {
  *
  * @param {object} draft Lote con los cambios hechos en pantalla.
  * @param {object} original Copia del lote como se cargó (o como quedó tras guardarlo).
+ * @param {object} options curve: false deja la curva fuera (el lote que entrega curva en una reasignación).
  */
-export const buildOrderPayload = (draft, original) => {
+export const buildOrderPayload = (draft, original, { curve = true } = {}) => {
   const details = [
     ...supplyChanges(draft, original),
-    ...curveChanges(draft, original),
+    ...(curve ? curveChanges(draft, original) : []),
     ...programationChanges(draft, original),
   ]
   const payload = {

@@ -472,7 +472,7 @@ const ModalBuilderCurveProgramationManagement = ({
     const result = await Swal.fire({
       title: 'Eliminar Constructor',
       html: `<div style="font-size:14px">
-                   Se eliminará el constructor. La información ingresada sera eliminada.<br/>
+                   Se eliminará el constructor. La información ingresada será eliminada.<br/>
                    <strong>¿Deseas continuar?</strong>
                  </div>`,
       icon: 'warning',

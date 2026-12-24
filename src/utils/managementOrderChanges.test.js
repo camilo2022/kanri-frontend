@@ -48,6 +48,43 @@ test('no manda nada si el lote no cambió', () => {
   assert.equal(buildOrderPayload(original(), original()), null)
 })
 
+test('sin la curva manda los demás cambios del lote que entrega en una reasignación', () => {
+  const curve = [
+    curveRow([
+      { id: 100, size_id: 1, quantity: 2 },
+      { id: 101, size_id: 2, quantity: 8 },
+    ]),
+  ]
+
+  assert.equal(buildOrderPayload({ ...original(), curve }, original(), { curve: false }), null)
+  assert.deepEqual(
+    buildOrderPayload(
+      {
+        ...original(),
+        curve,
+        priority: 5,
+        color_id: 6,
+        programation: { 40: { id: 3, model_id: 40, date: '2037-06-25' } },
+      },
+      original(),
+      { curve: false },
+    ),
+    {
+      priority: 5,
+      color_id: 6,
+      production_order_details: [
+        {
+          id: 3,
+          destination: null,
+          model_id: 40,
+          model_type: PROCESS,
+          settings: { date: '2037-06-25' },
+        },
+      ],
+    },
+  )
+})
+
 test('manda solo el campo de cabecera que cambió', () => {
   assert.deepEqual(buildOrderPayload({ ...original(), priority: 5 }, original()), { priority: 5 })
   assert.deepEqual(buildOrderPayload({ ...original(), status: 'Cancelado' }, original()), {

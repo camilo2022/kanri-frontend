@@ -638,7 +638,7 @@ export const ProductionManagement = ({
     })
   }, [])
 
-  const handleDeleteOrder = useCallback((technical_sheet_id, production_order, lastOriginalCut) => {
+  const handleDeleteOrder = useCallback((technical_sheet_id, production_order, firstNewCutCode) => {
     setProductionChanges((prev) => {
       const technicalSheetChanges = prev[technical_sheet_id] ?? {}
       const orders = technicalSheetChanges.orders ?? {}
@@ -652,12 +652,12 @@ export const ProductionManagement = ({
           ...changes,
         }))
 
-      let nextCutIndex = lastOriginalCut ? lastOriginalCut.charCodeAt(0) - 65 + 1 : 0
+      let nextCode = firstNewCutCode
 
       const reorderedOrders = newOrders.reduce((acc, order) => {
         acc[order.id] = {
           ...remainingOrders[order.id],
-          cut: String.fromCharCode(65 + nextCutIndex++),
+          cut: nextCode !== null && nextCode <= 90 ? String.fromCharCode(nextCode++) : '',
         }
 
         return acc
@@ -1119,7 +1119,7 @@ export const ProductionManagement = ({
     const result = await Swal.fire({
       title: 'Guardar Información',
       html: `<div style="font-size:14px">
-                 Se guardará todos los cambios realizados sobre los elementos de la colección ${collection.name}.<br/>
+                 Se guardarán todos los cambios realizados sobre los elementos de la colección ${collection.name}.<br/>
                  <strong>¿Deseas continuar?</strong>
                </div>`,
       icon: 'question',
@@ -1284,9 +1284,13 @@ export const ProductionManagement = ({
       }
 
       let savedCount = 0
+      let sentCount = 0
+      const savedOriginIds = new Set()
       const messagesWithoutCell = new Set()
 
       const saveProductionOrder = async (production_order) => {
+        sentCount++
+
         try {
           const { edit_payload, original, ...local_order } = production_order
           const is_new = String(production_order.id).startsWith('new-')
@@ -1333,7 +1337,23 @@ export const ProductionManagement = ({
                 (order) => Number(order.id) === Number(origin.production_order_id),
               )
 
-              if (originOrder) {
+              if (
+                !originOrder ||
+                savedOriginIds.has(Number(originOrder.id)) ||
+                hasReassignment?.[originOrder.id]
+              ) {
+                continue
+              }
+
+              savedOriginIds.add(Number(originOrder.id))
+
+              const originPayload = originOrder.original
+                ? buildOrderPayload(originOrder, originOrder.original, { curve: false })
+                : null
+
+              if (originPayload) {
+                await saveProductionOrder({ ...originOrder, edit_payload: originPayload })
+              } else {
                 removeProductionOrderChange(originOrder)
               }
             }
@@ -1426,8 +1446,8 @@ export const ProductionManagement = ({
       }
 
       Toast.fire({
-        icon: savedCount === ordersToSave.length ? 'success' : 'warning',
-        title: `Se guardaron ${savedCount} de ${ordersToSave.length} órdenes de producción`,
+        icon: savedCount === sentCount ? 'success' : 'warning',
+        title: `Se guardaron ${savedCount} de ${sentCount} órdenes de producción`,
         ...(messagesWithoutCell.size > 0
           ? { text: [...messagesWithoutCell].join(' '), timer: 8000 }
           : {}),

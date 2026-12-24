@@ -59,6 +59,15 @@ const ManagementProductionTechnicalSheetRow = ({
     }, null)
   }, [technical_sheet.production_orders])
 
+  const firstNewCutCode = useMemo(() => {
+    if (!technical_sheet.next_cut && technical_sheet.next_cut !== undefined) return null
+
+    return Math.max(
+      (technical_sheet.next_cut ?? 'A').charCodeAt(0),
+      lastOriginalCut ? lastOriginalCut.charCodeAt(0) + 1 : 65,
+    )
+  }, [technical_sheet.next_cut, lastOriginalCut])
+
   const auxProductionOrders = useMemo(() => {
     const productionOrders = technical_sheet.production_orders ?? []
 
@@ -80,12 +89,9 @@ const ManagementProductionTechnicalSheetRow = ({
       .filter(Boolean)
       .map((cut) => String(cut).trim().toUpperCase())
 
-    if (!technical_sheet.next_cut && technical_sheet.next_cut !== undefined) return ''
+    if (firstNewCutCode === null) return ''
 
-    let nextCode = Math.max(
-      (technical_sheet.next_cut ?? 'A').charCodeAt(0),
-      lastOriginalCut ? lastOriginalCut.charCodeAt(0) + 1 : 65,
-    )
+    let nextCode = firstNewCutCode
 
     while (usedCuts.includes(String.fromCharCode(nextCode))) {
       nextCode++
@@ -118,7 +124,7 @@ const ManagementProductionTechnicalSheetRow = ({
       const result = await Swal.fire({
         title: 'Eliminar Orden de Producción',
         html: `<div style="font-size:14px">
-                 Se eliminará la order de producción. La información ingresada sera eliminada.<br/>
+                 Se eliminará la orden de producción. La información ingresada será eliminada.<br/>
                  <strong>¿Deseas continuar?</strong>
                </div>`,
         icon: 'warning',
@@ -142,14 +148,14 @@ const ManagementProductionTechnicalSheetRow = ({
         return
       }
 
-      onDeleteOrder(technical_sheet.id, order, lastOriginalCut)
+      onDeleteOrder(technical_sheet.id, order, firstNewCutCode)
 
       Toast.fire({
         icon: 'success',
         title: 'Orden de producción eliminada correctamente',
       })
     },
-    [auxProductionOrders, onDeleteOrder, technical_sheet.id, lastOriginalCut],
+    [auxProductionOrders, onDeleteOrder, technical_sheet.id, firstNewCutCode],
   )
 
   return (
