@@ -26,6 +26,23 @@ const selectStylesWithPortal = {
   }),
 }
 
+const typologySelectStyles = {
+  ...selectStylesWithPortal,
+  indicatorsContainer: (base) => ({
+    ...base,
+    height: '32px',
+  }),
+  dropdownIndicator: () => ({
+    display: 'none',
+  }),
+  clearIndicator: (base) => ({
+    ...base,
+    padding: '0 6px',
+    cursor: 'pointer',
+    color: 'var(--kanri-gray-500)',
+  }),
+}
+
 const statusSelectStyles = {
   ...selectStylesWithPortal,
   menu: (base, state) => ({
@@ -492,6 +509,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                   onOpenModal(sheet)
                 }}
                 className="td-button-refresh"
+                hidden={isLocked}
               >
                 <RefreshCw size={16} />
               </button>
@@ -655,11 +673,10 @@ const ManagementCollectionTechnicalSheetRow = ({
                     setEditingField('garment_type')
                   }}
                 >
-                  {!!garmentTypes && sheet?.garment_type_id
-                    ? garmentTypes?.[sheet?.garment_type_id]?.label
-                    : sheet?.garment_type
+                  {garmentTypes?.[sheet?.garment_type_id]?.label ??
+                    (sheet?.garment_type && sheet.garment_type.id === sheet?.garment_type_id
                       ? `${sheet.garment_type?.settings?.code ?? 'N/A'} - ${sheet.garment_type?.name ?? 'N/A'}`
-                      : 'Seleccionar...'}
+                      : 'Seleccionar...')}
                 </div>
               )}
             </div>
@@ -734,11 +751,10 @@ const ManagementCollectionTechnicalSheetRow = ({
                     setEditingField('wash_tone')
                   }}
                 >
-                  {!!washTones && sheet?.wash_tone_id
-                    ? washTones?.[sheet?.wash_tone_id]?.label
-                    : sheet?.wash_tone
+                  {washTones?.[sheet?.wash_tone_id]?.label ??
+                    (sheet?.wash_tone && sheet.wash_tone.id === sheet?.wash_tone_id
                       ? `${sheet.wash_tone?.settings?.code ?? 'N/A'} - ${sheet.wash_tone?.name ?? 'N/A'}`
-                      : 'Seleccionar...'}
+                      : 'Seleccionar...')}
                 </div>
               )}
             </div>
@@ -813,11 +829,10 @@ const ManagementCollectionTechnicalSheetRow = ({
                     setEditingField('boot_type')
                   }}
                 >
-                  {!!bootTypes && sheet?.boot_type_id
-                    ? bootTypes?.[sheet?.boot_type_id]?.label
-                    : sheet?.boot_type
+                  {bootTypes?.[sheet?.boot_type_id]?.label ??
+                    (sheet?.boot_type && sheet.boot_type.id === sheet?.boot_type_id
                       ? `${sheet.boot_type?.settings?.code ?? 'N/A'} - ${sheet.boot_type?.name ?? 'N/A'}`
-                      : 'Seleccionar...'}
+                      : 'Seleccionar...')}
                 </div>
               )}
             </div>
@@ -1194,7 +1209,7 @@ const ManagementCollectionTechnicalSheetRow = ({
                         isClearable
                         menuPortalTarget={document.body}
                         menuPosition="fixed"
-                        styles={selectStylesWithPortal}
+                        styles={typologySelectStyles}
                       />
                     ) : (
                       <div
@@ -1218,7 +1233,9 @@ const ManagementCollectionTechnicalSheetRow = ({
                           (item) =>
                             item.value ===
                             sheet?.technical_sheet_details?.[process.id]?.typology?.[0]?.id,
-                        )?.label || '-'}
+                        )?.label ||
+                          sheet?.technical_sheet_details?.[process.id]?.typology?.[0]?.name ||
+                          '-'}
                       </div>
                     )}
                   </div>

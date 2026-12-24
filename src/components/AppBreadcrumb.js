@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 import routes from '../routes'
@@ -40,14 +40,17 @@ const AppBreadcrumb = () => {
 
   return (
     <CBreadcrumb className="my-0 font-poppins">
-      <CBreadcrumbItem href="/dashboard">Inicio</CBreadcrumbItem>
+      <CBreadcrumbItem>
+        <Link to="/dashboard">Inicio</Link>
+      </CBreadcrumbItem>
       {breadcrumbs.map((breadcrumb, index) => {
         return (
-          <CBreadcrumbItem
-            {...(breadcrumb.active ? { active: true } : { href: breadcrumb.pathname })}
-            key={index}
-          >
-            {breadcrumb.name}
+          <CBreadcrumbItem {...(breadcrumb.active ? { active: true } : {})} key={index}>
+            {breadcrumb.active ? (
+              breadcrumb.name
+            ) : (
+              <Link to={breadcrumb.pathname}>{breadcrumb.name}</Link>
+            )}
           </CBreadcrumbItem>
         )
       })}

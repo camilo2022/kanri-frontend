@@ -10,6 +10,7 @@ import {
 import { cilLockLocked, cilSettings, cilUser } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { FaRegUser } from 'react-icons/fa'
+import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import AuthService from '../../services/auth.service'
 import { Toast } from '@/components/Toast'
@@ -72,7 +73,7 @@ const AppHeaderDropdown = () => {
             @{user?.username}
           </small>
         </div>
-        <CDropdownItem href="/profile">
+        <CDropdownItem as={Link} to="/profile">
           <CIcon icon={cilUser} className="me-2" />
           Perfil
         </CDropdownItem>
