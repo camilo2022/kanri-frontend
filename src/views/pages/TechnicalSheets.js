@@ -587,6 +587,7 @@ const TechnicalSheet = ({ product_id, action, process_id = null }) => {
             statusTechnical={statusTechnical}
             typologies={typologies}
             fetchTypologies={fetchTypologies}
+            lockByStatus
           />
         )
 

@@ -222,6 +222,7 @@ const ManagementCollections = () => {
         fetchProcesses={fetchProcesses}
         fetchSupplyTypes={fetchSupplyTypes}
         fetchCategories={fetchCategories}
+        fetchTypologies={fetchTypologies}
         auxSubcategories={auxSubcategories}
         save={save}
         typologies={typologies}

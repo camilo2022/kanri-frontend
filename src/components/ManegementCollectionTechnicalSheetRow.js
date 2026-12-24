@@ -1189,8 +1189,9 @@ const ManagementCollectionTechnicalSheetRow = ({
                               ) || null
                             : null
                         }
-                        onChange={(selected) => updateProcessTypology(process, selected.value)}
+                        onChange={(selected) => updateProcessTypology(process, selected?.value)}
                         isSearchable
+                        isClearable
                         menuPortalTarget={document.body}
                         menuPosition="fixed"
                         styles={selectStylesWithPortal}

@@ -54,6 +54,7 @@ export const Edit = ({
   statusTechnical,
   typologies,
   fetchTypologies,
+  lockByStatus = false,
 }) => {
   const saving = useSelector((state) => state.saving)
   const [editingField, setEditingField] = useState(null)
@@ -104,6 +105,10 @@ export const Edit = ({
     physical_sample: physicalSample,
     ...headerData
   } = formData
+  const locked =
+    lockByStatus &&
+    ['Aprobado', 'Cancelado'].includes(technical_sheet?.status) &&
+    ['Aprobado', 'Cancelado'].includes(formData.status || technical_sheet?.status)
   const savedSupplies = Object.values(technical_sheet?.supplies ?? {})
     .map((item) => item?.id)
     .filter(Boolean)
@@ -542,7 +547,7 @@ export const Edit = ({
 
               return {
                 ...detail,
-                typology: detail?.typology?.[0]?.id,
+                typology: detail?.typology?.[0]?.id ?? '',
                 settings,
               }
             }),
@@ -667,6 +672,7 @@ export const Edit = ({
           photoTPreview={photoTPreview}
           setPhotoTPreview={setPhotoTPreview}
           statusTechnical={statusTechnical}
+          locked={locked}
         />
       </div>
 
@@ -765,8 +771,9 @@ export const Edit = ({
                             />
                           ) : (
                             <span
-                              className="text-slate editable-span-trigger font-inter"
+                              className={`text-slate font-inter ${locked ? '' : 'editable-span-trigger'}`}
                               onClick={async () => {
+                                if (locked) return
                                 await fetchSupplies(supply_type.id)
                                 setEditingSupplies(supply_type.id)
                               }}
@@ -852,6 +859,7 @@ export const Edit = ({
         typologies={typologies}
         fetchTypologies={fetchTypologies}
         removedDetails={removedDetails}
+        locked={locked}
         onRemoveDetail={(item) => setRemovedDetails((prev) => [...prev, item])}
       />
     </CCard>

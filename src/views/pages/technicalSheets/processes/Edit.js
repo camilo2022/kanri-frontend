@@ -63,6 +63,7 @@ export const EditProcess = ({
   const [dinamicValues, setDinamicValues] = useState({})
   const loadedSheet = useRef(null)
   const [staticValues, setStaticValues] = useState({})
+  const locked = ['Aprobado', 'Cancelado'].includes(technical_sheet?.status)
   const savedDetails = technical_sheet?.technical_sheet_details ?? {}
   const sortedJson = (value) =>
     JSON.stringify(value, (_key, item) =>
@@ -462,7 +463,7 @@ export const EditProcess = ({
 
               return {
                 ...detail,
-                typology: detail?.typology?.[0]?.id,
+                typology: detail?.typology?.[0]?.id ?? '',
                 settings,
               }
             }),
@@ -521,14 +522,16 @@ export const EditProcess = ({
           <span className="fw-bold fs-5 font-montserrat">Editar Proceso</span>
         </div>
         <div className="d-flex justify-content-end align-items-center mt-3 gap-2">
-          <CButton
-            className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
-            type="submit"
-            onClick={() => handleSubmit(formData)}
-            disabled={saving}
-          >
-            {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
-          </CButton>
+          {!locked && (
+            <CButton
+              className="d-flex align-items-center gap-2 font-poppins btn-primary-add"
+              type="submit"
+              onClick={() => handleSubmit(formData)}
+              disabled={saving}
+            >
+              {saving ? <CSpinner size="sm" /> : <Save size={16} />} Guardar
+            </CButton>
+          )}
           <CButton
             className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve me-2"
             onClick={() =>
@@ -573,6 +576,7 @@ export const EditProcess = ({
         typologies={typologies}
         fetchTypologies={fetchTypologies}
         removable={false}
+        locked={locked}
       />
     </CCard>
   )

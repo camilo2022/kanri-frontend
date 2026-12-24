@@ -449,7 +449,7 @@ const ManagementCollectionTechnicalSheet = ({
         <CModalBody className="p-3 p-md-4">
           <div className="mb-3">
             <label className="form-label font-inter fw-semibold mb-2 fs-sm text-kanri-body">
-              Colleccion asociada:
+              Colección asociada:
             </label>
             <div
               className="d-flex align-items-center font-inter input-box bg-kanri-gray-50 text-kanri-body fs-base"

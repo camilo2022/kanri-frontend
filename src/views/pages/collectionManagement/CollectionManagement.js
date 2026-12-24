@@ -206,6 +206,7 @@ export const CollectionManagement = ({
   fetchProcesses,
   fetchSupplyTypes,
   fetchCategories,
+  fetchTypologies,
   auxSubcategories,
   save,
   typologies,
@@ -235,6 +236,30 @@ export const CollectionManagement = ({
   const sheetsRequest = useRef(0)
   const loadedSheets = useRef(new Set())
   const [loadFailed, setLoadFailed] = useState(false)
+
+  const hasUnsaved = Object.keys(technicalSheets).length > 0
+
+  useEffect(() => {
+    if (!hasUnsaved) return
+
+    const warn = (event) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', warn)
+
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [hasUnsaved])
+
+  useEffect(
+    () => () => {
+      dispath({
+        type: 'DELETE_TECHNICAL_SHEETS',
+      })
+    },
+    [dispath],
+  )
 
   useEffect(() => {
     if (!selectedCategory) return
@@ -377,7 +402,7 @@ export const CollectionManagement = ({
     const result = await Swal.fire({
       title: 'Guardar Información',
       html: `<div style="font-size:14px">
-               Se guardará todos los cambios realizados sobre los elementos de la colección ${collection.name}.<br/>
+               Se guardarán todos los cambios realizados sobre los elementos de la colección ${collection.name}.<br/>
                <strong>¿Deseas continuar?</strong>
              </div>`,
       icon: 'question',
@@ -413,7 +438,7 @@ export const CollectionManagement = ({
             technical_sheet_details: Object.values(sheet.technical_sheet_details).map((item) => ({
               model_type: item.model_type,
               model_id: item.model_id,
-              typology: item.typology?.[0]?.id || null,
+              typology: item.typology?.[0]?.id ?? '',
               status: item.status,
               settings: item.settings || [],
             })),
@@ -720,8 +745,7 @@ export const CollectionManagement = ({
           className="d-flex align-items-center gap-2 px-3 shadow-sm font-inter"
           onClick={async () => {
             fetchGarmentTypes()
-            fetchSubcategories()
-            fetchGarmentTypes()
+            if (selectedCategory) fetchSubcategories(selectedCategory.id)
             fetchWashTones()
             fetchBootTypes()
             fetchTrademarks()
@@ -729,6 +753,7 @@ export const CollectionManagement = ({
             fetchProcesses({ in_technical_sheet: true })
             fetchSupplyTypes({ in_technical_sheet: true })
             fetchCategories()
+            fetchTypologies().catch(() => {})
           }}
         >
           <RefreshCcw size={16} />
@@ -1322,7 +1347,7 @@ export const CollectionManagement = ({
             onClick={addSubcategory}
           >
             <Save size={14} />
-            Asociar Categoría
+            Asociar Subcategoría
           </CButton>
         </CModalFooter>
       </CModal>

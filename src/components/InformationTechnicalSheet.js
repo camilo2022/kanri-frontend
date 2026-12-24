@@ -103,8 +103,11 @@ const InformationTechnicalSheet = ({
   photoTPreview,
   setPhotoTPreview,
   statusTechnical,
+  locked = false,
 }) => {
-  const [editingField, setEditingField] = useState(null)
+  const [editingField, setEditing] = useState(null)
+  const setEditingField = (field) => setEditing(locked && field !== 'status' ? null : field)
+  const fieldClass = locked ? 'editable-field-disabled' : 'editable-field'
   const inputRefs = useRef({})
 
   const [showFullscreen, setShowFullscreen] = useState(false)
@@ -317,6 +320,7 @@ const InformationTechnicalSheet = ({
                   accept="image/*"
                   id="photo_d"
                   hidden
+                  disabled={locked}
                   onChange={(e) => handleImageChange('photo_d', e.target.files?.[0])}
                 />
                 <label htmlFor="photo_d" className="image-wrapper">
@@ -428,6 +432,7 @@ const InformationTechnicalSheet = ({
                   accept="image/*"
                   id="photo_t"
                   hidden
+                  disabled={locked}
                   onChange={(e) => handleImageChange('photo_t', e.target.files?.[0])}
                 />
                 <label htmlFor="photo_t" className="image-wrapper">
@@ -556,7 +561,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.code ? 'placeholder' : ''
                     } ${validated ? (errors?.code ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('code')}
@@ -653,7 +658,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.subgroup_id ? 'placeholder' : ''
                     } ${validated ? (errors?.subgroup_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -691,7 +696,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.date ? 'placeholder' : ''
                     } ${validated ? (errors?.date ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('date')}
@@ -790,7 +795,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.collection_id ? 'placeholder' : ''
                     } ${validated ? (errors?.collection_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -837,7 +842,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${!hasValue(formData?.measure_of_waistband) && 'placeholder'} ${validated ? (errors?.measure_of_waistband ? 'is-invalid' : 'is-valid') : ''}`}
+                    className={`${fieldClass} input-custom ${!hasValue(formData?.measure_of_waistband) && 'placeholder'} ${validated ? (errors?.measure_of_waistband ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('measure_of_waistband')}
                   >
                     {hasValue(formData?.measure_of_waistband)
@@ -872,7 +877,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !hasValue(formData?.number_of_buttons) ? 'placeholder' : ''
                     } ${validated ? (errors?.number_of_buttons ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={() => setEditingField('number_of_buttons')}
@@ -888,13 +893,14 @@ const InformationTechnicalSheet = ({
               <div className={`d-flex flex-column ${validated ? 'gap-1' : 'gap-2'}`}>
                 <CFormLabel className="font-inter mb-0">Muestra Física</CFormLabel>
                 <div
-                  className={`editable-field input-custom ${validated && (errors?.physical_sample ? 'is-invalid' : 'is-valid')} ${!formData?.physical_sample && 'placeholder'}`}
+                  className={`${fieldClass} input-custom ${validated && (errors?.physical_sample ? 'is-invalid' : 'is-valid')} ${!formData?.physical_sample && 'placeholder'}`}
                 >
                   <div className="d-flex align-items-center justify-content-between w-100">
                     <CFormCheck
                       id="physical_sample"
                       label="¿Muestra física?"
                       checked={!!formData?.physical_sample}
+                      disabled={locked}
                       onChange={(e) => handleChange('physical_sample', e.target.checked)}
                     />
 
@@ -956,7 +962,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.color_id ? 'placeholder' : ''
                     } ${validated ? (errors?.color_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1008,7 +1014,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.garment_type_id ? 'placeholder' : ''
                     } ${validated ? (errors?.garment_type_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1058,7 +1064,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.wash_tone_id ? 'placeholder' : ''
                     } ${validated ? (errors?.wash_tone_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1108,7 +1114,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.back_type_id ? 'placeholder' : ''
                     } ${validated ? (errors?.back_type_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1158,7 +1164,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.boot_type_id ? 'placeholder' : ''
                     } ${validated ? (errors?.boot_type_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1208,7 +1214,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.yoke_type_id ? 'placeholder' : ''
                     } ${validated ? (errors?.yoke_type_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1260,7 +1266,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.waistband_type_id ? 'placeholder' : ''
                     } ${validated ? (errors?.waistband_type_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1312,7 +1318,7 @@ const InformationTechnicalSheet = ({
                 }
                 display={
                   <span
-                    className={`editable-field input-custom ${
+                    className={`${fieldClass} input-custom ${
                       !formData?.pattern_maker_id ? 'placeholder' : ''
                     } ${validated ? (errors?.pattern_maker_id ? 'is-invalid' : 'is-valid') : ''}`}
                     onClick={async () => {
@@ -1338,6 +1344,7 @@ const InformationTechnicalSheet = ({
                   id="field-observation"
                   ref={(el) => (inputRefs.current.observation = el)}
                   name="observation"
+                  disabled={locked}
                   value={
                     !!formData?.observation ? formData?.observation : technical_sheet?.observation
                   }
@@ -1378,6 +1385,7 @@ const InformationTechnicalSheet = ({
                   id="field-description"
                   ref={(el) => (inputRefs.current.description = el)}
                   name="description"
+                  disabled={locked}
                   value={
                     !!formData?.description
                       ? formData?.description

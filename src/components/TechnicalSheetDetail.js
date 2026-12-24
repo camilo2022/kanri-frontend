@@ -94,6 +94,7 @@ export const TechnicalSheetDetail = ({
   removedDetails = [],
   onRemoveDetail,
   removable = true,
+  locked = false,
 }) => {
   const [editingField, setEditingField] = useState(null)
   const inputRefs = useRef({})
@@ -184,7 +185,7 @@ export const TechnicalSheetDetail = ({
     })
   }
 
-  const isApproved = (id) => details?.[id]?.status === 'Aprobado'
+  const isApproved = (id) => locked || details?.[id]?.status === 'Aprobado'
 
   const removeButton = (model, modelType, parentId) => (
     <span
@@ -450,7 +451,7 @@ export const TechnicalSheetDetail = ({
 
       Toast.fire({
         icon: 'success',
-        title: 'Tipología asignada',
+        title: selectedTypologyData ? 'Tipología asignada' : 'Tipología quitada',
       })
     } catch (error) {
       Toast.fire({
@@ -616,7 +617,7 @@ export const TechnicalSheetDetail = ({
                             onClick={(e) => {
                               e.stopPropagation()
 
-                              setChangeStatus(true)
+                              setChangeStatus(!locked)
                               setSelectedStatus(status.label)
                               setSelectedDetail(process.id)
                             }}
@@ -1056,7 +1057,7 @@ export const TechnicalSheetDetail = ({
                                 backgroundColor: 'var(--kanri-gray-200)',
                               }}
                             />
-                            {details?.[process.id]?.status !== 'Aprobado' && (
+                            {!isApproved(process.id) && (
                               <div className="d-flex align-items-center gap-2">
                                 <CButton
                                   color="primary"
@@ -1176,7 +1177,7 @@ export const TechnicalSheetDetail = ({
                                                 onClick={(e) => {
                                                   e.stopPropagation()
 
-                                                  setChangeStatus(true)
+                                                  setChangeStatus(!locked)
                                                   setSelectedStatus(subStatus.label)
                                                   setSelectedDetail(subprocess.id)
                                                 }}
@@ -1185,7 +1186,7 @@ export const TechnicalSheetDetail = ({
                                               </span>
                                               {removable &&
                                                 !isAutomatic(subprocess) &&
-                                                details?.[subprocess.id]?.status !== 'Aprobado' &&
+                                                !isApproved(subprocess.id) &&
                                                 removeButton(
                                                   subprocess,
                                                   'App\\Models\\Subprocess',
@@ -1661,8 +1662,7 @@ export const TechnicalSheetDetail = ({
                                                     backgroundColor: 'var(--kanri-gray-200)',
                                                   }}
                                                 />
-                                                {details?.[subprocess.id]?.status !==
-                                                  'Aprobado' && (
+                                                {!isApproved(subprocess.id) && (
                                                   <div className="d-flex align-items-center gap-2">
                                                     <CButton
                                                       color="primary"
@@ -1784,7 +1784,7 @@ export const TechnicalSheetDetail = ({
                                                                     onClick={(e) => {
                                                                       e.stopPropagation()
 
-                                                                      setChangeStatus(true)
+                                                                      setChangeStatus(!locked)
                                                                       setSelectedStatus(
                                                                         subStatus.label,
                                                                       )
@@ -1797,8 +1797,7 @@ export const TechnicalSheetDetail = ({
                                                                     {subStatus.label}
                                                                   </span>
                                                                   {removable &&
-                                                                    details?.[operation.id]
-                                                                      ?.status !== 'Aprobado' &&
+                                                                    !isApproved(operation.id) &&
                                                                     removeButton(
                                                                       operation,
                                                                       'App\\Models\\Operation',
@@ -2234,9 +2233,10 @@ export const TechnicalSheetDetail = ({
                   ? typologies.find((item) => item.value === selectedTypology) || null
                   : null
               }
-              onChange={(option) => setSelectedTypology(option.value)}
+              onChange={(option) => setSelectedTypology(option?.value ?? null)}
               placeholder="Buscar o seleccionar tipología..."
               isSearchable
+              isClearable
               styles={{
                 ...tableSelectStyles,
                 control: (provided, state) => ({
