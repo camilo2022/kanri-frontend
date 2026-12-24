@@ -80,13 +80,18 @@ const ManagementProductionTechnicalSheetRow = ({
       .filter(Boolean)
       .map((cut) => String(cut).trim().toUpperCase())
 
-    let nextCode = 0
+    if (!technical_sheet.next_cut && technical_sheet.next_cut !== undefined) return ''
 
-    while (usedCuts.includes(String.fromCharCode(65 + nextCode))) {
+    let nextCode = Math.max(
+      (technical_sheet.next_cut ?? 'A').charCodeAt(0),
+      lastOriginalCut ? lastOriginalCut.charCodeAt(0) + 1 : 65,
+    )
+
+    while (usedCuts.includes(String.fromCharCode(nextCode))) {
       nextCode++
     }
 
-    return String.fromCharCode(65 + nextCode)
+    return nextCode > 90 ? '' : String.fromCharCode(nextCode)
   }
 
   const handleCreateOrder = () => {

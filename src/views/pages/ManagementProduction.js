@@ -173,7 +173,7 @@ const ManagementProduction = () => {
         setFabrics({})
         return
       }
-      const response = await SuppliesService.all(fabricType.id)
+      const response = await SuppliesService.all(fabricType.id, { with_trashed: 1 })
       setFabrics(
         Array.isArray(response.data.supplies)
           ? response.data.supplies.reduce((acc, supply) => {

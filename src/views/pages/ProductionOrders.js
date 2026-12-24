@@ -121,7 +121,11 @@ const ProductionOrders = ({ technical_sheet_id, action }) => {
       setPiecesCutA(response.data.production_orders.find((item) => item.cut === 'A')?.pieces ?? [])
       setStrokesCutA(response.data.production_orders.find((item) => item.cut === 'A')?.strokes)
       setData(response.data)
-      dispatch({ type: 'set', total_orders: response.data.meta?.pagination?.total })
+      dispatch({
+        type: 'set',
+        total_orders: response.data.meta?.pagination?.total,
+        next_cut: response.data.meta?.next_cut,
+      })
     } catch (error) {
       setErrors(error.error)
       throw error

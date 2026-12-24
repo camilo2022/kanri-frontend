@@ -26,6 +26,7 @@ const initialState = {
   modifiedFields: {},
   structure: {},
   total_orders: null,
+  next_cut: undefined,
   kiosk: false,
   saving: false,
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo, useCallback, memo } from 'react'
 import { createPortal } from 'react-dom'
 import useModalPresence from '@/hooks/useModalPresence'
+import useUnsavedChangesGuard from '@/hooks/useUnsavedChangesGuard'
 import { CCard, CSpinner, CNav, CNavItem, CNavLink, CButton, CFormInput } from '@coreui/react'
 import {
   FolderKanban,
@@ -414,6 +415,8 @@ export const ProductionManagement = ({
   useEffect(() => {
     productionChangesRef.current = productionChanges
   }, [productionChanges])
+
+  useUnsavedChangesGuard(Object.keys(productionChanges).length > 0, 'Gestión de producción')
   const [productionReassignments, setProductionReassignments] = useState({})
   const [productionOriginReassignments, setProductionOriginReassignments] = useState({})
   const [openModalBuilder, setOpenModalBuilder] = useState(false)
@@ -1196,7 +1199,8 @@ export const ProductionManagement = ({
               (item) =>
                 item.model_type !== 'App\\Models\\Supply' &&
                 item.model_type !== 'App\\Models\\Product' &&
-                item.model_type !== 'App\\Models\\Process',
+                item.model_type !== 'App\\Models\\Process' &&
+                item.model_type !== 'App\\Models\\ProductionOrder',
             )
 
             const production_order_details = [

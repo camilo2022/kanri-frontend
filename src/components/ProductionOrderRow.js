@@ -1253,7 +1253,11 @@ const ProductionOrderRow = ({
                     <Select
                       noOptionsMessage={noOptions('telas')}
                       value={fabrics[formData.fabric_id] ?? null}
-                      options={Object.values(fabrics)}
+                      options={Object.values(fabrics).filter(
+                        (fabric) =>
+                          !fabric.data?.deleted_at ||
+                          fabric.value === production_order.fabric?.model_id,
+                      )}
                       onChange={(selected) => handleChange('fabric_id', selected.value)}
                       isSearchable
                       isDisabled={is_reference_reasigned || !Object.keys(fabrics).length}
@@ -1339,7 +1343,7 @@ const ProductionOrderRow = ({
                       noOptionsMessage={noOptions('colores')}
                       value={
                         fabrics && formData?.fabric_id
-                          ? (fabrics[formData.fabric_id].data.color_id
+                          ? (fabrics[formData.fabric_id]?.data?.color_id
                               ?.map((item) => ({
                                 label: `${item.settings?.code ?? ''} - ${item.name}`,
                                 value: item.id,

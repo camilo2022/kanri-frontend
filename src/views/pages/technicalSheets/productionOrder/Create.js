@@ -93,6 +93,7 @@ export const Create = ({
     return consecutive
   }
   const total = useSelector((state) => state.total_orders)
+  const nextCut = useSelector((state) => state.next_cut)
   const [validated, setValidated] = useState(false)
   const [modalPaste, setModalPaste] = useState(false)
   const [modalAddRoll, setModalAddRoll] = useState(false)
@@ -100,7 +101,7 @@ export const Create = ({
   const [previewRows, setPreviewRows] = useState([])
   const [formData, setFormData] = useState({
     technical_sheet_id: technical_sheet?.id || '',
-    cut: getAlphabetConsecutive(total) || '',
+    cut: nextCut === undefined ? getAlphabetConsecutive(total) || '' : nextCut || '',
     production_place: 'BLESS',
     supplier_id: '',
   })

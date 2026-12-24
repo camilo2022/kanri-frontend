@@ -38,7 +38,7 @@ import { tableSelectStyles, selectStyles } from '@/components/StyleManagementCol
 import CollectionManagementService from '../../../services/collection_management.service'
 import ManagementCollectionTechnicalSheet from '@/components/ManegementCollectionTechnicalSheet'
 import { useSelector, useDispatch } from 'react-redux'
-import { useBlocker } from 'react-router-dom'
+import useUnsavedChangesGuard from '@/hooks/useUnsavedChangesGuard'
 import noOptions from '@/utils/noOptions'
 import ModalHeader from '@/components/ModalHeader'
 
@@ -238,55 +238,7 @@ export const CollectionManagement = ({
   const loadedSheets = useRef(new Set())
   const [loadFailed, setLoadFailed] = useState(false)
 
-  const hasUnsaved = Object.keys(technicalSheets).length > 0
-
-  useEffect(() => {
-    if (!hasUnsaved) return
-
-    const warn = (event) => {
-      event.preventDefault()
-      event.returnValue = true
-    }
-
-    window.addEventListener('beforeunload', warn)
-
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [hasUnsaved])
-
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      hasUnsaved && currentLocation.pathname !== nextLocation.pathname,
-  )
-
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return
-
-    Swal.fire({
-      title: 'Salir de Gestión de colecciones',
-      html: `<div style="font-size:16px;">
-              <strong>Atención:</strong> si sales, toda la información no guardada se perderá.
-              <br /><br />
-              <strong>¿Deseas continuar?</strong>
-            </div>`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Sí, salir',
-      cancelButtonText: 'Cancelar',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        blocker.proceed()
-        return
-      }
-
-      Toast.fire({
-        icon: 'info',
-        title: 'Acción cancelada',
-      })
-      blocker.reset()
-    })
-  }, [blocker])
+  useUnsavedChangesGuard(Object.keys(technicalSheets).length > 0, 'Gestión de colecciones')
 
   useEffect(
     () => () => {
