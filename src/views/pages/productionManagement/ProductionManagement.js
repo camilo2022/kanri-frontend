@@ -1283,9 +1283,35 @@ export const ProductionManagement = ({
         })
       }
 
+      const removeCurveFromChange = (production_order) => {
+        setProductionChanges((prev) => {
+          const technicalSheetChanges = prev[production_order.technical_sheet_id]
+
+          if (!technicalSheetChanges?.orders?.[production_order.id]) {
+            return prev
+          }
+
+          const { curve, ...remainingOrderChanges } =
+            technicalSheetChanges.orders[production_order.id]
+
+          return {
+            ...prev,
+            [production_order.technical_sheet_id]: {
+              ...technicalSheetChanges,
+              orders: {
+                ...technicalSheetChanges.orders,
+                [production_order.id]: remainingOrderChanges,
+              },
+            },
+          }
+        })
+      }
+
       let savedCount = 0
       let sentCount = 0
       const savedOriginIds = new Set()
+      const savedReceiverIds = new Set()
+      const refreshOriginIds = new Set()
       const messagesWithoutCell = new Set()
 
       const saveProductionOrder = async (production_order) => {
@@ -1351,11 +1377,71 @@ export const ProductionManagement = ({
                 ? buildOrderPayload(originOrder, originOrder.original, { curve: false })
                 : null
 
-              if (originPayload) {
-                await saveProductionOrder({ ...originOrder, edit_payload: originPayload })
-              } else {
+              if (!originPayload) {
                 removeProductionOrderChange(originOrder)
+                continue
               }
+
+              const originSaved = await saveProductionOrder({
+                ...originOrder,
+                edit_payload: originPayload,
+              })
+
+              if (!originSaved) {
+                removeCurveFromChange(originOrder)
+              }
+            }
+
+            if (production_order.reassigned_origins?.length) {
+              savedReceiverIds.add(String(production_order.id))
+
+              production_order.reassigned_origins.forEach((origin) =>
+                refreshOriginIds.add(Number(origin.production_order_id)),
+              )
+
+              const usedOriginIds = new Set()
+
+              Object.values(productionReassignments ?? {}).forEach((technicalSheetData) => {
+                Object.entries(technicalSheetData.orders ?? {}).forEach(
+                  ([receiverId, orderReassignment]) => {
+                    if (savedReceiverIds.has(String(receiverId))) return
+                    ;(orderReassignment.selected_references ?? []).forEach((reference) =>
+                      usedOriginIds.add(
+                        Number(reference.production_order?.id ?? reference.production_order_id),
+                      ),
+                    )
+                  },
+                )
+              })
+
+              setProductionReassignments((prev) => {
+                const technicalSheetChanges = prev[production_order.technical_sheet_id]
+
+                if (!technicalSheetChanges?.orders?.[production_order.id]) {
+                  return prev
+                }
+
+                const { [production_order.id]: _, ...remainingOrders } =
+                  technicalSheetChanges.orders
+
+                return {
+                  ...prev,
+                  [production_order.technical_sheet_id]: {
+                    ...technicalSheetChanges,
+                    orders: remainingOrders,
+                  },
+                }
+              })
+
+              setProductionOriginReassignments((prev) =>
+                Object.fromEntries(
+                  Object.entries(prev).filter(
+                    ([originId]) =>
+                      !refreshOriginIds.has(Number(originId)) ||
+                      usedOriginIds.has(Number(originId)),
+                  ),
+                ),
+              )
             }
 
             setHasReassignment((prev) => {
@@ -1443,6 +1529,36 @@ export const ProductionManagement = ({
               }
             : {}),
         })
+      }
+
+      if (
+        refreshOriginIds.size > 0 &&
+        selectedTrademark &&
+        selectedCategory &&
+        currentSubcategory
+      ) {
+        try {
+          const sheets = await findSheets(selectedCollection.value, {
+            ...(searched.current ? { search: searched.current } : {}),
+            trademark_id: selectedTrademark.id,
+            category_id: selectedCategory.id,
+            subcategory_id: currentSubcategory.id,
+          })
+
+          sheets.forEach((sheet) =>
+            (sheet.production_orders ?? []).forEach((order) => {
+              if (!refreshOriginIds.has(Number(order.id))) return
+
+              updateSavedOrderInTechnicalSheet(sheet.id, order)
+
+              if (originalOrdersRef.current[order.id]) {
+                originalOrdersRef.current[order.id] = structuredClone(order)
+              }
+            }),
+          )
+        } catch (error) {
+          console.error('Error actualizando los lotes de origen:', error)
+        }
       }
 
       Toast.fire({
