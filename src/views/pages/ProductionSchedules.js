@@ -8,11 +8,12 @@ const ProductionSchedules = () => {
   const [data, setData] = useState()
   const [errors, setErrors] = useState(null)
   const [processes, setProcesses] = useState()
+  const [processesError, setProcessesError] = useState(null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (processes) return
-    fetchProcesses({ in_production_order: true, with_typologies: 1 })
+    fetchProcesses()
   }, [processes])
 
   const fetchProductionOrders = async (technical_sheet_id = null, params) => {
@@ -31,8 +32,9 @@ const ProductionSchedules = () => {
     }
   }
 
-  const fetchProcesses = async (params) => {
+  const fetchProcesses = async (params = { in_production_order: true, with_typologies: 1 }) => {
     try {
+      setProcessesError(null)
       const response = await ProcessesService.all(params)
       const rows = Array.isArray(response.data.processes) ? response.data.processes : []
       const typologies = [
@@ -76,7 +78,7 @@ const ProductionSchedules = () => {
         }),
       )
     } catch (error) {
-      setErrors(error?.error || error)
+      setProcessesError(error?.errors || error?.error || error || {})
     }
   }
 
@@ -89,6 +91,8 @@ const ProductionSchedules = () => {
             loading={loading}
             fetchProductionOrders={fetchProductionOrders}
             processes={processes}
+            fetchProcesses={fetchProcesses}
+            processesError={processesError}
             errors={errors}
           />
         )

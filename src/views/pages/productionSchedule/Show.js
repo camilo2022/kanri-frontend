@@ -1,34 +1,35 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import { CCard, CSpinner, CButton, CFormInput, CFormLabel } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
-import { FolderKanban, BadgeAlert, Filter, TextSearch, Package, Rows2 } from 'lucide-react'
+import {
+  FolderKanban,
+  BadgeAlert,
+  Filter,
+  TextSearch,
+  Package,
+  Rows2,
+  RotateCcw,
+} from 'lucide-react'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
 import PageSkeleton from '@/components/PageSkeleton'
 import ScheduleCheckOption from '@/components/ScheduleCheckOption'
 import noOptions from '@/utils/noOptions'
 
-const calculateItemsUnits = (items) => {
-  return items.reduce((acc, item) => {
-    const productionOrder = item.production_order
-    if (!productionOrder) return acc
+const orderUnits = (productionOrder) =>
+  productionOrder.production_order_details
+    ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
+    .reduce(
+      (sumDetails, detail) =>
+        sumDetails +
+        (detail.production_order_detail_quantities || []).reduce(
+          (sumQty, quantity) => sumQty + Number(quantity.quantity || 0),
+          0,
+        ),
+      0,
+    ) || 0
 
-    const total =
-      productionOrder.production_order_details
-        ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-        .reduce((sumDetails, detail) => {
-          return (
-            sumDetails +
-            (detail.production_order_detail_quantities || []).reduce(
-              (sumQty, quantity) => sumQty + Number(quantity.quantity || 0),
-              0,
-            )
-          )
-        }, 0) || 0
-
-    return acc + total
-  }, 0)
-}
+const calculateItemsUnits = (items) => items.reduce((acc, item) => acc + item.units, 0)
 
 const uniqueOrderItems = (items) => {
   const orders = new Set()
@@ -45,6 +46,15 @@ const uniqueOrderItems = (items) => {
 }
 
 const NO_TYPOLOGY = 'Sin tipología'
+
+const errorMessage = (errors, fallback) =>
+  typeof errors === 'string'
+    ? errors
+    : (errors.message ??
+      Object.values(errors)
+        .flat()
+        .find((message) => typeof message === 'string') ??
+      fallback)
 
 const TYPOLOGY_COLORS = [
   { background: '#DBEAFE', color: '#1E3A8A' },
@@ -163,230 +173,254 @@ const typologyGroups = (process, items) =>
     }))
     .filter((group) => group.items.length > 0)
 
-const ProductionSchedule = ({ schedule, processes, grouped }) => {
-  const formatScheduleDate = (date) => {
-    return new Intl.DateTimeFormat('es-CO', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
+const formatScheduleDate = (date) => {
+  return new Intl.DateTimeFormat('es-CO', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+    .format(new Date(`${date}T00:00:00`))
+    .toUpperCase()
+}
+
+const getDayStats = (day) => {
+  const orders = new Set()
+  let units = 0
+  let units_satelite = 0
+  let units_bless = 0
+
+  day.garmentTypes.forEach((garmentType) => {
+    garmentType.items.forEach((item) => {
+      const productionOrder = item.production_order
+
+      if (!productionOrder || orders.has(productionOrder.id)) return
+
+      orders.add(productionOrder.id)
+
+      units += item.units
+
+      if (productionOrder.production_place === 'SATELITE') units_satelite += item.units
+
+      if (productionOrder.production_place === 'BLESS') units_bless += item.units
     })
-      .format(new Date(`${date}T00:00:00`))
-      .toUpperCase()
+  })
+
+  return {
+    orders: orders.size,
+    units,
+    units_satelite,
+    units_bless,
   }
+}
 
-  const getDayStats = (day) => {
-    const orders = new Set()
-    let units = 0
-    let units_satelite = 0
-    let units_bless = 0
+const estimateDayHeight = (day, processes) =>
+  day.garmentTypes.reduce((height, garmentType) => {
+    const cards = Math.max(
+      1,
+      ...processes.map(
+        (process) =>
+          garmentType.items.filter((item) => Number(item.process_id) === Number(process.value))
+            .length,
+      ),
+    )
 
-    day.garmentTypes.forEach((garmentType) => {
-      garmentType.items.forEach((item) => {
-        const productionOrder = item.production_order
+    return height + 16 + cards * 67
+  }, 210)
 
-        if (!productionOrder || orders.has(productionOrder.id)) return
-
-        orders.add(productionOrder.id)
-
-        const total_satelite =
-          productionOrder.production_place === 'SATELITE'
-            ? productionOrder.production_order_details
-                ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-                .reduce((acc, detail) => {
-                  return (
-                    acc +
-                    (detail.production_order_detail_quantities || []).reduce(
-                      (sum, quantity) => sum + Number(quantity.quantity || 0),
-                      0,
-                    )
-                  )
-                }, 0) || 0
-            : 0
-
-        const total_bless =
-          productionOrder.production_place === 'BLESS'
-            ? productionOrder.production_order_details
-                ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-                .reduce((acc, detail) => {
-                  return (
-                    acc +
-                    (detail.production_order_detail_quantities || []).reduce(
-                      (sum, quantity) => sum + Number(quantity.quantity || 0),
-                      0,
-                    )
-                  )
-                }, 0) || 0
-            : 0
-
-        const total =
-          productionOrder.production_order_details
-            ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-            .reduce((acc, detail) => {
-              return (
-                acc +
-                (detail.production_order_detail_quantities || []).reduce(
-                  (sum, quantity) => sum + Number(quantity.quantity || 0),
-                  0,
-                )
-              )
-            }, 0) || 0
-
-        units += total
-        units_satelite += total_satelite
-        units_bless += total_bless
-      })
-    })
-
-    return {
-      orders: orders.size,
-      units,
-      units_satelite,
-      units_bless,
-    }
-  }
+const ScheduleDayTable = ({ day, processes, grouped }) => {
+  const stats = getDayStats(day)
 
   return (
-    <div className="production-dashboard">
-      {schedule.map((day) => {
-        const stats = getDayStats(day)
+    <>
+      <div className="schedule-day-header">
+        <div className="schedule-date-block">
+          <div>
+            <span className="schedule-day-label font-inter">PROGRAMACIÓN</span>
 
-        return (
-          <section key={day.date} className="schedule-section">
-            <div className="schedule-day-header">
-              <div className="schedule-date-block">
-                <div>
-                  <span className="schedule-day-label font-inter">PROGRAMACIÓN</span>
+            <h2 className="schedule-day-title">{formatScheduleDate(day.date)}</h2>
+          </div>
+        </div>
 
-                  <h2 className="schedule-day-title">{formatScheduleDate(day.date)}</h2>
-                </div>
-              </div>
+        <div className="schedule-day-summary font-inter">
+          <div className="schedule-summary-item">
+            <span>ÓRDENES</span>
+            <strong>{stats.orders}</strong>
+          </div>
 
-              <div className="schedule-day-summary font-inter">
-                <div className="schedule-summary-item">
-                  <span>ÓRDENES</span>
-                  <strong>{stats.orders}</strong>
-                </div>
+          <div className="schedule-summary-divider" />
 
-                <div className="schedule-summary-divider" />
+          <div className="schedule-summary-item">
+            <span>UNIDADES</span>
+            <strong>{stats.units.toLocaleString('es-CO')}</strong>
+          </div>
 
-                <div className="schedule-summary-item">
-                  <span>UNIDADES</span>
-                  <strong>{stats.units.toLocaleString('es-CO')}</strong>
-                </div>
+          <div className="schedule-summary-divider" />
 
-                <div className="schedule-summary-divider" />
+          <div className="schedule-summary-item">
+            <span>SATÉLITE</span>
+            <strong>{stats.units_satelite.toLocaleString('es-CO')}</strong>
+          </div>
 
-                <div className="schedule-summary-item">
-                  <span>SATÉLITE</span>
-                  <strong>{stats.units_satelite.toLocaleString('es-CO')}</strong>
-                </div>
+          <div className="schedule-summary-divider" />
 
-                <div className="schedule-summary-divider" />
+          <div className="schedule-summary-item">
+            <span>BLESS</span>
+            <strong>{stats.units_bless.toLocaleString('es-CO')}</strong>
+          </div>
+        </div>
+      </div>
 
-                <div className="schedule-summary-item">
-                  <span>BLESS</span>
-                  <strong>{stats.units_bless.toLocaleString('es-CO')}</strong>
-                </div>
-              </div>
-            </div>
+      <div className="schedule-table-wrapper">
+        <table className="schedule-table">
+          <thead>
+            <tr className="schedule-main-header">
+              <th rowSpan={2} className="header-garment">
+                <div className="garment-header text-center font-poppins">TIPO DE PRENDA</div>
+              </th>
 
-            <div className="schedule-table-wrapper">
-              <table className="schedule-table">
-                <thead>
-                  <tr className="schedule-main-header">
-                    <th rowSpan={2} className="header-garment">
-                      <div className="garment-header text-center font-poppins">TIPO DE PRENDA</div>
-                    </th>
+              {processes.map((process) => (
+                <th key={process.value} colSpan={2} className="header-programation-process">
+                  <div className="process-header-cell font-poppins">
+                    <span>{process.label}</span>
+                  </div>
+                </th>
+              ))}
 
-                    {processes.map((process) => (
-                      <th key={process.value} colSpan={2} className="header-programation-process">
-                        <div className="process-header-cell font-poppins">
-                          <span>{process.label}</span>
-                        </div>
-                      </th>
-                    ))}
+              <th rowSpan={2} className="header-total">
+                <div className="garment-header text-center font-poppins">TOTAL</div>
+              </th>
+            </tr>
 
-                    <th rowSpan={2} className="header-total">
-                      <div className="garment-header text-center font-poppins">TOTAL</div>
-                    </th>
-                  </tr>
+            <tr className="schedule-main-header">
+              {processes.map((process) => (
+                <React.Fragment key={process.value}>
+                  <th className="reference-header">REFERENCIA</th>
+                  <th className="quantity-header">TOTAL</th>
+                </React.Fragment>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {day.garmentTypes.map((garmentType) => {
+              const garmentTotalUnits = calculateItemsUnits(uniqueOrderItems(garmentType.items))
 
-                  <tr className="schedule-main-header">
-                    {processes.map((process) => (
-                      <React.Fragment key={process.value}>
-                        <th className="reference-header">REFERENCIA</th>
-                        <th className="quantity-header">TOTAL</th>
-                      </React.Fragment>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {day.garmentTypes.map((garmentType) => {
-                    const garmentTotalUnits = calculateItemsUnits(
-                      uniqueOrderItems(garmentType.items),
+              return (
+                <tr key={garmentType.garment_type_id}>
+                  <td className="garment-name">{garmentType.garment_type?.name}</td>
+
+                  {processes.map((process) => {
+                    const processItems = garmentType.items.filter(
+                      (item) => Number(item.process_id) === Number(process.value),
                     )
-
                     return (
-                      <tr key={garmentType.garment_type_id}>
-                        <td className="garment-name">{garmentType.garment_type?.name}</td>
-
-                        {processes.map((process) => {
-                          const processItems = garmentType.items.filter(
-                            (item) => Number(item.process_id) === Number(process.value),
-                          )
-                          return (
-                            <ProcessCellComponent
-                              key={process.value}
-                              process={process}
-                              items={processItems}
-                              grouped={grouped}
-                            />
-                          )
-                        })}
-
-                        <td className="row-total-cell">
-                          {garmentTotalUnits.toLocaleString('es-CO')}
-                        </td>
-                      </tr>
+                      <ProcessCellComponent
+                        key={process.value}
+                        process={process}
+                        items={processItems}
+                        grouped={grouped}
+                      />
                     )
                   })}
 
-                  <tr className="totals-row ">
-                    <td className="garment-info totals-info text-center font-poppins">TOTAL</td>
+                  <td className="row-total-cell">{garmentTotalUnits.toLocaleString('es-CO')}</td>
+                </tr>
+              )
+            })}
 
-                    {processes.map((process) => {
-                      const allProcessItems = day.garmentTypes.flatMap((garmentType) =>
-                        garmentType.items.filter(
-                          (item) => Number(item.process_id) === Number(process.value),
-                        ),
-                      )
+            <tr className="totals-row ">
+              <td className="garment-info totals-info text-center font-poppins">TOTAL</td>
 
-                      const totalUnitsProcess = calculateItemsUnits(allProcessItems)
+              {processes.map((process) => {
+                const allProcessItems = day.garmentTypes.flatMap((garmentType) =>
+                  garmentType.items.filter(
+                    (item) => Number(item.process_id) === Number(process.value),
+                  ),
+                )
 
-                      return (
-                        <td key={process.value} colSpan={2} className="total-process-cell">
-                          <div className="process-column total-process-cell">
-                            <strong>{totalUnitsProcess.toLocaleString('es-CO')}</strong>
-                          </div>
-                        </td>
-                      )
-                    })}
+                const totalUnitsProcess = calculateItemsUnits(allProcessItems)
 
-                    <td className="grand-total-cell">
-                      <div className="row-total-cell grand-total-cell">
-                        <strong>{stats.units.toLocaleString('es-CO')}</strong>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )
-      })}
+                return (
+                  <td key={process.value} colSpan={2} className="total-process-cell">
+                    <div className="process-column total-process-cell">
+                      <strong>{totalUnitsProcess.toLocaleString('es-CO')}</strong>
+                    </div>
+                  </td>
+                )
+              })}
+
+              <td className="grand-total-cell">
+                <div className="row-total-cell grand-total-cell">
+                  <strong>{stats.units.toLocaleString('es-CO')}</strong>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+const ScheduleDayContent = React.memo(ScheduleDayTable)
+
+const ScheduleDaySection = ({ day, processes, grouped }) => {
+  const section = useRef(null)
+  const [near, setNear] = useState(false)
+  const [measured, setMeasured] = useState(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => setNear(entries[entries.length - 1].isIntersecting),
+      { rootMargin: '1500px 0px' },
+    )
+
+    observer.observe(section.current)
+
+    return () => observer.disconnect()
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!near) return
+
+    const height = section.current.offsetHeight
+
+    setMeasured((prev) =>
+      prev?.height === height &&
+      prev.day === day &&
+      prev.processes === processes &&
+      prev.grouped === grouped
+        ? prev
+        : { day, processes, grouped, height },
+    )
+  }, [near, day, processes, grouped])
+
+  const estimated = useMemo(() => estimateDayHeight(day, processes), [day, processes])
+
+  const height =
+    measured?.day === day && measured.processes === processes && measured.grouped === grouped
+      ? measured.height
+      : estimated
+
+  return (
+    <section ref={section} className="schedule-section" style={near ? undefined : { height }}>
+      {near && <ScheduleDayContent day={day} processes={processes} grouped={grouped} />}
+    </section>
+  )
+}
+
+const ScheduleDay = React.memo(ScheduleDaySection)
+
+const ProductionScheduleDays = ({ schedule, processes, grouped }) => {
+  return (
+    <div className="production-dashboard">
+      {schedule.map((day) => (
+        <ScheduleDay key={day.date} day={day} processes={processes} grouped={grouped} />
+      ))}
     </div>
   )
 }
+
+const ProductionSchedule = React.memo(ProductionScheduleDays)
 
 const ProcessCellComponent = ({ process, items, grouped }) => {
   if (!items.length) {
@@ -419,19 +453,6 @@ const ProductionCard = ({ item }) => {
 
   const reference = `${productionOrder.technical_sheet?.product?.code || ''}-${productionOrder.cut || ''}`
 
-  const total =
-    productionOrder.production_order_details
-      ?.filter((detail) => detail.model_type === 'App\\Models\\Product')
-      .reduce((acc, detail) => {
-        return (
-          acc +
-          (detail.production_order_detail_quantities || []).reduce(
-            (sum, quantity) => sum + Number(quantity.quantity || 0),
-            0,
-          )
-        )
-      }, 0) || 0
-
   const placeColor = productionOrder.production_place === 'SATELITE' ? '#1417db' : '#e02d15'
 
   return (
@@ -452,7 +473,7 @@ const ProductionCard = ({ item }) => {
 
         <span className="production-card-quantity">
           <Package size={12} strokeWidth={2} />
-          <span>{total.toLocaleString('es-CO')}</span>
+          <span>{item.units.toLocaleString('es-CO')}</span>
         </span>
       </div>
     </div>
@@ -508,7 +529,15 @@ const ProcessTotal = ({ items }) => {
   )
 }
 
-export const Show = ({ data, fetchProductionOrders, processes, loading, errors }) => {
+export const Show = ({
+  data,
+  fetchProductionOrders,
+  processes,
+  fetchProcesses,
+  processesError,
+  loading,
+  errors,
+}) => {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [selectedProcess, setSelectedProcess] = useState([])
@@ -530,6 +559,8 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
     const result = []
 
     data.forEach((production_order) => {
+      const units = orderUnits(production_order)
+
       production_order.production_order_details?.forEach((detail) => {
         const process_id = Number(detail.model_id)
         const date = detail.settings?.date
@@ -576,6 +607,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           detail,
           production_order,
           typology,
+          units,
         })
       })
     })
@@ -618,6 +650,16 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
       }))
   }, [scheduleDetails])
 
+  const scheduleProcesses = useMemo(
+    () =>
+      appliedProcess.length === 0
+        ? processes
+        : processes?.filter((process) =>
+            appliedProcess.some((applied) => applied.value === process.value),
+          ),
+    [processes, appliedProcess],
+  )
+
   const handleFilter = async () => {
     const [from, to] =
       startDate && endDate && startDate > endDate ? [endDate, startDate] : [startDate, endDate]
@@ -646,14 +688,60 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
 
   const queryError =
     errors && !errors.start_date && !errors.end_date
-      ? typeof errors === 'string'
-        ? errors
-        : (errors.message ??
-          Object.values(errors)
-            .flat()
-            .find((message) => typeof message === 'string') ??
-          'No se pudo consultar la programación.')
+      ? errorMessage(errors, 'No se pudo consultar la programación.')
       : null
+
+  const header = (
+    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <div className="d-flex">
+        <IoMdArrowDropright className="text-kanri-red" size={32} />
+        <div className="d-flex flex-column">
+          <span
+            className="fw-bold font-montserrat text-kanri-strong"
+            style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
+          >
+            Cronograma de Producción
+          </span>
+          <span
+            className="font-inter text-kanri-muted"
+            style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
+          >
+            Administra las programaciones disponibles
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+
+  if (!processes && processesError) {
+    return (
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+        {header}
+        <div
+          className="d-flex flex-column align-items-center text-center p-4"
+          style={{
+            color: 'var(--kanri-danger)',
+          }}
+        >
+          <BadgeAlert size={60} strokeWidth={1.5} className="d-none d-md-block" />
+
+          <div className="mt-2 font-inter">
+            {errorMessage(processesError, 'No se pudieron cargar los procesos.')}
+          </div>
+
+          <CButton
+            size="sm"
+            color="danger"
+            variant="outline"
+            className="d-inline-flex align-items-center gap-1 mt-3"
+            onClick={() => fetchProcesses()}
+          >
+            <RotateCcw size={12} /> Reintentar
+          </CButton>
+        </div>
+      </CCard>
+    )
+  }
 
   if (!processes) {
     return <PageSkeleton />
@@ -663,25 +751,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <div className="d-flex">
-          <IoMdArrowDropright className="text-kanri-red" size={32} />
-          <div className="d-flex flex-column">
-            <span
-              className="fw-bold font-montserrat text-kanri-strong"
-              style={{ fontSize: '1.2rem', lineHeight: '1.1' }}
-            >
-              Cronograma de Producción
-            </span>
-            <span
-              className="font-inter text-kanri-muted"
-              style={{ fontSize: '.80rem', fontWeight: 400, marginTop: '2px' }}
-            >
-              Administra las programaciones disponibles
-            </span>
-          </div>
-        </div>
-      </div>
+      {header}
       <div className="animate-fade-in px-2">
         <div
           className="mb-4 font-inter"
@@ -955,13 +1025,7 @@ export const Show = ({ data, fetchProductionOrders, processes, loading, errors }
           >
             <ProductionSchedule
               schedule={schedule}
-              processes={
-                appliedProcess.length === 0
-                  ? processes
-                  : processes.filter((process) =>
-                      appliedProcess.some((applied) => applied.value === process.value),
-                    )
-              }
+              processes={scheduleProcesses}
               grouped={grouped}
             />
           </div>
