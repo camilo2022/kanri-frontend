@@ -207,10 +207,6 @@ export const TechnicalSheetDetail = ({
       ...prev,
       [subprocess.id]: subprocessDetail(subprocess, 'Pendiente', technical_sheet?.id),
     }))
-    Toast.fire({
-      icon: 'success',
-      title: `Subproceso ${subprocess.name} añadido exitosamente.`,
-    })
 
     setAddSubprocess(false)
     setSelectedSubprocess(null)
@@ -233,11 +229,6 @@ export const TechnicalSheetDetail = ({
         status: 'Pendiente',
       },
     }))
-
-    Toast.fire({
-      icon: 'success',
-      title: `Operación añadida exitosamente.`,
-    })
 
     setAddOperation(false)
     setSelectedOperation(null)
@@ -279,10 +270,6 @@ export const TechnicalSheetDetail = ({
                 },
               },
             }
-          })
-          Toast.fire({
-            icon: 'success',
-            title: 'Estructura actualizada',
           })
         } catch (error) {
           if (error?.offline) return
@@ -334,10 +321,6 @@ export const TechnicalSheetDetail = ({
                 },
               },
             }
-          })
-          Toast.fire({
-            icon: 'success',
-            title: 'Estructura actualizada',
           })
         } catch (error) {
           if (error?.offline) return
@@ -391,10 +374,6 @@ export const TechnicalSheetDetail = ({
               },
             }
           })
-          Toast.fire({
-            icon: 'success',
-            title: 'Estructura actualizada',
-          })
         } catch (error) {
           if (error?.offline) return
           setValidated(true)
@@ -415,11 +394,6 @@ export const TechnicalSheetDetail = ({
       setChangeStatus(false)
       setSelectedDetail(null)
       setSelectedStatus(null)
-
-      Toast.fire({
-        icon: 'success',
-        title: 'Estructura actualizada',
-      })
     } catch (error) {
       if (error?.offline) return
       setValidated(true)
@@ -448,11 +422,6 @@ export const TechnicalSheetDetail = ({
       setChangeTypology(false)
       setSelectedDetail(null)
       setSelectedTypology(null)
-
-      Toast.fire({
-        icon: 'success',
-        title: selectedTypologyData ? 'Tipología asignada' : 'Tipología quitada',
-      })
     } catch (error) {
       Toast.fire({
         icon: 'error',

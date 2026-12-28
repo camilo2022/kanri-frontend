@@ -24,6 +24,10 @@ import { MOVEMENT_STATUS_COLORS } from '@/utils/movementStatusColors'
 import { hasPermission } from '@/utils/permissions'
 import CellError from '@/components/CellError'
 
+const PRODUCTIVITY_DETAIL = 'App\\Models\\ProductivityDetail'
+
+const declinable = (items) => items.filter((item) => item.model_type !== PRODUCTIVITY_DETAIL)
+
 const messagesOf = (error, fallback) => {
   const messages = Object.values(error?.errors ?? {})
     .flat()
@@ -1272,44 +1276,46 @@ export const SummaryMovementSection = ({
                         >
                           {status === 'Pendiente' && (
                             <div className="d-flex gap-2 justify-content-center">
-                              <AppTooltip
-                                content="Rechazar Todo"
-                                placement="top"
-                                className="font-inter"
-                              >
-                                <button
-                                  className="action-btn delete-btn"
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleConfirmAllDecline(items)
-                                  }}
-                                  disabled={
-                                    bulkActionLoading !== null ||
-                                    !hasPermission(user_active, 'movements.decline') ||
-                                    !(user_active?.processes ?? []).some(
-                                      (p) => p.id === movement?.model_id,
-                                    )
-                                  }
+                              {declinable(items).length > 0 && (
+                                <AppTooltip
+                                  content="Rechazar Todo"
+                                  placement="top"
+                                  className="font-inter"
                                 >
-                                  {bulkActionLoading === 'decline' ? (
-                                    <LoaderCircle size={18} className="spinner-icon" />
-                                  ) : (
-                                    <span className="position-relative d-inline-flex">
-                                      <TextAlignJustify size={18} strokeWidth={2.2} />
-                                      <X
-                                        size={11}
-                                        strokeWidth={3}
-                                        className="position-absolute"
-                                        style={{
-                                          right: -4,
-                                          bottom: -3,
-                                          background: 'var(--kanri-danger-soft)',
-                                        }}
-                                      />
-                                    </span>
-                                  )}
-                                </button>
-                              </AppTooltip>
+                                  <button
+                                    className="action-btn delete-btn"
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                      handleConfirmAllDecline(declinable(items))
+                                    }}
+                                    disabled={
+                                      bulkActionLoading !== null ||
+                                      !hasPermission(user_active, 'movements.decline') ||
+                                      !(user_active?.processes ?? []).some(
+                                        (p) => p.id === movement?.model_id,
+                                      )
+                                    }
+                                  >
+                                    {bulkActionLoading === 'decline' ? (
+                                      <LoaderCircle size={18} className="spinner-icon" />
+                                    ) : (
+                                      <span className="position-relative d-inline-flex">
+                                        <TextAlignJustify size={18} strokeWidth={2.2} />
+                                        <X
+                                          size={11}
+                                          strokeWidth={3}
+                                          className="position-absolute"
+                                          style={{
+                                            right: -4,
+                                            bottom: -3,
+                                            background: 'var(--kanri-danger-soft)',
+                                          }}
+                                        />
+                                      </span>
+                                    )}
+                                  </button>
+                                </AppTooltip>
+                              )}
 
                               <AppTooltip
                                 content="Aprobar Todo"
@@ -1551,28 +1557,30 @@ export const SummaryMovementSection = ({
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.status === 'Pendiente' && (
                                 <div className="d-flex gap-2 justify-content-center">
-                                  <AppTooltip
-                                    content="Rechazar"
-                                    placement="top"
-                                    className="font-inter"
-                                  >
-                                    <button
-                                      className="action-btn delete-btn"
-                                      onClick={(event) => {
-                                        event.stopPropagation()
-                                        handleConfirmDecline(movement_detail)
-                                      }}
-                                      disabled={
-                                        bulkActionLoading !== null ||
-                                        !hasPermission(user_active, 'movements.decline') ||
-                                        !(user_active?.processes ?? []).some(
-                                          (p) => p.id === movement?.model_id,
-                                        )
-                                      }
+                                  {movement_detail.model_type !== PRODUCTIVITY_DETAIL && (
+                                    <AppTooltip
+                                      content="Rechazar"
+                                      placement="top"
+                                      className="font-inter"
                                     >
-                                      <X size={18} strokeWidth={2.5} />
-                                    </button>
-                                  </AppTooltip>
+                                      <button
+                                        className="action-btn delete-btn"
+                                        onClick={(event) => {
+                                          event.stopPropagation()
+                                          handleConfirmDecline(movement_detail)
+                                        }}
+                                        disabled={
+                                          bulkActionLoading !== null ||
+                                          !hasPermission(user_active, 'movements.decline') ||
+                                          !(user_active?.processes ?? []).some(
+                                            (p) => p.id === movement?.model_id,
+                                          )
+                                        }
+                                      >
+                                        <X size={18} strokeWidth={2.5} />
+                                      </button>
+                                    </AppTooltip>
+                                  )}
 
                                   <AppTooltip
                                     content="Aprobar"
