@@ -7,7 +7,7 @@ import {
   CDropdownMenu,
   CDropdownToggle,
 } from '@coreui/react'
-import { cilLockLocked, cilSettings, cilUser } from '@coreui/icons'
+import { cilLockLocked, cilSettings, cilUser, cilVideo } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { FaRegUser } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
@@ -76,6 +76,10 @@ const AppHeaderDropdown = () => {
         <CDropdownItem as={Link} to="/profile">
           <CIcon icon={cilUser} className="me-2" />
           Perfil
+        </CDropdownItem>
+        <CDropdownItem as={Link} to="/guides">
+          <CIcon icon={cilVideo} className="me-2" />
+          Guías
         </CDropdownItem>
         <CDropdownHeader className="bg-body-secondary fw-semibold my-2">Ajustes</CDropdownHeader>
         <CDropdownItem onClick={() => handleReload()}>

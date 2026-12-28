@@ -18,6 +18,7 @@ import ManagementSkeleton from './components/ManagementSkeleton'
 
 const Dashboard = React.lazy(() => import('./views/pages/Dashboard'))
 const Profile = React.lazy(() => import('./views/pages/Profile'))
+const Guides = React.lazy(() => import('./views/pages/Guides'))
 const Users = React.lazy(() => import('./views/pages/Users'))
 const Roles = React.lazy(() => import('./views/pages/Roles'))
 const Permissions = React.lazy(() => import('./views/pages/Permissions'))
@@ -98,6 +99,7 @@ const routes = [
   { path: '/garment_types', name: 'Tipos de Prenda', element: GarmentTypes },
   { path: '/genders', name: 'Géneros', element: Genders },
   { path: '/groups', name: 'Grupos', element: Groups },
+  { path: '/guides', name: 'Guías', element: Guides },
   { path: '/health_entities', name: 'Entidades de Salud', element: HealthEntities },
   {
     path: '/management/collections',

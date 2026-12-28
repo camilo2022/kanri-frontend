@@ -32,7 +32,7 @@ import { hasPermission } from '@/utils/permissions'
 import { AssistantProvider } from '@/components/assistant/AssistantContext'
 import AssistantPanel from '@/components/assistant/AssistantPanel'
 
-const FREE_ROUTES = ['/dashboard', '/profile']
+const FREE_ROUTES = ['/dashboard', '/profile', '/guides']
 const ASSISTANT_ROUTE = '/assistant'
 
 /**
