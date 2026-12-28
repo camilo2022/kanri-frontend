@@ -1,4 +1,11 @@
-import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
+import React, {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useDeferredValue,
+} from 'react'
 import { CCard, CSpinner, CButton, CFormInput, CFormLabel } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
 import {
@@ -365,6 +372,7 @@ const ScheduleDayContent = React.memo(ScheduleDayTable)
 
 const ScheduleDaySection = ({ day, processes, grouped }) => {
   const section = useRef(null)
+  const scrollLeft = useRef(0)
   const [near, setNear] = useState(false)
   const [measured, setMeasured] = useState(null)
 
@@ -378,6 +386,12 @@ const ScheduleDaySection = ({ day, processes, grouped }) => {
 
     return () => observer.disconnect()
   }, [])
+
+  useLayoutEffect(() => {
+    if (!near) return
+
+    section.current.querySelector('.schedule-table-wrapper').scrollLeft = scrollLeft.current
+  }, [near])
 
   useLayoutEffect(() => {
     if (!near) return
@@ -402,7 +416,14 @@ const ScheduleDaySection = ({ day, processes, grouped }) => {
       : estimated
 
   return (
-    <section ref={section} className="schedule-section" style={near ? undefined : { height }}>
+    <section
+      ref={section}
+      className="schedule-section"
+      style={near ? undefined : { height }}
+      onScrollCapture={(event) => {
+        scrollLeft.current = event.target.scrollLeft
+      }}
+    >
       {near && <ScheduleDayContent day={day} processes={processes} grouped={grouped} />}
     </section>
   )
@@ -451,8 +472,6 @@ const ProductionCard = ({ item }) => {
 
   if (!productionOrder) return null
 
-  const reference = `${productionOrder.technical_sheet?.product?.code || ''}-${productionOrder.cut || ''}`
-
   const placeColor = productionOrder.production_place === 'SATELITE' ? '#1417db' : '#e02d15'
 
   return (
@@ -465,7 +484,7 @@ const ProductionCard = ({ item }) => {
     >
       <div className="production-card-main">
         <div className="production-card-info">
-          <span className="production-card-reference">{reference}</span>
+          <span className="production-card-reference">{item.reference}</span>
           <span className="schedule-chip" style={typologyStyle(item.typology)}>
             {item.typology?.name ?? NO_TYPOLOGY}
           </span>
@@ -543,6 +562,8 @@ export const Show = ({
   const [selectedProcess, setSelectedProcess] = useState([])
   const [selectedTypologies, setSelectedTypologies] = useState([])
   const [grouped, setGrouped] = useState(false)
+  const [reference, setReference] = useState('')
+  const searchedReference = useDeferredValue(reference.trim().toUpperCase())
 
   const [appliedStartDate, setAppliedStartDate] = useState('')
   const [appliedEndDate, setAppliedEndDate] = useState('')
@@ -560,6 +581,7 @@ export const Show = ({
 
     data.forEach((production_order) => {
       const units = orderUnits(production_order)
+      const reference = `${production_order.technical_sheet?.product?.code || ''}-${production_order.cut || ''}`
 
       production_order.production_order_details?.forEach((detail) => {
         const process_id = Number(detail.model_id)
@@ -608,6 +630,7 @@ export const Show = ({
           production_order,
           typology,
           units,
+          reference,
         })
       })
     })
@@ -620,7 +643,11 @@ export const Show = ({
   const schedule = useMemo(() => {
     const grouped = {}
 
-    scheduleDetails.forEach((item) => {
+    const visibleDetails = searchedReference
+      ? scheduleDetails.filter((item) => item.reference.toUpperCase().includes(searchedReference))
+      : scheduleDetails
+
+    visibleDetails.forEach((item) => {
       const date = item.date
 
       const technicalSheet = item.production_order?.technical_sheet
@@ -648,7 +675,7 @@ export const Show = ({
         date,
         garmentTypes: Object.values(garmentTypes),
       }))
-  }, [scheduleDetails])
+  }, [scheduleDetails, searchedReference])
 
   const scheduleProcesses = useMemo(
     () =>
@@ -943,6 +970,26 @@ export const Show = ({
                 hideSelectedOptions={false}
                 components={multiSelectComponents}
                 styles={multiSelectStyles}
+              />
+            </div>
+
+            <div className="col-12 col-md">
+              <CFormLabel
+                htmlFor="schedule-reference"
+                className="mb-1 text-kanri-muted fw-semibold"
+                style={{ fontSize: '0.76rem' }}
+              >
+                Referencia
+              </CFormLabel>
+
+              <CFormInput
+                id="schedule-reference"
+                type="search"
+                className="input-custom fs-sm"
+                placeholder="Buscar referencia"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                style={{ height: '38px' }}
               />
             </div>
 

@@ -303,9 +303,17 @@ const Productivity = () => {
           previous: productionOrder.previous ?? [],
         })),
       }))
+      return null
     } catch (error) {
       setReferences((prev) => ({ ...prev, [model_id]: [] }))
       setErrors(error.errors ?? {})
+      return (
+        Object.values(error?.errors ?? {})
+          .flat()
+          .find((message) => typeof message === 'string') ??
+        error?.message ??
+        'No se pudieron consultar las referencias.'
+      )
     }
   }
 

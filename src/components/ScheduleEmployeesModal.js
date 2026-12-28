@@ -77,7 +77,6 @@ const ScheduleEmployeesModal = ({
             >
               {employee.name}
             </span>
-            {employee.document && <span className="text-kanri-muted"> · {employee.document}</span>}
             {active && origin && (
               <span className={`fw-semibold ${from ? 'ws-borrowed-from' : 'ws-own-from'}`}>
                 {' '}
@@ -195,9 +194,6 @@ const ScheduleEmployeesModal = ({
                 <div className="d-flex flex-column">
                   <span>
                     <span className="fw-semibold">{option.name}</span>
-                    {option.document && (
-                      <span className="text-kanri-muted"> · {option.document}</span>
-                    )}
                   </span>
                   {option.busy && <span className="fs-2xs text-danger">{option.busy}</span>}
                 </div>

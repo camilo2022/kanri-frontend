@@ -56,6 +56,17 @@ const selectStylesWithPortal = {
   }),
 }
 
+const ORDER_CELL_ERRORS = [
+  'fabric_id',
+  'color_id',
+  'cut',
+  'production_place',
+  'supplier_id',
+  'status',
+  'priority',
+  'curve',
+]
+
 const ProductionOrderRow = ({
   technical_sheet,
   details,
@@ -845,6 +856,15 @@ const ProductionOrderRow = ({
   const orderCancelled = formData.status === 'Cancelado'
   const curveLocked = !!production_order.in_traceability
   const placeErrors = [...(errors?.production_place ?? []), ...(errors?.supplier_id ?? [])]
+  const otherErrors = Object.entries(errors ?? {})
+    .filter(
+      ([key, messages]) =>
+        Array.isArray(messages) &&
+        !ORDER_CELL_ERRORS.includes(key) &&
+        !key.startsWith('curve.') &&
+        !/^production_order_details\.[^.]+\.settings\.date$/.test(key),
+    )
+    .flatMap(([, messages]) => messages)
   const curveLockedMessage = 'Esta referencia ya tiene trabajo: sus unidades no se pueden cambiar.'
   const cancelledMessage = 'Una orden cancelada no admite este cambio.'
 
@@ -1995,20 +2015,26 @@ const ProductionOrderRow = ({
                     </td>
                   )
                 })}
-                <td rowSpan={4} className="table-cell text-center align-middle">
-                  <div
-                    className={`status-badge-aux-select gap-2 ${getStatusBadgeClass(formData?.status)}`}
-                  >
-                    <Select
-                      noOptionsMessage={noOptions('estados')}
-                      options={opt_status}
-                      value={opt_status.find((opt) => opt.value === formData?.status)}
-                      onChange={(selected) => handleChange('status', selected.value)}
-                      menuPortalTarget={document.body}
-                      menuPosition="fixed"
-                      styles={selectStylesWithPortal}
-                      isDisabled={is_reference_reasigned}
-                    />
+                <td
+                  rowSpan={4}
+                  className={`table-cell text-center align-middle ${errors?.['status'] ? 'table-cell-error' : ''}`}
+                >
+                  <div className="d-flex align-items-center justify-content-center gap-1">
+                    <div
+                      className={`status-badge-aux-select gap-2 ${getStatusBadgeClass(formData?.status)}`}
+                    >
+                      <Select
+                        noOptionsMessage={noOptions('estados')}
+                        options={opt_status}
+                        value={opt_status.find((opt) => opt.value === formData?.status)}
+                        onChange={(selected) => handleChange('status', selected.value)}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
+                        styles={selectStylesWithPortal}
+                        isDisabled={is_reference_reasigned}
+                      />
+                    </div>
+                    {errors?.['status']?.length > 0 && <CellError messages={errors['status']} />}
                   </div>
                 </td>
 
@@ -2134,7 +2160,10 @@ const ProductionOrderRow = ({
                   </div>
                 </td>
 
-                <td rowSpan={4} className="table-cell text-center align-middle">
+                <td
+                  rowSpan={4}
+                  className={`table-cell text-center align-middle ${otherErrors.length > 0 ? 'table-cell-error' : ''}`}
+                >
                   <div className="d-flex align-items-center justify-content-center gap-2">
                     <AppTooltip
                       content={orderCancelled ? cancelledMessage : 'Cambiar lugar de producción'}
@@ -2235,6 +2264,7 @@ const ProductionOrderRow = ({
                           )}
                         </>
                       ))}
+                    <CellError messages={otherErrors} />
                   </div>
                 </td>
               </>

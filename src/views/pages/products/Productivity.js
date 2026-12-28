@@ -7,6 +7,8 @@ import { detailMetrics, toDate } from '@/utils/productivityMetrics'
 import { referenceLabel } from '@/utils/shiftDashboard'
 
 const formatMinutes = (minutes) => {
+  const seconds = Math.round((Number(minutes) || 0) * 60)
+  if (seconds > 0 && seconds < 60) return `${seconds} s`
   const value = Math.round(Number(minutes) || 0)
   if (value < 60) return `${value} min`
   return `${Math.floor(value / 60)} h${value % 60 ? ` ${value % 60} min` : ''}`

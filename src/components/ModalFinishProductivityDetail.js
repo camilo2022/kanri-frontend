@@ -52,6 +52,8 @@ const formatDateTime = (value) => {
 }
 
 const formatMinutes = (minutes) => {
+  const seconds = Math.round((Number(minutes) || 0) * 60)
+  if (seconds > 0 && seconds < 60) return `${seconds} s`
   const value = Math.round(Number(minutes) || 0)
   if (value < 60) return `${value} min`
   return `${Math.floor(value / 60)} h${value % 60 ? ` ${value % 60} min` : ''}`
@@ -747,7 +749,7 @@ const ModalFinishProductivityDetail = ({
         <CButton
           size="sm"
           className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-          disabled={busy || (createsIngress && (total < 1 || !rollsReady))}
+          disabled={busy || (createsIngress && !rollsReady)}
           onClick={confirm}
         >
           {busy ? <CSpinner size="sm" /> : <CheckCircle2 size={14} />}

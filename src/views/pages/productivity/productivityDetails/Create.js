@@ -43,6 +43,7 @@ import { IoMdArrowDropright } from 'react-icons/io'
 import QrScanner from '@/components/QrScanner'
 import AppTooltip from '@/components/AppTooltip'
 import { Toast } from '@/components/Toast'
+import Swal from 'sweetalert2'
 import Select from 'react-select'
 import { thStyle, getSelectStyles } from '@/components/StyleManagementCollection'
 import no_data from '@/assets/images/no-data.png'
@@ -179,7 +180,6 @@ const TeamChip = ({ employee, place, borrowed, children }) => (
   >
     <span>
       <span className="fw-semibold text-kanri-strong">{employee.name}</span>
-      {employee.document && <span className="text-kanri-muted"> · {employee.document}</span>}
       <span className={`fw-semibold ${borrowed ? 'ws-borrowed-from' : 'ws-own-from'}`}>
         {' '}
         · {String(place ?? '').toUpperCase()}
@@ -403,7 +403,6 @@ const BorrowOption = ({ data, isDisabled, innerProps }) => (
   >
     <span>
       <span className="fw-semibold">{data.name}</span>
-      {data.document && <span className="text-kanri-muted"> · {data.document}</span>}
       <span className="d-block fs-2xs text-kanri-muted">{data.workstation ?? '—'}</span>
     </span>
     {data.busy && (
@@ -756,7 +755,7 @@ const Create = ({
     if (!inProgressId) return
     const timer = setInterval(async () => {
       try {
-        const response = await workstation(token, inProgressId)
+        const response = await workstation(token, inProgressId, false)
         const detail = response.data?.productivity_detail ?? null
         if (detail?.id === inProgressId) setProductivityDetail(detail)
       } catch {
@@ -898,7 +897,7 @@ const Create = ({
   const openFinish = async () => {
     try {
       setBusy(true)
-      const response = await workstation(token, productivityDetail?.id)
+      const response = await workstation(token, productivityDetail?.id, false)
       setProductivityDetail(response.data?.productivity_detail ?? null)
       setProductivityDetails(response.data?.productivity_details ?? [])
       if (!response.data?.productivity_detail) {
@@ -914,11 +913,19 @@ const Create = ({
     }
   }
 
-  const handleFinish = async (quantities, units = null, rolls = null) => {
+  const handleFinish = async (quantities, units = null, rolls = null, lotComplete = null) => {
+    let question = null
     try {
       setBusy(true)
       setFinishError(null)
-      const response = await finish(token, quantities, units, productivityDetail?.id, rolls)
+      const response = await finish(
+        token,
+        quantities,
+        units,
+        productivityDetail?.id,
+        rolls,
+        lotComplete,
+      )
       const reference = [
         productivityDetail?.reference?.code,
         productivityDetail?.production_order?.lot,
@@ -931,7 +938,7 @@ const Create = ({
       setScanned(null)
       setFinishModal(false)
       setFinishedMessage(
-        productivityDetail?.creates_ingress
+        productivityDetail?.creates_ingress && response.data?.movement_details?.length
           ? `Acción realizada: trabajo en la referencia ${reference} finalizado. El ingreso quedó pendiente de aprobación en Movimientos.`
           : `Acción realizada: trabajo de la referencia ${reference} finalizado en ${workstationNames || 'el puesto'}.`,
       )
@@ -943,9 +950,26 @@ const Create = ({
         .catch(() => null)
       onFinished?.()
     } catch (error) {
-      setFinishError(errorMessage(error, 'No se pudo finalizar el trabajo.'))
+      question = error?.errors?.lot_complete?.[0] ?? null
+      if (!question) setFinishError(errorMessage(error, 'No se pudo finalizar el trabajo.'))
     } finally {
       setBusy(false)
+    }
+    if (!question) return
+    const answer = await Swal.fire({
+      title: '¿El lote quedó completo?',
+      text: question,
+      icon: 'question',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      denyButtonColor: '#6c757d',
+      confirmButtonText: 'Sí, quedó completo',
+      denyButtonText: 'No, faltan unidades',
+      cancelButtonText: 'Cancelar',
+    })
+    if (answer.isConfirmed || answer.isDenied) {
+      handleFinish(quantities, units, rolls, answer.isConfirmed)
     }
   }
 
@@ -1768,9 +1792,6 @@ const Create = ({
                         >
                           <span>
                             <span className="fw-semibold text-kanri-strong">{employee.name}</span>
-                            {employee.document && (
-                              <span className="text-kanri-muted"> · {employee.document}</span>
-                            )}
                             <span
                               className={`fw-semibold ${employee.borrowed_from ? 'ws-borrowed-from' : 'ws-own-from'}`}
                             >
@@ -1802,9 +1823,6 @@ const Create = ({
                         >
                           <span>
                             <span className="fw-semibold text-kanri-strong">{employee.name}</span>
-                            {employee.document && (
-                              <span className="text-kanri-muted"> · {employee.document}</span>
-                            )}
                             <span className="fw-semibold ws-borrowed-from">
                               {' '}
                               · {String(employee.workstation ?? '').toUpperCase()}
@@ -1838,9 +1856,6 @@ const Create = ({
                         >
                           <span>
                             <span className="text-decoration-line-through">{employee.name}</span>
-                            {employee.document && (
-                              <span className="text-kanri-muted"> · {employee.document}</span>
-                            )}
                           </span>
                           <span className="d-flex align-items-center gap-1 fs-2xs text-nowrap">
                             <Lock size={13} /> Ocupado en {employee.busy_in}
@@ -1856,9 +1871,6 @@ const Create = ({
                           >
                             <span>
                               <span className="text-decoration-line-through">{employee.name}</span>
-                              {employee.document && (
-                                <span className="text-kanri-muted"> · {employee.document}</span>
-                              )}
                             </span>
                             <button
                               type="button"
@@ -1886,7 +1898,7 @@ const Create = ({
                       .map((employee) => ({
                         ...employee,
                         value: employee.id,
-                        label: `${employee.name} ${employee.document ?? ''} ${employee.workstation ?? ''}`,
+                        label: `${employee.name} ${employee.workstation ?? ''}`,
                       }))}
                     value={null}
                     onChange={(option) =>
@@ -2106,9 +2118,6 @@ const Create = ({
                                 <span className="fw-semibold text-kanri-strong">
                                   {employee.name}
                                 </span>
-                                {employee.document && (
-                                  <span className="text-kanri-muted"> · {employee.document}</span>
-                                )}
                                 <span
                                   className={`fw-semibold ${employee.borrowed_from ? 'ws-borrowed-from' : 'ws-own-from'}`}
                                 >

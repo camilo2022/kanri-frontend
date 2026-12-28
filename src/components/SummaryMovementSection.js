@@ -22,6 +22,15 @@ import { Toast } from '@/components/Toast'
 import { useSelector } from 'react-redux'
 import { MOVEMENT_STATUS_COLORS } from '@/utils/movementStatusColors'
 import { hasPermission } from '@/utils/permissions'
+import CellError from '@/components/CellError'
+
+const messagesOf = (error, fallback) => {
+  const messages = Object.values(error?.errors ?? {})
+    .flat()
+    .filter((message) => typeof message === 'string')
+
+  return messages.length ? messages : [error?.message ?? fallback]
+}
 
 export const SummaryMovementSection = ({
   movement,
@@ -37,6 +46,16 @@ export const SummaryMovementSection = ({
   const [expandedGroups, setExpandedGroups] = useState([])
   const [editedQuantities, setEditedQuantities] = useState({})
   const [bulkActionLoading, setBulkActionLoading] = useState(null)
+  const [rowErrors, setRowErrors] = useState({})
+
+  const setRowError = (id, messages) => setRowErrors((current) => ({ ...current, [id]: messages }))
+
+  const clearRowError = (id) =>
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== String(id))),
+    )
+
+  const groupErrors = (items) => items.flatMap((item) => rowErrors[item.id] ?? [])
 
   const toggleStatus = (groupKey) => {
     setExpandedGroups((current) =>
@@ -197,6 +216,7 @@ export const SummaryMovementSection = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          clearRowError(item.id)
           const response = await decline({
             movement_origin_id: item.movement_id,
             movement_detail_id: item.id,
@@ -231,12 +251,7 @@ export const SummaryMovementSection = ({
             title: response.message || 'Traslado rechazado correctamente',
           })
         } catch (error) {
-          console.error('Error al realizar el traslado:', error)
-
-          Toast.fire({
-            icon: 'error',
-            title: error.response?.data?.message || 'No fue posible realizar el traslado',
-          })
+          setRowError(item.id, messagesOf(error, 'No fue posible rechazar el traslado.'))
         }
       } else {
         Toast.fire({
@@ -291,6 +306,7 @@ export const SummaryMovementSection = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          clearRowError(item.id)
           const quantities = Object.values(getEditedQuantities(item))
             .filter((quantity) => quantity.id !== null || quantity.quantity !== 0)
             .map((quantity) => ({
@@ -326,19 +342,12 @@ export const SummaryMovementSection = ({
             title: response.message || 'Traslado aprobado correctamente',
           })
         } catch (error) {
-          console.error('Error al aprobar el traslado:', error)
-
-          Toast.fire({
-            icon: 'error',
-            title:
-              error.response?.data?.message ||
-              `No fue posible aprobar el traslado. ${Object.values(error.errors || {}).map((item) => item)} `,
-          })
+          setRowError(item.id, messagesOf(error, 'No fue posible aprobar el traslado.'))
         }
       } else {
         Toast.fire({
-          icon: 'error',
-          title: 'Aprobación cancelada',
+          icon: 'info',
+          title: 'Acción cancelada',
         })
       }
     })
@@ -422,6 +431,7 @@ export const SummaryMovementSection = ({
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          clearRowError(item.id)
           const response = await cancel({
             movement_origin_id: item.model_id,
             movement_detail_id: item.id,
@@ -456,17 +466,12 @@ export const SummaryMovementSection = ({
             title: response.message || 'Traslado cancelado correctamente',
           })
         } catch (error) {
-          console.error('Error al cancelar el traslado:', error)
-
-          Toast.fire({
-            icon: 'error',
-            title: error.response?.data?.message || 'No fue posible cancelar el traslado',
-          })
+          setRowError(item.id, messagesOf(error, 'No fue posible cancelar el traslado.'))
         }
       } else {
         Toast.fire({
-          icon: 'error',
-          title: 'Cancelación anulada',
+          icon: 'info',
+          title: 'Acción cancelada',
         })
       }
     })
@@ -513,6 +518,7 @@ export const SummaryMovementSection = ({
 
           for (const item of items) {
             try {
+              clearRowError(item.id)
               await decline({
                 movement_origin_id: item.movement_id,
                 movement_detail_id: item.id,
@@ -541,8 +547,8 @@ export const SummaryMovementSection = ({
 
               successful++
             } catch (error) {
-              console.error(`Error al rechazar el traslado ${item.id}:`, error)
               failed.push(item.id)
+              setRowError(item.id, messagesOf(error, 'No fue posible rechazar el traslado.'))
             }
           }
 
@@ -555,13 +561,8 @@ export const SummaryMovementSection = ({
             })
           } else if (successful > 0) {
             Toast.fire({
-              icon: 'warning',
-              title: `${successful} rechazados y ${failed.length} con error`,
-            })
-          } else {
-            Toast.fire({
-              icon: 'error',
-              title: 'No fue posible rechazar los traslados',
+              icon: 'success',
+              title: `${successful} rechazados correctamente`,
             })
           }
         } catch (error) {
@@ -623,6 +624,7 @@ export const SummaryMovementSection = ({
 
           for (const item of items) {
             try {
+              clearRowError(item.id)
               const quantities = Object.values(getEditedQuantities(item))
                 .filter((quantity) => quantity.id !== null || quantity.quantity !== 0)
                 .map((quantity) => ({
@@ -655,8 +657,8 @@ export const SummaryMovementSection = ({
 
               successful++
             } catch (error) {
-              console.error(`Error al aprobar el traslado ${item.id}:`, error)
               failed.push(item.id)
+              setRowError(item.id, messagesOf(error, 'No fue posible aprobar el traslado.'))
             }
           }
 
@@ -669,13 +671,8 @@ export const SummaryMovementSection = ({
             })
           } else if (successful > 0) {
             Toast.fire({
-              icon: 'warning',
-              title: `${successful} aprobados y ${failed.length} con error`,
-            })
-          } else {
-            Toast.fire({
-              icon: 'error',
-              title: 'No fue posible aprobar los traslados',
+              icon: 'success',
+              title: `${successful} aprobados correctamente`,
             })
           }
         } catch (error) {
@@ -737,6 +734,7 @@ export const SummaryMovementSection = ({
 
           for (const item of items) {
             try {
+              clearRowError(item.id)
               await cancel({
                 movement_origin_id: item.model_id,
                 movement_detail_id: item.id,
@@ -765,8 +763,8 @@ export const SummaryMovementSection = ({
 
               successful++
             } catch (error) {
-              console.error(`Error al cancelar el traslado ${item.id}:`, error)
               failed.push(item.id)
+              setRowError(item.id, messagesOf(error, 'No fue posible cancelar el traslado.'))
             }
           }
 
@@ -779,13 +777,8 @@ export const SummaryMovementSection = ({
             })
           } else if (successful > 0) {
             Toast.fire({
-              icon: 'warning',
-              title: `${successful} cancelados y ${failed.length} con error`,
-            })
-          } else {
-            Toast.fire({
-              icon: 'error',
-              title: 'No fue posible cancelar los traslados',
+              icon: 'success',
+              title: `${successful} cancelados correctamente`,
             })
           }
         } catch (error) {
@@ -1195,7 +1188,12 @@ export const SummaryMovementSection = ({
                                 letterSpacing: '0.02em',
                               }}
                             >
-                              TOTAL {config.label.toUpperCase()}
+                              TOTAL {config.label.toUpperCase()}{' '}
+                              <CellError
+                                inline
+                                title="Traslados con error"
+                                messages={groupErrors(items)}
+                              />
                             </div>
 
                             <div
@@ -1362,13 +1360,20 @@ export const SummaryMovementSection = ({
                         <tr
                           key={movement_detail.id}
                           style={{
-                            backgroundColor: 'var(--kanri-surface)',
+                            backgroundColor: rowErrors[movement_detail.id]
+                              ? 'var(--kanri-danger-soft)'
+                              : 'var(--kanri-surface)',
                           }}
                         >
                           <td
                             className="py-2 px-2 text-center align-middle border-bottom-light fs-sm"
                             style={{ borderLeft: `3px solid ${config.color}` }}
                           >
+                            <CellError
+                              inline
+                              title="No se pudo completar"
+                              messages={rowErrors[movement_detail.id]}
+                            />{' '}
                             {movement_detail.model?.production_order_detail?.model?.trademark
                               ?.name || '-'}
                           </td>
@@ -1918,7 +1923,12 @@ export const SummaryMovementSection = ({
                                   letterSpacing: '0.02em',
                                 }}
                               >
-                                TOTAL {config.label.toUpperCase()}
+                                TOTAL {config.label.toUpperCase()}{' '}
+                                <CellError
+                                  inline
+                                  title="Traslados con error"
+                                  messages={groupErrors(items)}
+                                />
                               </div>
 
                               <div
@@ -2045,13 +2055,20 @@ export const SummaryMovementSection = ({
                           <tr
                             key={movement_detail.id}
                             style={{
-                              backgroundColor: 'var(--kanri-surface)',
+                              backgroundColor: rowErrors[movement_detail.id]
+                                ? 'var(--kanri-danger-soft)'
+                                : 'var(--kanri-surface)',
                             }}
                           >
                             <td
                               className="py-2 px-2 text-center align-middle border-bottom-light fs-sm"
                               style={{ borderLeft: `3px solid ${config.color}` }}
                             >
+                              <CellError
+                                inline
+                                title="No se pudo completar"
+                                messages={rowErrors[movement_detail.id]}
+                              />{' '}
                               {movement_detail.model?.production_order_detail?.model?.trademark
                                 ?.name || '-'}
                             </td>

@@ -26,6 +26,7 @@
 
 import {
   byLots as isByLots,
+  closesLot,
   deadPersonMinutes,
   factorOf,
   ingressUnits,
@@ -155,7 +156,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
         to,
         goal,
         clock,
-        worked: goal === null ? clock * people : goal,
+        worked: closesLot(detail) ? 0 : goal === null ? clock * people : goal,
         units,
         earned: goal !== null ? units : unitsAt.length ? units * unitStandard : standard * share,
         stops: hourStops,

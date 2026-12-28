@@ -67,18 +67,26 @@ export const byLots = (detail) => detail.settings?.standard?.measurement === 'lo
 
 export const unitsOf = (detail) => {
   if ((detail.movement_details ?? []).length) {
-    return (detail.movement_details ?? []).reduce(
-      (total, movementDetail) =>
-        total +
-        (movementDetail.movement_detail_quantities ?? []).reduce(
-          (sum, quantity) => sum + Number(quantity.quantity || 0),
-          0,
-        ),
-      0,
-    )
+    return (detail.movement_details ?? [])
+      .filter((movementDetail) => !['Rechazado', 'Cancelado'].includes(movementDetail.status))
+      .reduce(
+        (total, movementDetail) =>
+          total +
+          (movementDetail.movement_detail_quantities ?? []).reduce(
+            (sum, quantity) => sum + Number(quantity.quantity || 0),
+            0,
+          ),
+        0,
+      )
   }
   return detail.produced ? producedUnits(detail) : null
 }
+
+export const closesLot = (detail) =>
+  Boolean(detail.end) &&
+  detail.settings?.lot_complete !== undefined &&
+  Array.isArray(detail.movement_details) &&
+  detail.movement_details.length === 0
 
 const DESTINATIONS = ['NACIONAL', 'MEDELLIN', 'STARA']
 
@@ -252,7 +260,10 @@ export const detailMetrics = (detail, { now = new Date(), shift = null } = {}) =
     stop_minutes: round(dead),
     worked_minutes: round(worked),
     standard_minutes: standard === null ? null : round(standard),
-    efficiency: worked > 0 && standard !== null ? round((standard / worked) * 100) : null,
+    efficiency:
+      worked > 0 && standard !== null && !closesLot(detail)
+        ? round((standard / worked) * 100)
+        : null,
   }
 }
 

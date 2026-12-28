@@ -69,6 +69,8 @@ const ChainSchedule = ({
   const [busy, setBusy] = useState(false)
   const [staffing, setStaffing] = useState(null)
   const [calculating, setCalculating] = useState(false)
+  const [referencesLoading, setReferencesLoading] = useState(false)
+  const [referencesError, setReferencesError] = useState(null)
   const request = useRef(0)
 
   const editable =
@@ -115,19 +117,15 @@ const ChainSchedule = ({
       ])
       const stations = options.data?.workstations ?? []
       const next = lotsOf(details.data?.productivity_details ?? [], stations)
-      if (editable && stations[0]) {
-        await Promise.allSettled([
-          fetchReferences?.(
-            shift.model_id,
-            stations[0].model_type,
-            stations[0].model_id,
-            null,
-            true,
-          ),
-        ])
-      }
       setLots(next)
       setSaved(JSON.stringify(next))
+      if (editable && stations[0] && fetchReferences) {
+        setReferencesLoading(true)
+        setReferencesError(null)
+        fetchReferences(shift.model_id, stations[0].model_type, stations[0].model_id, null, true)
+          .then((message) => setReferencesError(message ?? null))
+          .finally(() => setReferencesLoading(false))
+      }
     } catch (error) {
       setLots([])
       Toast.fire({ icon: 'error', title: error?.message || 'No se pudo consultar la programación' })
@@ -586,9 +584,11 @@ const ChainSchedule = ({
   return (
     <div className="d-flex flex-column gap-3">
       {editable && (
-        <div className="input-width-320 font-inter">
+        <div className="d-flex align-items-center gap-2 font-inter">
           <Select
             options={referenceGroups}
+            isLoading={referencesLoading}
+            loadingMessage={() => 'Consultando referencias...'}
             value={selectedReferences}
             onChange={changeReferences}
             placeholder={`Referencias (${lots.length})`}
@@ -606,8 +606,15 @@ const ChainSchedule = ({
             menuPortalTarget={document.body}
             menuPosition="fixed"
             components={{ Option: ScheduleCheckOption }}
-            className="font-montserrat fs-sm"
-            styles={{ ...getSelectStyles(), menuPortal: portal }}
+            className="input-width-320 font-montserrat fs-sm"
+            styles={{
+              ...getSelectStyles({ isInvalid: Boolean(referencesError) }),
+              menuPortal: portal,
+            }}
+          />
+          <CellError
+            title="No se pudieron consultar las referencias"
+            messages={referencesError ? [referencesError] : []}
           />
         </div>
       )}

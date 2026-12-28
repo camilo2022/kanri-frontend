@@ -27,6 +27,8 @@ const formatDay = (value) =>
     .join('/')
 
 const formatMinutes = (minutes) => {
+  const seconds = Math.round((Number(minutes) || 0) * 60)
+  if (seconds > 0 && seconds < 60) return `${seconds} s`
   const value = Math.round(Number(minutes) || 0)
   if (value < 60) return `${value} min`
   return `${Math.floor(value / 60)} h${value % 60 ? ` ${value % 60} min` : ''}`
@@ -66,14 +68,21 @@ const MovementProductivity = ({ movement, load }) => {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
+  const inputs = (movement?.movement_details_input ?? [])
+    .map((detail) => `${detail.id}:${detail.status}`)
+    .join(',')
+
   useEffect(() => {
     if (!movement?.id) return
     load(movement.id)
-      .then((response) => setData(response.data))
+      .then((response) => {
+        setData(response.data)
+        setError(null)
+      })
       .catch((failure) =>
         setError(failure?.message || 'No se pudo consultar la productividad del proceso.'),
       )
-  }, [movement?.id])
+  }, [movement?.id, inputs])
 
   const details = (data?.productivity_details ?? []).map((detail) => ({
     ...detail,

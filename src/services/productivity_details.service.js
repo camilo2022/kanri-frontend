@@ -28,11 +28,14 @@ const movement = async (movementId) => {
   }
 }
 
-const workstation = async (token, productivityDetailId = null) => {
+const workstation = async (token, productivityDetailId = null, references = true) => {
   try {
     const response = await api.get(`/productivity/details/workstation/${token}`, {
       ...getConfig(),
-      params: productivityDetailId ? { productivity_detail_id: productivityDetailId } : {},
+      params: {
+        ...(productivityDetailId ? { productivity_detail_id: productivityDetailId } : {}),
+        ...(references ? {} : { references: 0 }),
+      },
     })
     return response.data
   } catch (error) {
@@ -103,12 +106,20 @@ const plus = (token, productivityDetailId) =>
 const minus = (token, productivityDetailId) =>
   workstationAction(token, 'minus', { productivity_detail_id: productivityDetailId })
 
-const finish = (token, quantities, units = null, productivityDetailId = null, rolls = null) =>
+const finish = (
+  token,
+  quantities,
+  units = null,
+  productivityDetailId = null,
+  rolls = null,
+  lotComplete = null,
+) =>
   workstationAction(token, 'finish', {
     productivity_detail_id: productivityDetailId,
     ...(quantities ? { quantities } : {}),
     ...(units !== null ? { units } : {}),
     ...(rolls?.length ? { rolls } : {}),
+    ...(lotComplete !== null ? { lot_complete: lotComplete } : {}),
   })
 
 const request = async (method, url, data) => {

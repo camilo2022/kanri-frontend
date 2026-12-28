@@ -4,6 +4,7 @@ import useModalPresence from '@/hooks/useModalPresence'
 import useUnsavedChangesGuard from '@/hooks/useUnsavedChangesGuard'
 import { CCard, CSpinner, CNav, CNavItem, CNavLink, CButton, CFormInput } from '@coreui/react'
 import {
+  BadgeAlert,
   FolderKanban,
   MousePointerClick,
   Bookmark,
@@ -26,6 +27,7 @@ import CollectionSkeleton from '@/components/CollectionSkeleton'
 import TableSkeleton from '@/components/TableSkeleton'
 import PillRow from '@/components/PillRow'
 import CellError from '@/components/CellError'
+import AppTooltip from '@/components/AppTooltip'
 import Swal from 'sweetalert2'
 import { Toast } from '@/components/Toast'
 import { selectStyles } from '@/components/StyleManagementCollection'
@@ -33,26 +35,6 @@ import ManagementProductionOrders from '@/components/ManagementProductionOrders'
 import ModalBuilderCurveProgramationManagement from '@/components/ModalBuilderCurveProgramationManagement'
 import noOptions from '@/utils/noOptions'
 import { buildOrderPayload } from '@/utils/managementOrderChanges'
-
-const ORDER_CELL_ERRORS = [
-  'fabric_id',
-  'color_id',
-  'cut',
-  'production_place',
-  'supplier_id',
-  'priority',
-  'curve',
-]
-
-const hasOrderCell = (key) =>
-  ORDER_CELL_ERRORS.includes(key) ||
-  key.startsWith('curve.') ||
-  /^production_order_details\.[^.]+\.settings\.date$/.test(key)
-
-const errorsWithoutCell = (errors) =>
-  Object.entries(errors ?? {})
-    .filter(([key]) => !hasOrderCell(key))
-    .flatMap(([, messages]) => messages)
 
 const ReferencesPanel = memo(
   ({ icon: Icon, label, title, tone, groups, open, onToggle, search, onPick }) => {
@@ -200,6 +182,7 @@ const BrandRow = ({
   trademark_tabs,
   trademarks,
   selectedTrademark,
+  errorLocations,
   onSelect,
   search,
   onSearch,
@@ -210,6 +193,9 @@ const BrandRow = ({
   const trackRef = useRef(null)
   const [position, setPosition] = useState({ start: true, end: true })
   const tabs = Object.values(trademark_tabs)
+  const withErrors = tabs.filter((trademark) =>
+    errorLocations.some((location) => location.trademark_id === trademark.id),
+  ).length
 
   const measure = useCallback(() => {
     const scroller = scrollerRef.current
@@ -269,6 +255,12 @@ const BrandRow = ({
               {tabs.length} {tabs.length === 1 ? 'marca' : 'marcas'}
             </span>
           )}
+          {withErrors > 0 && (
+            <span className="brand-errors-alert font-inter">
+              <BadgeAlert size={15} />
+              {withErrors} {withErrors === 1 ? 'marca con errores' : 'marcas con errores'}
+            </span>
+          )}
         </div>
         <SearchBar value={search} onSearch={onSearch} loading={searching} error={searchError} />
       </div>
@@ -289,17 +281,33 @@ const BrandRow = ({
               {tabs.map((trademark) => {
                 const isEmpty = !trademarks[trademark.id]
                 const isSelected = selectedTrademark?.id === trademark.id && !isEmpty
+                const hasErrors = errorLocations.some(
+                  (location) => location.trademark_id === trademark.id,
+                )
                 return (
                   <CNavItem key={trademark.id}>
                     <CNavLink
-                      className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 text-nowrap transition-all trademark-link ${
-                        isSelected ? 'active-brand' : ''
+                      className={`font-montserrat fw-semibold rounded-2 gap-2 py-2 px-3 text-nowrap transition-all ${hasErrors ? 'trademark-link-error' : 'trademark-link'} ${
+                        isSelected ? (hasErrors ? 'active-brand-error' : 'active-brand') : ''
                       } ${isEmpty ? 'filter-empty' : ''}`}
                       active={isSelected}
                       disabled={isEmpty}
                       onClick={() => onSelect(trademarks[trademark.id])}
                     >
                       {trademark.name}
+                      {hasErrors && (
+                        <AppTooltip
+                          className="font-inter"
+                          content="Esta marca tiene órdenes de producción con errores pendientes por corregir"
+                        >
+                          <span
+                            className="cursor-pointer"
+                            style={{ color: '#ef4444', marginLeft: '2px' }}
+                          >
+                            <BadgeAlert size={17} className="style-badge-alerts" />
+                          </span>
+                        </AppTooltip>
+                      )}
                     </CNavLink>
                   </CNavItem>
                 )
@@ -370,6 +378,7 @@ export const ProductionManagement = ({
   const [searchError, setSearchError] = useState({ term: null, messages: [] })
   const [loadingSheets, setLoadingSheets] = useState(false)
   const loadedSheets = useRef({ trademarks: null, key: null })
+  const sheetLocations = useRef({})
   const sheetsRequest = useRef(0)
   const [loadFailed, setLoadFailed] = useState(false)
   const searched = useRef('')
@@ -897,6 +906,9 @@ export const ProductionManagement = ({
           category_id,
           subcategory_id,
         })
+        sheets.forEach((sheet) => {
+          sheetLocations.current[sheet.id] = { trademark_id, category_id, subcategory_id }
+        })
         if (loadedSheets.current.trademarks !== trademarks) return
 
         setSelectedTrademark((prev) =>
@@ -934,6 +946,17 @@ export const ProductionManagement = ({
         `${selectedTrademark.id}-${selectedCategory.id}-${currentSubcategory.id}`)
 
   const catalogsPending = !fabrics || !suppliers || !processes || !builders
+
+  const errorLocations = Object.keys(errors)
+    .map(
+      (orderId) =>
+        sheetLocations.current[
+          Object.keys(productionChanges).find(
+            (sheetId) => productionChanges[sheetId].orders?.[orderId],
+          )
+        ],
+    )
+    .filter(Boolean)
 
   const resetWork = () => {
     setProductionChanges({})
@@ -1315,7 +1338,6 @@ export const ProductionManagement = ({
       const savedOriginIds = new Set()
       const savedReceiverIds = new Set()
       const refreshOriginIds = new Set()
-      const messagesWithoutCell = new Set()
 
       const saveProductionOrder = async (production_order) => {
         sentCount++
@@ -1469,10 +1491,6 @@ export const ProductionManagement = ({
             [production_order.id]: result.error.errors,
           }))
 
-          errorsWithoutCell(result.error.errors).forEach((message) =>
-            messagesWithoutCell.add(message),
-          )
-
           setValidated((prev) => ({
             ...prev,
             [production_order.id]: true,
@@ -1567,9 +1585,6 @@ export const ProductionManagement = ({
       Toast.fire({
         icon: savedCount === sentCount ? 'success' : 'warning',
         title: `Se guardaron ${savedCount} de ${sentCount} órdenes de producción`,
-        ...(messagesWithoutCell.size > 0
-          ? { text: [...messagesWithoutCell].join(' '), timer: 8000 }
-          : {}),
       })
     } else {
       Toast.fire({
@@ -1749,6 +1764,7 @@ export const ProductionManagement = ({
                 trademark_tabs={trademark_tabs}
                 trademarks={trademarks}
                 selectedTrademark={selectedTrademark}
+                errorLocations={errorLocations}
                 onSelect={(trademark) => {
                   setSelectedTrademark(trademark)
                   setSelectedCategory(null)
@@ -1774,8 +1790,14 @@ export const ProductionManagement = ({
                       disabled:
                         !trademarks[selectedTrademark.id]?.categories[category.id] ||
                         !selectedTrademark.categories[category.id],
+                      hasErrors: errorLocations.some(
+                        (location) =>
+                          location.trademark_id === selectedTrademark.id &&
+                          location.category_id === category.id,
+                      ),
                     }))}
                     selectedId={selectedCategory?.id}
+                    errorTip="Esta categoría tiene órdenes de producción con errores pendientes por corregir"
                     empty="No hay categorías asociadas a esta marca."
                     onSelect={(item) => {
                       setSelectedSubcategory(null)
@@ -1794,8 +1816,15 @@ export const ProductionManagement = ({
                       items={categorySubcategories.map((subcategory) => ({
                         id: subcategory.id,
                         name: subcategory.name,
+                        hasErrors: errorLocations.some(
+                          (location) =>
+                            location.trademark_id === selectedTrademark.id &&
+                            location.category_id === selectedCategory.id &&
+                            location.subcategory_id === subcategory.id,
+                        ),
                       }))}
                       selectedId={currentSubcategory?.id}
+                      errorTip="Esta subcategoría tiene órdenes de producción con errores pendientes por corregir"
                       empty="No hay subcategorías asociadas a esta categoría."
                       onSelect={(item) =>
                         setSelectedSubcategory(
