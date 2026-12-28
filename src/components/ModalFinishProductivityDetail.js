@@ -24,6 +24,7 @@ import EfficiencyFace, { efficiencyLevel, efficiencyMessages } from '@/component
 import ModalHeader from '@/components/ModalHeader'
 import rollCommitted from '@/utils/rollCommitted'
 import AppTooltip from '@/components/AppTooltip'
+import CellError from '@/components/CellError'
 
 const CardHeader = ({ icon: Icon, title, children }) => (
   <div
@@ -87,15 +88,21 @@ const initialRolls = (rolls) =>
   Object.fromEntries(
     (rolls ?? []).map((roll) => [
       roll.id,
-      String(roll.settings?.used ?? roll.settings?.quantity ?? 0),
+      roll.settings?.used != null ? '0' : String(roll.settings?.quantity ?? 0),
     ]),
   )
+
+const alreadyUsed = (roll) => Number(roll.settings?.used ?? 0)
 
 const rollLimit = (roll) => {
   const committed = rollCommitted(roll.model?.production_order_details, roll.production_order_id)
   const free =
     Math.round((Number(roll.model?.settings?.values?.meters ?? 0) - committed) * 100) / 100
-  return Math.max(Number(roll.settings?.quantity ?? 0), free)
+  return Math.max(
+    0,
+    Math.round((Math.max(Number(roll.settings?.quantity ?? 0), free) - alreadyUsed(roll)) * 100) /
+      100,
+  )
 }
 
 const allSizes = (destinations) => {
@@ -114,6 +121,7 @@ const ModalFinishProductivityDetail = ({
   productivityDetail,
   busy,
   error,
+  errors,
   onConfirm,
 }) => {
   const [quantities, setQuantities] = useState(() =>
@@ -129,7 +137,13 @@ const ModalFinishProductivityDetail = ({
   const [redistributed, setRedistributed] = useState({})
   const targetsOf = (roll) => productivityDetail?.roll_targets?.[roll.id] ?? []
   const leftoverOf = (roll) =>
-    Math.max(0, Math.round((Number(roll.settings?.quantity ?? 0) - usedOf(roll)) * 100) / 100)
+    Math.max(
+      0,
+      Math.round((Number(roll.settings?.quantity ?? 0) - alreadyUsed(roll) - usedOf(roll)) * 100) /
+        100,
+    )
+  const withUsed = rolls.some((roll) => roll.settings?.used != null)
+  const [lotComplete, setLotComplete] = useState(null)
   const redistributedOf = (roll) =>
     (redistributed[roll.id] ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
   const changeRedistributed = (roll, position, values) =>
@@ -170,6 +184,13 @@ const ModalFinishProductivityDetail = ({
   const rule = productivityDetail?.rule
   // ETIQUETADO por unidades: el estándar sale de la curva que se está digitando (tiempo por unidad × unidades)
   const countsAtFinish = !!productivityDetail?.counts_at_finish
+  const pending = destinations.reduce(
+    (value, destination) =>
+      value + (destination.sizes ?? []).reduce((sum, size) => sum + Number(size.quantity || 0), 0),
+    0,
+  )
+  const asksComplete = countsAtFinish && total < pending
+  const complete = !asksComplete || lotComplete === true
   const base = rule?.capacities?.[0]
   const factor = Number(productivityDetail?.multiplier?.factor) || 1
   const unitMinutes = base
@@ -219,7 +240,7 @@ const ModalFinishProductivityDetail = ({
       rolls.map((roll) => ({
         production_order_detail_id: roll.id,
         used: usedOf(roll),
-        ...((redistributed[roll.id] ?? []).length
+        ...(complete && (redistributed[roll.id] ?? []).length
           ? {
               redistribute: redistributed[roll.id].map((item) => ({
                 production_order_id: item.production_order_id || null,
@@ -228,6 +249,7 @@ const ModalFinishProductivityDetail = ({
             }
           : {}),
       })),
+      asksComplete ? lotComplete : null,
     )
 
   return (
@@ -260,7 +282,13 @@ const ModalFinishProductivityDetail = ({
                 Tiempo de trabajo{reference ? ` · ${reference}` : ''}
               </span>
               <span className="ws-result-value ws-duration-value">
-                Trabajaron {formatMinutes(preview?.duration_minutes)}
+                Trabajaron{' '}
+                {formatMinutes(
+                  Math.max(
+                    0,
+                    Number(preview?.duration_minutes ?? 0) - Number(preview?.stop_minutes ?? 0),
+                  ),
+                )}
               </span>
               <span className="ws-data-label">
                 De {formatDateTime(preview?.start)} a {formatDateTime(preview?.end)}
@@ -546,11 +574,50 @@ const ModalFinishProductivityDetail = ({
           </div>
         )}
 
+        {asksComplete && (
+          <div
+            className={`bg-white border rounded-3 mt-3 px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 font-inter ${errors?.lot_complete ? 'border-danger table-cell-errors' : 'border-kanri'}`}
+          >
+            <div className="d-flex align-items-center gap-2 fs-sm">
+              <span className="fw-semibold text-kanri-strong">¿El lote quedó completo?</span>
+              <span className="text-kanri-muted">
+                Se registran {formatNumber(total)} de las {formatNumber(pending)} unidades que le
+                faltan al lote.
+              </span>
+              <CellError messages={errors?.lot_complete} />
+            </div>
+            <div className="d-flex gap-2">
+              <CButton
+                size="sm"
+                color="primary"
+                variant={lotComplete === true ? undefined : 'outline'}
+                className="font-inter fw-semibold"
+                onClick={() => setLotComplete(true)}
+              >
+                Sí, quedó completo
+              </CButton>
+              <CButton
+                size="sm"
+                color="secondary"
+                variant={lotComplete === false ? undefined : 'outline'}
+                className="font-inter fw-semibold"
+                onClick={() => setLotComplete(false)}
+              >
+                No, faltan unidades
+              </CButton>
+            </div>
+          </div>
+        )}
+
         {createsIngress && rolls.length > 0 && (
           <div className="bg-white border rounded-3 overflow-hidden mt-3 border-kanri">
             <CardHeader icon={Shell} title="TELA UTILIZADA">
               <span className="status-badge status-badge-empty font-inter fs-sm fw-semibold">
-                Total: {formatNumber(rolls.reduce((sum, roll) => sum + usedOf(roll), 0))} m
+                Total:{' '}
+                {formatNumber(
+                  rolls.reduce((sum, roll) => sum + alreadyUsed(roll) + usedOf(roll), 0),
+                )}{' '}
+                m
               </span>
             </CardHeader>
             <div className="table-responsive">
@@ -564,6 +631,7 @@ const ModalFinishProductivityDetail = ({
                       'ROLLO',
                       'METROS',
                       'ASIGNADO',
+                      ...(withUsed ? ['YA UTILIZADO'] : []),
                       'MÁXIMO',
                       'UTILIZADO',
                       'SOBRA',
@@ -580,7 +648,7 @@ const ModalFinishProductivityDetail = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {rolls.map((roll) => {
+                  {rolls.map((roll, index) => {
                     const limit = rollLimit(roll)
                     const assigned = Number(roll.settings?.quantity ?? 0)
                     const over = usedOf(roll) > limit
@@ -598,35 +666,48 @@ const ModalFinishProductivityDetail = ({
                           <td className="table-cell py-2 px-2 text-center align-middle">
                             {formatNumber(assigned)} m
                           </td>
+                          {withUsed && (
+                            <td className="table-cell py-2 px-2 text-center align-middle">
+                              {formatNumber(alreadyUsed(roll))} m
+                            </td>
+                          )}
                           <td className="table-cell py-2 px-2 text-center align-middle">
                             {formatNumber(limit)} m
                           </td>
                           <td
-                            className={`table-cell py-2 px-2 text-center align-middle ${over ? 'table-cell-errors' : ''}`}
+                            className={`table-cell py-2 px-2 text-center align-middle ${over || errors?.[`rolls.${index}.used`] ? 'table-cell-errors' : ''}`}
                           >
-                            <CFormInput
-                              inputMode="decimal"
-                              value={usedRolls[roll.id] ?? ''}
-                              className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
-                              aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
-                              onChange={(event) => {
-                                if (/^\d*\.?\d{0,2}$/.test(event.target.value))
-                                  setUsedRolls((current) => ({
-                                    ...current,
-                                    [roll.id]: event.target.value,
-                                  }))
-                              }}
-                              onBlur={() => {
-                                if (usedRolls[roll.id] === '')
-                                  setUsedRolls((current) => ({ ...current, [roll.id]: '0' }))
-                              }}
-                            />
+                            <div className="d-flex align-items-center gap-1">
+                              <CFormInput
+                                inputMode="decimal"
+                                value={usedRolls[roll.id] ?? ''}
+                                className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                                aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
+                                onChange={(event) => {
+                                  if (/^\d*\.?\d{0,2}$/.test(event.target.value))
+                                    setUsedRolls((current) => ({
+                                      ...current,
+                                      [roll.id]: event.target.value,
+                                    }))
+                                }}
+                                onBlur={() => {
+                                  if (usedRolls[roll.id] === '')
+                                    setUsedRolls((current) => ({ ...current, [roll.id]: '0' }))
+                                }}
+                              />
+                              <CellError messages={errors?.[`rolls.${index}.used`]} />
+                            </div>
                           </td>
-                          <td className="table-cell table-input-spc py-2 px-2 text-center align-middle fw-bold">
-                            {formatNumber(leftover)} m
+                          <td
+                            className={`table-cell table-input-spc py-2 px-2 text-center align-middle fw-bold ${errors?.[`rolls.${index}.redistribute`] ? 'table-cell-errors' : ''}`}
+                          >
+                            <div className="d-flex align-items-center justify-content-center gap-1">
+                              {formatNumber(leftover)} m
+                              <CellError messages={errors?.[`rolls.${index}.redistribute`]} />
+                            </div>
                           </td>
                           <td className="table-cell py-2 px-2 text-center align-middle">
-                            {leftover > 0 && targetsOf(roll).length > 0 && (
+                            {complete && leftover > 0 && targetsOf(roll).length > 0 && (
                               <div className="d-flex justify-content-center">
                                 <AppTooltip content="Redistribuir lo que sobra" placement="top">
                                   <button
@@ -650,41 +731,52 @@ const ModalFinishProductivityDetail = ({
                             )}
                           </td>
                         </tr>
-                        {entries.map((entry, position) => (
+                        {(complete ? entries : []).map((entry, position) => (
                           <tr key={`${roll.id}-${position}`} className="font-inter fs-sm">
                             <td
-                              colSpan={4}
+                              colSpan={withUsed ? 5 : 4}
                               className="table-cell py-2 px-2 text-end align-middle text-muted"
                             >
                               Pasar a la referencia
                             </td>
-                            <td className="table-cell py-2 px-2 align-middle">
-                              <CFormSelect
-                                size="sm"
-                                className="font-inter"
-                                aria-label="Referencia que recibe la tela"
-                                value={entry.production_order_id}
-                                onChange={(event) =>
-                                  changeRedistributed(roll, position, {
-                                    production_order_id: Number(event.target.value) || '',
-                                  })
-                                }
-                              >
-                                <option value="">Selecciona...</option>
-                                {targetsOf(roll)
-                                  .filter(
-                                    (order) =>
-                                      order.id === entry.production_order_id ||
-                                      !entries.some(
-                                        (other) => other.production_order_id === order.id,
-                                      ),
-                                  )
-                                  .map((order) => (
-                                    <option key={order.id} value={order.id}>
-                                      {order.technical_sheet?.product?.code ?? ''}-{order.cut}
-                                    </option>
-                                  ))}
-                              </CFormSelect>
+                            <td
+                              className={`table-cell py-2 px-2 align-middle ${errors?.[`rolls.${index}.redistribute.${position}.production_order_id`] ? 'table-cell-errors' : ''}`}
+                            >
+                              <div className="d-flex align-items-center gap-1">
+                                <CFormSelect
+                                  size="sm"
+                                  className="font-inter"
+                                  aria-label="Referencia que recibe la tela"
+                                  value={entry.production_order_id}
+                                  onChange={(event) =>
+                                    changeRedistributed(roll, position, {
+                                      production_order_id: Number(event.target.value) || '',
+                                    })
+                                  }
+                                >
+                                  <option value="">Selecciona...</option>
+                                  {targetsOf(roll)
+                                    .filter(
+                                      (order) =>
+                                        order.id === entry.production_order_id ||
+                                        !entries.some(
+                                          (other) => other.production_order_id === order.id,
+                                        ),
+                                    )
+                                    .map((order) => (
+                                      <option key={order.id} value={order.id}>
+                                        {order.technical_sheet?.product?.code ?? ''}-{order.cut}
+                                      </option>
+                                    ))}
+                                </CFormSelect>
+                                <CellError
+                                  messages={
+                                    errors?.[
+                                      `rolls.${index}.redistribute.${position}.production_order_id`
+                                    ]
+                                  }
+                                />
+                              </div>
                             </td>
                             <td
                               className={`table-cell py-2 px-2 text-center align-middle ${redistributedOf(roll) > leftover ? 'table-cell-errors' : ''}`}

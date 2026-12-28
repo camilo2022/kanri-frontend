@@ -90,7 +90,15 @@ const ChainSchedule = ({
         [],
       )
       .map((id) => {
-        const own = list.filter((row) => row.production_order_id === id)
+        const all = list.filter((row) => row.production_order_id === id)
+        const closed = Math.max(
+          0,
+          ...all
+            .filter((row) => row.end && row.settings?.lot_complete === false)
+            .map((row) => row.id),
+        )
+        const own = all.filter((row) => row.id > closed)
+        if (!own.length) return { id, removed: stations.slice(0, 1).map(keyOf), employees: {} }
         const positions = own.map((row) =>
           stations.findIndex((station) => keyOf(station) === keyOf(row)),
         )

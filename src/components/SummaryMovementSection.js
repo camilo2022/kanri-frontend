@@ -298,6 +298,9 @@ export const SummaryMovementSection = ({
         }
         <br/>
         <br/>
+        ${unitsSummary([item])}
+        <br/>
+        <br/>
         <strong>¿Deseas aprobar este traslado?</strong>
       </div>
     `,
@@ -606,6 +609,8 @@ export const SummaryMovementSection = ({
             <strong>APROBADO</strong>.
           </p>
 
+          <p style="margin:0 0 16px;">${unitsSummary(items)}</p>
+
           <div style="margin-top:16px; font-weight:600;">
             ¿Deseas continuar con el aprobado masivo?
           </div>
@@ -864,6 +869,24 @@ export const SummaryMovementSection = ({
       (total, item) => total + Number(item.quantity ?? 0),
       0,
     )
+  }
+
+  const getOriginalTotal = (movementDetail) => {
+    return Object.values(getOriginalQuantities(movementDetail)).reduce(
+      (total, item) => total + Number(item.quantity ?? 0),
+      0,
+    )
+  }
+
+  const unitsSummary = (items) => {
+    const sent = items.reduce((total, item) => total + getOriginalTotal(item), 0)
+    const received = items.reduce((total, item) => total + getEditedTotal(item), 0)
+    const changed = items.filter((item) => getOriginalTotal(item) !== getEditedTotal(item)).length
+    if (!changed) return `Unidades: <strong>${sent.toLocaleString('es-CO')}</strong>`
+    const difference = received - sent
+    return `Enviadas: <strong>${sent.toLocaleString('es-CO')}</strong> · Se reciben: <strong>${received.toLocaleString('es-CO')}</strong> · Diferencia: <strong style="color:#DC2626;">${Math.abs(difference).toLocaleString('es-CO')}${difference === 0 ? '' : difference < 0 ? ' menos' : ' más'}</strong>${
+      items.length > 1 ? `, en ${changed} ${changed === 1 ? 'traslado' : 'traslados'}` : ''
+    }`
   }
 
   const handleQuantityChange = (movementDetail, sizeId, value) => {

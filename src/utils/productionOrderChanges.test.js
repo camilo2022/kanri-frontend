@@ -184,6 +184,30 @@ test('quitar una pieza o un rollo los manda en removed_details', () => {
   ])
 })
 
+test('un rollo nuevo sin metros se manda en cero', () => {
+  const result = changes({ edit: (current) => (current.rollsAux[12] = { id: 12, utilized: 0 }) })
+
+  assert.deepEqual(result.details, [
+    { model_id: 12, model_type: SUPPLY, destination: null, settings: { quantity: 0 } },
+  ])
+  assert.deepEqual(result.removed, [])
+})
+
+test('dejar en cero un rollo o una pieza guardados los manda en cero, no los quita', () => {
+  const result = changes({
+    edit: (current) => {
+      current.piecesAux[5].quantity = ''
+      current.rollsAux[9].utilized = 0
+    },
+  })
+
+  assert.deepEqual(result.details, [
+    { model_id: 8, model_type: PIECE, destination: null, settings: { quantity: 0 } },
+    { model_id: 9, model_type: SUPPLY, destination: null, settings: { quantity: 0 } },
+  ])
+  assert.deepEqual(result.removed, [])
+})
+
 test('cambiar una cantidad de la tela manda la tela completa', () => {
   const result = changes({ edit: (current) => (current.rows[0].sizes[1].quantity = 11) })
 

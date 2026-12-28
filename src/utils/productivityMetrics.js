@@ -37,6 +37,11 @@ export const unitMinutes = (detail) => {
 
 export const factorOf = (detail) => Number(detail.settings?.standard?.factor?.value) || 1
 
+export const partRatio = (detail) => {
+  const part = detail.settings?.standard?.part
+  return Number(part?.of) > 0 ? Number(part.units) / Number(part.of) : 1
+}
+
 export const lotUnits = (productionOrder) =>
   (productionOrder?.production_order_details_product ?? []).reduce(
     (total, detail) =>
@@ -250,7 +255,7 @@ export const detailMetrics = (detail, { now = new Date(), shift = null } = {}) =
   const standard = !capacity
     ? null
     : byLots(detail)
-      ? capacityMinutes(capacity) * factor * people
+      ? capacityMinutes(capacity) * factor * people * partRatio(detail)
       : capacityMinutes(capacity) * factor * (units ?? 0)
   return {
     people,

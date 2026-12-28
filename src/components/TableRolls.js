@@ -1,5 +1,6 @@
 import { CFormInput, CButton, CPopover } from '@coreui/react'
 import AppTooltip from '@/components/AppTooltip'
+import CellError from '@/components/CellError'
 import { Plus, Trash2, Shell, BadgeAlert, CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import Swal from 'sweetalert2'
@@ -40,13 +41,11 @@ const TableRolls = ({
   setRollsAux,
   setModalAddRoll,
   errors,
-  validated,
   rolls,
   fetchRolls,
   supply_type,
   fabric_id,
 }) => {
-  const [editing, setEditing] = useState({})
   const [rows, setRows] = useState([])
   const [openPopover, setOpenPopover] = useState({
     id: null,
@@ -324,7 +323,7 @@ const TableRolls = ({
                     <tr key={index} className={value.is_new ? 'roll-row-new' : undefined}>
                       <td
                         key={`${index}-fabric`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                         style={{ minWidth: '350px' }}
                       >
                         <span className="table-input font-inter">
@@ -333,13 +332,13 @@ const TableRolls = ({
                       </td>
                       <td
                         key={`${index}-name`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className="table-input font-inter">{value.name}</span>
                       </td>
                       <td
                         key={`${index}-location`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className=" table-input font-inter">
                           {value.location && value.location !== '-' ? value.location : 'N/A'}
@@ -347,7 +346,7 @@ const TableRolls = ({
                       </td>
                       <td
                         key={`${index}-color`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className=" table-input font-inter">
                           {[value.color_id]
@@ -359,40 +358,43 @@ const TableRolls = ({
                       </td>
                       <td
                         key={`${index}-width`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className=" table-input font-inter">{value.width}</span>
                       </td>
                       <td
                         key={`${index}-meters`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className="table-input font-inter">{value.meters}</span>
                       </td>
                       <td
                         key={`${index}-available`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className="py-2 px-2 text-muted text-center border-end border-light align-middle"
                       >
                         <span className="table-input font-inter">{value.available}</span>
                       </td>
                       <td
                         key={`${index}-used`}
-                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${validated && errors?.[index]?.[field.field] ? 'table-cell-errors' : ''} ${validated === false ? (editing[index]?.includes(field.field) ? 'table-cell-modified' : rows.includes(index) ? 'table-cell-row-modified' : '') : ''}`}
+                        className={`py-2 px-2 text-muted text-center border-end border-light align-middle ${errors?.[index] ? 'table-cell-errors' : ''}`}
                       >
-                        <RollUsedInput
-                          key={`${index}-${value.utilized}`}
-                          value={value.utilized}
-                          available={value.available}
-                          onCommit={(utilized) =>
-                            setRollsAux((prev) => ({
-                              ...prev,
-                              [index]: {
-                                ...prev[index],
-                                utilized,
-                              },
-                            }))
-                          }
-                        />
+                        <div className="d-flex align-items-center gap-1">
+                          <RollUsedInput
+                            key={`${index}-${value.utilized}`}
+                            value={value.utilized}
+                            available={value.available}
+                            onCommit={(utilized) =>
+                              setRollsAux((prev) => ({
+                                ...prev,
+                                [index]: {
+                                  ...prev[index],
+                                  utilized,
+                                },
+                              }))
+                            }
+                          />
+                          <CellError messages={errors?.[index]} />
+                        </div>
                       </td>
                       {withReal && (
                         <td

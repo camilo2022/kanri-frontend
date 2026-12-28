@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CButton,
   CCard,
@@ -49,6 +49,7 @@ import { thStyle, getSelectStyles } from '@/components/StyleManagementCollection
 import no_data from '@/assets/images/no-data.png'
 import ModalFinishProductivityDetail from '@/components/ModalFinishProductivityDetail'
 import useModalPresence from '@/hooks/useModalPresence'
+import useWorkstationSocket from '@/hooks/useWorkstationSocket'
 import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
 import { customFilterOption } from '@/utils/filterOption'
 import ModalHeader from '@/components/ModalHeader'
@@ -624,6 +625,13 @@ const shiftDay = (date) => String(date ?? '').slice(0, 10)
 const localDay = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
+const workstationType = (ws) =>
+  ws?.subprocess
+    ? 'App\\Models\\Operation'
+    : ws?.process
+      ? 'App\\Models\\Subprocess'
+      : 'App\\Models\\Process'
+
 const stationOf = (ws, productivityDetail, now) => {
   const subprocess = ws.subprocess?.[0] ?? null
   const process = subprocess?.process?.[0] ?? ws.process?.[0] ?? ws
@@ -702,6 +710,7 @@ const Create = ({
   const [finishModal, setFinishModal] = useState(false)
   const showFinishModal = useModalPresence(finishModal)
   const [finishError, setFinishError] = useState(null)
+  const [finishErrors, setFinishErrors] = useState({})
 
   const [now, setNow] = useState(() => new Date())
   const [pops, setPops] = useState([])
@@ -713,6 +722,8 @@ const Create = ({
 
   const [nextShift, setNextShift] = useState(null)
   const [reload, setReload] = useState(0)
+  const [processId, setProcessId] = useState(null)
+  const [workstationKey, setWorkstationKey] = useState(null)
 
   useEffect(() => {
     if (!token) {
@@ -729,6 +740,8 @@ const Create = ({
         setProductivityDetail(detail)
         setProductivityDetails(list)
         setReferenceOptions(response.data?.reference_options ?? [])
+        setProcessId(found.process?.id ?? null)
+        setWorkstationKey(`${workstationType(found.workstation)}:${found.workstation?.id}`)
         if (!found.shift) {
           setStation(null)
           setStationError(
@@ -750,20 +763,86 @@ const Create = ({
     load()
   }, [token, reload])
 
-  const inProgressId = productivityDetail?.counters ? productivityDetail.id : null
+  const live = useRef({})
   useEffect(() => {
-    if (!inProgressId) return
-    const timer = setInterval(async () => {
-      try {
-        const response = await workstation(token, inProgressId, false)
-        const detail = response.data?.productivity_detail ?? null
-        if (detail?.id === inProgressId) setProductivityDetail(detail)
-      } catch {
-        // Sin conexión un momento: se intenta en el siguiente ciclo
+    live.current = {
+      detailId: productivityDetail?.id ?? null,
+      orderId: (productivityDetail ?? scanned)?.production_order?.id ?? null,
+      idle: !productivityDetail && !scanned && !stopModal && !finishModal && !busy,
+    }
+  })
+
+  const syncStation = async () => {
+    if (!token) return
+    const viewed = live.current.detailId
+    try {
+      const response = await workstation(token, viewed, false)
+      const detail = response.data?.productivity_detail ?? null
+      if (live.current.detailId !== viewed) return
+      setProductivityDetails(response.data?.productivity_details ?? [])
+      if (!viewed) {
+        if (detail) {
+          setProductivityDetail(detail)
+          setScanned(null)
+          setResult(null)
+        }
+        return
       }
-    }, 15000)
-    return () => clearInterval(timer)
-  }, [inProgressId, token])
+      if (detail?.id === viewed) {
+        setProductivityDetail(detail)
+        return
+      }
+      setStopModal(false)
+      setFinishModal(false)
+      setProductivityDetail(null)
+      Toast.fire({ icon: 'info', title: 'Este trabajo ya se finalizó en otra pantalla.' })
+      const fresh = await workstation(token, null, false)
+      if (live.current.detailId) return
+      setProductivityDetails(fresh.data?.productivity_details ?? [])
+      if (fresh.data?.productivity_detail) setProductivityDetail(fresh.data.productivity_detail)
+    } catch {
+      return
+    }
+  }
+
+  const syncRef = useRef(null)
+  useEffect(() => {
+    syncRef.current = syncStation
+  })
+
+  const syncTimer = useRef(null)
+  const queueSync = () => {
+    clearTimeout(syncTimer.current)
+    syncTimer.current = setTimeout(() => syncRef.current?.(), 400)
+  }
+  useEffect(() => () => clearTimeout(syncTimer.current), [])
+
+  useWorkstationSocket(
+    processId,
+    (event) => {
+      if (!event.model_id) {
+        if (live.current.idle) setReload((value) => value + 1)
+        else queueSync()
+        return
+      }
+      if (
+        `${event.model_type}:${event.model_id}` === workstationKey ||
+        (event.production_order_id && event.production_order_id === live.current.orderId)
+      )
+        queueSync()
+    },
+    queueSync,
+  )
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      clearTimeout(syncTimer.current)
+      syncTimer.current = setTimeout(() => syncRef.current?.(), 400)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
 
   useEffect(() => {
     if (!nextShift) return
@@ -852,6 +931,7 @@ const Create = ({
       return true
     } catch (error) {
       Toast.fire({ icon: 'error', title: errorMessage(error, 'No se pudo completar la acción.') })
+      queueSync()
       return false
     } finally {
       setBusy(false)
@@ -905,6 +985,7 @@ const Create = ({
         return
       }
       setFinishError(null)
+      setFinishErrors({})
       setFinishModal(true)
     } catch (error) {
       Toast.fire({ icon: 'error', title: errorMessage(error, 'No se pudo cargar el trabajo.') })
@@ -914,10 +995,10 @@ const Create = ({
   }
 
   const handleFinish = async (quantities, units = null, rolls = null, lotComplete = null) => {
-    let question = null
     try {
       setBusy(true)
       setFinishError(null)
+      setFinishErrors({})
       const response = await finish(
         token,
         quantities,
@@ -950,26 +1031,16 @@ const Create = ({
         .catch(() => null)
       onFinished?.()
     } catch (error) {
-      question = error?.errors?.lot_complete?.[0] ?? null
-      if (!question) setFinishError(errorMessage(error, 'No se pudo finalizar el trabajo.'))
+      setFinishErrors(error?.errors ?? {})
+      if (
+        !Object.keys(error?.errors ?? {}).some(
+          (key) => key === 'lot_complete' || /^rolls\.\d+\./.test(key),
+        )
+      )
+        setFinishError(errorMessage(error, 'No se pudo finalizar el trabajo.'))
+      queueSync()
     } finally {
       setBusy(false)
-    }
-    if (!question) return
-    const answer = await Swal.fire({
-      title: '¿El lote quedó completo?',
-      text: question,
-      icon: 'question',
-      showDenyButton: true,
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      denyButtonColor: '#6c757d',
-      confirmButtonText: 'Sí, quedó completo',
-      denyButtonText: 'No, faltan unidades',
-      cancelButtonText: 'Cancelar',
-    })
-    if (answer.isConfirmed || answer.isDenied) {
-      handleFinish(quantities, units, rolls, answer.isConfirmed)
     }
   }
 
@@ -2286,6 +2357,7 @@ const Create = ({
           productivityDetail={productivityDetail}
           busy={busy}
           error={finishError}
+          errors={finishErrors}
           onConfirm={handleFinish}
         />
       )}

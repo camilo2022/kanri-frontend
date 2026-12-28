@@ -41,11 +41,7 @@ const savedProducts = (details) =>
   )
 
 const quantities = (items, key, quantity) =>
-  Object.fromEntries(
-    items
-      .filter((item) => number(quantity(item)) > 0)
-      .map((item) => [key(item), number(quantity(item))]),
-  )
+  Object.fromEntries(items.map((item) => [key(item), number(quantity(item))]))
 
 export const detailElements = ({
   rows,

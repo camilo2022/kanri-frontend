@@ -31,6 +31,7 @@ import {
   factorOf,
   ingressUnits,
   lotUnits,
+  partRatio,
   producedUnits,
   shiftBreakOf,
   standardCapacity,
@@ -113,7 +114,7 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
     )
 
   const byLots = isByLots(detail)
-  const lot = lotUnits(productionOrder)
+  const lot = detail.settings?.standard?.part?.units ?? lotUnits(productionOrder)
   const sequence = programsChain(process)
   const produced = sequence
     ? ingressUnits(detail) + producedUnits(detail)
@@ -128,7 +129,8 @@ const record = (detail, process, hours, now, shiftEnd, rest) => {
     ? inProgress
       ? 0
       : (capacity?.time_unit === 'seg' ? capacity.time / 60 : Number(capacity?.time || 0)) *
-        Number(capacity?.people || people)
+        Number(capacity?.people || people) *
+        partRatio(detail)
     : unitStandard * produced
 
   const unitsAt = (detail.settings?.units_at ?? []).map((value) => toDate(value).getTime())
