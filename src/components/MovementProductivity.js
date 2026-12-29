@@ -91,7 +91,17 @@ const MovementProductivity = ({ movement, load }) => {
     employees: employeesOf(detail),
   }))
   const byUnits = data?.measurement === 'units'
-  const units = details.reduce((total, detail) => total + Number(detail.units ?? 0), 0)
+  const stepKey = (step) => `${step?.model_type}:${step?.model_id}`
+  const steps = (data?.steps ?? []).map((step) => ({
+    ...step,
+    units: details
+      .filter((detail) => stepKey(detail.step) === stepKey(step))
+      .reduce((total, detail) => total + Number(detail.units ?? 0), 0),
+  }))
+  const units =
+    byUnits && steps.length
+      ? Math.min(...steps.map((step) => step.units), Number(data?.received ?? 0))
+      : details.reduce((total, detail) => total + Number(detail.units ?? 0), 0)
   const efficiency = weighted(details)
   const duration = details.reduce(
     (total, detail) => total + Number(detail.duration_minutes ?? 0),
@@ -202,6 +212,25 @@ const MovementProductivity = ({ movement, load }) => {
                 <strong className="text-kanri-strong">{formatNumber(units)}</strong> producidas ·{' '}
                 {formatNumber(Math.max(data.received - units, 0))} por hacer ({progress} %)
               </span>
+            </div>
+          )}
+
+          {byUnits && data.received > 0 && steps.length > 1 && (
+            <div className="d-flex flex-column gap-2">
+              <span className="ws-data-label">Avance por paso</span>
+              {steps.map((step) => (
+                <div key={stepKey(step)} className="mp-station mp-step">
+                  <span className="mp-station-name">{step.name}</span>
+                  <div className="mp-station-bar">
+                    <span
+                      style={{ width: `${Math.min((step.units / data.received) * 100, 100)}%` }}
+                    />
+                  </div>
+                  <span className="mp-station-units">
+                    {formatNumber(step.units)} de {formatNumber(data.received)}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
 
