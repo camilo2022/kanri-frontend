@@ -8502,7 +8502,9 @@ input[type='number']::-webkit-inner-spin-button {
   color: var(--kanri-danger-dark);
 }
 
-.ws-paused {
+.ws-paused,
+.ws-paused-row > *:not(.ws-counter-col),
+.ws-paused-row .ws-counter-panel > *:not(.ws-minus-btn) {
   opacity: 0.45;
   filter: grayscale(0.6);
   transition: opacity 0.2s ease;

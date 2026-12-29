@@ -54,6 +54,7 @@ import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
 import { customFilterOption } from '@/utils/filterOption'
 import ModalHeader from '@/components/ModalHeader'
 import CellError from '@/components/CellError'
+import { deadPersonMinutes } from '@/utils/productivityMetrics'
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -124,42 +125,36 @@ const HOUR = 3600000
 const hourStatus = (productivityDetail, stops, now) => {
   const hour = productivityDetail?.hour
   if (!hour) return null
-  const start = toDate(productivityDetail.start)
-  const shiftEnd = toDate(productivityDetail.shift_end)
+  const start = toDate(productivityDetail.start).getTime()
+  const shiftEnd = toDate(productivityDetail.shift_end)?.getTime() ?? Infinity
   const standard = Number(hour.standard_minutes) || 0
   const people = Number(hour.people) || 1
   const unitsAt = (hour.units_at ?? []).map((at) => toDate(at).getTime())
+  const ranges = stops
+    .filter((stop) => stop.start)
+    .map((stop) => ({
+      from: toDate(stop.start).getTime(),
+      to: stop.end ? toDate(stop.end).getTime() : now.getTime(),
+      people: Number(stop.people) || null,
+    }))
 
-  const block = (index) => {
-    const from = start.getTime() + index * HOUR
-    const to = Math.min(from + HOUR, shiftEnd ? shiftEnd.getTime() : Infinity)
-    const ranges = stops
-      .map((stop) => [
-        Math.max(toDate(stop.start).getTime(), from),
-        Math.min(stop.end ? toDate(stop.end).getTime() : now.getTime(), to),
-      ])
-      .filter(([begin, end]) => end > begin)
-      .sort((x, y) => x[0] - y[0])
-    let stopped = 0
-    let cursor = from
-    ranges.forEach(([begin, end]) => {
-      const at = Math.max(begin, cursor)
-      if (end > at) {
-        stopped += end - at
-        cursor = end
-      }
-    })
-    const minutes = Math.max(to - from - stopped, 0) / 60000
+  const block = (hourFrom) => {
+    const from = Math.max(hourFrom, start)
+    const to = Math.min(hourFrom + HOUR, shiftEnd)
+    const minutes = Math.max(
+      0,
+      (to - from) / 60000 - deadPersonMinutes(ranges, people, from, to) / people,
+    )
     return {
-      from: new Date(from),
-      to: new Date(to),
-      goal: standard > 0 ? Math.floor((minutes * people) / standard) : 0,
-      units: unitsAt.filter((at) => at >= from && at < to).length,
+      from: new Date(hourFrom),
+      to: new Date(hourFrom + HOUR),
+      goal: standard > 0 ? Math.round((minutes * people) / standard) : 0,
+      units: unitsAt.filter((at) => at >= hourFrom && at < hourFrom + HOUR).length,
     }
   }
 
-  const index = Math.max(Math.floor((now - start) / HOUR), 0)
-  const current = block(index)
+  const hourFrom = new Date(now).setMinutes(0, 0, 0)
+  const current = block(hourFrom)
   const progress = current.goal > 0 ? Math.round((current.units / current.goal) * 100) : 0
   return {
     ...current,
@@ -167,7 +162,7 @@ const hourStatus = (productivityDetail, stops, now) => {
     missing: Math.max(current.goal - current.units, 0),
     level: efficiencyLevel(progress),
     message: hourMessages[progress >= 100 ? 'done' : efficiencyLevel(progress)],
-    previous: index > 0 ? block(index - 1) : null,
+    previous: hourFrom > start ? block(hourFrom - HOUR) : null,
   }
 }
 
@@ -1479,7 +1474,7 @@ const Create = ({
         </div>
       </div>
 
-      <CRow className={`gx-4 gy-4 mt-1 ${productivityDetail && openStop ? 'ws-paused' : ''}`}>
+      <CRow className={`gx-4 gy-4 mt-1 ${productivityDetail && openStop ? 'ws-paused-row' : ''}`}>
         <CCol
           xs={12}
           sm={productivityDetail ? 6 : 12}
@@ -2091,7 +2086,7 @@ const Create = ({
           )}
 
         {productivityDetail?.counters && (
-          <CCol xs={12} md={6}>
+          <CCol xs={12} md={6} className="ws-counter-col">
             <div className="ws-counter-panel h-100">
               {productivityDetail.units_limit && (
                 <div className="font-inter fs-sm">
