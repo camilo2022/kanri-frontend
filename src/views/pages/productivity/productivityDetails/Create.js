@@ -53,6 +53,7 @@ import useWorkstationSocket from '@/hooks/useWorkstationSocket'
 import EfficiencyFace, { efficiencyLevel } from '@/components/EfficiencyFace'
 import { customFilterOption } from '@/utils/filterOption'
 import ModalHeader from '@/components/ModalHeader'
+import CellError from '@/components/CellError'
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -447,6 +448,32 @@ const countdown = (start, now) => {
 const errorMessage = (error, fallback) =>
   Object.values(error?.errors ?? {})?.[0]?.[0] || error?.message || fallback
 
+const withTaps = (detail, taps) => {
+  if (!detail?.counters || !taps) return detail
+  const total = taps > 0 ? taps : Math.min(-taps, Number(detail.produced ?? 0))
+  let left = total
+  const rows = detail.counters.details.map((row) => ({ ...row }))
+  ;(taps > 0 ? rows : [...rows].reverse()).forEach((row) => {
+    const take = Math.max(0, Math.min(left, taps > 0 ? row.received - row.produced : row.produced))
+    row.produced += taps > 0 ? take : -take
+    left -= take
+  })
+  const moved = (total - left) * Math.sign(taps)
+  return {
+    ...detail,
+    produced: Number(detail.produced ?? 0) + moved,
+    units_limit: detail.units_limit
+      ? { ...detail.units_limit, available: detail.units_limit.available - moved }
+      : detail.units_limit,
+    counters: {
+      ...detail.counters,
+      details: rows,
+      produced: Number(detail.counters.produced ?? 0) + moved,
+      current: rows.find((row) => row.produced < row.received)?.movement_detail_id ?? null,
+    },
+  }
+}
+
 const ModalStop = ({ visible, onClose, stops, busy, onSelect, now, shiftEnd }) => {
   const [search, setSearch] = useState('')
 
@@ -705,7 +732,12 @@ const Create = ({
     Toast.fire({ icon: 'success', title: finishedMessage })
     setFinishedMessage(null)
   }, [finishedMessage])
-  const [busy, setBusy] = useState(false)
+  const [acting, setActing] = useState(false)
+  const [tapping, setTapping] = useState(false)
+  const [tapError, setTapError] = useState(null)
+  const taps = useRef([])
+  const draining = useRef(false)
+  const busy = acting || tapping
   const [stopModal, setStopModal] = useState(false)
   const [finishModal, setFinishModal] = useState(false)
   const showFinishModal = useModalPresence(finishModal)
@@ -773,12 +805,12 @@ const Create = ({
   })
 
   const syncStation = async () => {
-    if (!token) return
+    if (!token || draining.current) return
     const viewed = live.current.detailId
     try {
       const response = await workstation(token, viewed, false)
       const detail = response.data?.productivity_detail ?? null
-      if (live.current.detailId !== viewed) return
+      if (live.current.detailId !== viewed || draining.current) return
       setProductivityDetails(response.data?.productivity_details ?? [])
       if (!viewed) {
         if (detail) {
@@ -886,7 +918,7 @@ const Create = ({
 
   const openInProgress = async (id) => {
     try {
-      setBusy(true)
+      setActing(true)
       const response = await workstation(token, id)
       setProductivityDetails(response.data?.productivity_details ?? [])
       setReferenceOptions(response.data?.reference_options ?? [])
@@ -901,7 +933,7 @@ const Create = ({
     } catch (error) {
       Toast.fire({ icon: 'error', title: errorMessage(error, 'No se pudo abrir el trabajo.') })
     } finally {
-      setBusy(false)
+      setActing(false)
     }
   }
 
@@ -923,7 +955,7 @@ const Create = ({
 
   const runAction = async (action, success) => {
     try {
-      setBusy(true)
+      setActing(true)
       const response = await action()
       setProductivityDetail(response.data?.productivity_detail ?? null)
       setNow(new Date())
@@ -934,7 +966,7 @@ const Create = ({
       queueSync()
       return false
     } finally {
-      setBusy(false)
+      setActing(false)
     }
   }
 
@@ -965,18 +997,52 @@ const Create = ({
   const handleEndStop = () =>
     runAction(() => endStop(token, productivityDetail?.id), 'Parada terminada')
 
-  const handlePlus = async () => {
-    if (!(await runAction(() => plus(token, productivityDetail?.id), null))) return
+  const drainTaps = async () => {
+    if (draining.current) return
+    draining.current = true
+    setTapping(true)
+    const id = live.current.detailId
+    try {
+      while (taps.current.length) {
+        const response = await (taps.current.shift() > 0 ? plus : minus)(token, id)
+        if (live.current.detailId !== id) {
+          taps.current = []
+          break
+        }
+        const queued = taps.current.reduce((sum, tap) => sum + tap, 0)
+        setProductivityDetail(withTaps(response.data?.productivity_detail ?? null, queued))
+        setNow(new Date())
+      }
+    } catch (error) {
+      taps.current = []
+      setTapError(errorMessage(error, 'No se pudo completar la acción.'))
+    } finally {
+      draining.current = false
+      setTapping(false)
+      queueSync()
+    }
+  }
+
+  const tap = (unit) => {
+    setTapError(null)
+    if (taps.current.length && taps.current[taps.current.length - 1] === -unit) taps.current.pop()
+    else taps.current.push(unit)
+    setProductivityDetail((current) => withTaps(current, unit))
+    drainTaps()
+  }
+
+  const handlePlus = () => {
+    tap(1)
     const id = Date.now()
     setPops((current) => [...current, id])
     setFaceBump((current) => current + 1)
     setTimeout(() => setPops((current) => current.filter((pop) => pop !== id)), 900)
   }
-  const handleMinus = () => runAction(() => minus(token, productivityDetail?.id), null)
+  const handleMinus = () => tap(-1)
 
   const openFinish = async () => {
     try {
-      setBusy(true)
+      setActing(true)
       const response = await workstation(token, productivityDetail?.id, false)
       setProductivityDetail(response.data?.productivity_detail ?? null)
       setProductivityDetails(response.data?.productivity_details ?? [])
@@ -990,13 +1056,13 @@ const Create = ({
     } catch (error) {
       Toast.fire({ icon: 'error', title: errorMessage(error, 'No se pudo cargar el trabajo.') })
     } finally {
-      setBusy(false)
+      setActing(false)
     }
   }
 
   const handleFinish = async (quantities, units = null, rolls = null, lotComplete = null) => {
     try {
-      setBusy(true)
+      setActing(true)
       setFinishError(null)
       setFinishErrors({})
       const response = await finish(
@@ -1040,7 +1106,7 @@ const Create = ({
         setFinishError(errorMessage(error, 'No se pudo finalizar el trabajo.'))
       queueSync()
     } finally {
-      setBusy(false)
+      setActing(false)
     }
   }
 
@@ -1305,8 +1371,9 @@ const Create = ({
         ? Number(ruleShown.time) / 60
         : Number(ruleShown.time)
       : null)
+  const perUnit = byUnits && quotaMinutes === null
   const finishAt =
-    productivityDetail && estimateMinutes !== null
+    productivityDetail && estimateMinutes !== null && !perUnit
       ? new Date(
           toDate(productivityDetail.start).getTime() + (estimateMinutes * 60 + stopSeconds) * 1000,
         )
@@ -1603,7 +1670,11 @@ const Create = ({
                     {ruleShown.people ? (
                       <div className={`ws-rule-total ${productivityDetail ? 'flex-grow-1' : ''}`}>
                         <span className="ws-rule-total-label">
-                          {byUnits ? 'Tiempo total' : 'Tiempo estimado'}
+                          {perUnit
+                            ? 'Tiempo por unidad'
+                            : byUnits
+                              ? 'Tiempo total'
+                              : 'Tiempo estimado'}
                         </span>
                         {quotaMinutes !== null || estimateMinutes >= 60 ? (
                           <span className="ws-rule-total-value">
@@ -2054,13 +2125,18 @@ const Create = ({
                 <>
                   <button
                     type="button"
-                    className="ws-plus-btn"
+                    className={`ws-plus-btn ${tapError ? 'ws-plus-btn-error' : ''}`}
                     aria-label="Sumar una unidad"
-                    disabled={busy || !plusOpen || !!openStop || shiftOver}
+                    disabled={acting || !plusOpen || !!openStop || shiftOver}
                     onClick={handlePlus}
                   >
                     <Plus size={64} strokeWidth={3} />
                     <span>1</span>
+                    {tapError && (
+                      <span className="ws-plus-error">
+                        <CellError inline title="No se pudo contar" messages={[tapError]} />
+                      </span>
+                    )}
                     {pops.map((pop) => (
                       <span key={pop} className="ws-plus-pop">
                         +1
@@ -2071,7 +2147,7 @@ const Create = ({
                     type="button"
                     className="ws-minus-btn"
                     aria-label="Restar una unidad"
-                    disabled={busy || !plusRows.some((row) => Number(row.produced) > 0)}
+                    disabled={acting || !plusRows.some((row) => Number(row.produced) > 0)}
                     onClick={handleMinus}
                   >
                     <Minus size={22} strokeWidth={3} />

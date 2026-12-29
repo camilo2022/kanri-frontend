@@ -1373,6 +1373,7 @@ export const ProductionManagement = ({
             const savedOrder = {
               ...(original ?? local_order),
               ...savedOrderFromApi,
+              isNew: false,
             }
 
             if (String(production_order.id).startsWith('new-')) {

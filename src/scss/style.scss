@@ -7668,6 +7668,23 @@ input[type='number']::-webkit-inner-spin-button {
   }
 }
 
+.ws-plus-btn-error {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 12px 30px rgba(220, 38, 38, 0.45);
+  animation: none;
+}
+
+.ws-plus-error {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  padding: 6px;
+  line-height: 1;
+  border-radius: 999px;
+  background: #fff;
+}
+
 .ws-plus-pop {
   position: absolute;
   top: 40%;

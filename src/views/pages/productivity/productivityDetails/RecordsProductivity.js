@@ -46,7 +46,9 @@ const RecordsProductivity = ({
   const [perPage, setPerPage] = useState(10)
 
   const records = productivityDetails?.productivity_details ?? []
-  const totalPages = Math.max(1, Math.ceil(records.length / perPage))
+  const pagination = productivityDetails?.meta?.pagination
+  const total = Number(pagination?.total ?? records.length)
+  const totalPages = Math.max(1, Number(pagination?.total_pages ?? 1))
   const currentPage = Math.min(page, totalPages)
   const from = (currentPage - 1) * perPage
   let start = Math.max(1, currentPage - 2)
@@ -56,7 +58,7 @@ const RecordsProductivity = ({
 
   useEffect(() => {
     let active = true
-    fetchProductivityDetails(shift.id).catch((error) => {
+    fetchProductivityDetails(shift.id, { page: currentPage, per_page: perPage }).catch((error) => {
       if (!active) return
       Toast.fire({
         icon: 'error',
@@ -70,7 +72,7 @@ const RecordsProductivity = ({
     return () => {
       active = false
     }
-  }, [shift.id, version])
+  }, [shift.id, version, currentPage, perPage])
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -106,17 +108,14 @@ const RecordsProductivity = ({
         <>
           <div className="d-flex justify-content-end mb-2">
             <small className="text-muted font-inter">
-              {records.length
-                ? `Mostrando ${from + 1}–${Math.min(from + perPage, records.length)} de ${records.length} ${plural(records.length, 'registro', 'registros')}`
+              {total
+                ? `Mostrando ${from + 1}–${Math.min(from + perPage, total)} de ${total} ${plural(total, 'registro', 'registros')}`
                 : 'Sin registros'}
             </small>
           </div>
           <ProductivityDetailList
             loading={false}
-            data={{
-              ...productivityDetails,
-              productivity_details: records.slice(from, from + perPage),
-            }}
+            data={productivityDetails}
             shift={shift}
             onReprocess={process?.settings?.reprocesses ? setReprocess : null}
             canReprocess={can('productivity.reprocess')}

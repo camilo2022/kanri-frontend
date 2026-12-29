@@ -62,6 +62,7 @@ const ChainSchedule = ({
   references = {},
   fetchReferences,
   can,
+  onUnsaved,
 }) => {
   const [lots, setLots] = useState(null)
   const [saved, setSaved] = useState('[]')
@@ -464,6 +465,11 @@ const ChainSchedule = ({
       setBusy(false)
     }
   }
+
+  const unsaved = editable && lots !== null && JSON.stringify(lots) !== saved
+  useEffect(() => {
+    onUnsaved?.(unsaved)
+  }, [unsaved, onUnsaved])
 
   if (lots === null || (editable && preview === null && JSON.stringify(lots) !== saved)) {
     return (

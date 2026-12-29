@@ -117,10 +117,16 @@ export const List = ({
       consecutive: production_order.consecutive || '-',
       cut: production_order.cut || '-',
       total: production_order.production_order_details
-        .find((item) => item.model_type === 'App\\Models\\Supply')
-        ?.production_order_detail_quantities?.reduce((acc, item) => {
-          return acc + item.quantity
-        }, 0),
+        .filter((item) => item.model_type === 'App\\Models\\Product')
+        .reduce(
+          (total, item) =>
+            total +
+            (item.production_order_detail_quantities ?? []).reduce(
+              (sum, quantity) => sum + Number(quantity.quantity || 0),
+              0,
+            ),
+          0,
+        ),
       status: (
         <div className={`status-badge ${getStatusClass(production_order.status)}`}>
           {production_order.status}

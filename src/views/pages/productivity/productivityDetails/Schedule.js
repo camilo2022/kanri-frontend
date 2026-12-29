@@ -303,6 +303,7 @@ const ProductivityDetailSchedule = ({
   fetchReferences,
   can,
   readOnly = false,
+  onUnsaved,
 }) => {
   const rows = productivityDetails ? (productivityDetails.productivity_details ?? []) : null
 
@@ -550,6 +551,11 @@ const ProductivityDetailSchedule = ({
   const changes =
     items.filter((item) => !item.id).length +
     items.filter((item) => item.id && (item.removed || signature(item) !== item.original)).length
+
+  const unsaved = editable && changes > 0
+  useEffect(() => {
+    onUnsaved?.(unsaved)
+  }, [unsaved, onUnsaved])
 
   const changeItem = (key, values) =>
     setItems((current) => {

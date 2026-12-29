@@ -12,7 +12,7 @@ import {
   CSpinner,
 } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Save, ArrowLeftCircle, BadgeCheck, BadgeAlert, TextInitial, Camera, X } from 'lucide-react'
 import { Toast } from '@/components/Toast'
 import Swal from 'sweetalert2'
@@ -127,6 +127,7 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
   const showValid = (key) => validated && !isChanged(key)
   const [formData, setFormData] = useState({})
   const [catalogsData, setCatalogsData] = useState({})
+  const requestedCatalogs = useRef({})
   const [catalogsReady, setCatalogsReady] = useState(false)
   const form = supply_type?.settings?.form || []
   const isRoll = supply_type?.settings?.paragraph === 'roll'
@@ -238,12 +239,16 @@ const Edit = ({ fetchCatalog, supply_type, supply, onChangeView, onSubmit, error
       : field
         ? catalogKey(field)
         : key
-    if (catalogsData[cacheKey]) return
+    if (catalogsData[cacheKey] || requestedCatalogs.current[`${key}|${cacheKey}`]) return
+    requestedCatalogs.current[`${key}|${cacheKey}`] = true
     const res = await getCatalog(
       key,
       dependencyValue,
       field?.finished_product === false ? { is_finished_product: false } : undefined,
-    )
+    ).catch((error) => {
+      delete requestedCatalogs.current[`${key}|${cacheKey}`]
+      throw error
+    })
     const aux = Array.isArray(
       res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
     )

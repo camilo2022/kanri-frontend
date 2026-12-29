@@ -131,9 +131,7 @@ const ModalFinishProductivityDetail = ({
   const rolls = productivityDetail?.rolls ?? []
   const [usedRolls, setUsedRolls] = useState(() => initialRolls(productivityDetail?.rolls))
   const usedOf = (roll) => Number(usedRolls[roll.id]) || 0
-  const rollsReady = rolls.every(
-    (roll) => usedRolls[roll.id] !== '' && usedOf(roll) <= rollLimit(roll),
-  )
+  const [touchedRolls, setTouchedRolls] = useState({})
   const [redistributed, setRedistributed] = useState({})
   const targetsOf = (roll) => productivityDetail?.roll_targets?.[roll.id] ?? []
   const leftoverOf = (roll) =>
@@ -144,8 +142,17 @@ const ModalFinishProductivityDetail = ({
     )
   const withUsed = rolls.some((roll) => roll.settings?.used != null)
   const [lotComplete, setLotComplete] = useState(null)
-  const redistributedOf = (roll) =>
-    (redistributed[roll.id] ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  const answerComplete = (value) => {
+    setLotComplete(value)
+    setUsedRolls((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        rolls
+          .filter((roll) => !touchedRolls[roll.id])
+          .map((roll) => [roll.id, value ? initialRolls([roll])[roll.id] : '0']),
+      ),
+    }))
+  }
   const changeRedistributed = (roll, position, values) =>
     setRedistributed((current) => ({
       ...current,
@@ -592,7 +599,7 @@ const ModalFinishProductivityDetail = ({
                 color="primary"
                 variant={lotComplete === true ? undefined : 'outline'}
                 className="font-inter fw-semibold"
-                onClick={() => setLotComplete(true)}
+                onClick={() => answerComplete(true)}
               >
                 Sí, quedó completo
               </CButton>
@@ -601,7 +608,7 @@ const ModalFinishProductivityDetail = ({
                 color="secondary"
                 variant={lotComplete === false ? undefined : 'outline'}
                 className="font-inter fw-semibold"
-                onClick={() => setLotComplete(false)}
+                onClick={() => answerComplete(false)}
               >
                 No, faltan unidades
               </CButton>
@@ -651,7 +658,6 @@ const ModalFinishProductivityDetail = ({
                   {rolls.map((roll, index) => {
                     const limit = rollLimit(roll)
                     const assigned = Number(roll.settings?.quantity ?? 0)
-                    const over = usedOf(roll) > limit
                     const entries = redistributed[roll.id] ?? []
                     const leftover = leftoverOf(roll)
                     return (
@@ -675,7 +681,7 @@ const ModalFinishProductivityDetail = ({
                             {formatNumber(limit)} m
                           </td>
                           <td
-                            className={`table-cell py-2 px-2 text-center align-middle ${over || errors?.[`rolls.${index}.used`] ? 'table-cell-errors' : ''}`}
+                            className={`table-cell py-2 px-2 text-center align-middle ${errors?.[`rolls.${index}.used`] ? 'table-cell-errors' : ''}`}
                           >
                             <div className="d-flex align-items-center gap-1">
                               <CFormInput
@@ -684,11 +690,16 @@ const ModalFinishProductivityDetail = ({
                                 className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
                                 aria-label={`Metros utilizados del rollo ${roll.model?.name ?? ''}`}
                                 onChange={(event) => {
-                                  if (/^\d*\.?\d{0,2}$/.test(event.target.value))
+                                  if (/^\d*\.?\d{0,2}$/.test(event.target.value)) {
+                                    setTouchedRolls((current) => ({
+                                      ...current,
+                                      [roll.id]: true,
+                                    }))
                                     setUsedRolls((current) => ({
                                       ...current,
                                       [roll.id]: event.target.value,
                                     }))
+                                  }
                                 }}
                                 onBlur={() => {
                                   if (usedRolls[roll.id] === '')
@@ -779,21 +790,28 @@ const ModalFinishProductivityDetail = ({
                               </div>
                             </td>
                             <td
-                              className={`table-cell py-2 px-2 text-center align-middle ${redistributedOf(roll) > leftover ? 'table-cell-errors' : ''}`}
+                              className={`table-cell py-2 px-2 text-center align-middle ${errors?.[`rolls.${index}.redistribute.${position}.quantity`] ? 'table-cell-errors' : ''}`}
                             >
-                              <CFormInput
-                                inputMode="decimal"
-                                value={entry.quantity}
-                                placeholder="m"
-                                className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
-                                aria-label="Metros que se pasan"
-                                onChange={(event) => {
-                                  if (DECIMAL.test(event.target.value))
-                                    changeRedistributed(roll, position, {
-                                      quantity: event.target.value,
-                                    })
-                                }}
-                              />
+                              <div className="d-flex align-items-center gap-1">
+                                <CFormInput
+                                  inputMode="decimal"
+                                  value={entry.quantity}
+                                  placeholder="m"
+                                  className="table-input border-0 shadow-none py-1 font-inter w-100 text-center"
+                                  aria-label="Metros que se pasan"
+                                  onChange={(event) => {
+                                    if (DECIMAL.test(event.target.value))
+                                      changeRedistributed(roll, position, {
+                                        quantity: event.target.value,
+                                      })
+                                  }}
+                                />
+                                <CellError
+                                  messages={
+                                    errors?.[`rolls.${index}.redistribute.${position}.quantity`]
+                                  }
+                                />
+                              </div>
                             </td>
                             <td className="table-cell py-2 px-2 text-center align-middle">
                               <div className="d-flex justify-content-center">
@@ -841,7 +859,7 @@ const ModalFinishProductivityDetail = ({
         <CButton
           size="sm"
           className="font-inter fw-semibold px-3 text-white d-flex align-items-center gap-2 bg-kanri-navy border-0"
-          disabled={busy || (createsIngress && !rollsReady)}
+          disabled={busy}
           onClick={confirm}
         >
           {busy ? <CSpinner size="sm" /> : <CheckCircle2 size={14} />}

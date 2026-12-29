@@ -2289,7 +2289,7 @@ export const TechnicalSheetDetail = ({
               onChange={(option) => {
                 setSelectedSubprocess(option ?? null)
               }}
-              placeholder="Buscar o seleccionar subcategoría..."
+              placeholder="Buscar o seleccionar subproceso..."
               isSearchable
               styles={{
                 ...tableSelectStyles,

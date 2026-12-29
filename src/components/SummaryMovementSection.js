@@ -1298,7 +1298,12 @@ export const SummaryMovementSection = ({
                           }}
                         >
                           {status === 'Pendiente' && (
-                            <div className="d-flex gap-2 justify-content-center">
+                            <div className="d-flex align-items-center gap-2 justify-content-center">
+                              <CellError
+                                inline
+                                title="Traslados con error"
+                                messages={groupErrors(items)}
+                              />
                               {declinable(items).length > 0 && (
                                 <AppTooltip
                                   content="Rechazar Todo"
@@ -1579,7 +1584,12 @@ export const SummaryMovementSection = ({
                           {hasPendingInput && (
                             <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                               {movement_detail.status === 'Pendiente' && (
-                                <div className="d-flex gap-2 justify-content-center">
+                                <div className="d-flex align-items-center gap-2 justify-content-center">
+                                  <CellError
+                                    inline
+                                    title="No se pudo completar"
+                                    messages={rowErrors[movement_detail.id]}
+                                  />
                                   {movement_detail.model_type !== PRODUCTIVITY_DETAIL && (
                                     <AppTooltip
                                       content="Rechazar"
@@ -2036,7 +2046,12 @@ export const SummaryMovementSection = ({
                             }}
                           >
                             {status === 'Pendiente' && (
-                              <div className="d-flex gap-2 justify-content-center">
+                              <div className="d-flex align-items-center gap-2 justify-content-center">
+                                <CellError
+                                  inline
+                                  title="Traslados con error"
+                                  messages={groupErrors(items)}
+                                />
                                 <AppTooltip
                                   content="Cancelar Todo"
                                   placement="top"
@@ -2224,7 +2239,12 @@ export const SummaryMovementSection = ({
                             {hasPendingOutput && (
                               <td className="py-2 px-2 text-center border-end border-light align-middle fs-sm">
                                 {movement_detail.status === 'Pendiente' && (
-                                  <div className="d-flex gap-2 justify-content-center">
+                                  <div className="d-flex align-items-center gap-2 justify-content-center">
+                                    <CellError
+                                      inline
+                                      title="No se pudo completar"
+                                      messages={rowErrors[movement_detail.id]}
+                                    />
                                     <AppTooltip
                                       content="Cancelar"
                                       placement="top"

@@ -219,13 +219,16 @@ const Productivity = () => {
     }
   }
 
-  const fetchProductivityDetails = async (productivityId) => {
+  const detailsRequest = useRef(0)
+  const fetchProductivityDetails = async (productivityId, params) => {
+    const request = ++detailsRequest.current
     try {
-      const response = await ProductivityDetailsService.all(productivityId)
-      setProductivityDetails(response.data)
+      const response = await ProductivityDetailsService.all(productivityId, params)
+      if (request === detailsRequest.current) setProductivityDetails(response.data)
       return response
     } catch (error) {
-      setProductivityDetails((current) => current ?? { productivity_details: [] })
+      if (request === detailsRequest.current)
+        setProductivityDetails((current) => current ?? { productivity_details: [] })
       throw error
     }
   }

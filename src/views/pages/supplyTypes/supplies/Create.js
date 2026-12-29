@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useFormChanges from '@/hooks/useFormChanges'
 import {
@@ -117,6 +117,7 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
       : Object.entries(value ?? {}).flatMap(([key, item]) => photoNames(item, `${prefix}.${key}`))
   const hasChanges = useFormChanges({ ...formData, photos: photoNames(formData.photos) })
   const [catalogsData, setCatalogsData] = useState({})
+  const requestedCatalogs = useRef({})
   const [catalogsReady, setCatalogsReady] = useState(false)
   const form = supply_type?.settings?.form || []
   const isRoll = supply_type?.settings?.paragraph === 'roll'
@@ -194,12 +195,16 @@ const Create = ({ fetchCatalog, supply_type, onChangeView, onSubmit, errors, mod
       : field
         ? catalogKey(field)
         : key
-    if (catalogsData[cacheKey]) return
+    if (catalogsData[cacheKey] || requestedCatalogs.current[`${key}|${cacheKey}`]) return
+    requestedCatalogs.current[`${key}|${cacheKey}`] = true
     const res = await getCatalog(
       key,
       dependencyValue,
       field?.finished_product === false ? { is_finished_product: false } : undefined,
-    )
+    ).catch((error) => {
+      delete requestedCatalogs.current[`${key}|${cacheKey}`]
+      throw error
+    })
     const aux = Array.isArray(
       res.data[Object.entries(models).find(([_, value]) => value.model === key)[0]],
     )
