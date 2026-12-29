@@ -17,6 +17,7 @@ const Supplies = ({ supply_type_id }) => {
   const [supply, setSupply] = useState({})
   const [supplyType, SetSupplyType] = useState(null)
   const [models, setModels] = useState({})
+  const [filterOptions, setFilterOptions] = useState({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
@@ -47,6 +48,7 @@ const Supplies = ({ supply_type_id }) => {
       const response = await SupplyTypesService.find(id)
       SetSupplyType(response.data.supply_type)
       setModels(response.data.model_types)
+      setFilterOptions({})
       return response
     } catch (error) {
       throw error
@@ -119,6 +121,31 @@ const Supplies = ({ supply_type_id }) => {
 
   const fetchCatalog = (url, params) => CatalogsService.fetchByUrl(url, params)
 
+  const fetchFilterOptions = async (key) => {
+    try {
+      const field = supplyType.settings.form.find((item) => item.field === key)
+      const [list, source] = Object.entries(models).find(([, item]) => item.model === field.model)
+      const param = field.param || source.param
+      const parent = Object.values(models).find((item) => item.model === param)
+      const response = await fetchCatalog(
+        parent ? source.url.replace(`{${parent.field}}`, field[parent.field]) : source.url,
+      )
+      setFilterOptions((prev) => ({
+        ...prev,
+        [key]: response.data[list].map((item) => ({
+          label: []
+            .concat(source.option ?? 'name')
+            .map((path) => path.split('.').reduce((value, part) => value?.[part], item))
+            .filter(Boolean)
+            .join(' - '),
+          value: item.id,
+        })),
+      }))
+    } catch (error) {
+      setFilterOptions((prev) => ({ ...prev, [key]: [] }))
+    }
+  }
+
   const fetchTimeline = async (page) => {
     try {
       setLoading(true)
@@ -185,9 +212,12 @@ const Supplies = ({ supply_type_id }) => {
       default:
         return (
           <List
+            key={supplyType?.id}
             data={data}
             loading={loading}
             fetchSupplies={fetchSupplies}
+            filterOptions={filterOptions}
+            fetchFilterOptions={fetchFilterOptions}
             onChangeView={changeView}
             deleteSupply={deleteSupply}
             restore={restore}

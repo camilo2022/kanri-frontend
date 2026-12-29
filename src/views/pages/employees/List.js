@@ -40,6 +40,8 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import FilterPanel from '@/components/FilterPanel'
+import FilterButton from '@/components/FilterButton'
 
 dayjs.extend(utc)
 
@@ -47,6 +49,8 @@ export const List = ({
   data,
   loading,
   fetchEmployees,
+  filterOptions,
+  fetchFilterOptions,
   onChangeView,
   deleteEmployee,
   restore,
@@ -60,7 +64,11 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    filters: {},
   })
+  const [showFilters, setShowFilters] = useState(false)
+  const [filterErrors, setFilterErrors] = useState({})
+  const [filtering, setFiltering] = useState(false)
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
@@ -73,15 +81,24 @@ export const List = ({
     const handler = setTimeout(() => {
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchEmployees(currentParams)).finally(() => {
-        if (request !== searchRequest.current) return
-        setSearched(currentParams.search)
-        endSort(currentParams)
-      })
+      Promise.resolve(fetchEmployees(currentParams))
+        .then(() => setFilterErrors({}))
+        .catch((error) => {
+          const failed = Object.keys(error?.errors ?? {}).filter((key) => key.startsWith('filters'))
+          if (failed.length === 0) return
+          setFilterErrors(error.errors)
+          setShowFilters(true)
+        })
+        .finally(() => {
+          if (request !== searchRequest.current) return
+          setSearched(currentParams.search)
+          setFiltering(false)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
+  }, [params.page, params.per_page, params.column, params.dir, params.search, params.filters])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -388,171 +405,208 @@ export const List = ({
 
   const { pages, start, end } = getPages()
 
+  const filterFields = [
+    { key: 'area', label: 'Área' },
+    { key: 'position', label: 'Cargo' },
+    { key: 'workstation', label: 'Puesto de trabajo' },
+    { key: 'risk_manager', label: 'ARL' },
+    { key: 'health_entity', label: 'EPS' },
+    { key: 'pension_fund', label: 'Fondo de pensión' },
+    { key: 'compensation_fund', label: 'Caja de compensación' },
+  ]
+
   return (
-    <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
-      <div className="list-header mb-3">
-        <div className="d-flex align-items-center">
-          <IoMdArrowDropright className="text-kanri-red" size={35} />
-          <span className="fw-bold fs-5 font-montserrat">Empleados</span>
+    <>
+      <FilterPanel
+        visible={showFilters}
+        title="Filtrar Empleados"
+        fields={filterFields}
+        options={filterOptions}
+        applied={params.filters}
+        errors={filterErrors}
+        fetchOptions={fetchFilterOptions}
+        onApply={(filters) => {
+          setShowFilters(false)
+          setFiltering(true)
+          setParams((prev) => ({ ...prev, filters, page: 1 }))
+        }}
+        onClose={() => setShowFilters(false)}
+      />
+      <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
+        <div className="list-header mb-3">
+          <div className="d-flex align-items-center">
+            <IoMdArrowDropright className="text-kanri-red" size={35} />
+            <span className="fw-bold fs-5 font-montserrat">Empleados</span>
+          </div>
+          <div className="list-header-controls">
+            <CButton
+              variant="outline"
+              className="me-md-2 font-poppins btn-primary-dark list-header-action"
+              disabled={!hasPermission(user_active, 'employees.store')}
+              onClick={() => onChangeView({ name: 'create', title: 'Crear Empleado' })}
+            >
+              <CirclePlus /> Agregar Empleado
+            </CButton>
+          </div>
         </div>
-        <div className="list-header-controls">
-          <CButton
-            variant="outline"
-            className="me-md-2 font-poppins btn-primary-dark list-header-action"
-            disabled={!hasPermission(user_active, 'employees.store')}
-            onClick={() => onChangeView({ name: 'create', title: 'Crear Empleado' })}
-          >
-            <CirclePlus /> Agregar Empleado
-          </CButton>
-        </div>
-      </div>
-      <div className="list-summary">
-        <div className="list-header-search">
-          <Search size={15} className="list-header-search-icon" />
-          <CFormInput
-            className="font-inter"
-            placeholder="Buscar empleado..."
-            value={searchInput}
-            onChange={(e) => {
-              const search = e.target.value.toUpperCase()
-              setSearchInput(search)
-              setParams((prev) => ({ ...prev, search, page: 1 }))
-            }}
-          />
-          {searchInput !== searched && (
-            <CSpinner size="sm" className="list-header-search-spinner" />
-          )}
-        </div>
-        <small className="text-muted font-inter list-summary-legend">
-          {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
-          {data?.meta?.pagination?.total
-            ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
-                currentPage * Number(params.per_page),
-                data.meta.pagination.total,
-              )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'empleado', 'empleados')}`
-            : 'Sin registros'}
-        </small>
-      </div>
-      <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
-            <thead>
-              <tr className="font-poppins">
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    className="text-center align-middle text-uppercase"
-                    style={thStyle}
-                  >
-                    {col.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {loading || !Array.isArray(formattedData) ? (
-                <tr>
-                  <td colSpan={columns.length} className="py-5 border-0">
-                    <DataLoader />
-                  </td>
-                </tr>
-              ) : data?.employees?.length > 0 ? (
-                formattedData.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className="list-row-fade"
-                    style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
-                  >
-                    {columns.map((col) => (
-                      <td key={col.key} className="table-cell text-center">
-                        {item[col.key]}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={columns.length} className="text-muted p-4">
-                    <img src={no_data} className="img-fluid empty-state-img" />
-                    <br />
-                    No hay datos para mostrar
-                  </td>
-                </tr>
+        <div className="list-summary">
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar empleado..."
+                value={searchInput}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
               )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <ModalPhotoPreview photo={photoPreview} onClose={() => setPhotoPreview(null)} />
-
-      <div className="list-footer font-poppins">
-        <div className="d-flex align-items-center gap-2 text-muted small">
-          Ver
-          <CFormSelect
-            className="per-page-select"
-            size="sm"
-            value={params.per_page}
-            onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
-          >
-            <option value="10">10</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </CFormSelect>
-          registros por página
-        </div>
-        <div className="d-flex align-items-center gap-2">
-          {data?.meta?.pagination &&
-            (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
-              Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
-              <CSpinner size="sm" className="list-footer-spinner" />
+            </div>
+            <FilterButton
+              fields={filterFields}
+              options={filterOptions}
+              applied={params.filters}
+              onClick={() => setShowFilters(true)}
+            />
+          </div>
+          <small className="text-muted font-inter list-summary-legend">
+            {(sorting || filtering) && (
+              <CSpinner size="sm" className="list-header-legend-spinner" />
             )}
-          <CPagination size="sm" aria-label="Navegación de páginas">
-            <CPaginationItem
-              aria-label="Primera página"
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
-            >
-              <ChevronsLeft size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              aria-label="Página anterior"
-              disabled={currentPage === 1}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
-            >
-              <ChevronLeft size={14} />
-            </CPaginationItem>
-            {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
-            {pages.map((p) => (
-              <CPaginationItem
-                className="cursor-pointer"
-                key={p}
-                aria-label={`Página ${p}`}
-                active={p === currentPage}
-                onClick={() => setParams((prev) => ({ ...prev, page: p }))}
-              >
-                {p}
-              </CPaginationItem>
-            ))}
-            {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
-            <CPaginationItem
-              aria-label="Página siguiente"
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
-            >
-              <ChevronRight size={14} />
-            </CPaginationItem>
-            <CPaginationItem
-              aria-label="Última página"
-              disabled={currentPage === totalPages}
-              onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
-            >
-              <ChevronsRight size={14} />
-            </CPaginationItem>
-          </CPagination>
+            {data?.meta?.pagination?.total
+              ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
+                  currentPage * Number(params.per_page),
+                  data.meta.pagination.total,
+                )} de ${data.meta.pagination.total} ${plural(data.meta.pagination.total, 'empleado', 'empleados')}`
+              : 'Sin registros'}
+          </small>
         </div>
-      </div>
-    </CCard>
+        <div className="bg-white border rounded-3 overflow-hidden border-kanri mb-4">
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 text-center font-inter grid-table-management">
+              <thead>
+                <tr className="font-poppins">
+                  {columns.map((col) => (
+                    <th
+                      key={col.key}
+                      className="text-center align-middle text-uppercase"
+                      style={thStyle}
+                    >
+                      {col.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {loading || !Array.isArray(formattedData) ? (
+                  <tr>
+                    <td colSpan={columns.length} className="py-5 border-0">
+                      <DataLoader />
+                    </td>
+                  </tr>
+                ) : data?.employees?.length > 0 ? (
+                  formattedData.map((item, index) => (
+                    <tr
+                      key={item.id}
+                      className="list-row-fade"
+                      style={{ animationDelay: `${Math.min(index, 15) * 25}ms` }}
+                    >
+                      {columns.map((col) => (
+                        <td key={col.key} className="table-cell text-center">
+                          {item[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={columns.length} className="text-muted p-4">
+                      <img src={no_data} className="img-fluid empty-state-img" />
+                      <br />
+                      No hay datos para mostrar
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ModalPhotoPreview photo={photoPreview} onClose={() => setPhotoPreview(null)} />
+
+        <div className="list-footer font-poppins">
+          <div className="d-flex align-items-center gap-2 text-muted small">
+            Ver
+            <CFormSelect
+              className="per-page-select"
+              size="sm"
+              value={params.per_page}
+              onChange={(e) => setParams({ ...params, per_page: e.target.value, page: 1 })}
+            >
+              <option value="10">10</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </CFormSelect>
+            registros por página
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            {data?.meta?.pagination &&
+              (Number(params.page) !== Number(data?.meta?.pagination.current_page) ||
+                Number(params.per_page) !== Number(data?.meta?.pagination.per_page)) && (
+                <CSpinner size="sm" className="list-footer-spinner" />
+              )}
+            <CPagination size="sm" aria-label="Navegación de páginas">
+              <CPaginationItem
+                aria-label="Primera página"
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: 1 }))}
+              >
+                <ChevronsLeft size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                aria-label="Página anterior"
+                disabled={currentPage === 1}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page - 1 }))}
+              >
+                <ChevronLeft size={14} />
+              </CPaginationItem>
+              {start > 1 && <CPaginationItem disabled>...</CPaginationItem>}
+              {pages.map((p) => (
+                <CPaginationItem
+                  className="cursor-pointer"
+                  key={p}
+                  aria-label={`Página ${p}`}
+                  active={p === currentPage}
+                  onClick={() => setParams((prev) => ({ ...prev, page: p }))}
+                >
+                  {p}
+                </CPaginationItem>
+              ))}
+              {end < totalPages && <CPaginationItem disabled>...</CPaginationItem>}
+              <CPaginationItem
+                aria-label="Página siguiente"
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: prev.page + 1 }))}
+              >
+                <ChevronRight size={14} />
+              </CPaginationItem>
+              <CPaginationItem
+                aria-label="Última página"
+                disabled={currentPage === totalPages}
+                onClick={() => setParams((prev) => ({ ...prev, page: totalPages }))}
+              >
+                <ChevronsRight size={14} />
+              </CPaginationItem>
+            </CPagination>
+          </div>
+        </div>
+      </CCard>
+    </>
   )
 }
 

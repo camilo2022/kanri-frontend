@@ -2370,6 +2370,12 @@ json-container pre {
   }
 }
 
+.list-filter-icon {
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+}
+
 .list-filter-toggle-track {
   position: relative;
   width: 28px;
@@ -2397,6 +2403,137 @@ json-container pre {
   .active & {
     transform: translateX(12px);
   }
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: var(--kanri-navy);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.filter-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  font-size: var(--kanri-fs-sm);
+}
+
+.filter-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filter-panel {
+  --cui-offcanvas-width: 440px;
+
+  .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+}
+
+.filter-toggle {
+  flex-shrink: 0;
+  justify-content: space-between;
+  width: 100%;
+  height: 42px;
+  font-size: 0.875rem;
+}
+
+.filter-field {
+  flex-shrink: 0;
+  border: 1px solid var(--kanri-gray-200);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.filter-field-open {
+  border-color: var(--kanri-navy);
+}
+
+.filter-field-error {
+  border-color: var(--kanri-danger);
+}
+
+.filter-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background-color: var(--kanri-surface);
+  color: var(--kanri-gray-800);
+  font-size: 0.875rem;
+
+  .filter-field-open & {
+    background-color: var(--kanri-info-soft);
+    color: var(--kanri-navy-text);
+    font-weight: 600;
+  }
+}
+
+.filter-field-values {
+  color: var(--kanri-navy-text);
+  font-size: 0.75rem;
+}
+
+.filter-field-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.filter-field-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.875rem;
+
+  .form-check {
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .form-check-label {
+    display: block;
+    padding-top: 0.15rem;
+    line-height: 1.2;
+  }
+}
+
+.filter-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--kanri-gray-200);
+}
+
+.filter-clear {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kanri-gray-500);
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .list-footer {
@@ -9644,6 +9781,13 @@ div[data-value]:has(> input[id^='react-select-'])::after {
   left: 0;
 }
 
+// Popover con título que abre hacia abajo: la flecha toca el encabezado gris, no el cuerpo blanco
+.popover.bs-popover-bottom:has(.popover-header) > .popover-arrow::after,
+.popover.bs-popover-auto[data-popper-placement^='bottom']:has(.popover-header)
+  > .popover-arrow::after {
+  border-bottom-color: var(--cui-popover-header-bg);
+}
+
 // ----------------------------------------------------------------------------
 // Encabezado (AppHeader): compacto en celular
 // ----------------------------------------------------------------------------
@@ -14274,4 +14418,111 @@ button.notif-var-card-head {
 .accordion-button:focus {
   outline: 0;
   box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+// Guías: un solo video cargado a un lado y la lista de los demás al otro, como un curso
+.guide-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--kanri-gray-300);
+  border-radius: 8px;
+  background: var(--kanri-surface);
+  color: var(--kanri-gray-600);
+  font-size: var(--kanri-fs-sm);
+  font-weight: 600;
+}
+
+.guide-step-next {
+  border-color: var(--kanri-navy);
+  background: var(--kanri-navy);
+  color: var(--kanri-white);
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 520px;
+  background: var(--kanri-surface);
+  overflow: hidden;
+}
+
+.guide-list-head {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--kanri-gray-200);
+}
+
+.guide-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+}
+
+.guide-list-group {
+  padding: 0.35rem 0.6rem 0;
+  color: var(--kanri-gray-500);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.guide-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+
+  &:hover {
+    background: var(--kanri-gray-50);
+  }
+}
+
+.guide-item-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--kanri-gray-100);
+  color: var(--kanri-gray-500);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.guide-item-name {
+  color: var(--kanri-gray-900);
+  font-size: var(--kanri-fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.guide-item-state {
+  color: var(--kanri-blue);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.guide-item-active {
+  border-color: var(--kanri-gray-300);
+  background: var(--kanri-gray-50);
+
+  .guide-item-number {
+    background: var(--kanri-navy);
+    color: var(--kanri-white);
+  }
+
+  .guide-item-name {
+    color: var(--kanri-navy-text);
+    font-weight: 600;
+  }
 }

@@ -11,15 +11,7 @@ import AppTooltip from '@/components/AppTooltip'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { useEffect } from 'react'
-import {
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  PackageCheck,
-  Search,
-} from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react'
 import no_data from '../../../assets/images/no-data.png'
 import { Toast } from '@/components/Toast'
 import { thStyle } from '@/components/StyleManagementCollection'
@@ -28,8 +20,18 @@ import useScrollTopOnPageChange from '@/hooks/useScrollTopOnPageChange'
 import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { plural } from '@/utils/plural'
+import FilterPanel from '@/components/FilterPanel'
+import FilterButton from '@/components/FilterButton'
 
-export const List = ({ data, loading, fetchMovements, onChangeView, errors }) => {
+export const List = ({
+  data,
+  loading,
+  fetchMovements,
+  filterOptions,
+  fetchFilterOptions,
+  onChangeView,
+  errors,
+}) => {
   const [params, setParams] = useState({
     search: '',
     per_page: 10,
@@ -38,28 +40,47 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
     dir: 'asc',
     with_trashed: true,
     with_stock: true,
+    filters: {},
   })
+  const [showFilters, setShowFilters] = useState(false)
+  const [filterErrors, setFilterErrors] = useState({})
+  const [filtering, setFiltering] = useState(false)
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
   const searchRequest = useRef(0)
   const { sorting, startSort, endSort } = useSortLock(params)
-  const [stockShown, setStockShown] = useState(true)
 
   useEffect(() => {
     const handler = setTimeout(() => {
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchMovements(currentParams)).finally(() => {
-        if (request !== searchRequest.current) return
-        setSearched(currentParams.search)
-        endSort(currentParams)
-        setStockShown(currentParams.with_stock)
-      })
+      Promise.resolve(fetchMovements(currentParams))
+        .then(() => setFilterErrors({}))
+        .catch((error) => {
+          const failed = Object.keys(error?.errors ?? {}).filter((key) => key.startsWith('filters'))
+          if (failed.length === 0) return
+          setFilterErrors(error.errors)
+          setShowFilters(true)
+        })
+        .finally(() => {
+          if (request !== searchRequest.current) return
+          setSearched(currentParams.search)
+          setFiltering(false)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search, params.with_stock])
+  }, [
+    params.page,
+    params.per_page,
+    params.column,
+    params.dir,
+    params.search,
+    params.with_stock,
+    params.filters,
+  ])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -386,8 +407,37 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
     }
   }
 
+  const filterFields = [
+    { key: 'process', label: 'Proceso' },
+    { key: 'trademark', label: 'Marca' },
+    { key: 'collection', label: 'Colección' },
+    { key: 'garment_type', label: 'Tipo de prenda' },
+    { key: 'color', label: 'Color' },
+    { key: 'category', label: 'Categoría' },
+    { key: 'destination', label: 'Destino' },
+    { key: 'status', label: 'Estado' },
+  ]
+  const filterToggles = [{ key: 'with_stock', label: 'Solo con inventario' }]
+  const appliedFilters = { ...(params.with_stock ? { with_stock: true } : {}), ...params.filters }
+
   return (
     <>
+      <FilterPanel
+        visible={showFilters}
+        title="Filtrar Movimientos"
+        fields={filterFields}
+        toggles={filterToggles}
+        options={filterOptions}
+        applied={appliedFilters}
+        errors={filterErrors}
+        fetchOptions={fetchFilterOptions}
+        onApply={({ with_stock, ...filters }) => {
+          setShowFilters(false)
+          setFiltering(true)
+          setParams((prev) => ({ ...prev, filters, with_stock: !!with_stock, page: 1 }))
+        }}
+        onClose={() => setShowFilters(false)}
+      />
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="list-header mb-3">
           <div className="d-flex align-items-center">
@@ -415,35 +465,17 @@ export const List = ({ data, loading, fetchMovements, onChangeView, errors }) =>
                 <CSpinner size="sm" className="list-header-search-spinner" />
               )}
             </div>
-            <AppTooltip
-              content={
-                params.with_stock
-                  ? 'Ocultando los movimientos con inventario en 0'
-                  : 'Mostrando todos los movimientos'
-              }
-              placement="top"
-            >
-              <button
-                type="button"
-                role="switch"
-                aria-checked={params.with_stock}
-                className={`list-filter-toggle font-inter ${params.with_stock ? 'active' : ''}`}
-                onClick={() =>
-                  setParams((prev) => ({ ...prev, with_stock: !prev.with_stock, page: 1 }))
-                }
-              >
-                <PackageCheck size={15} />
-                Solo con inventario
-                <span className="list-filter-toggle-track">
-                  <span className="list-filter-toggle-knob" />
-                </span>
-              </button>
-            </AppTooltip>
+            <FilterButton
+              fields={filterFields}
+              toggles={filterToggles}
+              options={filterOptions}
+              applied={appliedFilters}
+              onClick={() => setShowFilters(true)}
+            />
           </div>
           <small className="text-muted font-inter list-summary-legend">
-            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
-            {params.with_stock !== stockShown && (
-              <CSpinner size="sm" className="list-footer-spinner" />
+            {(sorting || filtering) && (
+              <CSpinner size="sm" className="list-header-legend-spinner" />
             )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(

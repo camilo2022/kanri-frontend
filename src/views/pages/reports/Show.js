@@ -926,6 +926,25 @@ const Show = ({
         }
 
         setAvailableFields(resolvedFields)
+        setSelectedFields(
+          (report?.settings?.default_fields ?? [])
+            .flatMap((path) => {
+              const [groupKey, fieldKey] = path.split('.')
+              const group = resolvedFields[groupKey]
+              const fields = fieldKey
+                ? [group?.fields?.[fieldKey]]
+                : Object.values(group?.fields ?? {})
+
+              return fields.filter(Boolean).map((field) => ({
+                ...field,
+                groupKey,
+                groupLabel: group.label,
+                displayValue: field.display?.default ?? field.display?.styles ?? null,
+                relations: field.relations ?? false,
+              }))
+            })
+            .map((field, index) => ({ ...field, order: index + 1 })),
+        )
       } catch (error) {
         console.error('Error resolviendo fields:', error)
       }

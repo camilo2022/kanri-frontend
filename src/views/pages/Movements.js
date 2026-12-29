@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import MovementsService from '../../services/movements.service'
+import TrademarksService from '../../services/trademarks.service'
+import CategoriesService from '../../services/categories.service'
+import CollectionsService from '../../services/collections.service'
+import GarmentTypesService from '../../services/garment_types.service'
+import ColorsService from '../../services/colors.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import List from './movements/List'
 import Show from './movements/Show'
@@ -31,6 +36,8 @@ const withProductivityOrigins = (movement) => ({
 
 const Movements = () => {
   const dispatch = useDispatch()
+  const user = useSelector((state) => state.user)
+  const [filterOptions, setFilterOptions] = useState({})
   const [view, setView] = useState({ name: 'list', title: 'Listar Movimientos' })
   const [data, setData] = useState({})
   const [movement, setMovement] = useState({})
@@ -72,6 +79,49 @@ const Movements = () => {
     changeView({ name: 'show', title: 'Visualizar Movimiento', movement: { id: movementParam } })
     setSearchParams({}, { replace: true })
   }, [movementParam])
+
+  const fetchFilterOptions = async (key) => {
+    const fixed = {
+      process: (user?.processes ?? []).map((process) => ({
+        label: process.name,
+        value: process.id,
+      })),
+      destination: ['NACIONAL', 'MEDELLIN', 'STARA'].map((destination) => ({
+        label: destination,
+        value: destination,
+      })),
+      status: ['Ingreso', 'Salida', 'Movimiento'].map((status) => ({
+        label: status,
+        value: status,
+      })),
+    }
+    if (fixed[key]) {
+      setFilterOptions((prev) => ({ ...prev, [key]: fixed[key] }))
+      return
+    }
+    const sources = {
+      trademark: { service: TrademarksService, list: 'trademarks' },
+      category: { service: CategoriesService, list: 'categories' },
+      collection: { service: CollectionsService, list: 'collections' },
+      garment_type: { service: GarmentTypesService, list: 'garment_types' },
+      color: { service: ColorsService, list: 'colors' },
+    }
+    try {
+      const response = await sources[key].service.all()
+      setFilterOptions((prev) => ({
+        ...prev,
+        [key]: response.data[sources[key].list].map((item) => ({
+          label:
+            key === 'collection'
+              ? [item.name, item.description].filter(Boolean).join(' - ')
+              : [item.settings?.code, item.name].filter(Boolean).join(' - '),
+          value: item.id,
+        })),
+      }))
+    } catch (error) {
+      setFilterOptions((prev) => ({ ...prev, [key]: [] }))
+    }
+  }
 
   const fetchMovementsRequest = useRef(0)
 
@@ -263,6 +313,8 @@ const Movements = () => {
             data={data}
             loading={loading}
             fetchMovements={fetchMovements}
+            filterOptions={filterOptions}
+            fetchFilterOptions={fetchFilterOptions}
             onChangeView={changeView}
             errors={errors}
           />

@@ -19,6 +19,7 @@ import AuditTimeline from '@/components/AuditTimeline'
 
 const Employees = () => {
   const dispatch = useDispatch()
+  const [filterOptions, setFilterOptions] = useState({})
   const [view, setView] = useState({ name: 'list', title: 'Listar Empleados' })
   const [data, setData] = useState({})
   const [people, setPeople] = useState({})
@@ -79,6 +80,43 @@ const Employees = () => {
     setLoading(true)
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
+  }
+
+  const fetchFilterOptions = async (key) => {
+    const named = (items) => items.map((item) => ({ label: item.name, value: item.id }))
+    try {
+      let list = []
+      if (key === 'area') list = named((await AreasService.all()).data.areas)
+      if (key === 'position')
+        list = (await AreasService.all()).data.areas.flatMap((area) =>
+          (area.positions ?? []).map((position) => ({
+            label: `${area.name} · ${position.name}`,
+            value: position.id,
+          })),
+        )
+      if (key === 'workstation')
+        list = (await ProcessesService.all()).data.processes.flatMap((process) =>
+          !process.subprocesses?.length
+            ? [{ label: process.name, value: process.id }]
+            : process.subprocesses.flatMap((subprocess) =>
+                !subprocess.operations?.length
+                  ? [{ label: `${process.name} · ${subprocess.name}`, value: subprocess.id }]
+                  : subprocess.operations.map((operation) => ({
+                      label: `${process.name} · ${subprocess.name} · ${operation.name}`,
+                      value: operation.id,
+                    })),
+              ),
+        )
+      if (key === 'risk_manager') list = named((await RiskManagersService.all()).data.risk_managers)
+      if (key === 'health_entity')
+        list = named((await HealthEntitiesService.all()).data.health_entities)
+      if (key === 'pension_fund') list = named((await PensionFundsService.all()).data.pension_funds)
+      if (key === 'compensation_fund')
+        list = named((await CompensationFundsService.all()).data.compensation_funds)
+      setFilterOptions((prev) => ({ ...prev, [key]: list }))
+    } catch (error) {
+      setFilterOptions((prev) => ({ ...prev, [key]: [] }))
+    }
   }
 
   const fetchEmployeesRequest = useRef(0)
@@ -335,6 +373,8 @@ const Employees = () => {
             data={data}
             loading={loading}
             fetchEmployees={fetchEmployees}
+            filterOptions={filterOptions}
+            fetchFilterOptions={fetchFilterOptions}
             onChangeView={changeView}
             deleteEmployee={deleteEmployee}
             restore={restore}

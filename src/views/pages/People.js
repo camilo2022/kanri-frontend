@@ -15,6 +15,7 @@ import { colombiaFirst } from '@/utils/colombiaFirst'
 
 const People = () => {
   const dispatch = useDispatch()
+  const [filterOptions, setFilterOptions] = useState({})
   const [view, setView] = useState({ name: 'list', title: 'Listar Personas', user: null })
   const [data, setData] = useState({})
   const [genders, setGenders] = useState({})
@@ -75,6 +76,25 @@ const People = () => {
     setLoading(true)
     setView(newView)
     dispatch({ type: 'set', action: newView.title })
+  }
+
+  const fetchFilterOptions = async (key) => {
+    const sources = {
+      gender: { service: GenderService, list: 'genders' },
+      blood_type: { service: BloodTypeService, list: 'blood_types' },
+    }
+    try {
+      const response = await sources[key].service.all()
+      setFilterOptions((prev) => ({
+        ...prev,
+        [key]: response.data[sources[key].list].map((item) => ({
+          label: item.name,
+          value: item.id,
+        })),
+      }))
+    } catch (error) {
+      setFilterOptions((prev) => ({ ...prev, [key]: [] }))
+    }
   }
 
   const fetchPeopleRequest = useRef(0)
@@ -330,6 +350,8 @@ const People = () => {
             data={data}
             loading={loading}
             fetchPeople={fetchPeople}
+            filterOptions={filterOptions}
+            fetchFilterOptions={fetchFilterOptions}
             onChangeView={changeView}
             deletePerson={deletePerson}
             restore={restore}

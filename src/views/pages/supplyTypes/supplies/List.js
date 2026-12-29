@@ -38,11 +38,15 @@ import SortArrows from '@/components/SortArrows'
 import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
+import FilterPanel from '@/components/FilterPanel'
+import FilterButton from '@/components/FilterButton'
 
 export const List = ({
   data,
   loading,
   fetchSupplies,
+  filterOptions,
+  fetchFilterOptions,
   onChangeView,
   deleteSupply,
   restore,
@@ -57,7 +61,11 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    filters: {},
   })
+  const [showFilters, setShowFilters] = useState(false)
+  const [filterErrors, setFilterErrors] = useState({})
+  const [filtering, setFiltering] = useState(false)
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
@@ -70,15 +78,34 @@ export const List = ({
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
       supply_type &&
-        Promise.resolve(fetchSupplies(supply_type?.id, currentParams)).finally(() => {
-          if (request !== searchRequest.current) return
-          setSearched(currentParams.search)
-          endSort(currentParams)
-        })
+        Promise.resolve(fetchSupplies(supply_type?.id, currentParams))
+          .then(() => setFilterErrors({}))
+          .catch((error) => {
+            const failed = Object.keys(error?.errors ?? {}).filter((key) =>
+              key.startsWith('filters'),
+            )
+            if (failed.length === 0) return
+            setFilterErrors(error.errors)
+            setShowFilters(true)
+          })
+          .finally(() => {
+            if (request !== searchRequest.current) return
+            setSearched(currentParams.search)
+            setFiltering(false)
+            endSort(currentParams)
+          })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, supply_type, params.per_page, params.column, params.dir, params.search])
+  }, [
+    params.page,
+    supply_type,
+    params.per_page,
+    params.column,
+    params.dir,
+    params.search,
+    params.filters,
+  ])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0) {
@@ -377,8 +404,30 @@ export const List = ({
     return <PageSkeleton />
   }
 
+  const filterFields = (supply_type?.settings?.form ?? [])
+    .filter((field) => field.type === 'selectdinamic')
+    .map((field) => ({
+      key: field.field,
+      label: field.label.charAt(0) + field.label.slice(1).toLowerCase(),
+    }))
+
   return (
     <>
+      <FilterPanel
+        visible={showFilters}
+        title="Filtrar Insumos"
+        fields={filterFields}
+        options={filterOptions}
+        applied={params.filters}
+        errors={filterErrors}
+        fetchOptions={fetchFilterOptions}
+        onApply={(filters) => {
+          setShowFilters(false)
+          setFiltering(true)
+          setParams((prev) => ({ ...prev, filters, page: 1 }))
+        }}
+        onClose={() => setShowFilters(false)}
+      />
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="list-header mb-3">
           <div className="d-flex align-items-center">
@@ -411,24 +460,36 @@ export const List = ({
           </div>
         </div>
         <div className="list-summary">
-          <div className="list-header-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar insumo..."
-              value={searchInput}
-              onChange={(e) => {
-                const search = e.target.value.toUpperCase()
-                setSearchInput(search)
-                setParams((prev) => ({ ...prev, search, page: 1 }))
-              }}
-            />
-            {searchInput !== searched && (
-              <CSpinner size="sm" className="list-header-search-spinner" />
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar insumo..."
+                value={searchInput}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
+            </div>
+            {filterFields.length > 0 && (
+              <FilterButton
+                fields={filterFields}
+                options={filterOptions}
+                applied={params.filters}
+                onClick={() => setShowFilters(true)}
+              />
             )}
           </div>
           <small className="text-muted font-inter list-summary-legend">
-            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+            {(sorting || filtering) && (
+              <CSpinner size="sm" className="list-header-legend-spinner" />
+            )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

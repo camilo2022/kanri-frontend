@@ -1,52 +1,132 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { CCard, CCollapse } from '@coreui/react'
 import { useSelector } from 'react-redux'
-import { ChevronDown, ChevronUp, CirclePlay } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CirclePlay, Play } from 'lucide-react'
 import { IoMdArrowDropright } from 'react-icons/io'
 
-const GuideCard = ({ video, permission, onPlay }) => (
-  <div className="col-12 col-sm-6 col-lg-4 col-xxl-3">
-    <div className="h-100 bg-white border rounded-3 border-kanri overflow-hidden">
-      <div className="ratio ratio-16x9 bg-dark">
-        <video
-          src={`${video.path}#t=0.1`}
-          controls
-          preload="metadata"
-          controlsList="nodownload"
-          onPlay={onPlay}
-        />
-      </div>
-      <div className="d-flex flex-column px-3 py-2">
-        <span className="font-montserrat fw-bold text-kanri-strong fs-sm">{video.name}</span>
-        <span className="font-inter text-kanri-muted" style={{ fontSize: '.75rem' }}>
-          {permission.title}
-        </span>
+const GuidePlayer = ({ groups }) => {
+  const [index, setIndex] = useState(0)
+
+  const videos = groups.flatMap((group) =>
+    group.videos.map((video) => ({ ...video, group: group.title })),
+  )
+  const video = videos[index] ?? videos[0]
+  let position = 0
+
+  return (
+    <div className="p-3 border-top bg-white">
+      <div className="row g-3">
+        <div className="col-12 col-lg-8">
+          <div className="d-flex flex-column gap-3">
+            <div className="ratio ratio-16x9 bg-dark rounded-3 overflow-hidden">
+              <video
+                key={video.id}
+                src={`${video.path}#t=0.1`}
+                controls
+                preload="metadata"
+                controlsList="nodownload"
+                onEnded={() => index < videos.length - 1 && setIndex(index + 1)}
+              />
+            </div>
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 border rounded-3 border-kanri">
+              <div className="d-flex flex-column">
+                <span className="font-montserrat fw-bold text-kanri-strong">{video.name}</span>
+                <span className="font-inter text-kanri-muted fs-sm">
+                  {video.group} · video {index + 1} de {videos.length}
+                </span>
+              </div>
+              {videos.length > 1 && (
+                <div className="d-flex gap-2">
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      className="guide-step font-inter"
+                      onClick={() => setIndex(index - 1)}
+                    >
+                      <ChevronLeft size={16} /> Anterior
+                    </button>
+                  )}
+                  {index < videos.length - 1 && (
+                    <button
+                      type="button"
+                      className="guide-step guide-step-next font-inter"
+                      onClick={() => setIndex(index + 1)}
+                    >
+                      Siguiente <ChevronRight size={16} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="col-12 col-lg-4">
+          <div className="guide-list border rounded-3 border-kanri">
+            <div className="guide-list-head d-flex align-items-baseline justify-content-between">
+              <span className="font-montserrat fw-bold text-kanri-strong fs-sm">Contenido</span>
+              <span className="font-inter text-kanri-muted fs-xs">
+                {videos.length} {videos.length === 1 ? 'video' : 'videos'}
+              </span>
+            </div>
+            <div className="guide-list-body">
+              {groups.map((group) => (
+                <div key={group.id} className="d-flex flex-column gap-1">
+                  {groups.length > 1 && (
+                    <span className="guide-list-group font-inter">{group.title}</span>
+                  )}
+                  {group.videos.map((item) => {
+                    const current = position++
+                    const active = current === index
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`guide-item font-inter ${active ? 'guide-item-active' : ''}`}
+                        aria-current={active}
+                        onClick={() => setIndex(current)}
+                      >
+                        <span className="guide-item-number">
+                          {active ? <Play size={12} /> : current + 1}
+                        </span>
+                        <span className="d-flex flex-column">
+                          <span className="guide-item-name">{item.name}</span>
+                          {active && <span className="guide-item-state">Reproduciendo</span>}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 const Guides = () => {
   const user = useSelector((state) => state.user)
   const [openId, setOpenId] = useState(null)
-  const playing = useRef(null)
 
   const roles = (user?.roles ?? [])
-    .map((role) => ({
-      ...role,
-      guides: (role.permissions ?? []).flatMap((permission) =>
-        (permission.videos ?? []).map((video) => ({ video, permission })),
-      ),
-    }))
-    .filter((role) => role.guides.length > 0)
+    .map((role) => {
+      const groups = (role.permissions ?? [])
+        .filter((permission) => (permission.videos ?? []).length > 0)
+        .map((permission) => ({
+          id: permission.id,
+          title: permission.title,
+          videos: permission.videos,
+        }))
+      return {
+        ...role,
+        groups,
+        total: groups.reduce((sum, group) => sum + group.videos.length, 0),
+      }
+    })
+    .filter((role) => role.total > 0)
     .sort((a, b) => a.title.localeCompare(b.title))
-
-  const handlePlay = (event) => {
-    if (playing.current && playing.current !== event.target) {
-      playing.current.pause()
-    }
-    playing.current = event.target
-  }
 
   return (
     <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
@@ -86,7 +166,7 @@ const Guides = () => {
                       <span className="d-flex flex-wrap align-items-center column-gap-2">
                         <span className="fw-bold text-dark font-montserrat">{role.title}</span>
                         <small className="text-muted font-inter">
-                          ({role.guides.length} {role.guides.length === 1 ? 'video' : 'videos'})
+                          ({role.total} {role.total === 1 ? 'video' : 'videos'})
                         </small>
                       </span>
                       <small className="text-muted d-block font-inter">{role.description}</small>
@@ -95,20 +175,7 @@ const Guides = () => {
                   {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </button>
                 <CCollapse visible={isOpen}>
-                  {isOpen && (
-                    <div className="p-3 border-top bg-white">
-                      <div className="row g-3">
-                        {role.guides.map(({ video, permission }) => (
-                          <GuideCard
-                            key={video.id}
-                            video={video}
-                            permission={permission}
-                            onPlay={handlePlay}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {isOpen && <GuidePlayer groups={role.groups} />}
                 </CCollapse>
               </CCard>
             )

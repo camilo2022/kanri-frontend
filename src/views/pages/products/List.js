@@ -52,6 +52,8 @@ import useSortLock from '@/hooks/useSortLock'
 import { hasPermission } from '@/utils/permissions'
 import { plural } from '@/utils/plural'
 import ModalHeader from '@/components/ModalHeader'
+import FilterPanel from '@/components/FilterPanel'
+import FilterButton from '@/components/FilterButton'
 import { nextSheetStatuses } from '@/utils/technicalSheetStatus'
 
 export const List = ({
@@ -59,6 +61,8 @@ export const List = ({
   processes,
   loading,
   fetchProducts,
+  filterOptions,
+  fetchFilterOptions,
   onChangeView,
   errors,
   status,
@@ -73,7 +77,11 @@ export const List = ({
     column: 'id',
     dir: 'asc',
     with_trashed: true,
+    filters: {},
   })
+  const [showFilters, setShowFilters] = useState(false)
+  const [filterErrors, setFilterErrors] = useState({})
+  const [filtering, setFiltering] = useState(false)
   useScrollTopOnPageChange(params.page, data?.meta?.pagination?.current_page)
   const [searchInput, setSearchInput] = useState('')
   const [searched, setSearched] = useState('')
@@ -107,15 +115,24 @@ export const List = ({
     const handler = setTimeout(() => {
       const request = ++searchRequest.current
       const currentParams = { ...params, search: searchInput }
-      Promise.resolve(fetchProducts(currentParams)).finally(() => {
-        if (request !== searchRequest.current) return
-        setSearched(currentParams.search)
-        endSort(currentParams)
-      })
+      Promise.resolve(fetchProducts(currentParams))
+        .then(() => setFilterErrors({}))
+        .catch((error) => {
+          const failed = Object.keys(error?.errors ?? {}).filter((key) => key.startsWith('filters'))
+          if (failed.length === 0) return
+          setFilterErrors(error.errors)
+          setShowFilters(true)
+        })
+        .finally(() => {
+          if (request !== searchRequest.current) return
+          setSearched(currentParams.search)
+          setFiltering(false)
+          endSort(currentParams)
+        })
     }, 500)
 
     return () => clearTimeout(handler)
-  }, [params.page, params.per_page, params.column, params.dir, params.search])
+  }, [params.page, params.per_page, params.column, params.dir, params.search, params.filters])
 
   useEffect(() => {
     if (Object.keys(errors).length !== 0 && !errors.errors?.fields && !errors.errors?.status) {
@@ -614,6 +631,17 @@ export const List = ({
     },
   ]
 
+  const filterFields = [
+    { key: 'trademark', label: 'Marca' },
+    { key: 'group', label: 'Grupo' },
+    { key: 'category', label: 'Categoría' },
+    { key: 'technical_sheet_collection', label: 'Colección' },
+    { key: 'technical_sheet_garment_type', label: 'Tipo de prenda' },
+    { key: 'technical_sheet_wash_tone', label: 'Tono de lavado' },
+    { key: 'technical_sheet_boot_type', label: 'Tipo de bota' },
+    { key: 'technical_sheet_status', label: 'Estado de la ficha' },
+  ]
+
   const columns = headers.flatMap((header) => header.columns)
   const dataColumns = headers.filter((header) => header.title).flatMap((header) => header.columns)
 
@@ -658,6 +686,21 @@ export const List = ({
 
   return (
     <>
+      <FilterPanel
+        visible={showFilters}
+        title="Filtrar Productos"
+        fields={filterFields}
+        options={filterOptions}
+        applied={params.filters}
+        errors={filterErrors}
+        fetchOptions={fetchFilterOptions}
+        onApply={(filters) => {
+          setShowFilters(false)
+          setFiltering(true)
+          setParams((prev) => ({ ...prev, filters, page: 1 }))
+        }}
+        onClose={() => setShowFilters(false)}
+      />
       <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0 animate-fade-in">
         <div className="list-header mb-3">
           <div className="d-flex align-items-center">
@@ -679,24 +722,34 @@ export const List = ({
           </div>
         </div>
         <div className="list-summary">
-          <div className="list-header-search">
-            <Search size={15} className="list-header-search-icon" />
-            <CFormInput
-              className="font-inter"
-              placeholder="Buscar productos..."
-              value={searchInput}
-              onChange={(e) => {
-                const search = e.target.value.toUpperCase()
-                setSearchInput(search)
-                setParams((prev) => ({ ...prev, search, page: 1 }))
-              }}
+          <div className="list-summary-tools">
+            <div className="list-header-search">
+              <Search size={15} className="list-header-search-icon" />
+              <CFormInput
+                className="font-inter"
+                placeholder="Buscar productos..."
+                value={searchInput}
+                onChange={(e) => {
+                  const search = e.target.value.toUpperCase()
+                  setSearchInput(search)
+                  setParams((prev) => ({ ...prev, search, page: 1 }))
+                }}
+              />
+              {searchInput !== searched && (
+                <CSpinner size="sm" className="list-header-search-spinner" />
+              )}
+            </div>
+            <FilterButton
+              fields={filterFields}
+              options={filterOptions}
+              applied={params.filters}
+              onClick={() => setShowFilters(true)}
             />
-            {searchInput !== searched && (
-              <CSpinner size="sm" className="list-header-search-spinner" />
-            )}
           </div>
           <small className="text-muted font-inter list-summary-legend">
-            {sorting && <CSpinner size="sm" className="list-header-legend-spinner" />}
+            {(sorting || filtering) && (
+              <CSpinner size="sm" className="list-header-legend-spinner" />
+            )}
             {data?.meta?.pagination?.total
               ? `Mostrando ${(currentPage - 1) * Number(params.per_page) + 1}–${Math.min(
                   currentPage * Number(params.per_page),

@@ -7,6 +7,11 @@ import ProcessesService from '../../services/processes.service'
 import TrademarksService from '../../services/trademarks.service'
 import CategoriesService from '../../services/categories.service'
 import SubcategoriesService from '../../services/subcategories.service'
+import GroupsService from '../../services/groups.service'
+import CollectionsService from '../../services/collections.service'
+import GarmentTypesService from '../../services/garment_types.service'
+import WashTonesService from '../../services/wash_tones.service'
+import BootTypesService from '../../services/boot_types.service'
 import List from './products/List'
 import Create from './products/Create'
 import Edit from './products/Edit'
@@ -25,6 +30,7 @@ const Products = () => {
   const [categories, setCategories] = useState({})
   const [subcategories, setSubcategories] = useState({})
   const [productOptions, setProductOptions] = useState([])
+  const [filterOptions, setFilterOptions] = useState({})
   const [process, setProcess] = useState({})
   const [product, setProduct] = useState({})
   const [loading, setLoading] = useState(false)
@@ -175,6 +181,40 @@ const Products = () => {
       throw error
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchFilterOptions = async (key) => {
+    const sources = {
+      trademark: { service: TrademarksService, list: 'trademarks' },
+      group: { service: GroupsService, list: 'groups' },
+      category: { service: CategoriesService, list: 'categories' },
+      technical_sheet_collection: { service: CollectionsService, list: 'collections' },
+      technical_sheet_garment_type: { service: GarmentTypesService, list: 'garment_types' },
+      technical_sheet_wash_tone: { service: WashTonesService, list: 'wash_tones' },
+      technical_sheet_boot_type: { service: BootTypesService, list: 'boot_types' },
+    }
+    if (!sources[key]) {
+      setFilterOptions((prev) => ({
+        ...prev,
+        [key]: ['Pendiente', 'En revision', 'Aprobado', 'Cancelado'].map((status) => ({
+          label: status,
+          value: status,
+        })),
+      }))
+      return
+    }
+    try {
+      const response = await sources[key].service.all()
+      setFilterOptions((prev) => ({
+        ...prev,
+        [key]: response.data[sources[key].list].map((item) => ({
+          label: item.name,
+          value: item.id,
+        })),
+      }))
+    } catch (error) {
+      setFilterOptions((prev) => ({ ...prev, [key]: [] }))
     }
   }
 
@@ -348,6 +388,8 @@ const Products = () => {
             processes={processes}
             loading={loading}
             fetchProducts={fetchProducts}
+            filterOptions={filterOptions}
+            fetchFilterOptions={fetchFilterOptions}
             onChangeView={changeView}
             errors={errors}
             status={status}
