@@ -2170,7 +2170,7 @@ json-container pre {
 
 // Ficha técnica: proceso, subproceso u operación sin nada que mostrar (sin tablas ni hijos en su catálogo). Se ve el
 // encabezado con la flecha en gris, pero no se despliega
-.accordion-button.accordion-button-empty:disabled {
+.accordion-button.accordion-button-empty {
   cursor: default;
   opacity: 1;
 }

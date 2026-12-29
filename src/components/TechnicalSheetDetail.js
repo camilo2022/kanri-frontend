@@ -58,13 +58,11 @@ const closeNestedAccordions = (event) => {
 const SheetAccordionHeader = ({ empty, noArrow, children }) =>
   empty ? (
     <div className="accordion-header font-inter">
-      <button
-        type="button"
+      <div
         className={`accordion-button collapsed accordion-button-empty ${noArrow ? 'accordion-button-no-arrow' : ''}`}
-        disabled
       >
         {children}
-      </button>
+      </div>
     </div>
   ) : (
     <CAccordionHeader className="font-inter" onClick={closeNestedAccordions}>
