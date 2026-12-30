@@ -440,10 +440,7 @@ const AssistantQuestionCard = ({ message, disabled, onSubmit, onDiscard }) => {
                   </span>
                 )}
                 <span className="assistant-q-text">
-                  <span className="assistant-q-label">
-                    {option.label}
-                    {option.recommended && <small className="assistant-q-hint">Recomendada</small>}
-                  </span>
+                  <span className="assistant-q-label">{option.label}</span>
                   {option.description && (
                     <span className="assistant-q-desc">{option.description}</span>
                   )}

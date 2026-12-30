@@ -983,7 +983,7 @@ const ProductivityDetailSchedule = ({
               <button
                 type="button"
                 className="action-btn gestion-btn"
-                disabled={busy || (!!item.id && !can('productivity.update'))}
+                disabled={busy || (!!item.id && !can('productivity.productivity_details.update'))}
                 onClick={() => setStaffing({ key: item.key, employees: item.employees })}
               >
                 <Users size={18} strokeWidth={1.5} />
@@ -993,7 +993,7 @@ const ProductivityDetailSchedule = ({
               <button
                 type="button"
                 className="action-btn delete-btn"
-                disabled={busy || (!!item.id && !can('productivity.delete'))}
+                disabled={busy || (!!item.id && !can('productivity.productivity_details.delete'))}
                 onClick={() => removeItem(item)}
               >
                 <X size={18} strokeWidth={1.5} />
@@ -1128,9 +1128,10 @@ const ProductivityDetailSchedule = ({
             hideSelectedOptions={false}
             isOptionDisabled={(option) =>
               visible(option.value) &&
-              (hasStarted(option.value) || (hasSaved(option.value) && !can('productivity.delete')))
+              (hasStarted(option.value) ||
+                (hasSaved(option.value) && !can('productivity.productivity_details.delete')))
             }
-            isDisabled={busy || !can('productivity.store')}
+            isDisabled={busy || !can('productivity.productivity_details.store')}
             menuPortalTarget={document.body}
             menuPosition="fixed"
             components={{ Option: ScheduleCheckOption }}
@@ -1201,7 +1202,7 @@ const ProductivityDetailSchedule = ({
                           <button
                             type="button"
                             className="schedule-add-btn"
-                            disabled={busy || !can('productivity.store')}
+                            disabled={busy || !can('productivity.productivity_details.store')}
                             onClick={() => addItem(module.key)}
                           >
                             <Plus size={14} /> Agregar referencia

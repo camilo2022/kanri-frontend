@@ -1028,7 +1028,7 @@ export const Productivity = ({
                                   <AppTooltip content="Tablero del turno" placement="top">
                                     <button
                                       className="action-btn dashboard-btn"
-                                      disabled={!can('productivity.find')}
+                                      disabled={!can('productivity.productivity_details.all')}
                                       onClick={() => handleShowBoard(row)}
                                     >
                                       <LayoutDashboard size={18} strokeWidth={1.5} />
@@ -1039,7 +1039,7 @@ export const Productivity = ({
                                   <AppTooltip content="Ver programación del turno" placement="top">
                                     <button
                                       className="action-btn scheduled-btn"
-                                      disabled={!can('productivity.find')}
+                                      disabled={!can('productivity.productivity_details.all')}
                                       onClick={() => handleShowScheduled(row)}
                                     >
                                       <CalendarCheck size={18} strokeWidth={1.5} />
@@ -1049,7 +1049,7 @@ export const Productivity = ({
                                 <AppTooltip content="Ver registros de trabajo" placement="top">
                                   <button
                                     className="action-btn show-btn"
-                                    disabled={!can('productivity.find')}
+                                    disabled={!can('productivity.productivity_details.all')}
                                     onClick={() => handleShowDetails(row)}
                                   >
                                     <Eye size={18} strokeWidth={1.5} />
@@ -1063,7 +1063,7 @@ export const Productivity = ({
                                     <AppTooltip content="Programación" placement="top">
                                       <button
                                         className="action-btn schedule-btn"
-                                        disabled={!can('productivity.store')}
+                                        disabled={!can('productivity.productivity_details.store')}
                                         onClick={() => handleShowSchedule(row)}
                                       >
                                         <CalendarClock size={18} strokeWidth={1.5} />

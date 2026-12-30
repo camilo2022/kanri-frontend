@@ -77,7 +77,7 @@ const ChainSchedule = ({
   const editable =
     ['Por iniciar', 'En curso'].includes(shift.status) &&
     !shift.deleted_at &&
-    can('productivity.store')
+    can('productivity.productivity_details.store')
   const workstations = productivityDetailOptions?.workstations ?? []
   const first = workstations[0]
   const shiftEnd = toDate(`${shift.date} ${shift.end_time}`)
