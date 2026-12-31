@@ -52,6 +52,7 @@ const Productivity = () => {
   const workstationToken = searchParams.get('qr')
   const myStation = searchParams.get('station') === 'mine'
   const [myWorkstations, setMyWorkstations] = useState(null)
+  const [myWork, setMyWork] = useState({ own: [], running: [] })
   const canWork = can('productivity.workstation')
 
   useEffect(() => {
@@ -84,8 +85,16 @@ const Productivity = () => {
     try {
       const response = await ProductivityDetailsService.myWorkstations()
       setMyWorkstations(response.data?.workstations ?? [])
+      setMyWork({
+        own: response.data?.own ?? [],
+        running: (response.data?.running ?? []).map((work) => ({
+          ...work,
+          reference: referenceLabel(work.production_order),
+        })),
+      })
     } catch {
       setMyWorkstations([])
+      setMyWork({ own: [], running: [] })
     }
   }
 
@@ -95,7 +104,10 @@ const Productivity = () => {
     fetchMyWorkstations()
   }
 
-  const backToProcesses = () => setSearchParams({})
+  const backToProcesses = () => {
+    setSearchParams({})
+    fetchMyWorkstations()
+  }
 
   const goToNextWorkstation = async () => {
     if (processes?.length) return
@@ -557,7 +569,9 @@ const Productivity = () => {
             processes={processes}
             process={process}
             findProcess={findProcess}
-            workstations={myWorkstations ?? []}
+            canWork={canWork}
+            workstations={myWork.own}
+            running={myWork.running}
             onWork={(token) => setSearchParams(token ? { qr: token } : { station: 'mine' })}
             errors={errors}
             filterErrors={filterErrors}

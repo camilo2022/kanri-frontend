@@ -18,6 +18,8 @@ import {
   MousePointerClick,
   ArrowDownUp,
   Factory,
+  PlayCircle,
+  QrCode,
   Plus,
   Save,
   BadgeAlert,
@@ -41,6 +43,7 @@ import {
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
+import QrScanner from '@/components/QrScanner'
 import AuditTimelineButton from '@/components/AuditTimelineButton'
 import Select from 'react-select'
 import { IoMdArrowDropright } from 'react-icons/io'
@@ -171,7 +174,9 @@ export const Productivity = ({
   processes,
   process,
   findProcess,
+  canWork = false,
   workstations = [],
+  running = [],
   onWork,
   all,
   setLoading,
@@ -197,6 +202,16 @@ export const Productivity = ({
   const [collection, setCollection] = useState(null)
   const [loadingProcess, setLoadingProcess] = useState(false)
   const [modalAddProgramation, setModalAddProgramation] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [scanError, setScanError] = useState(null)
+
+  const workstationToken = (text) => {
+    try {
+      return new URL(text).searchParams.get('qr')
+    } catch {
+      return null
+    }
+  }
   const [validated, setValidated] = useState(false)
 
   const [modified, setModified] = useState({})
@@ -517,6 +532,36 @@ export const Productivity = ({
 
   return (
     <CCard className="mb-4 p-4 shadow-sm border-0 animate-fade-in">
+      <CModal
+        visible={scanning}
+        onClose={() => setScanning(false)}
+        alignment="center"
+        className="font-montserrat"
+      >
+        <ModalHeader className="modal-header-soft">
+          <CModalTitle className="modal-title-soft">Escanear puesto de trabajo</CModalTitle>
+        </ModalHeader>
+        <CModalBody className="d-flex flex-column align-items-center gap-3">
+          {scanning && (
+            <QrScanner
+              onScan={(text) => {
+                setScanning(false)
+                onWork(workstationToken(text))
+              }}
+              accept={(text) =>
+                workstationToken(text) ? null : 'Ese código no es de un puesto de trabajo.'
+              }
+              onError={(message) => {
+                setScanning(false)
+                setScanError(message)
+              }}
+            />
+          )}
+          <span className="font-inter fs-sm text-kanri-muted text-center">
+            Apunta la cámara al QR del puesto de trabajo
+          </span>
+        </CModalBody>
+      </CModal>
       <div className="d-flex align-items-center justify-content-between mb-4">
         <div className="d-flex">
           <IoMdArrowDropright style={{ color: '#C21111' }} size={32} />
@@ -540,9 +585,9 @@ export const Productivity = ({
                 marginTop: '2px',
               }}
             >
-              {!processes.length && workstations.length
+              {!processes.length && canWork
                 ? 'Registra el trabajo de tu puesto.'
-                : workstations.length
+                : canWork
                   ? 'Registra tu trabajo o selecciona el proceso del cual deseas consultar sus registros de productividad.'
                   : 'Selecciona el proceso del cual deseas consultar sus registros de productividad.'}
             </span>
@@ -552,38 +597,85 @@ export const Productivity = ({
       <div className="animate-fade-in px-4">
         {!selected ? (
           <>
-            {workstations.length > 0 && (
+            {canWork && (
               <div className="mb-4 animate-fade-in">
                 <div className="productivity-section-title font-poppins mb-3">
                   Registrar mi trabajo
                 </div>
-                <button
-                  type="button"
-                  className="productivity-work-card font-inter"
-                  onClick={() => onWork(workstations.length === 1 ? workstations[0].token : null)}
-                >
-                  <span className="productivity-work-icon">
-                    <Factory size={24} />
-                  </span>
-                  <span className="d-flex flex-column text-start">
-                    <span className="productivity-work-label">Mi puesto de trabajo</span>
-                    <span className="fw-bold font-montserrat">
-                      {workstations.length === 1 ? workstations[0].name : 'Elegir puesto'}
-                    </span>
-                    {workstations.length === 1 && workstations[0].path && (
-                      <span className="fs-sm">{workstations[0].path}</span>
-                    )}
-                    {workstations.length === 1 && workstations[0].start && (
-                      <span className="fs-sm">Programado desde las {workstations[0].start}</span>
-                    )}
-                  </span>
-                  <span className="productivity-work-go font-poppins">Registrar trabajo</span>
-                </button>
+                <div className="d-flex flex-wrap align-items-stretch gap-2">
+                  {workstations.length > 0 && (
+                    <button
+                      type="button"
+                      className="productivity-work-card font-inter"
+                      onClick={() =>
+                        onWork(workstations.length === 1 ? workstations[0].token : null)
+                      }
+                    >
+                      <span className="productivity-work-icon">
+                        <Factory size={20} />
+                      </span>
+                      <span className="d-flex flex-column text-start">
+                        <span className="productivity-work-label">Mi puesto de trabajo</span>
+                        <span className="fw-bold font-montserrat">
+                          {workstations.length === 1 ? workstations[0].name : 'Elegir puesto'}
+                        </span>
+                        {workstations.length === 1 && workstations[0].path && (
+                          <span className="fs-xs">{workstations[0].path}</span>
+                        )}
+                      </span>
+                    </button>
+                  )}
+                  <AppTooltip content="Escanear otro puesto de trabajo" placement="top">
+                    <button
+                      type="button"
+                      className="productivity-scan-card"
+                      aria-label="Escanear otro puesto de trabajo"
+                      onClick={() => {
+                        setScanError(null)
+                        setScanning(true)
+                      }}
+                    >
+                      <QrCode size={26} />
+                    </button>
+                  </AppTooltip>
+                  <CellError messages={scanError ? [scanError] : []} />
+                </div>
               </div>
             )}
-            {(processes.length > 0 || !workstations.length) && (
+            {running.length > 0 && (
+              <div className="mb-4 animate-fade-in">
+                <div className="productivity-section-title font-poppins mb-3">
+                  Trabajos en curso
+                </div>
+                <div className="d-flex flex-column gap-2">
+                  {running.map((work) => (
+                    <button
+                      key={work.productivity_detail_id}
+                      type="button"
+                      className="productivity-running-card font-inter"
+                      onClick={() => onWork(work.token)}
+                    >
+                      <span className="productivity-running-icon">
+                        <PlayCircle size={20} />
+                      </span>
+                      <span className="d-flex flex-column text-start">
+                        <span className="fw-bold font-montserrat text-kanri-strong">
+                          {work.reference}
+                        </span>
+                        <span className="fs-xs text-kanri-muted">
+                          {[work.path, work.name].filter(Boolean).join(' › ')} · Desde las{' '}
+                          {work.start}
+                        </span>
+                      </span>
+                      <span className="productivity-running-go font-poppins">Continuar</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {(processes.length > 0 || !canWork) && (
               <>
-                {workstations.length > 0 && (
+                {canWork && (
                   <div className="productivity-section-title font-poppins mb-3">
                     Gestionar un proceso
                   </div>

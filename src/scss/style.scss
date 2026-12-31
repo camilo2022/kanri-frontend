@@ -8051,9 +8051,9 @@ input[type='number']::-webkit-inner-spin-button {
 .productivity-work-card {
   display: flex;
   align-items: center;
+  flex: 1 1 280px;
   gap: 12px;
-  width: 100%;
-  padding: 14px 18px;
+  padding: 10px 14px;
   border: 0;
   border-radius: 8px;
   background-color: var(--kanri-navy);
@@ -8070,8 +8070,8 @@ input[type='number']::-webkit-inner-spin-button {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   background-color: rgba(255, 255, 255, 0.14);
 }
@@ -8093,6 +8093,63 @@ input[type='number']::-webkit-inner-spin-button {
     background-color: var(--kanri-gray-200);
     content: '';
   }
+}
+
+// Entrar a otro puesto escaneando su QR (prestado en otro módulo): solo el ícono, con su tooltip
+.productivity-scan-card {
+  display: flex;
+  flex: 0 0 64px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--kanri-navy);
+  border-radius: 8px;
+  background-color: var(--kanri-surface);
+  color: var(--kanri-navy-text);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    background-color: var(--kanri-navy);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+}
+
+// Trabajo en curso en el que está la persona: entra directo a seguir registrando
+.productivity-running-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--kanri-gray-200);
+  border-left: 4px solid var(--kanri-success);
+  border-radius: 8px;
+  background-color: var(--kanri-surface);
+  transition: box-shadow 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  }
+}
+
+.productivity-running-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--kanri-success);
+}
+
+.productivity-running-go {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background-color: var(--kanri-success);
+  color: #fff;
+  font-size: var(--kanri-fs-xs);
+  font-weight: 600;
 }
 
 .productivity-work-go {
