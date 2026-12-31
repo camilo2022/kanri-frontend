@@ -3,7 +3,7 @@ import { getConfig } from '../axiosConfig'
 
 const storeKey = async () => {
   try {
-    const response = await api.post(`/assistant/key/store`, {}, getConfig())
+    const response = await api.post(`/connector/key/store`, {}, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {
@@ -15,7 +15,7 @@ const storeKey = async () => {
 
 const deleteKey = async () => {
   try {
-    const response = await api.delete(`/assistant/key/delete`, getConfig())
+    const response = await api.delete(`/connector/key/delete`, getConfig())
     return response.data
   } catch (error) {
     if (error.response && error.response.data) {

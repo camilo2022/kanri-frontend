@@ -2837,6 +2837,113 @@ json-container pre {
   background-color: var(--kanri-navy);
 }
 
+// Programación del turno: el «+» de puestos de trabajo aparece al pasar el cursor por el encabezado de la tabla y el
+// título se corre para que queden centrados los dos (en pantallas táctiles, sin cursor, queda siempre visible)
+.schedule-header-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule-header-add {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 22px;
+  margin-left: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--kanri-navy-text);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    width 0.22s ease,
+    margin-left 0.22s ease,
+    opacity 0.22s ease,
+    transform 0.22s ease;
+
+  thead:hover &,
+  &:focus-visible {
+    width: 22px;
+    margin-left: 10px;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: rgba(36, 36, 127, 0.1);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  thead:hover &:disabled {
+    opacity: 0.4;
+  }
+
+  @media (hover: none) {
+    width: 22px;
+    margin-left: 10px;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Panel lateral de puestos de trabajo: casillas agrupadas por subproceso
+.workstation-panel-group {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.875rem;
+
+  .form-check {
+    margin-bottom: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+// Subproceso sin operaciones: él mismo es el puesto, así que su casilla va al nivel de los títulos
+.workstation-panel-single {
+  padding-top: 6px;
+
+  .form-check-label {
+    color: var(--kanri-gray-500);
+    font-size: var(--kanri-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+.workstation-panel-title {
+  padding-top: 6px;
+  color: var(--kanri-gray-500);
+  font-size: var(--kanri-fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// Turno sin nada programado: el ícono va en un círculo suave
+.schedule-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: rgba(36, 36, 127, 0.08);
+  color: var(--kanri-navy-text);
+}
+
 // Agregar referencia al final de cada módulo
 .schedule-add-btn {
   display: inline-flex;
@@ -7929,6 +8036,82 @@ input[type='number']::-webkit-inner-spin-button {
 
 .ws-hour-previous-miss {
   color: var(--kanri-danger-dark);
+}
+
+// Porcentaje de la referencia en curso: lo hecho sobre la meta que ya debería llevar
+.ws-hour-percent {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+// Productividad: acceso a registrar trabajo en mi puesto, en la pantalla del select de procesos (el puesto es del
+// empleado; los procesos, del usuario)
+.productivity-work-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--kanri-navy);
+  color: #fff;
+  transition: filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+}
+
+.productivity-work-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+// Títulos de franja de la entrada a Productividad: mayúsculas pequeñas en gris, con una línea fina hasta el borde
+.productivity-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--kanri-gray-500);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  &::after {
+    flex: 1;
+    height: 1px;
+    background-color: var(--kanri-gray-200);
+    content: '';
+  }
+}
+
+.productivity-work-go {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--kanri-navy-text);
+  font-size: var(--kanri-fs-sm);
+  font-weight: 600;
+}
+
+.productivity-work-label {
+  font-size: var(--kanri-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 
 .ws-hour-stats {

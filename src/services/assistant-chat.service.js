@@ -318,6 +318,15 @@ const listConversations = async () => {
   }
 }
 
+const deleteConversation = async (id) => {
+  try {
+    await api.delete(`/assistant/chat/conversations/${id}`, getConfig())
+    return {}
+  } catch (error) {
+    return { error: failureMessage(error) }
+  }
+}
+
 const CONVERSATION_PAGE_SIZE = 100
 
 const getConversation = async (id, page = null) => {
@@ -408,14 +417,10 @@ const getTable = async (messageId, index) => {
         rows: table.rows,
         total: table.total,
         truncated: table.truncated,
-        originalTotal: table.original_total,
-        answeredAt: table.answered_at,
-        loadedAt: table.loaded_at,
-        refreshed: table.refreshed,
       },
     }
   } catch (error) {
-    return { error: failureMessage(error) }
+    return error.response?.status === 404 ? { unavailable: true } : { error: failureMessage(error) }
   }
 }
 
@@ -493,6 +498,7 @@ const AssistantChatService = {
   getUsage,
   getSuggestions,
   getTable,
+  deleteConversation,
   cancelRun,
   resolveAction,
   sendMessage,

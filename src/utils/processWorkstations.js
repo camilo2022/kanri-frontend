@@ -40,11 +40,14 @@ const employeesOf = (workstation) =>
     }))
     .sort((a, b) => a.name.localeCompare(b.name))
 
-const station = (modelType, workstation, group = null) => ({
+const station = (modelType, workstation, step, byLot, group = null) => ({
   model_type: modelType,
   model_id: workstation.id,
   name: workstation.name,
   group,
+  by_lot: byLot,
+  step_id: step.id,
+  automatic: !step.settings?.in_technical_sheet,
   employees: employeesOf(workstation),
 })
 
@@ -56,22 +59,49 @@ export const workstationsOf = (process) => {
   const subprocesses = process.subprocesses ?? []
   const first = isFirstProcess(process)
   if (!subprocesses.length) {
-    return measurement(process) === 'units' && !first ? [station(PROCESS, process)] : []
+    const measure = measurement(process)
+    return measure ? [station(PROCESS, process, process, measure === 'lots' || first)] : []
   }
   return subprocesses.flatMap((subprocess) => {
     const operations = subprocess.operations ?? []
     if (!operations.length) {
-      const programmable =
-        measurement(subprocess, process) === 'units' &&
-        !(first && subprocessIsLast(subprocess, process))
-      return programmable ? [station(SUBPROCESS, subprocess)] : []
+      const measure = measurement(subprocess, process)
+      return measure
+        ? [
+            station(
+              SUBPROCESS,
+              subprocess,
+              subprocess,
+              measure === 'lots' || (first && subprocessIsLast(subprocess, process)),
+            ),
+          ]
+        : []
     }
     return operations
-      .filter(
-        (operation) =>
-          measurement(operation, subprocess, process) === 'units' &&
-          !(first && operationIsLast(operation, subprocess, process)),
+      .filter((operation) => measurement(operation, subprocess, process))
+      .map((operation) =>
+        station(
+          OPERATION,
+          operation,
+          subprocess,
+          measurement(operation, subprocess, process) === 'lots' ||
+            (first && operationIsLast(operation, subprocess, process)),
+          subprocess.name,
+        ),
       )
-      .map((operation) => station(OPERATION, operation, subprocess.name))
   })
+}
+
+export const parallelGroupsOf = (process) => {
+  if (!process) return []
+  if (process.settings?.subprocess_flow !== SEQUENCE) return [workstationsOf(process)]
+  return (process.subprocesses ?? [])
+    .filter(
+      (subprocess) =>
+        subprocess.settings?.operation_flow !== SEQUENCE &&
+        (subprocess.operations ?? []).length > 1,
+    )
+    .map((subprocess) =>
+      subprocess.operations.map((operation) => ({ model_type: OPERATION, model_id: operation.id })),
+    )
 }

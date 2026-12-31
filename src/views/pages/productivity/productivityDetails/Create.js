@@ -20,6 +20,7 @@ import {
 } from '@coreui/react'
 import {
   AlertTriangle,
+  ArrowLeftCircle,
   ArrowRight,
   Ban,
   CheckCircle2,
@@ -110,18 +111,17 @@ const clockOf = (date) =>
   )
 
 const hourMessages = {
-  done: '¡Meta de la hora cumplida!',
+  done: '¡Meta cumplida!',
   super: '¡Wow! Van por encima de la meta',
   high: '¡Ya casi! Están muy cerca',
   medium: '¡Van cerca, sigan así!',
   low: '¡Vamos, aún se puede!',
-  zero: 'Arrancó la hora: ¡a sumar!',
+  zero: 'Arrancó el trabajo: ¡a sumar!',
 }
 
-const HOUR = 3600000
-
-// Bloques de una hora desde el inicio oficial del trabajo (no desde el escaneo): la meta de cada bloque es fija,
-// 60 min × personas ÷ minutos por unidad, menos lo que duren las paradas registradas dentro del bloque
+// Meta de la referencia en curso: lo que ya debería llevar desde su inicio oficial hasta ahora (o hasta el fin del turno),
+// tiempo trabajado × personas ÷ minutos por unidad, sin el tiempo de las paradas. Crece con el reloj y es un entero: con
+// decimal mayor que 0,5 sube y con 0,5 o menos baja. El porcentaje es lo hecho sobre esa meta
 const hourStatus = (productivityDetail, stops, now) => {
   const hour = productivityDetail?.hour
   if (!hour) return null
@@ -138,31 +138,23 @@ const hourStatus = (productivityDetail, stops, now) => {
       people: Number(stop.people) || null,
     }))
 
-  const block = (hourFrom) => {
-    const from = Math.max(hourFrom, start)
-    const to = Math.min(hourFrom + HOUR, shiftEnd)
-    const minutes = Math.max(
-      0,
-      (to - from) / 60000 - deadPersonMinutes(ranges, people, from, to) / people,
-    )
-    return {
-      from: new Date(hourFrom),
-      to: new Date(hourFrom + HOUR),
-      goal: standard > 0 ? Math.round((minutes * people) / standard) : 0,
-      units: unitsAt.filter((at) => at >= hourFrom && at < hourFrom + HOUR).length,
-    }
-  }
-
-  const hourFrom = new Date(now).setMinutes(0, 0, 0)
-  const current = block(hourFrom)
-  const progress = current.goal > 0 ? Math.round((current.units / current.goal) * 100) : 0
+  const until = Math.max(start, Math.min(now.getTime(), shiftEnd))
+  const minutes = Math.max(
+    0,
+    (until - start) / 60000 - deadPersonMinutes(ranges, people, start, until) / people,
+  )
+  const goal = standard > 0 ? Math.max(0, Math.ceil((minutes * people) / standard - 0.5)) : 0
+  const units = unitsAt.length
+  const percent = goal > 0 ? Math.round((units / goal) * 10000) / 100 : null
   return {
-    ...current,
-    progress: Math.min(progress, 100),
-    missing: Math.max(current.goal - current.units, 0),
-    level: efficiencyLevel(progress),
-    message: hourMessages[progress >= 100 ? 'done' : efficiencyLevel(progress)],
-    previous: hourFrom > start ? block(hourFrom - HOUR) : null,
+    from: new Date(start),
+    goal,
+    units,
+    percent,
+    progress: Math.min(percent ?? 0, 100),
+    missing: Math.max(goal - units, 0),
+    level: efficiencyLevel(percent ?? 0),
+    message: hourMessages[(percent ?? 0) >= 100 ? 'done' : efficiencyLevel(percent ?? 0)],
   }
 }
 
@@ -689,7 +681,7 @@ const stopCatalog = (stops) => {
 
 const Create = ({
   token,
-  onLogout,
+  onBack,
   onChangeWorkstation,
   onFinished,
   workstation,
@@ -997,17 +989,21 @@ const Create = ({
     draining.current = true
     setTapping(true)
     const id = live.current.detailId
+    let last = null
     try {
       while (taps.current.length) {
         const response = await (taps.current.shift() > 0 ? plus : minus)(token, id)
         if (live.current.detailId !== id) {
           taps.current = []
+          last = null
           break
         }
         const queued = taps.current.reduce((sum, tap) => sum + tap, 0)
-        setProductivityDetail(withTaps(response.data?.productivity_detail ?? null, queued))
+        last = response.data?.productivity_detail ?? null
+        setProductivityDetail(withTaps(last, queued))
         setNow(new Date())
       }
+      if (last?.counters && !last.counters.current && last.counters.received > 0) openFinish()
     } catch (error) {
       taps.current = []
       setTapError(errorMessage(error, 'No se pudo completar la acción.'))
@@ -1283,9 +1279,12 @@ const Create = ({
             Mi puesto
           </CButton>
         )}
-        {onLogout && (
-          <CButton color="secondary" size="sm" className="font-inter fw-medium" onClick={onLogout}>
-            Cerrar sesión
+        {onBack && (
+          <CButton
+            className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve"
+            onClick={onBack}
+          >
+            <ArrowLeftCircle size={16} /> Volver
           </CButton>
         )}
       </div>
@@ -2187,7 +2186,7 @@ const Create = ({
           <CCol xs={12} md={6}>
             <div className={`ws-hour-panel ws-efficiency-${hourNow.level} h-100`}>
               <span className="ws-hour-title">
-                Esta hora · {clockOf(hourNow.from)} a {clockOf(hourNow.to)}
+                Esta referencia · Iniciaste a las {clockOf(hourNow.from)}
               </span>
               <div className="ws-hour-face">
                 <EfficiencyFace key={`${hourNow.level}-${faceBump}`} level={hourNow.level} />
@@ -2196,6 +2195,11 @@ const Create = ({
                 {formatNumber(hourNow.units)}
                 <small>de {formatNumber(hourNow.goal)}</small>
               </span>
+              {hourNow.percent !== null && (
+                <span className="ws-hour-percent">
+                  {hourNow.percent.toLocaleString('es-CO', { maximumFractionDigits: 2 })} %
+                </span>
+              )}
               <span className="ws-efficiency-message">{hourNow.message}</span>
               <div
                 className="ws-hour-progress"
@@ -2209,22 +2213,13 @@ const Create = ({
               <div className="ws-hour-stats">
                 <div className="ws-hour-stat">
                   <span className="ws-hour-stat-value">{formatNumber(hourNow.goal)}</span>
-                  <span className="ws-hour-stat-label">Meta de la hora</span>
+                  <span className="ws-hour-stat-label">Meta hasta ahora</span>
                 </div>
                 <div className="ws-hour-stat">
                   <span className="ws-hour-stat-value">{formatNumber(hourNow.missing)}</span>
                   <span className="ws-hour-stat-label">Faltan</span>
                 </div>
               </div>
-              {hourNow.previous && (
-                <span
-                  className={`ws-hour-previous ${hourNow.previous.units >= hourNow.previous.goal ? 'ws-hour-previous-ok' : 'ws-hour-previous-miss'}`}
-                >
-                  {hourNow.previous.units >= hourNow.previous.goal ? '✔' : '✖'} Hora anterior (
-                  {clockOf(hourNow.previous.from)} a {clockOf(hourNow.previous.to)}):{' '}
-                  {formatNumber(hourNow.previous.units)} de {formatNumber(hourNow.previous.goal)}
-                </span>
-              )}
             </div>
           </CCol>
         )}

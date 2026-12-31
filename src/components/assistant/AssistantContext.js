@@ -391,6 +391,14 @@ export const AssistantProvider = ({ children }) => {
     refreshSuggestions()
   }
 
+  const removeConversation = async (id) => {
+    const result = await AssistantChatService.deleteConversation(id)
+    if (result.error) return result.error
+    setConversations((current) => current.filter((conversation) => conversation.id !== id))
+    if (id === conversationId) newConversation()
+    return null
+  }
+
   const expand = () => {
     returnPath.current = location.pathname
     setOpen(false)
@@ -431,6 +439,7 @@ export const AssistantProvider = ({ children }) => {
       resolveAction,
       selectConversation,
       newConversation,
+      removeConversation,
       loadTable,
       expand,
       collapse,

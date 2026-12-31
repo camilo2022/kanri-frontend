@@ -332,6 +332,12 @@
     margin-top: 2px;
   }
 
+  &.is-muted {
+    border-bottom: 0;
+    background: var(--cui-tertiary-bg);
+    color: var(--cui-secondary-color);
+  }
+
   &.is-warning {
     background: #fffbeb;
     color: #92400e;
@@ -799,19 +805,11 @@
   padding: 0;
   list-style: none;
 
-  button {
-    display: block;
-    width: 100%;
-    padding: 7px 10px;
-    overflow: hidden;
-    border: 0;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     border-radius: 8px;
-    background: transparent;
-    color: var(--cui-body-color);
-    font-size: 0.88rem;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     transition: background-color 0.12s ease;
 
     &:hover {
@@ -823,6 +821,56 @@
       box-shadow: inset 3px 0 0 var(--ax-primary);
       font-weight: 600;
     }
+
+    &.is-error {
+      box-shadow: inset 0 0 0 1px var(--cui-danger);
+    }
+  }
+
+  .assistant-conversation-open {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--cui-body-color);
+    font-size: 0.88rem;
+    font-weight: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // El bote de basura aparece al pasar el cursor por la conversación (en táctiles, sin cursor, queda visible)
+  .assistant-conversation-remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-right: 4px;
+    padding: 5px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cui-secondary-color);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+
+    &:hover {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--cui-danger);
+    }
+
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+
+  li:hover .assistant-conversation-remove {
+    opacity: 1;
   }
 }
 
@@ -3056,6 +3104,35 @@
 
   &:hover {
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+}
+
+// Tabla pequeña mientras llegan sus filas: la misma tarjeta con un indicador de carga, que luego da paso a la tabla
+.assistant-tr-open.is-loading {
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: none;
+  }
+
+  .assistant-tr-open-spinner {
+    flex: 0 0 auto;
+    margin-right: 6px;
+    color: var(--tr-accent);
+  }
+}
+
+// Tabla que ya no se puede abrir (pasaron sus días o es anterior a que se guardaran las filas): la misma tarjeta, apagada
+.assistant-tr-open.is-unavailable {
+  --tr-accent: var(--cui-secondary-color);
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: none;
+  }
+
+  strong {
+    color: var(--cui-secondary-color);
   }
 }
 

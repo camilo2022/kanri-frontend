@@ -28,6 +28,9 @@ import {
   GitBranch,
   Palette,
   Archive,
+  Repeat,
+  ArrowRightLeft,
+  ListRestart,
   X,
 } from 'lucide-react'
 import { Toast } from '@/components/Toast'
@@ -60,7 +63,12 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
         name: process.name || '',
         description: process.description || '',
         after_processes: process.after_processes.map((p) => ({ value: p.id, label: p.name })),
-        settings: process.settings || {},
+        settings: {
+          ...(process.settings || {}),
+          change_schedule:
+            process.settings?.change_schedule ??
+            process.settings?.productivity_measurement === 'units',
+        },
       })
     }
   }, [process])
@@ -90,6 +98,11 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
             any_workstation: !!formData.settings.any_workstation,
             reprocesses: !!formData.settings.reprocesses,
             holding: !!formData.settings.holding,
+            continuous: !!formData.settings.in_production_order && !!formData.settings.continuous,
+            transfer_worked_only:
+              !!formData.settings.in_production_order && !!formData.settings.transfer_worked_only,
+            change_schedule:
+              !!formData.settings.in_production_order && !!formData.settings.change_schedule,
           },
         },
         {
@@ -146,6 +159,11 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
               any_workstation: !!formData.settings.any_workstation,
               reprocesses: !!formData.settings.reprocesses,
               holding: !!formData.settings.holding,
+              continuous: !!formData.settings.in_production_order && !!formData.settings.continuous,
+              transfer_worked_only:
+                !!formData.settings.in_production_order && !!formData.settings.transfer_worked_only,
+              change_schedule:
+                !!formData.settings.in_production_order && !!formData.settings.change_schedule,
             },
           }
           const response = await onSubmit(
@@ -581,6 +599,9 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
                       subprocess_flow: '',
                       any_workstation: false,
                       reprocesses: false,
+                      continuous: false,
+                      transfer_worked_only: false,
+                      change_schedule: false,
                     }),
                   },
                 }))
@@ -781,6 +802,93 @@ const Edit = ({ process, onChangeView, onSubmit, errors, processes }) => {
                 </div>
               </CFormFeedback>
             </CInputGroup>
+          </CCol>
+        )}
+        {formData.settings?.in_production_order && (
+          <CCol md={6} className="feedback-room">
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <Repeat size={15} /> ¿Es un proceso continuo?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-continuous"
+                name="continuous"
+                label={
+                  <span className="font-montserrat">
+                    Selecciona si nunca se deja de trabajar: cada referencia inicia con el turno o
+                    apenas termina la anterior
+                  </span>
+                }
+                checked={!!formData?.settings?.continuous}
+                onChange={(e) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    settings: {
+                      ...prev.settings,
+                      continuous: e.target.checked,
+                    },
+                  }))
+                }}
+              />
+            </div>
+          </CCol>
+        )}
+        {formData.settings?.in_production_order && (
+          <CCol md={6} className="feedback-room">
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <ArrowRightLeft size={15} /> ¿Traslada solo lo trabajado?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-transfer-worked-only"
+                name="transfer_worked_only"
+                label={
+                  <span className="font-montserrat">
+                    Selecciona si solo se puede trasladar al siguiente proceso lo registrado en
+                    Productividad
+                  </span>
+                }
+                checked={!!formData?.settings?.transfer_worked_only}
+                onChange={(e) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    settings: {
+                      ...prev.settings,
+                      transfer_worked_only: e.target.checked,
+                    },
+                  }))
+                }}
+              />
+            </div>
+          </CCol>
+        )}
+        {formData.settings?.in_production_order && (
+          <CCol md={6} className="feedback-room">
+            <CFormLabel className="d-flex gap-2 font-inter align-items-center">
+              <ListRestart size={15} /> ¿El puesto puede cambiar lo programado?
+            </CFormLabel>
+            <div className="px-2 border rounded-3 d-flex align-items-center bg-white input-box">
+              <CFormCheck
+                id="field-change-schedule"
+                name="change_schedule"
+                label={
+                  <span className="font-montserrat">
+                    Selecciona si el puesto puede trabajar una referencia distinta de la que
+                    programó el líder
+                  </span>
+                }
+                checked={!!formData?.settings?.change_schedule}
+                onChange={(e) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    settings: {
+                      ...prev.settings,
+                      change_schedule: e.target.checked,
+                    },
+                  }))
+                }}
+              />
+            </div>
           </CCol>
         )}
         {formData.settings?.in_production_order && (

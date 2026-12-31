@@ -1,23 +1,22 @@
 import { CButton, CCard } from '@coreui/react'
-import { AlertTriangle, Factory, LogOut } from 'lucide-react'
+import { AlertTriangle, ArrowLeftCircle, Factory } from 'lucide-react'
 import { IoMdArrowDropright } from 'react-icons/io'
 
-const MyWorkstations = ({ workstations, onChoose, onLogout }) => (
+const MyWorkstations = ({ workstations, onChoose, onBack }) => (
   <CCard className="mb-4 p-3 p-md-4 shadow-sm border-0">
     <div className="d-flex align-items-center justify-content-between gap-2 mb-3 mb-md-4">
       <div className="d-flex align-items-center">
         <IoMdArrowDropright className="text-kanri-red" size={32} />
         <span className="fw-bold fs-5 font-montserrat">Registrar Trabajo</span>
       </div>
-      <CButton
-        color="secondary"
-        size="sm"
-        className="font-inter fw-medium d-flex align-items-center gap-2"
-        onClick={onLogout}
-      >
-        <LogOut size={14} />
-        Cerrar sesión
-      </CButton>
+      {onBack && (
+        <CButton
+          className="d-flex align-items-center gap-2 font-poppins btn-primary-revolve"
+          onClick={onBack}
+        >
+          <ArrowLeftCircle size={16} /> Volver
+        </CButton>
+      )}
     </div>
     {workstations.length ? (
       <div className="d-flex flex-column gap-2">

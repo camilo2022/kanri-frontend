@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import ProductivityPage from './productivity/Productivity'
 import ProductivityDetailRegister from './productivity/productivityDetails/Create'
@@ -11,7 +11,6 @@ import DashboardProductivity from './productivity/productivityDetails/DashboardP
 import PageSkeleton from '@/components/PageSkeleton'
 import AuditTimeline from '@/components/AuditTimeline'
 import { Toast } from '@/components/Toast'
-import AuthService from '../../services/auth.service'
 import AuditService from '../../services/audits.service'
 import ProductivityDetailsService from '../../services/productivity_details.service'
 import ProductivityService from '../../services/productivity.service'
@@ -19,11 +18,10 @@ import ProcessesService from '../../services/processes.service'
 import ProductionOrdersService from '../../services/production_orders.service'
 import StopsService from '../../services/stops.service'
 import { referenceLabel } from '@/utils/shiftDashboard'
-import { isOperator } from '@/utils/homePath'
+import { workstationsOf } from '@/utils/processWorkstations'
 import { hasPermission } from '@/utils/permissions'
 
 const Productivity = () => {
-  const dispatch = useDispatch()
   const userActive = useSelector((state) => state.user)
   const can = (permission) => hasPermission(userActive, permission)
   const [view, setView] = useState({ name: 'list' })
@@ -44,6 +42,7 @@ const Productivity = () => {
   const [data, setData] = useState(null)
   const [filterErrors, setFilterErrors] = useState({})
   const [references, setReferences] = useState({})
+  const [workstationOptions, setWorkstationOptions] = useState({})
   const [productivityDetails, setProductivityDetails] = useState(null)
   const [productivityDetailOptions, setProductivityDetailOptions] = useState(null)
   const [timeline, setTimeline] = useState({ audits: [], pagination: null })
@@ -53,11 +52,23 @@ const Productivity = () => {
   const workstationToken = searchParams.get('qr')
   const myStation = searchParams.get('station') === 'mine'
   const [myWorkstations, setMyWorkstations] = useState(null)
+  const canWork = can('productivity.workstation')
 
   useEffect(() => {
-    if (!workstationToken && !myStation)
-      fetchProcesses({ in_production_order: true, assigned: true })
+    if (['productivity.all', 'productivity.store', 'productivity.update'].some(can)) {
+      fetchProcesses({ in_production_order: true, assigned: true }).catch(() => setProcesses([]))
+    } else {
+      setProcesses([])
+    }
+    fetchMyWorkstations()
   }, [])
+
+  useEffect(() => {
+    if (workstationToken || !myWorkstations || !processes) return
+    if (myStation && myWorkstations.length === 1) {
+      setSearchParams({ qr: myWorkstations[0].token }, { replace: true })
+    }
+  }, [workstationToken, myStation, myWorkstations, processes])
 
   useEffect(() => {
     if (view.productivity?.id) {
@@ -65,38 +76,29 @@ const Productivity = () => {
     }
   }, [view])
 
-  useEffect(() => {
-    dispatch({ type: 'set', kiosk: !!workstationToken || myStation })
-    return () => dispatch({ type: 'set', kiosk: false })
-  }, [dispatch, workstationToken, myStation])
-
-  useEffect(() => {
-    if (!myStation || workstationToken) return
-    const load = async () => {
-      try {
-        const response = await ProductivityDetailsService.myWorkstations()
-        const list = response.data?.workstations ?? []
-        if (list.length === 1) setSearchParams({ qr: list[0].token }, { replace: true })
-        else setMyWorkstations(list)
-      } catch {
-        setMyWorkstations([])
-      }
+  const fetchMyWorkstations = async () => {
+    if (!canWork) {
+      setMyWorkstations([])
+      return
     }
-    load()
-  }, [myStation, workstationToken])
-
-  const logout = async () => {
-    await AuthService.logout().catch(() => null)
-    window.location.assign('/')
+    try {
+      const response = await ProductivityDetailsService.myWorkstations()
+      setMyWorkstations(response.data?.workstations ?? [])
+    } catch {
+      setMyWorkstations([])
+    }
   }
 
   const changeWorkstation = () => {
     setMyWorkstations(null)
     setSearchParams({ station: 'mine' })
+    fetchMyWorkstations()
   }
 
+  const backToProcesses = () => setSearchParams({})
+
   const goToNextWorkstation = async () => {
-    if (!isOperator(userActive)) return
+    if (processes?.length) return
     try {
       const response = await ProductivityDetailsService.myWorkstations()
       const list = response.data?.workstations ?? []
@@ -278,6 +280,33 @@ const Productivity = () => {
 
   const minusProductivityDetail = async (...args) => ProductivityDetailsService.minus(...args)
 
+  const fetchWorkstationOptions = async (process_id) => {
+    try {
+      const response = await ProcessesService.find(process_id)
+      const groups = workstationsOf(response.data.process).reduce((list, item) => {
+        const option = { value: item.model_id, label: item.name }
+        const last = list[list.length - 1]
+        return last && last.label === (item.group ?? null)
+          ? [...list.slice(0, -1), { ...last, options: [...last.options, option] }]
+          : [...list, { label: item.group ?? null, options: [option] }]
+      }, [])
+      setWorkstationOptions((prev) => ({ ...prev, [process_id]: groups }))
+    } catch (error) {
+      setWorkstationOptions((prev) => ({ ...prev, [process_id]: [] }))
+      Toast.fire({
+        icon: 'error',
+        title: error?.message || 'No se pudieron consultar los puestos de trabajo',
+      })
+    }
+  }
+
+  const waitingLabel = (waiting) =>
+    waiting.status === 'pending_transfer'
+      ? 'Tienes un traslado por aceptar'
+      : waiting.processes.length
+        ? `Aún no llega: está en ${waiting.processes.join(', ')}`
+        : 'Aún no llega: no ha empezado a trabajarse'
+
   const fetchReferences = async (
     process_id,
     model_type,
@@ -297,14 +326,25 @@ const Productivity = () => {
       })
       setReferences((prev) => ({
         ...prev,
-        [model_id]: (response.data.production_orders ?? []).map((productionOrder) => ({
-          value: productionOrder.id,
-          label: referenceLabel(productionOrder),
-          estimate: productionOrder.estimate,
-          planned_date: productionOrder.planned_date,
-          previous_missing: productionOrder.previous_missing ?? [],
-          previous: productionOrder.previous ?? [],
-        })),
+        [model_id]: [
+          ...(response.data.production_orders ?? []).map((productionOrder) => ({
+            value: productionOrder.id,
+            label: referenceLabel(productionOrder),
+            estimate: productionOrder.estimate,
+            planned_date: productionOrder.planned_date,
+            previous_missing: productionOrder.previous_missing ?? [],
+            previous: productionOrder.previous ?? [],
+          })),
+          ...(response.data.waiting ?? []).map((productionOrder) => ({
+            value: productionOrder.id,
+            label: referenceLabel(productionOrder),
+            planned_date: productionOrder.planned_date,
+            previous_missing: [],
+            previous: [],
+            isDisabled: true,
+            waiting: waitingLabel(productionOrder.waiting),
+          })),
+        ],
       }))
       return null
     } catch (error) {
@@ -394,7 +434,7 @@ const Productivity = () => {
           <MyWorkstations
             workstations={myWorkstations}
             onChoose={(token) => setSearchParams({ qr: token })}
-            onLogout={logout}
+            onBack={backToProcesses}
           />
         ) : (
           <PageSkeleton />
@@ -404,8 +444,8 @@ const Productivity = () => {
         return (
           <ProductivityDetailRegister
             token={workstationToken}
-            onLogout={logout}
-            onChangeWorkstation={isOperator(userActive) ? changeWorkstation : null}
+            onBack={backToProcesses}
+            onChangeWorkstation={(myWorkstations?.length ?? 0) > 1 ? changeWorkstation : null}
             onFinished={goToNextWorkstation}
             workstation={workstation}
             stops={fetchProductivityDetailStops}
@@ -444,6 +484,8 @@ const Productivity = () => {
             scheduleProductivityDetails={scheduleProductivityDetails}
             references={references}
             fetchReferences={fetchReferences}
+            workstationOptions={workstationOptions}
+            fetchWorkstationOptions={fetchWorkstationOptions}
             can={can}
             onBack={backToList}
           />
@@ -515,6 +557,8 @@ const Productivity = () => {
             processes={processes}
             process={process}
             findProcess={findProcess}
+            workstations={myWorkstations ?? []}
+            onWork={(token) => setSearchParams(token ? { qr: token } : { station: 'mine' })}
             errors={errors}
             filterErrors={filterErrors}
             setErrors={setErrors}

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CButton, CSpinner } from '@coreui/react'
-import { AlertTriangle, Save, Users, X } from 'lucide-react'
+import { AlertTriangle, CalendarX2, Save, Users, X } from 'lucide-react'
 import Select from 'react-select'
 import Swal from 'sweetalert2'
 import AppTooltip from '@/components/AppTooltip'
@@ -10,7 +10,6 @@ import ScheduleEmployeesModal from '@/components/ScheduleEmployeesModal'
 import ScheduleCheckOption from '@/components/ScheduleCheckOption'
 import { Toast } from '@/components/Toast'
 import { thStyle, getSelectStyles } from '@/components/StyleManagementCollection'
-import no_data from '@/assets/images/no-data.png'
 
 const COLUMNS = [
   'PUESTO DE TRABAJO',
@@ -726,11 +725,13 @@ const ChainSchedule = ({
             {!modules.length && (
               <tr>
                 <td colSpan={columns.length} className="py-4 text-center">
-                  <div className="d-flex flex-column align-items-center gap-2 text-kanri-muted fs-sm font-inter">
-                    <img src={no_data} alt="" className="img-fluid empty-state-img" />
-                    {editable
-                      ? 'Elige las referencias que se van a trabajar, en el orden en que entran a Corte.'
-                      : 'Aún no hay referencias programadas en este turno.'}
+                  <div className="d-flex flex-column align-items-center gap-2 font-inter">
+                    <span className="schedule-empty-icon empty-state-img">
+                      <CalendarX2 size={34} strokeWidth={1.5} />
+                    </span>
+                    <strong className="text-kanri-strong fs-sm">
+                      No hay nada programado para este turno
+                    </strong>
                   </div>
                 </td>
               </tr>

@@ -3,8 +3,6 @@ import { CButton, CCard } from '@coreui/react'
 import { IoMdArrowDropright } from 'react-icons/io'
 import { ArrowLeftCircle } from 'lucide-react'
 import ProductivityDetailSchedule from './Schedule'
-import ChainSchedule from './ChainSchedule'
-import { programsChain } from '@/utils/processWorkstations'
 import { confirmLeave } from '@/components/ConfirmDialog'
 import useUnsavedChangesGuard from '@/hooks/useUnsavedChangesGuard'
 
@@ -23,9 +21,10 @@ const ScheduleProductivity = ({
   storeProductivityDetail,
   updateProductivityDetail,
   removeProductivityDetail,
-  scheduleProductivityDetails,
   references,
   fetchReferences,
+  workstationOptions,
+  fetchWorkstationOptions,
   can,
   onBack,
 }) => {
@@ -60,37 +59,23 @@ const ScheduleProductivity = ({
           <ArrowLeftCircle size={16} /> Volver
         </CButton>
       </div>
-      {programsChain(shift.model) ? (
-        <ChainSchedule
-          key={shift.id}
-          shift={shift}
-          productivityDetails={productivityDetails}
-          productivityDetailOptions={productivityDetailOptions}
-          fetchProductivityDetails={fetchProductivityDetails}
-          fetchProductivityDetailOptions={fetchProductivityDetailOptions}
-          scheduleProductivityDetails={scheduleProductivityDetails}
-          references={references}
-          fetchReferences={fetchReferences}
-          can={can}
-          onUnsaved={setUnsaved}
-        />
-      ) : (
-        <ProductivityDetailSchedule
-          key={shift.id}
-          shift={shift}
-          productivityDetails={productivityDetails}
-          productivityDetailOptions={productivityDetailOptions}
-          fetchProductivityDetails={fetchProductivityDetails}
-          fetchProductivityDetailOptions={fetchProductivityDetailOptions}
-          storeProductivityDetail={storeProductivityDetail}
-          updateProductivityDetail={updateProductivityDetail}
-          removeProductivityDetail={removeProductivityDetail}
-          references={references}
-          fetchReferences={fetchReferences}
-          can={can}
-          onUnsaved={setUnsaved}
-        />
-      )}
+      <ProductivityDetailSchedule
+        key={shift.id}
+        shift={shift}
+        productivityDetails={productivityDetails}
+        productivityDetailOptions={productivityDetailOptions}
+        fetchProductivityDetails={fetchProductivityDetails}
+        fetchProductivityDetailOptions={fetchProductivityDetailOptions}
+        storeProductivityDetail={storeProductivityDetail}
+        updateProductivityDetail={updateProductivityDetail}
+        removeProductivityDetail={removeProductivityDetail}
+        references={references}
+        fetchReferences={fetchReferences}
+        workstationOptions={workstationOptions?.[shift.model_id] ?? null}
+        fetchWorkstationOptions={fetchWorkstationOptions}
+        can={can}
+        onUnsaved={setUnsaved}
+      />
     </CCard>
   )
 }

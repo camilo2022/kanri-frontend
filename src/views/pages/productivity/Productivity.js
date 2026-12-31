@@ -17,6 +17,7 @@ import {
   FolderKanban,
   MousePointerClick,
   ArrowDownUp,
+  Factory,
   Plus,
   Save,
   BadgeAlert,
@@ -170,6 +171,8 @@ export const Productivity = ({
   processes,
   process,
   findProcess,
+  workstations = [],
+  onWork,
   all,
   setLoading,
   store,
@@ -537,7 +540,11 @@ export const Productivity = ({
                 marginTop: '2px',
               }}
             >
-              Selecciona el proceso del cual deseas consultar sus registros de productividad.
+              {!processes.length && workstations.length
+                ? 'Registra el trabajo de tu puesto.'
+                : workstations.length
+                  ? 'Registra tu trabajo o selecciona el proceso del cual deseas consultar sus registros de productividad.'
+                  : 'Selecciona el proceso del cual deseas consultar sus registros de productividad.'}
             </span>
           </div>
         </div>
@@ -545,29 +552,67 @@ export const Productivity = ({
       <div className="animate-fade-in px-4">
         {!selected ? (
           <>
-            <div className="mb-3 animate-fade-in">
-              <Select
-                noOptionsMessage={noOptions('procesos')}
-                options={processes}
-                value={selected}
-                onChange={setSelected}
-                placeholder="Seleccionar proceso..."
-                isSearchable
-                styles={selectStyles}
-              />
-            </div>
-            <div
-              className="d-flex flex-column align-items-center text-center p-4"
-              style={{
-                color: '#94A3B8',
-              }}
-            >
-              <MousePointerClick size={60} strokeWidth={1.5} />
-              <div className="mt-3 fw-semibold fs-5 font-montserrat">
-                Ningún proceso seleccionado
+            {workstations.length > 0 && (
+              <div className="mb-4 animate-fade-in">
+                <div className="productivity-section-title font-poppins mb-3">
+                  Registrar mi trabajo
+                </div>
+                <button
+                  type="button"
+                  className="productivity-work-card font-inter"
+                  onClick={() => onWork(workstations.length === 1 ? workstations[0].token : null)}
+                >
+                  <span className="productivity-work-icon">
+                    <Factory size={24} />
+                  </span>
+                  <span className="d-flex flex-column text-start">
+                    <span className="productivity-work-label">Mi puesto de trabajo</span>
+                    <span className="fw-bold font-montserrat">
+                      {workstations.length === 1 ? workstations[0].name : 'Elegir puesto'}
+                    </span>
+                    {workstations.length === 1 && workstations[0].path && (
+                      <span className="fs-sm">{workstations[0].path}</span>
+                    )}
+                    {workstations.length === 1 && workstations[0].start && (
+                      <span className="fs-sm">Programado desde las {workstations[0].start}</span>
+                    )}
+                  </span>
+                  <span className="productivity-work-go font-poppins">Registrar trabajo</span>
+                </button>
               </div>
-              <div className="mt-2 font-inter">Elige un proceso para comenzar la gestión</div>
-            </div>
+            )}
+            {(processes.length > 0 || !workstations.length) && (
+              <>
+                {workstations.length > 0 && (
+                  <div className="productivity-section-title font-poppins mb-3">
+                    Gestionar un proceso
+                  </div>
+                )}
+                <div className="mb-3 animate-fade-in">
+                  <Select
+                    noOptionsMessage={noOptions('procesos')}
+                    options={processes}
+                    value={selected}
+                    onChange={setSelected}
+                    placeholder="Seleccionar proceso..."
+                    isSearchable
+                    styles={selectStyles}
+                  />
+                </div>
+                <div
+                  className="d-flex flex-column align-items-center text-center p-4"
+                  style={{
+                    color: '#94A3B8',
+                  }}
+                >
+                  <MousePointerClick size={60} strokeWidth={1.5} />
+                  <div className="mt-3 fw-semibold fs-5 font-montserrat">
+                    Ningún proceso seleccionado
+                  </div>
+                  <div className="mt-2 font-inter">Elige un proceso para comenzar la gestión</div>
+                </div>
+              </>
+            )}
           </>
         ) : loadingProcess || !process ? (
           <ProcessSkeleton />

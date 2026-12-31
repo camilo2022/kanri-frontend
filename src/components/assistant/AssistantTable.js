@@ -397,16 +397,6 @@ const TableView = ({ title, data, compact = false }) => {
 
 const Notices = ({ data }) => (
   <>
-    {data.refreshed && (
-      <div className="assistant-table-note">
-        <Info size={14} />
-        <span>
-          Datos actualizados al {when(data.loadedAt)}. Cuando Blessi respondió (
-          {day(data.answeredAt)}) eran {count(data.originalTotal)}
-          {data.total !== data.originalTotal ? `; ahora son ${count(data.total)}.` : '.'}
-        </span>
-      </div>
-    )}
     {data.truncated && (
       <div className="assistant-table-note is-warning">
         <BadgeAlert size={14} />
@@ -421,7 +411,7 @@ const Notices = ({ data }) => (
 
 const useTableData = (messageId, index, enabled) => {
   const { loadTable } = useAssistant()
-  const [state, setState] = useState({ data: null, error: null })
+  const [state, setState] = useState({ data: null, error: null, unavailable: false })
 
   useEffect(() => {
     if (!enabled) return undefined
@@ -429,7 +419,11 @@ const useTableData = (messageId, index, enabled) => {
     loadTable(messageId, index).then((result) => {
       if (!active) return
       setState(
-        result.error ? { data: null, error: result.error } : { data: result.table, error: null },
+        result.unavailable
+          ? { data: null, error: null, unavailable: true }
+          : result.error
+            ? { data: null, error: result.error, unavailable: false }
+            : { data: result.table, error: null, unavailable: false },
       )
     })
     return () => {
@@ -456,35 +450,71 @@ const LoadError = ({ error, onRetry }) => (
   </div>
 )
 
-const Loading = ({ size = 150 }) => (
+const Unavailable = () => (
+  <div className="assistant-table-note is-muted">
+    <Info size={14} />
+    <span>Esta tabla ya no está disponible.</span>
+  </div>
+)
+
+const UnavailableCard = ({ title }) => (
+  <div className="assistant-tr-open is-unavailable">
+    <span className="assistant-tr-icon">
+      <TableProperties size={22} aria-hidden="true" />
+    </span>
+    <span className="assistant-tr-open-text">
+      <strong>{title}</strong>
+      <small>Esta tabla ya no está disponible.</small>
+    </span>
+  </div>
+)
+
+const LoadingCard = ({ title }) => (
+  <div className="assistant-tr-open is-loading" role="status">
+    <span className="assistant-tr-icon">
+      <TableProperties size={22} aria-hidden="true" />
+    </span>
+    <span className="assistant-tr-open-text">
+      <strong>{title}</strong>
+      <small>Cargando la tabla…</small>
+    </span>
+    <CSpinner size="sm" className="assistant-tr-open-spinner" />
+  </div>
+)
+
+const Loading = () => (
   <div className="assistant-preview-loading assistant-tt-loading is-working" role="status">
-    <AssistantAvatar size={size} state="think" idleWave={false} decorative />
+    <AssistantAvatar size={150} state="think" idleWave={false} decorative />
     <span className="assistant-working-text">Blessi está armando la tabla…</span>
   </div>
 )
 
 const InlineTable = ({ messageId, table, onRetry }) => {
-  const { data, error } = useTableData(messageId, table.index, true)
+  const { data, error, unavailable } = useTableData(messageId, table.index, true)
 
   if (data) return <TableView title={table.title} data={data} compact />
 
+  if (unavailable) return <UnavailableCard title={table.title} />
+
+  if (!error) return <LoadingCard title={table.title} />
+
   return (
-    <div className={`assistant-table-card is-inline${error ? ' is-error' : ''}`}>
+    <div className="assistant-table-card is-inline is-error">
       <div className="assistant-table-head">
         <strong>{table.title}</strong>
       </div>
-      {!error && <Loading size={90} />}
-      {error && <LoadError error={error} onRetry={onRetry} />}
+      <LoadError error={error} onRetry={onRetry} />
     </div>
   )
 }
 
 const WindowBody = ({ messageId, table, opened, onRetry }) => {
-  const { data, error } = useTableData(messageId, table.index, opened)
+  const { data, error, unavailable } = useTableData(messageId, table.index, opened)
 
   return (
     <>
-      {!data && !error && <Loading />}
+      {!data && !error && !unavailable && <Loading />}
+      {unavailable && <Unavailable />}
       {error && <LoadError error={error} onRetry={onRetry} />}
       {data && (
         <>
@@ -543,6 +573,8 @@ const WindowTable = ({ messageId, table }) => {
 
 const AssistantTable = ({ messageId, table }) => {
   const [attempt, setAttempt] = useState(0)
+
+  if (table.available === false) return <UnavailableCard title={table.title} />
 
   if (displayOf(table) === 'inline') {
     return (

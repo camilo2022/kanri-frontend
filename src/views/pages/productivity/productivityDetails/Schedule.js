@@ -1,20 +1,15 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { CButton, CFormInput, CSpinner } from '@coreui/react'
-import { AlertTriangle, Plus, Save, Users, X } from 'lucide-react'
+import { AlertTriangle, CalendarX2, CirclePlus, Plus, Save, Users, X } from 'lucide-react'
 import Select from 'react-select'
 import Swal from 'sweetalert2'
 import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
 import ScheduleEmployeesModal from '@/components/ScheduleEmployeesModal'
-import ScheduleCheckOption from '@/components/ScheduleCheckOption'
+import WorkstationPanel from '@/components/WorkstationPanel'
 import { Toast } from '@/components/Toast'
-import {
-  thStyle,
-  getSelectStyles,
-  tableSelectStylesCorrect,
-} from '@/components/StyleManagementCollection'
-import no_data from '@/assets/images/no-data.png'
-import { workstationsOf } from '@/utils/processWorkstations'
+import { thStyle, tableSelectStylesCorrect } from '@/components/StyleManagementCollection'
+import { parallelGroupsOf, workstationsOf } from '@/utils/processWorkstations'
 
 const toDate = (value) => (value ? new Date(String(value).replace(' ', 'T')) : null)
 
@@ -301,6 +296,8 @@ const ProductivityDetailSchedule = ({
   removeProductivityDetail,
   references = {},
   fetchReferences,
+  workstationOptions = null,
+  fetchWorkstationOptions,
   can,
   readOnly = false,
   onUnsaved,
@@ -312,6 +309,9 @@ const ProductivityDetailSchedule = ({
   const [busy, setBusy] = useState(false)
   const [staffing, setStaffing] = useState(null)
   const [shown, setShown] = useState([])
+  const [loaded, setLoaded] = useState([])
+  const [loading, setLoading] = useState([])
+  const [picker, setPicker] = useState(false)
   const sequence = useRef(0)
 
   const shiftStart = toDate(`${shift.date} ${shift.start_time}`)
@@ -322,17 +322,9 @@ const ProductivityDetailSchedule = ({
 
   const load = async (build = (list) => list.map(editableRow)) => {
     try {
-      const [details] = await Promise.all([
-        fetchProductivityDetails(shift.id),
-        editable ? fetchProductivityDetailOptions(shift.id) : Promise.resolve(null),
-      ])
-      const list = details.data?.productivity_details ?? []
-      if (editable) {
-        await Promise.allSettled(
-          [...new Set([...list.map((row) => row.model_id), ...shown])].map(fetchReferencesOf),
-        )
-      }
-      setItems(build(list))
+      const details = await fetchProductivityDetails(shift.id)
+      if (editable) await Promise.allSettled(loaded.map(fetchReferencesOf))
+      setItems(build(details.data?.productivity_details ?? []))
     } catch (error) {
       Toast.fire({
         icon: 'error',
@@ -356,12 +348,28 @@ const ProductivityDetailSchedule = ({
     if (workstation) return fetchReferences?.(shift.model_id, workstation.model_type, key, shift.id)
   }
 
+  const refsOf = (key) => (loaded.includes(key) ? (references[key] ?? []) : [])
+
+  const ensureReferences = (key = null) => {
+    const keys = [
+      ...new Set([key, ...items.filter((item) => !item.removed).map((item) => item.model_id)]),
+    ].filter((other) => other && !loaded.includes(other) && !loading.includes(other))
+    if (!keys.length) return
+    setLoading((current) => [...current, ...keys])
+    keys.forEach(async (other) => {
+      try {
+        await fetchReferencesOf(other)
+      } finally {
+        setLoaded((current) => [...current, other])
+        setLoading((current) => current.filter((item) => item !== other))
+      }
+    })
+  }
+
   const selectedReference = (item) => {
     if (!item.production_order_id) return null
     return (
-      (references[item.model_id] ?? []).find(
-        (option) => option.value === item.production_order_id,
-      ) ?? {
+      refsOf(item.model_id).find((option) => option.value === item.production_order_id) ?? {
         value: item.production_order_id,
         label: referenceLabel(item.row?.production_order),
       }
@@ -369,24 +377,25 @@ const ProductivityDetailSchedule = ({
   }
 
   const estimateOf = (production_order_id, workstation) =>
-    (references[workstation] ?? []).find((option) => option.value === production_order_id)?.estimate
+    refsOf(workstation).find((option) => option.value === production_order_id)?.estimate
 
-  const typedOf = (workstation) =>
-    (references[workstation] ?? []).some((option) => option.estimate?.typed)
+  const typedOf = (workstation) => refsOf(workstation).some((option) => option.estimate?.typed)
 
-  const byLot = !!productivityDetailOptions?.by_lot
+  const byLotOf = (key) => !!workstationOf(key)?.by_lot
+
+  const parallelGroups = parallelGroupsOf(shift.model)
 
   const isAncestor = (item, other) =>
     (
-      (references[item.model_id] ?? []).find((option) => option.value === item.production_order_id)
-        ?.previous ?? []
+      refsOf(item.model_id).find((option) => option.value === item.production_order_id)?.previous ??
+      []
     ).some(
       (previous) =>
         previous.model_type === other.model_type && previous.model_id === other.model_id,
     )
 
   const isShared = (item, other) =>
-    (productivityDetailOptions?.parallel_groups ?? []).some((group) =>
+    parallelGroups.some((group) =>
       [item, other].every((row) =>
         group.some(
           (workstation) =>
@@ -399,7 +408,7 @@ const ProductivityDetailSchedule = ({
 
   const missingOf = (production_order_id, workstation, list) =>
     (
-      (references[workstation] ?? []).find((option) => option.value === production_order_id)
+      refsOf(workstation).find((option) => option.value === production_order_id)
         ?.previous_missing ?? []
     ).filter(
       (previous) =>
@@ -415,23 +424,8 @@ const ProductivityDetailSchedule = ({
         ),
     )
 
-  const dropOrphans = (list) => {
-    const orphan = list.find(
-      (item) =>
-        !item.removed &&
-        item.production_order_id &&
-        missingOf(item.production_order_id, item.model_id, list).length,
-    )
-    if (!orphan) return list
-    return dropOrphans(
-      orphan.id
-        ? list.map((item) => (item.key === orphan.key ? { ...item, removed: true } : item))
-        : list.filter((item) => item.key !== orphan.key),
-    )
-  }
-
   const referenceOptions = (workstation) => {
-    const options = (references[workstation] ?? []).filter(
+    const options = refsOf(workstation).filter(
       (option) => !missingOf(option.value, workstation, items).length,
     )
     const planned = options.filter((option) => option.planned_date === shift.date)
@@ -449,6 +443,7 @@ const ProductivityDetailSchedule = ({
     context === 'menu' ? (
       <div className="d-flex flex-column">
         <span>{option.label}</span>
+        {option.waiting && <span className="fs-2xs">{option.waiting}</span>}
       </div>
     ) : (
       option.label
@@ -479,17 +474,36 @@ const ProductivityDetailSchedule = ({
           ]
         }
         const estimate = estimateOf(item.production_order_id, item.model_id)
-        if (byLot) {
+        if (byLotOf(item.model_id)) {
           const start = item.start ? toDate(`${shift.date} ${item.start}:00`) : null
           const end = item.end ? toDate(`${shift.date} ${item.end}:00`) : null
           return [
             item.key,
             {
-              units: item.production_order_id ? (estimate?.units ?? null) : null,
+              units: item.production_order_id
+                ? (estimate?.units ?? item.row?.settings?.scheduled?.units ?? null)
+                : null,
               people: item.employees.length,
               minutes: start && end && end > start ? (end - start) / 60000 : null,
               start,
               end,
+            },
+          ]
+        }
+        if (item.id && !loaded.includes(item.model_id)) {
+          const start = item.start ? toDate(`${shift.date} ${item.start}:00`) : null
+          const minutes = item.row.settings?.scheduled?.minutes ?? null
+          return [
+            item.key,
+            {
+              units: item.row.settings?.scheduled?.units ?? null,
+              people: item.employees.length,
+              minutes,
+              start,
+              end:
+                start && minutes !== null
+                  ? new Date(start.getTime() + Math.ceil(minutes * 60) * 1000)
+                  : null,
             },
           ]
         }
@@ -535,7 +549,7 @@ const ProductivityDetailSchedule = ({
             end,
             error:
               estimate?.error ??
-              (item.production_order_id && references[item.model_id] && !estimate
+              (item.production_order_id && loaded.includes(item.model_id) && !estimate
                 ? 'Esta referencia ya no está disponible en este puesto de trabajo: no le quedan unidades por hacer o no está en revisión en la ficha técnica.'
                 : null) ??
               (item.production_order_id && manual && !factor
@@ -557,37 +571,46 @@ const ProductivityDetailSchedule = ({
     onUnsaved?.(unsaved)
   }, [unsaved, onUnsaved])
 
-  const changeItem = (key, values) =>
-    setItems((current) => {
-      const next = dropOrphans(
+  const aligned = (next, changed) =>
+    alignStarts(
+      next,
+      calcsOf(next.filter((item) => !item.removed).sort((a, b) => a.seq - b.seq)),
+      (workstation) => byLotOf(workstation) || typedOf(workstation),
+      (item, other) =>
+        other.model_id === item.model_id ||
+        estimateOf(item.production_order_id, item.model_id)?.step ===
+          estimateOf(other.production_order_id, other.model_id)?.step,
+      running ? clock(new Date()) : '',
+      isAncestor,
+      isShared,
+      changed,
+    )
+
+  const changeItem = (key, values) => {
+    ensureReferences()
+    setItems((current) =>
+      aligned(
         current.map((item) =>
           item.key === key
             ? { ...item, ...values, errors: {}, touched: item.touched || !('start' in values) }
             : item,
         ),
-      )
-      return alignStarts(
-        next,
-        calcsOf(next.filter((item) => !item.removed).sort((a, b) => a.seq - b.seq)),
-        (workstation) => byLot || typedOf(workstation),
-        (item, other) =>
-          other.model_id === item.model_id ||
-          estimateOf(item.production_order_id, item.model_id)?.step ===
-            estimateOf(other.production_order_id, other.model_id)?.step,
-        running ? clock(new Date()) : '',
-        isAncestor,
-        isShared,
         { key, values },
-      )
-    })
+      ),
+    )
+  }
+
+  const floorStart = () => {
+    const now = new Date()
+    now.setSeconds(0, 0)
+    now.setMinutes(now.getMinutes() + 1)
+    return clock(running && now > shiftStart ? now : shiftStart)
+  }
 
   const addItem = (key) => {
     const module = active.filter((item) => item.model_id === key)
     const ends = module.map((item) => calcs[item.key]?.end).filter(Boolean)
-    const now = new Date()
-    now.setSeconds(0, 0)
-    now.setMinutes(now.getMinutes() + 1)
-    const floor = running && now > shiftStart ? now : shiftStart
+    const floor = toDate(`${shift.date} ${floorStart()}`)
     const last = ends.length ? new Date(Math.max(floor, ...ends)) : floor
     const start = clock(last > shiftStart ? last : shiftStart)
     sequence.current += 1
@@ -614,7 +637,7 @@ const ProductivityDetailSchedule = ({
   const removeItem = (item) =>
     item.id
       ? changeItem(item.key, { removed: true })
-      : setItems((current) => dropOrphans(current.filter((other) => other.key !== item.key)))
+      : setItems((current) => current.filter((other) => other.key !== item.key))
 
   const addWorkstation = (key) => {
     setShown((current) => [...current, key])
@@ -625,7 +648,6 @@ const ProductivityDetailSchedule = ({
           : item,
       ),
     )
-    fetchReferencesOf(key)
   }
 
   const removeWorkstation = (key) => {
@@ -706,6 +728,17 @@ const ProductivityDetailSchedule = ({
       })()
     : null
 
+  const openStaffing = (item) => {
+    setStaffing({ key: item.key, employees: item.employees })
+    ensureReferences()
+    fetchProductivityDetailOptions(shift.id).catch(() => null)
+  }
+
+  const openPicker = () => {
+    setPicker(true)
+    if (!workstationOptions) fetchWorkstationOptions?.(shift.model_id)
+  }
+
   const toggleStaff = (id) =>
     setStaffing((current) => ({
       ...current,
@@ -721,8 +754,8 @@ const ProductivityDetailSchedule = ({
 
   const saveAll = async () => {
     const chainDepth = (item) =>
-      (references[item.model_id] ?? []).find((option) => option.value === item.production_order_id)
-        ?.previous?.length ?? 0
+      refsOf(item.model_id).find((option) => option.value === item.production_order_id)?.previous
+        ?.length ?? 0
     const pending = [
       ...items.filter((item) => item.id && item.removed),
       ...[
@@ -743,7 +776,7 @@ const ProductivityDetailSchedule = ({
         item.id && !item.removed
           ? {
               pending_employees: pendingEmployees,
-              ...changedPayload(item, typedOf(item.model_id), byLot),
+              ...changedPayload(item, typedOf(item.model_id), byLotOf(item.model_id)),
             }
           : null
       if (changes && Object.keys(changes).length === 1) continue
@@ -757,7 +790,7 @@ const ProductivityDetailSchedule = ({
         employees: item.employees,
         multiplier: item.multiplier === '' ? null : item.multiplier,
         units: typedOf(item.model_id) && item.units !== '' ? Number(item.units) : null,
-        end: byLot ? item.end || null : null,
+        end: byLotOf(item.model_id) ? item.end || null : null,
       }
       try {
         if (item.removed) await removeProductivityDetail(item.id)
@@ -863,7 +896,20 @@ const ProductivityDetailSchedule = ({
                       item.multiplier,
                   })
                 }
-                placeholder="-"
+                onMenuOpen={() => ensureReferences(item.model_id)}
+                isLoading={loading.includes(item.model_id)}
+                menuIsOpen={loading.includes(item.model_id) ? false : undefined}
+                placeholder={
+                  loading.includes(item.model_id) ? (
+                    <span className="loader-dots d-inline-flex gap-1" role="status">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  ) : (
+                    '-'
+                  )
+                }
                 noOptionsMessage={() => '-'}
                 menuPortalTarget={document.body}
                 menuPosition="fixed"
@@ -946,7 +992,7 @@ const ProductivityDetailSchedule = ({
           </div>
         </td>
         <td className={cell}>
-          {byLot ? (
+          {byLotOf(item.model_id) ? (
             <div className="d-flex align-items-center justify-content-center gap-1">
               <CFormInput
                 type="time"
@@ -984,7 +1030,7 @@ const ProductivityDetailSchedule = ({
                 type="button"
                 className="action-btn gestion-btn"
                 disabled={busy || (!!item.id && !can('productivity.productivity_details.update'))}
-                onClick={() => setStaffing({ key: item.key, employees: item.employees })}
+                onClick={() => openStaffing(item)}
               >
                 <Users size={18} strokeWidth={1.5} />
               </button>
@@ -1043,7 +1089,7 @@ const ProductivityDetailSchedule = ({
     )
   }
 
-  const planning = editable && !!productivityDetailOptions
+  const planning = editable
   const columns = planning ? COLUMNS : COLUMNS.filter((column) => column !== 'ACCIONES')
 
   const visible = (key) =>
@@ -1054,12 +1100,11 @@ const ProductivityDetailSchedule = ({
   const programmedCount = (key) =>
     active.filter((item) => item.model_id === key && item.production_order_id).length
 
-  const changeWorkstations = async (_, { action, option }) => {
-    if (action === 'select-option') {
+  const toggleWorkstation = async (option, checked) => {
+    if (checked) {
       addWorkstation(option.value)
       return
     }
-    if (action !== 'deselect-option') return
     const count = programmedCount(option.value)
     if (count) {
       const result = await Swal.fire({
@@ -1080,18 +1125,9 @@ const ProductivityDetailSchedule = ({
     removeWorkstation(option.value)
   }
 
-  const workstationOptions = workstations.reduce((list, item) => {
-    const option = { value: item.model_id, label: item.name }
-    if (!item.group) return [...list, option]
-    const group = list.find((other) => other.options && other.label === item.group)
-    if (group) group.options.push(option)
-    else list.push({ label: item.group, options: [option] })
-    return list
-  }, [])
-
-  const selectedWorkstations = workstationOptions
-    .flatMap((option) => option.options ?? [option])
-    .filter((option) => visible(option.value))
+  const lockedWorkstation = (key) =>
+    visible(key) &&
+    (hasStarted(key) || (hasSaved(key) && !can('productivity.productivity_details.delete')))
 
   const modules = planning
     ? workstations
@@ -1112,33 +1148,14 @@ const ProductivityDetailSchedule = ({
   return (
     <div className="d-flex flex-column gap-3">
       {planning && (
-        <div className="input-width-320 font-inter">
-          <Select
-            options={workstationOptions}
-            value={selectedWorkstations}
-            onChange={changeWorkstations}
-            placeholder={`Puestos de trabajo (${selectedWorkstations.length})`}
-            noOptionsMessage={() => 'Sin puestos'}
-            isMulti
-            isSearchable
-            isClearable={false}
-            backspaceRemovesValue={false}
-            controlShouldRenderValue={false}
-            closeMenuOnSelect={false}
-            hideSelectedOptions={false}
-            isOptionDisabled={(option) =>
-              visible(option.value) &&
-              (hasStarted(option.value) ||
-                (hasSaved(option.value) && !can('productivity.productivity_details.delete')))
-            }
-            isDisabled={busy || !can('productivity.productivity_details.store')}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
-            components={{ Option: ScheduleCheckOption }}
-            className="font-montserrat fs-sm"
-            styles={{ ...getSelectStyles(), menuPortal: portal }}
-          />
-        </div>
+        <WorkstationPanel
+          visible={picker}
+          groups={workstationOptions}
+          selected={workstations.map((item) => item.model_id).filter(visible)}
+          isLocked={lockedWorkstation}
+          onToggle={toggleWorkstation}
+          onClose={() => setPicker(false)}
+        />
       )}
       <ScheduleEmployeesModal
         staffing={staffing}
@@ -1166,7 +1183,22 @@ const ProductivityDetailSchedule = ({
                   className={`text-center ${column === 'PERSONAS' ? 'cell-width-100' : 'text-nowrap'}`}
                   style={{ ...thStyle }}
                 >
-                  {column}
+                  <span className="schedule-header-title">
+                    {column}
+                    {column === COLUMNS[0] && planning && modules.length > 0 && (
+                      <AppTooltip content="Puestos de trabajo" placement="top">
+                        <button
+                          type="button"
+                          className="schedule-header-add"
+                          aria-label="Puestos de trabajo"
+                          disabled={busy || !can('productivity.productivity_details.store')}
+                          onClick={openPicker}
+                        >
+                          <CirclePlus size={18} />
+                        </button>
+                      </AppTooltip>
+                    )}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -1232,11 +1264,24 @@ const ProductivityDetailSchedule = ({
             {!modules.length && (
               <tr>
                 <td colSpan={columns.length} className="py-4 text-center">
-                  <div className="d-flex flex-column align-items-center gap-2 text-kanri-muted fs-sm font-inter">
-                    <img src={no_data} alt="" className="img-fluid empty-state-img" />
-                    {planning
-                      ? 'Agrega los puestos de trabajo que vas a programar en este turno.'
-                      : 'Aún no hay referencias programadas en este turno.'}
+                  <div className="d-flex flex-column align-items-center gap-2 font-inter">
+                    <span className="schedule-empty-icon empty-state-img">
+                      <CalendarX2 size={34} strokeWidth={1.5} />
+                    </span>
+                    <strong className="text-kanri-strong fs-sm">
+                      No hay nada programado para este turno
+                    </strong>
+                    {planning && (
+                      <CButton
+                        variant="outline"
+                        className="font-poppins btn-primary-dark d-flex align-items-center gap-2 list-header-action mt-1"
+                        disabled={busy || !can('productivity.productivity_details.store')}
+                        onClick={openPicker}
+                      >
+                        <CirclePlus size={18} />
+                        <span>Puestos de trabajo</span>
+                      </CButton>
+                    )}
                   </div>
                 </td>
               </tr>
