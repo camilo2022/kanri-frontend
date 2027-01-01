@@ -1366,6 +1366,13 @@ const Create = ({
         : Number(ruleShown.time)
       : null)
   const perUnit = byUnits && quotaMinutes === null
+  const groupPeople = productivityDetail
+    ? Number(productivityDetail.hour?.people) || (productivityDetail.employees ?? []).length
+    : workingEmployees.length
+  const groupPace =
+    perUnit && perPerson?.time && groupPeople > 1
+      ? Math.round((Number(perPerson.time) / groupPeople) * 10) / 10
+      : null
   const finishAt =
     productivityDetail && estimateMinutes !== null && !perUnit
       ? new Date(
@@ -1640,6 +1647,7 @@ const Create = ({
                 ) : (
                   <div className="d-flex flex-column gap-3 h-100">
                     {!productivityDetail &&
+                      !perUnit &&
                       perPerson?.time !== null &&
                       perPerson?.time !== undefined && (
                         <div className="ws-rule-stats">
@@ -1665,12 +1673,17 @@ const Create = ({
                       <div className={`ws-rule-total ${productivityDetail ? 'flex-grow-1' : ''}`}>
                         <span className="ws-rule-total-label">
                           {perUnit
-                            ? 'Tiempo por unidad'
+                            ? 'Tiempo por persona'
                             : byUnits
                               ? 'Tiempo total'
                               : 'Tiempo estimado'}
                         </span>
-                        {quotaMinutes !== null || estimateMinutes >= 60 ? (
+                        {perUnit ? (
+                          <span className="ws-rule-total-value">
+                            {formatNumber(perPerson.time)}
+                            <small>{perPerson.time_unit === 'min' ? 'min' : 'seg'}</small>
+                          </span>
+                        ) : quotaMinutes !== null || estimateMinutes >= 60 ? (
                           <span className="ws-rule-total-value">
                             {durationParts(estimateMinutes).hours > 0 && (
                               <>
@@ -1688,10 +1701,21 @@ const Create = ({
                           </span>
                         )}
                         <span className="ws-rule-total-detail">
-                          {quotaMinutes !== null
-                            ? `${formatNumber(quota)} unidades × ${formatNumber(perPerson.time)} ${perPerson.time_unit === 'min' ? 'min' : 'seg'} ÷ ${ruleShown.people} ${Number(ruleShown.people) === 1 ? 'persona' : 'personas'}`
-                            : `Para ${ruleShown.people} ${Number(ruleShown.people) === 1 ? 'persona' : 'personas'}`}
+                          {perUnit
+                            ? factor !== 1
+                              ? `Una prenda por persona: ${formatNumber(perPerson.rule_time)} × ${formatNumber(factor)} ${multiplier.label.toLowerCase()}`
+                              : 'Lo que tarda una persona en una prenda'
+                            : quotaMinutes !== null
+                              ? `${formatNumber(quota)} unidades × ${formatNumber(perPerson.time)} ${perPerson.time_unit === 'min' ? 'min' : 'seg'} ÷ ${ruleShown.people} ${Number(ruleShown.people) === 1 ? 'persona' : 'personas'}`
+                              : `Para ${ruleShown.people} ${Number(ruleShown.people) === 1 ? 'persona' : 'personas'}`}
                         </span>
+                        {groupPace !== null && (
+                          <span className="ws-rule-total-detail fw-bold">
+                            Con {groupPeople} personas trabajando a la vez sale una prenda cada{' '}
+                            {formatNumber(groupPace)}{' '}
+                            {perPerson.time_unit === 'min' ? 'min' : 'seg'}
+                          </span>
+                        )}
                         {finishAt && (
                           <span className="ws-rule-total-detail fw-bold">
                             Deberían terminar a las {clockOf(finishAt)}

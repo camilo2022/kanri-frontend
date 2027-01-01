@@ -597,7 +597,7 @@ export const Productivity = ({
       <div className="animate-fade-in px-4">
         {!selected ? (
           <>
-            {canWork && (
+            {canWork && !running.length && (
               <div className="mb-4 animate-fade-in">
                 <div className="productivity-section-title font-poppins mb-3">
                   Registrar mi trabajo
@@ -625,19 +625,41 @@ export const Productivity = ({
                       </span>
                     </button>
                   )}
-                  <AppTooltip content="Escanear otro puesto de trabajo" placement="top">
+                  {workstations.length > 0 ? (
+                    <AppTooltip content="Escanear otro puesto de trabajo" placement="top">
+                      <button
+                        type="button"
+                        className="productivity-scan-card"
+                        aria-label="Escanear otro puesto de trabajo"
+                        onClick={() => {
+                          setScanError(null)
+                          setScanning(true)
+                        }}
+                      >
+                        <QrCode size={26} />
+                      </button>
+                    </AppTooltip>
+                  ) : (
                     <button
                       type="button"
-                      className="productivity-scan-card"
-                      aria-label="Escanear otro puesto de trabajo"
+                      className="productivity-scan-wide font-inter"
                       onClick={() => {
                         setScanError(null)
                         setScanning(true)
                       }}
                     >
-                      <QrCode size={26} />
+                      <span className="productivity-scan-wide-icon">
+                        <QrCode size={22} />
+                      </span>
+                      <span className="d-flex flex-column text-start">
+                        <span className="fw-bold font-montserrat">Escanear puesto de trabajo</span>
+                        <span className="fs-xs text-kanri-muted">
+                          No tienes un puesto asignado: escanea el QR del puesto donde vas a
+                          trabajar
+                        </span>
+                      </span>
                     </button>
-                  </AppTooltip>
+                  )}
                   <CellError messages={scanError ? [scanError] : []} />
                 </div>
               </div>

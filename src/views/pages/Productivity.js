@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import ProductivityPage from './productivity/Productivity'
@@ -37,7 +37,6 @@ const Productivity = () => {
   })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
-  const [processes, setProcesses] = useState(null)
   const [process, setProcess] = useState(null)
   const [data, setData] = useState(null)
   const [filterErrors, setFilterErrors] = useState({})
@@ -55,21 +54,29 @@ const Productivity = () => {
   const [myWork, setMyWork] = useState({ own: [], running: [] })
   const canWork = can('productivity.workstation')
 
-  useEffect(() => {
-    if (['productivity.all', 'productivity.store', 'productivity.update'].some(can)) {
-      fetchProcesses({ in_production_order: true, assigned: true }).catch(() => setProcesses([]))
-    } else {
-      setProcesses([])
-    }
-    fetchMyWorkstations()
-  }, [])
+  const processes = useMemo(
+    () =>
+      ['productivity.all', 'productivity.store', 'productivity.update'].some((permission) =>
+        hasPermission(userActive, permission),
+      )
+        ? (userActive?.processes ?? [])
+            .filter((item) => item.settings?.in_production_order)
+            .map((item) => ({ value: item.id, label: item.name }))
+        : [],
+    [userActive],
+  )
+  const assigned = !!selected && processes.some((item) => item.value === selected.value)
 
   useEffect(() => {
-    if (workstationToken || !myWorkstations || !processes) return
+    fetchMyWorkstations()
+  }, [userActive])
+
+  useEffect(() => {
+    if (workstationToken || !myWorkstations) return
     if (myStation && myWorkstations.length === 1) {
       setSearchParams({ qr: myWorkstations[0].token }, { replace: true })
     }
-  }, [workstationToken, myStation, myWorkstations, processes])
+  }, [workstationToken, myStation, myWorkstations])
 
   useEffect(() => {
     if (view.productivity?.id) {
@@ -110,7 +117,7 @@ const Productivity = () => {
   }
 
   const goToNextWorkstation = async () => {
-    if (processes?.length) return
+    if (processes.length) return
     try {
       const response = await ProductivityDetailsService.myWorkstations()
       const list = response.data?.workstations ?? []
@@ -171,23 +178,6 @@ const Productivity = () => {
       throw error
     } finally {
       if (request === allRequest.current) setLoading(false)
-    }
-  }
-
-  const fetchProcesses = async (params) => {
-    try {
-      const response = await ProcessesService.all(params)
-      setProcesses(
-        Array.isArray(response.data.processes)
-          ? response.data.processes.map((type) => ({
-              label: type.name,
-              value: type.id,
-            }))
-          : [],
-      )
-    } catch (error) {
-      setErrors(error.error)
-      throw error
     }
   }
 
@@ -561,13 +551,13 @@ const Productivity = () => {
       default:
         return (
           <ProductivityPage
-            selected={selected}
+            selected={assigned ? selected : null}
             setSelected={setSelected}
             params={params}
             setParams={setParams}
             onChangeView={changeView}
             processes={processes}
-            process={process}
+            process={assigned ? process : null}
             findProcess={findProcess}
             canWork={canWork}
             workstations={myWork.own}
