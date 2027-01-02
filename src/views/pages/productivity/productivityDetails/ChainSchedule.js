@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CButton, CSpinner } from '@coreui/react'
-import { AlertTriangle, CalendarX2, Save, Users, X } from 'lucide-react'
+import { CalendarX2, Save, Users, X } from 'lucide-react'
 import Select from 'react-select'
 import Swal from 'sweetalert2'
 import AppTooltip from '@/components/AppTooltip'
@@ -79,7 +79,6 @@ const ChainSchedule = ({
     can('productivity.productivity_details.store')
   const workstations = productivityDetailOptions?.workstations ?? []
   const first = workstations[0]
-  const shiftEnd = toDate(`${shift.date} ${shift.end_time}`)
 
   const lotsOf = (list, stations) =>
     [...list]
@@ -499,17 +498,7 @@ const ChainSchedule = ({
     .filter((module) => module.list.length)
   const dirty = JSON.stringify(lots) !== saved
 
-  const endTime = (end) =>
-    end && end > shiftEnd ? (
-      <div className="d-flex flex-column align-items-center gap-1 text-danger">
-        <span className="text-nowrap">{formatTime(end)}</span>
-        <span className="d-flex align-items-center gap-1 fs-2xs">
-          <AlertTriangle size={12} /> Fuera del turno
-        </span>
-      </div>
-    ) : (
-      <span className="text-kanri-strong text-nowrap">{formatTime(end)}</span>
-    )
+  const endTime = (end) => <span className="text-kanri-strong text-nowrap">{formatTime(end)}</span>
 
   const rowCells = (row) =>
     row.failed ? (

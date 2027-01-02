@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CCard,
   CSpinner,
@@ -33,13 +33,11 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  X,
   LayoutDashboard,
   Info,
   CalendarClock,
   CalendarCheck,
-  CalendarRange,
-  Filter,
+  Search,
 } from 'lucide-react'
 import AppTooltip from '@/components/AppTooltip'
 import CellError from '@/components/CellError'
@@ -68,15 +66,8 @@ const ProcessSkeleton = () => (
     <span className="skeleton rounded-2 d-block" style={{ width: '100%', height: 132 }} />
     <div className="mt-4">
       <span className="skeleton rounded-2 d-block mb-3" style={{ width: '100%', height: 28 }} />
-      <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
-        <div className="d-flex flex-wrap gap-2">
-          {[0, 1].map((item) => (
-            <div key={item} className="d-flex flex-column gap-1">
-              <span className="skeleton rounded-2" style={{ width: 44, height: 12 }} />
-              <span className="skeleton rounded-2" style={{ width: 160, height: 31 }} />
-            </div>
-          ))}
-        </div>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <span className="skeleton rounded-2" style={{ width: 460, maxWidth: '100%', height: 38 }} />
         <span className="skeleton rounded-2" style={{ width: 200, height: 14 }} />
       </div>
       <TableSkeleton />
@@ -248,16 +239,15 @@ export const Productivity = ({
     per_page: params.per_page,
     column: params.column,
     dir: params.dir,
-    ...(params.date_from && { date_from: params.date_from }),
-    ...(params.date_to && { date_to: params.date_to }),
+    search: params.search,
   })
 
   const refresh = () => all(listParams())
 
   const { sorting, startSort, endSort } = useSortLock(params)
   const [fetching, setFetching] = useState(false)
-  const filtered = !!(params.date_from || params.date_to)
-  const formatFilterDate = (value) => value.split('-').reverse().join('/')
+  const [searched, setSearched] = useState('')
+  const searchRequest = useRef(0)
   const pagination = data?.meta?.pagination
   const busy =
     !!pagination &&
@@ -436,7 +426,7 @@ export const Productivity = ({
       return false
     }
     setSelected(null)
-    setParams((prev) => ({ ...prev, page: 1, date_from: '', date_to: '' }))
+    setParams((prev) => ({ ...prev, page: 1, search: '' }))
     setCollection(null)
     setSelectedBrand(null)
     setSelectedCategory(null)
@@ -452,9 +442,12 @@ export const Productivity = ({
     setLoading(true)
     setFetching(true)
     const handler = setTimeout(() => {
+      const request = ++searchRequest.current
       Promise.resolve(all(listParams()))
         .catch(() => {})
         .finally(() => {
+          if (request !== searchRequest.current) return
+          setSearched(params.search)
           endSort(params)
           setFetching(false)
         })
@@ -814,78 +807,30 @@ export const Productivity = ({
               <div className="section-strip mb-3">
                 <span>TURNOS</span>
               </div>
-              <div className="d-flex flex-wrap align-items-end gap-2 mb-3 font-inter">
-                <div>
-                  <label className="form-label font-inter fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
-                    <CalendarRange size={13} /> Desde
-                    <CellError messages={filterErrors.date_from} inline />
-                  </label>
-                  <div className="position-relative shift-filter-field">
-                    <CFormInput
-                      type="date"
-                      size="sm"
-                      value={params.date_from}
-                      max={params.date_to || undefined}
-                      invalid={!!filterErrors.date_from}
-                      onChange={(e) =>
-                        setParams((prev) => ({ ...prev, page: 1, date_from: e.target.value }))
-                      }
-                      className={`font-montserrat custom-input input-custom ${params.date_from ? 'shift-filter-active' : ''}`}
-                    />
-                    {params.date_from && (
-                      <button
-                        type="button"
-                        aria-label="Quitar fecha"
-                        className="shift-filter-clear"
-                        onClick={() => setParams((prev) => ({ ...prev, page: 1, date_from: '' }))}
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <label className="form-label font-inter fs-xs fw-semibold text-kanri-muted mb-1 d-flex align-items-center gap-1">
-                    <CalendarRange size={13} /> Hasta
-                    <CellError messages={filterErrors.date_to} inline />
-                  </label>
-                  <div className="position-relative shift-filter-field">
-                    <CFormInput
-                      type="date"
-                      size="sm"
-                      value={params.date_to}
-                      min={params.date_from || undefined}
-                      invalid={!!filterErrors.date_to}
-                      onChange={(e) =>
-                        setParams((prev) => ({ ...prev, page: 1, date_to: e.target.value }))
-                      }
-                      className={`font-montserrat custom-input input-custom ${params.date_to ? 'shift-filter-active' : ''}`}
-                    />
-                    {params.date_to && (
-                      <button
-                        type="button"
-                        aria-label="Quitar fecha"
-                        className="shift-filter-clear"
-                        onClick={() => setParams((prev) => ({ ...prev, page: 1, date_to: '' }))}
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
+              <div className="list-summary">
+                <div className="list-header-search">
+                  <Search size={15} className="list-header-search-icon" />
+                  <CFormInput
+                    className="font-inter"
+                    placeholder="Buscar turno..."
+                    value={params.search}
+                    invalid={!!filterErrors.search}
+                    onChange={(e) => {
+                      const search = e.target.value.toUpperCase()
+                      setParams((prev) => ({ ...prev, search, page: 1 }))
+                    }}
+                  />
+                  {params.search !== searched && (
+                    <CSpinner size="sm" className="list-header-search-spinner" />
+                  )}
+                  <CellError messages={filterErrors.search} inline />
                 </div>
                 {!data ? (
-                  <span className="skeleton rounded-2 ms-auto" style={{ width: 200, height: 14 }} />
+                  <span className="skeleton rounded-2" style={{ width: 200, height: 14 }} />
                 ) : (
-                  <small className="text-muted font-inter ms-auto list-summary-legend">
+                  <small className="text-muted font-inter list-summary-legend">
                     {(sorting || fetching) && (
                       <CSpinner size="sm" className="list-header-legend-spinner" />
-                    )}
-                    {filtered && (
-                      <span className="shift-filter-badge">
-                        <Filter size={12} /> Filtrado
-                        {params.date_from && ` desde ${formatFilterDate(params.date_from)}`}
-                        {params.date_to && ` hasta ${formatFilterDate(params.date_to)}`}
-                      </span>
                     )}
                     {data?.meta?.pagination?.total
                       ? `Mostrando ${(params.page - 1) * Number(params.per_page) + 1}–${Math.min(
@@ -939,9 +884,11 @@ export const Productivity = ({
                         maxWidth: '450px',
                       }}
                     >
-                      {filterErrors.date_from || filterErrors.date_to
-                        ? 'Corrige las fechas del filtro para ver los turnos.'
-                        : `No se han registrado turnos para el proceso "${process?.name}". Cuando se registre una programación, aparecerá aquí.`}
+                      {filterErrors.search
+                        ? 'Corrige la búsqueda para ver los turnos.'
+                        : params.search
+                          ? `Ningún turno del proceso "${process?.name}" coincide con "${params.search}".`
+                          : `No se han registrado turnos para el proceso "${process?.name}". Cuando se registre una programación, aparecerá aquí.`}
                     </p>
                   </div>
                 ) : (

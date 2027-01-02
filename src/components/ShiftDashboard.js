@@ -116,7 +116,7 @@ const HourGoal = ({ hour, units = false }) => {
         />
       </div>
       <span className="dash-hour-goal-value">
-        {formatNumber(Math.round(hour.goalUnits ?? hour.units))} de{' '}
+        {formatNumber(hour.shown ?? Math.round(hour.goalUnits ?? hour.units))} de{' '}
         {formatNumber(Math.round(hour.goal))}
         {!units && ` · ${percent(hour.goalCompliance)}`}
       </span>
@@ -577,7 +577,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                   'TIEMPO TRABAJADO',
                   'TIEMPO PARADAS',
                   'PRODUCIDO',
-                  'CUMPLIMIENTO DEL LOTE',
+                  'CUMPLIMIENTO',
                   ...(hourGoals
                     ? [board.rowGoals ? 'META POR HORA' : 'CUMPLIMIENTO DE LA META POR HORA']
                     : []),
@@ -639,7 +639,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                             onMouseLeave={row.tone !== null ? () => setHovered(null) : undefined}
                           >
                             {index === 0 && hourCell}
-                            <td className="text-center">{row.record.workstation}</td>
+                            <td className="text-center text-nowrap">{row.record.workstation}</td>
                             <td className="text-center">
                               <span className="d-inline-flex align-items-center gap-1 text-nowrap">
                                 {row.record.reference}
@@ -670,9 +670,7 @@ const ShiftDashboard = ({ shift, process, updatedAt }) => {
                                 ? duration(row.stops.reduce((acc, stop) => acc + stop.minutes, 0))
                                 : '—'}
                             </td>
-                            <td className="text-center fw-bold">
-                              {formatNumber(Math.round(row.units))}
-                            </td>
+                            <td className="text-center fw-bold">{formatNumber(row.shown)}</td>
                             <td className="text-center">{percent(row.compliance)}</td>
                             {index === 0 && goalCell}
                             {board.rowGoals && (

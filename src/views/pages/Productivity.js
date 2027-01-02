@@ -32,8 +32,7 @@ const Productivity = () => {
     per_page: 10,
     column: 'date',
     dir: 'desc',
-    date_from: '',
-    date_to: '',
+    search: '',
   })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})

@@ -8201,38 +8201,6 @@ input[type='number']::-webkit-inner-spin-button {
   opacity: 0.8;
 }
 
-.ws-hour-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  width: 100%;
-  margin-top: 0.5rem;
-}
-
-.ws-hour-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.8rem 0.5rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.ws-hour-stat-value {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 2.25rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.ws-hour-stat-label {
-  font-size: var(--kanri-fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
 .ws-minus-btn {
   min-height: 64px;
   font-size: 1.6rem;
@@ -14516,52 +14484,6 @@ button.notif-var-card-head {
 .notif-editor-body .ProseMirror p,
 .notif-pv-message p {
   line-height: 1.9;
-}
-
-// Filtro de fechas de los turnos de Productividad
-.shift-filter-field {
-  width: 180px;
-
-  .form-control {
-    padding-right: 3.2rem;
-  }
-
-  .form-control::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-  }
-}
-
-.shift-filter-active {
-  border-color: var(--kanri-blue);
-  background-color: #eff6ff;
-}
-
-.shift-filter-clear {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 2rem;
-  display: flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--kanri-gray-500);
-
-  &:hover {
-    color: var(--kanri-blue);
-  }
-}
-
-.shift-filter-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: #dbeafe;
-  color: var(--kanri-blue);
-  font-weight: 600;
 }
 
 .person-grid {

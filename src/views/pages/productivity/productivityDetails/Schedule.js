@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { CButton, CFormInput, CSpinner } from '@coreui/react'
-import { AlertTriangle, CalendarX2, CirclePlus, Plus, Save, Users, X } from 'lucide-react'
+import { CalendarX2, CirclePlus, Plus, Save, Users, X } from 'lucide-react'
 import Select from 'react-select'
 import Swal from 'sweetalert2'
 import AppTooltip from '@/components/AppTooltip'
@@ -157,7 +157,7 @@ const chainMinimum = (item, anchors, calcs) =>
       )
     : null
 
-const alignStarts = (list, calcs, isTyped, isSameStep, floor, isAncestor, isShared, changed) => {
+const alignStarts = (list, calcs, isTyped, isSameStep, isAncestor, isShared, changed) => {
   const fixed = (item) => item.startEdited || (item.id && !item.touched)
   const chained = (item) => chainAnchors(item, list, isAncestor, isShared).length > 0
   const depth = (item) =>
@@ -206,7 +206,7 @@ const alignStarts = (list, calcs, isTyped, isSameStep, floor, isAncestor, isShar
       return [...aligned, { ...item, start }]
     }
     if (fixed(item)) return [...aligned, item]
-    const free = (other) => !other.settings?.scanned_at && other.start >= floor
+    const free = (other) => !other.settings?.scanned_at
     const sameStep = others.filter((other) => isSameStep(item, other) && free(other))
     const shared = others.filter((other) => !isSameStep(item, other) && isShared(item, other))
     const partner =
@@ -315,8 +315,6 @@ const ProductivityDetailSchedule = ({
   const sequence = useRef(0)
 
   const shiftStart = toDate(`${shift.date} ${shift.start_time}`)
-  const shiftEnd = toDate(`${shift.date} ${shift.end_time}`)
-  const running = shift.status === 'En curso'
   const editable =
     !readOnly && ['Por iniciar', 'En curso'].includes(shift.status) && !shift.deleted_at
 
@@ -580,7 +578,6 @@ const ProductivityDetailSchedule = ({
         other.model_id === item.model_id ||
         estimateOf(item.production_order_id, item.model_id)?.step ===
           estimateOf(other.production_order_id, other.model_id)?.step,
-      running ? clock(new Date()) : '',
       isAncestor,
       isShared,
       changed,
@@ -600,19 +597,10 @@ const ProductivityDetailSchedule = ({
     )
   }
 
-  const floorStart = () => {
-    const now = new Date()
-    now.setSeconds(0, 0)
-    now.setMinutes(now.getMinutes() + 1)
-    return clock(running && now > shiftStart ? now : shiftStart)
-  }
-
   const addItem = (key) => {
     const module = active.filter((item) => item.model_id === key)
     const ends = module.map((item) => calcs[item.key]?.end).filter(Boolean)
-    const floor = toDate(`${shift.date} ${floorStart()}`)
-    const last = ends.length ? new Date(Math.max(floor, ...ends)) : floor
-    const start = clock(last > shiftStart ? last : shiftStart)
+    const start = clock(ends.length ? new Date(Math.max(shiftStart, ...ends)) : shiftStart)
     sequence.current += 1
     setItems((current) => [
       ...current,
@@ -627,7 +615,7 @@ const ProductivityDetailSchedule = ({
         end: '',
         start,
         defaultStart: start,
-        employees: [],
+        employees: (workstationOf(key)?.employees ?? []).map((employee) => employee.id),
         removed: false,
         errors: {},
       },
@@ -864,18 +852,7 @@ const ProductivityDetailSchedule = ({
       .flatMap(([, messages]) => messages)
 
   const endTime = (end) =>
-    !end ? (
-      '-'
-    ) : end > shiftEnd ? (
-      <div className="d-flex flex-column align-items-center gap-1 text-danger">
-        <span className="text-nowrap">{formatTime(end)}</span>
-        <span className="d-flex align-items-center gap-1 fs-2xs">
-          <AlertTriangle size={12} /> Fuera del turno
-        </span>
-      </div>
-    ) : (
-      <span className="text-kanri-strong text-nowrap">{formatTime(end)}</span>
-    )
+    end ? <span className="text-kanri-strong text-nowrap">{formatTime(end)}</span> : '-'
 
   const itemCells = (item) => {
     const calc = calcs[item.key] ?? {}
@@ -1059,10 +1036,24 @@ const ProductivityDetailSchedule = ({
         <td className={`${cell}`}>{formatNumber(row.settings?.scheduled?.units)}</td>
         <td className={cell}>
           <span className=" text-kanri-strong text-nowrap">
-            {formatTime(toDate(row.settings?.scheduled?.start ?? row.start))}
+            {formatTime(
+              toDate(
+                row.settings?.scanned_at
+                  ? row.start
+                  : (row.settings?.scheduled?.start ?? row.start),
+              ),
+            )}
           </span>
         </td>
-        <td className={cell}>{endTime(toDate(row.settings?.scheduled?.end))}</td>
+        <td className={cell}>
+          {endTime(
+            toDate(
+              row.settings?.scanned_at
+                ? (row.end ?? row.settings?.scheduled?.end)
+                : row.settings?.scheduled?.end,
+            ),
+          )}
+        </td>
         <td className={cell}>
           <span className="text-kanri-strong">{(row.employees ?? []).length}</span>
         </td>

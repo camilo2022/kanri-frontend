@@ -2234,16 +2234,6 @@ const Create = ({
               >
                 <span style={{ width: `${hourNow.progress}%` }} />
               </div>
-              <div className="ws-hour-stats">
-                <div className="ws-hour-stat">
-                  <span className="ws-hour-stat-value">{formatNumber(hourNow.goal)}</span>
-                  <span className="ws-hour-stat-label">Meta hasta ahora</span>
-                </div>
-                <div className="ws-hour-stat">
-                  <span className="ws-hour-stat-value">{formatNumber(hourNow.missing)}</span>
-                  <span className="ws-hour-stat-label">Faltan</span>
-                </div>
-              </div>
             </div>
           </CCol>
         )}
